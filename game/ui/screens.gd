@@ -208,6 +208,7 @@ func _menu() -> void:
 	l.add_child(K.button("Simpan, lalu keluar", ui.save_quit))
 	l.add_child(K.gap())
 	l.add_child(K.para("Waktu bermain %d jam %02d menit" % [int(GS.play_time / 3600.0), int(fmod(GS.play_time, 3600.0) / 60.0)], 20, K.MUTED))
+	l.add_child(K.para("Musik: Kevin MacLeod (incompetech.com) dan Shane Ivers (silvermansound.com), CC BY 4.0", 18, K.MUTED))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 28)

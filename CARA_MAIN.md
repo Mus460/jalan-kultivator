@@ -62,3 +62,10 @@ Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang 
 | Tanah | Dinding yang menahan musuh dan membelokkan banjir |
 
 Lihat dulu di mana kakimu berdiri. Lingkaran atau jalur jingga-merah di tanah berarti serangan akan jatuh di sana.
+
+## Musik
+
+Musik latar berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kenyaringannya disamakan dan bagian hening di ujungnya dipotong.
+
+- **Kevin MacLeod** ([incompetech.com](https://incompetech.com)): Shenyang, Ripples, Guzheng City, Ishikari Lore, Desert City, Frozen Star, Ascending the Vale, Big Mojo, Five Armies, The Descent, Heartbreaking, Senbazuru.
+- **Shane Ivers** ([silvermansound.com](https://www.silvermansound.com)): Imperial China Cinematic, Zen Garden, Summer Rain.

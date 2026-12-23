@@ -1,5 +1,6 @@
 extends SceneTree
 ## Memasang audio_v2/{sfx,music}/*.wav ke game/audio/*.res sebagai QOA (seperlima PCM). Tanpa impor editor; game memuatnya dengan load().
+## audio_v2/lagu/*.ogg (tools/pasang_lagu.py) dipasang terakhir, jadi menang atas lagu bernama sama di music/.
 ## ./run.sh headless -s "$PWD/tools/kompres_audio.gd" [-- awalan]
 const FRAME := 5120   # sampel per bingkai QOA
 func _initialize() -> void:
@@ -28,5 +29,11 @@ func _initialize() -> void:
 			if ResourceSaver.save(s, "res://audio/%s.res" % f.get_basename()) != OK: push_error("gagal: " + f)
 			else: n += 1
 	DirAccess.remove_absolute(tmp)
+	for f in DirAccess.get_files_at(src.path_join("lagu")):
+		if f.get_extension() != "ogg" or not f.begins_with(pre): continue
+		var s := AudioStreamOggVorbis.load_from_file(src.path_join("lagu").path_join(f))
+		s.loop = f.begins_with("music_")
+		if ResourceSaver.save(s, "res://audio/%s.res" % f.get_basename()) != OK: push_error("gagal: " + f)
+		else: n += 1
 	print("%d berkas terpasang" % n)
 	quit()

@@ -40,7 +40,7 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Tombol dan 
 | `tools` | Pembuat gambar dan alat ekspor |
 | `audio_v2`, `vfx_v2` | Pembuat suara dan catatan desainnya |
 
-Aturan antarmodul ada di [KONTRAK.md](KONTRAK.md). Gambar, suara, dan musik dibuat dengan kode.
+Aturan antarmodul ada di [KONTRAK.md](KONTRAK.md). Gambar dan efek suara dibuat dengan kode; musik latar dari unduhan berlisensi bebas (lihat bagian Musik).
 
 ## Mengembangkan
 
@@ -61,3 +61,10 @@ WAV mentah tidak disimpan di sini. Buat ulang dengan skrip di `audio_v2/src` (Py
 ## Belum diketahui
 
 Tingkat kesulitan dan suara baru dinilai lewat pengukuran dan bot, belum lewat banyak pemain.
+
+## Musik
+
+Musik latar berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kenyaringannya disamakan dan bagian hening di ujungnya dipotong.
+
+- **Kevin MacLeod** ([incompetech.com](https://incompetech.com)): Shenyang, Ripples, Guzheng City, Ishikari Lore, Desert City, Frozen Star, Ascending the Vale, Big Mojo, Five Armies, The Descent, Heartbreaking, Senbazuru.
+- **Shane Ivers** ([silvermansound.com](https://www.silvermansound.com)): Imperial China Cinematic, Zen Garden, Summer Rain.

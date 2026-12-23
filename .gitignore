@@ -12,3 +12,6 @@ audio_v2/music/
 cadangan/
 vfx_v2/*
 !vfx_v2/VFX.md
+# Lagu unduhan dan hasil olahannya, dibuat ulang tools/pasang_lagu.py
+musik_unduhan/
+audio_v2/lagu/

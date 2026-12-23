@@ -2,7 +2,7 @@ extends Node
 ## Sfx.play("nama", posisi_dunia, dB, nada): efek dengan peredaman jarak, kiri-kanan, variasi, prioritas, dan batas suara.
 ## Suasana, dengung tubuh (terbang, meditasi, jantung), dan musik mengikuti World serta pemain dengan sendirinya.
 ## Bus: Master > Music, Sfx > (Hits > Pan0..4, Ambience > Fire, River, Cue > Cue0..4). Cue = isyarat bahaya; menekan tiga bus lain.
-## Berkas: QOA dari audio_v2/ lewat tools/kompres_audio.gd. "nama.res" + "nama_2.res" dst = variasi. Peta bunyi: audio_v2/SFX.md.
+## Berkas: QOA dari audio_v2/ dan lagu OGG dari tools/pasang_lagu.py, dipasang tools/kompres_audio.gd. "nama.res" + "nama_2.res" dst = variasi. Peta bunyi: audio_v2/SFX.md.
 const DIR := "res://audio/"
 const VOICES := 32
 const NEAR := 48.0       # px, belum teredam
@@ -28,9 +28,7 @@ const AMB := {"rain": "Ambience", "wind": "Ambience", "snow": "Ambience", "night
 const BODY := ["fly", "meditate", "lowhp"]   # dengung tubuh: 0 dB, mulai dari awal berkas, diam saat dijeda
 const AMB_DB := -5.0
 var adegan := ""                 # lagu yang diminta adegan cerita; "" = ikuti suasana
-var MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "battle_drums": -9.0, "arga": -6.0}   # lagu lain di berkas music_*.res: -8
-const BAR := {"title": 3.3333, "day": 3.0, "night": 4.0, "meditate": 5.0, "battle": 1.5, "boss": 2.0, "battle_drums": 1.5,
-	"lentera": 2.5, "kabut": 4.2857, "pasir": 2.8571, "puncak": 4.0, "langit": 3.6364, "romansa": 3.3333, "duka": 4.4444, "arga": 1.8182}   # detik per birama
+var MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "arga": -6.0}   # lagu lain di berkas music_*.res: -8
 const STING_DB := {"victory": -10.0, "breakthrough_major": -10.0, "defeat": -80.0, "ending": -80.0}   # turunnya lagu latar selama stinger
 const SCAN := 12         # radius pindai api & air, tile
 const COAST := 64        # air tenang sedekat ini ke tepi peta = laut
@@ -65,7 +63,6 @@ var _mood_t := 0.0
 var _fight := 0.0                # sisa detik musik tarung
 var _boss := 0.0
 var _lagu_bos := "boss"
-var _near := false               # musuh dekat, belum menyerang
 var _heard := 0.0                # lama lagu jelajah berjalan
 var _rest := 0.0                 # sisa detik jeda antar lagu jelajah
 var _bird := 5.0
@@ -446,7 +443,6 @@ func _mood(h: Node2D) -> void:
 		music = "title"
 		stop_stinger()
 		return
-	_near = false
 	if GS.get("tribulation") == true:
 		_boss = 2.0
 		_lagu_bos = "boss"
@@ -456,7 +452,6 @@ func _mood(h: Node2D) -> void:
 		if d > 420.0: continue
 		var st: Variant = e.get("state")   # 2..4 = mengejar/menyerang (enemy_base.gd)
 		if st != null and (int(st) < 2 or int(st) > 4):
-			if d < 230.0 and int(st) < 2: _near = true
 			continue
 		if e.get("is_boss") == true:
 			_boss = 6.0
@@ -488,22 +483,11 @@ func _fade_music(dt: float) -> void:
 	_duck = move_toward(_duck, _sting_db if _sting.playing else 0.0, dt * (60.0 if _sting.playing else 12.0))
 	for n: String in _mus_p:
 		var p: AudioStreamPlayer = _mus_p[n]
-		var on := n == music or n == "battle_drums" and _near and music == "day"
-		_mus_v[n] = move_toward(_mus_v[n], 1.0 if on else 0.0, dt / sec)
+		_mus_v[n] = move_toward(_mus_v[n], 1.0 if n == music else 0.0, dt / sec)
 		if _mus_v[n] <= 0.0:
 			if p.playing:
 				if n in ["day", "night"] or n == GS.D.PETA[World.peta].get("musik", ""): _mus_at[n] = p.get_playback_position()
 				p.stop()
 			continue
-		if not p.playing: p.play(_entry(n))
+		if not p.playing: p.play(_mus_at.get(n, 0.0))   # lagu jelajah melanjutkan, yang lain dari awal
 		p.volume_db = MUSIC_DB[n] + linear_to_db(maxf(sin(_mus_v[n] * PI * 0.5), 0.0001)) + _duck - (6.0 if _paused else 0.0)
-
-## Detik masuk sebuah lagu: birama satunya jatuh tepat di birama satu lagu yang sedang berbunyi; lagu jelajah melanjutkan birama terakhirnya.
-func _entry(n: String) -> float:
-	var bar: float = BAR.get(n, 3.0)
-	var at := floorf(float(_mus_at.get(n, 0.0)) / bar + 0.01) * bar
-	if n == "meditate": return fmod(_amb_p.meditate.get_playback_position(), bar) if _amb_p.meditate.playing else 0.0   # satu birama = satu napas
-	var src := ""
-	for o: String in _mus_p:
-		if o != n and _mus_p[o].playing and (src == "" or _mus_v[o] > _mus_v[src]): src = o
-	return at + (fmod(_mus_p[src].get_playback_position(), bar) if src != "" and src != "title" else 0.0)

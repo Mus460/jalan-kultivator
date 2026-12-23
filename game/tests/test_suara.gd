@@ -49,12 +49,6 @@ func take(name: String) -> Dictionary:   # hentikan rekaman, ukur puncak/rms kir
 	var n := maxf(1.0, d.size() / 4.0)
 	return {"puncak": snappedf(pk / 32768.0, 0.001), "kiri": snappedf(sqrt(l / n) / 32768.0, 0.0001), "kanan": snappedf(sqrt(r / n) / 32768.0, 0.0001), "dtk": snappedf(n / w.mix_rate, 0.01)}
 
-## Selisih fase birama dua lagu yang berbunyi bersama (detik); b kosong = dibanding dengung meditasi.
-func _beat(a: String, b: String, bar: float) -> float:
-	var q: AudioStreamPlayer = S._mus_p[b] if b != "" else S._amb_p.meditate
-	var x := fposmod(S._mus_p[a].get_playback_position() - q.get_playback_position(), bar)
-	return minf(x, bar - x)
-
 ## Lompatan terbesar di sambungan dibagi lompatan terbesar di sekitarnya; > 1 berarti berdetik.
 func _seam(s: AudioStreamWAV) -> float:
 	var pb := s.instantiate_playback()
@@ -134,10 +128,13 @@ func _run() -> void:
 	var loaded: int = S._amb_p.size() + S._mus_p.size() + S.STING_DB.size()
 	for n: String in S._streams: loaded += S._streams[n].size()
 	for f: String in files: byte += FileAccess.open("res://audio/" + f, FileAccess.READ).get_length()
-	ok("semua berkas terpakai", loaded == files.size() and files.size() == 348, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
+	ok("semua berkas terpakai", loaded == files.size() and files.size() == 347, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
 	ok("variasi", S._streams.swing_1.size() == 4 and S._streams.step_ice.size() == 5 and S._streams.has("swing_3") and not S._streams.has("swing"))
 	ok("semua nama di kode ada", _names().is_empty(), _names())
 	for p: AudioStreamPlayer in S._amb_p.values() + S._mus_p.values():
+		if p.stream is AudioStreamOggVorbis:   # lagu unduhan
+			if not p.stream.loop or p.stream.get_length() < 60.0: ok("lagu %s" % p.stream.resource_path, false, p.stream.get_length())
+			continue
 		var s: AudioStreamWAV = p.stream
 		if s.loop_mode != AudioStreamWAV.LOOP_FORWARD or s.loop_begin != 5120 or absf(s.loop_end / 44100.0 - s.get_length()) > 0.13 or _seam(s) > 1.0: ok("loop %s" % s.resource_path, false, _seam(s))
 	var t0 := Time.get_ticks_usec()
@@ -234,16 +231,15 @@ func _run() -> void:
 	ok("musik malam sudah menggantikan", S._mus_v.night == 1.0 and S._mus_v.day == 0.0 and not S._mus_p.day.playing, S._mus_v)
 	W.tod = 0.5; await wait(4.2)
 	var foe := Foe.new(); foe.position = hero.position + Vector2(60, 0); foe.add_to_group("enemies"); foe.state = 0; root.add_child(foe)
-	await wait(4.0); ok("genderang saat musuh dekat", S.music == "day" and S._mus_v.battle_drums == 1.0 and _beat("battle_drums", "day", 1.5) < 0.03, _beat("battle_drums", "day", 1.5))
+	await wait(1.0); ok("musuh belum menyerang: masih musik siang", S.music == "day")
 	foe.state = 2
 	rec.set_recording_active(true)
-	await wait(1.0); ok("tarung menyambung birama siang", _beat("battle", "day", 1.5) < 0.03, "selisih %.3f dtk" % _beat("battle", "day", 1.5))
-	await wait(1.0); ok("musik tarung", S.music == "battle" and S._mus_v.battle == 1.0)
+	await wait(2.0); ok("musik tarung", S.music == "battle" and S._mus_v.battle == 1.0)
 	foe.is_boss = true; await wait(2.0); ok("musik bos", S.music == "boss" and S._mus_v.boss == 1.0 and S._mus_v.battle == 0.0, S._mus_v)
 	m = take("musik"); ok("silang musik tidak clipping", m.puncak > 0.05 and m.puncak < 0.96, m)
-	foe.free(); await wait(7.0); ok("kembali tenang, birama tersambung", S.music == "day" and _beat("day", "boss", 1.0) < 0.03, _beat("day", "boss", 1.0))
+	foe.free(); await wait(7.0); ok("kembali tenang", S.music == "day" and S._mus_v.day > 0.0)
 	ok("lagu siang melanjutkan, bukan mengulang", S._mus_p.day.get_playback_position() > 3.0, S._mus_p.day.get_playback_position())
-	hero._med_t = 1.0; hero.meditating = true; await wait(0.6); hero._med_t = 9.0; await wait(4.0); ok("meditasi: lagu sebirama dengan napas", S.music == "meditate" and S.amb.meditate > 0.9 and _beat("meditate", "", 5.0) < 0.04, _beat("meditate", "", 5.0))
+	hero._med_t = 1.0; hero.meditating = true; await wait(0.6); hero._med_t = 9.0; await wait(4.0); ok("musik meditasi", S.music == "meditate" and S.amb.meditate > 0.9 and S._mus_v.meditate == 1.0)
 	S.stinger("victory"); await wait(1.0); ok("stinger menurunkan lagu", S._sting.playing and S._duck == -10.0)
 	S.stop_stinger(0.2); await wait(0.4); ok("stinger berhenti", not S._sting.playing); hero.meditating = false; await wait(4.0)
 	S._rest = 20.0; await wait(4.5); ok("jeda antar lagu", S.music == "" and S._mus_v.day == 0.0)

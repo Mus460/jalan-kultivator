@@ -1,5 +1,7 @@
 # Musik v2: Jalan Kultivator
 
+**Sejak v2.5.0 lagu latar memakai unduhan CC BY 4.0 (`tools/pasang_lagu.py`).** Catatan ini untuk lagu buatan sendiri, yang masih bisa dipasang kembali.
+
 Dengarkan semuanya di `audio_v2/dengar.html`. Buat ulang: `cd audio_v2/src && nice -n 15 python music_songs.py [nama...]`, ukur: `python music_check.py [folder_png]`.
 
 ## Motif "Embun"
