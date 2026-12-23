@@ -1,0 +1,56 @@
+extends Node2D
+## Warga sekte: animasi diam, menoleh ke pemain, tanda quest di atas kepala.
+const D := preload("res://logic/data.gd")
+
+class Npc extends Node2D:
+	var id := ""
+	var tex: Texture2D
+	var flip := false
+	var mark := ""       # "" | "tuju" (tujuan quest) | "siap" (bisa dilaporkan)
+	var near := false
+	var ph := randf() * 10.0
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() * 0.001 + ph
+		draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-11, -4, 22, 9), false, Color(1, 1, 1, 0.85))
+		var f := 1 if fposmod(t, 1.8) > 0.9 else 0
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+		draw_texture_rect_region(tex, Rect2(-12, -32, 24, 32), Rect2(f * 24, 0, 24, 32))
+		draw_set_transform(Vector2.ZERO)
+		if mark == "" or near: return         # saat dekat, petunjuk HUD menempati ruang yang sama
+		var y := roundf(-44.0 + sin(t * 3.0) * 1.5)
+		var c := Color("ffd84a") if mark == "siap" else Color("bfe6ff")
+		draw_rect(Rect2(-3, y - 1, 5, 11), Color("2a1c28"))
+		draw_rect(Rect2(-2, y, 3, 5), c)
+		draw_rect(Rect2(-2, y + 7, 3, 2), c)
+
+var _list: Array[Npc] = []
+var _t := 0.0
+
+func _ready() -> void:
+	y_sort_enabled = true
+	for n in World.npcs:
+		var a := Npc.new()
+		a.id = n.id
+		a.position = n.pos
+		a.tex = Art.tex("npc_" + str(n.id), Vector2i(48, 32))
+		add_child(a)
+		_list.append(a)
+	Bus.quest_changed.connect(func() -> void: _t = 0.0)
+
+func _process(dt: float) -> void:
+	_t -= dt
+	if _t > 0.0: return
+	_t = 0.1
+	var pl := get_tree().get_first_node_in_group("player") as Node2D
+	if pl == null or not _list.is_empty() and pl.position.distance_to(_list[0].position) > 700.0: return
+	var q: Dictionary = D.QUESTS[GS.quest] if GS.quest < D.QUESTS.size() else {}
+	for a in _list:
+		var dx := pl.position.x - a.position.x
+		var d := pl.position.distance_to(a.position)
+		a.near = d < 34.0
+		if d < 90.0 and absf(dx) > 4.0: a.flip = dx < 0.0
+		a.mark = ""
+		if q.get("npc", "") == a.id:
+			if GS.quest_ready(): a.mark = "siap"
+			elif q.type in ["sword", "learn", "talk"]: a.mark = "tuju"
+		a.queue_redraw()
