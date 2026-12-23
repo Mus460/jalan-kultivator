@@ -85,13 +85,19 @@ const RESEP_DASAR := {
 
 ## power = pengali atk() pada tingkat 1 (sudah termasuk di GS.skill_mult), qi = biaya, cd = detik, cost = batu roh tingkat 1.
 const SKILLS := {
-	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin."},
-	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin."},
-	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu."},
-	"angin": {"name": "Gale Slash", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api."},
-	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir."},
+	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin.",
+		"evo": [["Blazing Lotus", "Ledakannya mekar jadi teratai api yang membakar sekelilingnya."], ["Nine Suns Inferno", "Teratai api, lalu sembilan matahari jatuh memburu musuh di sekitarnya."]]},
+	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin.",
+		"evo": [["Glacial Bloom", "Tiga jalur es melebar seperti kipas dan membekukan lebih lama."], ["Absolute Zero Domain", "Es meledak ke segala arah. Musuh yang beku pecah dan terluka lagi."]]},
+	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu.",
+		"evo": [["Chain Lightning", "Petirnya meloncat ke tiga musuh terdekat."], ["Tribulation Dragon", "Naga petir bangkit dari titik sambaran, dan petirnya meloncat ke enam musuh."]]},
+	"angin": {"name": "Gale Slash", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api.",
+		"evo": [["Triple Gale Fangs", "Tiga bilah angin sekaligus, menyebar ke depan."], ["Heaven-Splitting Typhoon", "Tiga bilah angin, disusul topan yang menyeret musuh ke pusarannya."]]},
+	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir.",
+		"evo": [["Stone Spear Array", "Tombak batu menyembul di balik dinding dan membuat musuh pusing."], ["Mountain Emperor Seal", "Dinding, tombak batu, lalu segel gunung jatuh dari langit."]]},
 }
 const SKILL_MAX := 8
+const EVO_LV := [3, 6]             # tingkat saat jurus berevolusi; nama dan artinya di SKILLS[id].evo
 const SWORD_MAX := 10
 
 ## Angka tempur & jatuhan ada di actors/enemy_base.gd (K). xp = pengali GS.kill_xp.

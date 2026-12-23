@@ -161,7 +161,7 @@ func _tempur() -> void:
 			m.kum = v.muat(L.ATAS, J.KUMPUL, m.p, float(m.r) * 1.5, m.t, r.pal("petir", g), 0.0, 5.0, 10.0)
 			if not milik and GS.tribulation:     # terkunci 0,38 detik sebelum sambaran
 				m.kunci = v.muat(L.ATAS, J.KILAP, m.p, 26.0, 0.34, P.PETIR3, 0.0, 0.0, 0.0, maxf(0.0, m.t - 0.41))
-			v.muat(L.ATAS, J.PETIR, m.p, 300.0, 0.1, P.PETIR, -PI / 2, 0.5, 0.0, maxf(0.0, m.t - 0.1))      # lidah perintis
+			v.muat(L.ATAS, J.PETIR, m.p, 300.0, 0.1, P.PETIR, r.langit(), 0.5, 0.0, maxf(0.0, m.t - 0.1))      # lidah perintis
 		else:
 			v.pindah(m.vfx, m.p, m.r, 0.0, 0.0, 2.0)
 			v.pindah(m.kum, m.p, float(m.r) * 1.5, 0.0, 5.0, 10.0)

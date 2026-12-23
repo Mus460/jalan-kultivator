@@ -141,11 +141,11 @@ func jurus(id: String, ke: Array, jauh := 75.0, uk := Vector2i(170, 110), fokus 
 		pl.cast(id)
 		await lembar("%s_t%d" % [id, {1: 1, 4: 2, 7: 3}[lv]], ke, func(): return tempat + Vector2(fokus, -14), uk, 4)
 
-func a_api() -> void: await jurus("api", [2, 6, 12, 19, 21, 25, 32, 46])
-func a_es() -> void: await jurus("es", [2, 6, 11, 16, 20, 26, 40, 56])
-func a_petir() -> void: await jurus("petir", [2, 7, 13, 15, 18, 22, 30, 60], 60.0, Vector2i(170, 170), 30.0)
-func a_angin() -> void: await jurus("angin", [2, 5, 9, 12, 15, 19, 24, 30])
-func a_tanah() -> void: await jurus("tanah", [1, 3, 6, 9, 13, 20, 30, 60], 50.0)
+func a_api() -> void: await jurus("api", [12, 21, 27, 36, 50, 66, 84, 110], 75.0, Vector2i(230, 190), 60.0)
+func a_es() -> void: await jurus("es", [4, 10, 16, 22, 34, 50, 62, 80], 75.0, Vector2i(270, 190), 20.0)
+func a_petir() -> void: await jurus("petir", [7, 13, 16, 22, 34, 48, 66, 90], 60.0, Vector2i(230, 230), 40.0)
+func a_angin() -> void: await jurus("angin", [5, 9, 15, 24, 36, 60, 90, 110], 75.0, Vector2i(270, 170), 80.0)
+func a_tanah() -> void: await jurus("tanah", [3, 9, 15, 24, 36, 44, 60, 96], 50.0, Vector2i(230, 230), 70.0)
 
 func a_ukuran_nyata() -> void:
 	await _siap(13, 4)

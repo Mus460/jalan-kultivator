@@ -307,16 +307,19 @@ func _fill_learn(to_action := false) -> void:
 	var r := []
 	for id in SKILL_ORDER:
 		var lv: int = GS.skills.get(id, 0)
-		r.append({"id": id, "icon": id, "name": D.SKILLS[id].name, "sub": "Tingkat %d dari %d" % [lv, D.SKILL_MAX] if lv > 0 else "Belum dipelajari", "right": "Searah akar" if id == GS.root_element else "", "right_col": K.EL_COLOR[id]})
+		r.append({"id": id, "icon": id, "name": GS.skill_name(id), "sub": "Tingkat %d dari %d" % [lv, D.SKILL_MAX] if lv > 0 else "Belum dipelajari", "right": "Searah akar" if id == GS.root_element else "", "right_col": K.EL_COLOR[id]})
 	_fill(r, "", to_action)
 
 func _detail_learn(id: String) -> void:
 	var s: Dictionary = D.SKILLS[id]
 	var lv: int = GS.skills.get(id, 0)
-	_title_block(id, s.name, "Tombol %d, unsur %s" % [SKILL_ORDER.find(id) + 1, EL_NAME[s.element].to_lower()], s.desc)
+	_title_block(id, GS.skill_name(id), "Tombol %d, unsur %s" % [SKILL_ORDER.find(id) + 1, EL_NAME[s.element].to_lower()], GS.skill_desc(id))
 	_stat("Biaya Qi", str(s.qi))
 	_stat("Jeda", "%s detik" % str(s.cd).replace(".", ","))
 	if lv > 0: _stat("Kekuatan", "×%s serangan" % ("%.1f" % GS.skill_mult(id)).replace(".", ","))
+	for i in D.EVO_LV.size():
+		var sudah: bool = lv >= D.EVO_LV[i]
+		detail.add_child(K.para("Tingkat %d: %s%s" % [D.EVO_LV[i], s.evo[i][0], " (sudah)" if sudah else ". " + s.evo[i][1]], 22, K.JADE if sudah else K.MUTED))
 	if lv >= D.SKILL_MAX:
 		detail.add_child(K.para("Jurus ini sudah sempurna.", 24, K.GOLD))
 		return

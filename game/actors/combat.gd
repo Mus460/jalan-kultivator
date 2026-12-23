@@ -29,6 +29,7 @@ class Shot:
 	var hit := {}          # id yang sudah kena (tembus)
 	var tile := Vector2i(-1, -1)
 	var dead := false
+	var evo := 1           # wujud jurus saat dilepas
 
 class Drop:
 	var id := ""
@@ -86,19 +87,35 @@ func later(sec: float, f: Callable) -> void: _timers.append([sec, f])
 func cast(id: String, from: Vector2, target: Vector2, dmg: float, own: String) -> void:
 	var dir := from.direction_to(target)
 	if dir == Vector2.ZERO: dir = Vector2.RIGHT
+	var g: int = GS.evo(id) if own == "player" else 1
 	match id:
-		"api": shoot("fireball", from + dir * 8.0, dir, dmg, own)
-		"es": _palm(from, dir, dmg, own)
+		"api":
+			shoot("fireball", from + dir * 8.0, dir, dmg, own)
+			shots[-1].evo = g
+		"es": _palm(from, dir, dmg, own, g)
 		"petir":
 			var at := from + (target - from).limit_length(RANGE)
 			if own == "player": at = _snap(at, 26.0)
-			mark(at, 24.0, 0.2, Color(0.72, 0.66, 1.0))
+			var r: float = [24.0, 28.0, 38.0][g - 1]
+			mark(at, r, 0.2, Color(0.72, 0.66, 1.0))
 			Sfx.play("bolt_charge", at)
-			later(0.2, strike.bind(at, 24.0, dmg, own))
+			later(0.2, func() -> void:
+				var kena := {}
+				for e in _in_radius(at, r, own): kena[e] = true
+				strike(at, r, dmg, own)
+				if g >= 2: _loncat(at, dmg * 0.6, 3 if g == 2 else 6, kena)
+				if g == 3: _naga(at, dmg * 0.4))
 		"angin":
 			shoot("wind", from + dir * 10.0, dir, dmg, own)
 			_gust(from, dir, 34.0, 190.0)
-		"tanah": _wall(from, dir, from.distance_to(target), dmg, own)
+			if g >= 2:
+				for s: float in [-0.3, 0.3]: shoot("wind", from + dir * 10.0, dir.rotated(s), dmg * 0.5, own, true)
+			if g == 3: _topan(from, dir, dmg * 0.09)
+		"tanah":
+			_wall(from, dir, from.distance_to(target), dmg, own)
+			var mid := from + dir * clampf(from.distance_to(target), 26.0, 120.0)
+			if g >= 2: _tombak(mid, dir, dmg * 0.7)
+			if g == 3: _segel(mid + dir * 46.0, dmg * 1.2)
 		_: push_warning("jurus tidak dikenal: " + id)
 
 ## mute = pemanggil sudah punya bunyi sendiri (semburan naga).
@@ -273,11 +290,22 @@ func _snap(at: Vector2, r: float) -> Vector2:
 
 # ---------------------------------------------------------------- jurus
 ## Tapak Es: gelombang bongkah es merambat ke depan, melebar.
-func _palm(from: Vector2, dir: Vector2, dmg: float, own: String) -> void:
+## Evolusi: 2 = tiga jalur, 3 = delapan jalur keliling lalu semua yang beku pecah.
+func _palm(from: Vector2, dir: Vector2, dmg: float, own: String, g := 1) -> void:
 	Sfx.play("ice_cast", from)
 	var hit := {}
 	var pl := _player()
 	var up := own == "player" and pl != null and airborne(pl)
+	if g >= 2: Bus.jurus.emit("teratai_es", from if g == 3 else from + dir * 70.0, Vector2(g, 0))
+	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][g - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * g, 1.6 if g == 3 else 1.0)
+	if g < 3: return
+	later(0.95, func() -> void:
+		for e in hit:
+			if not _alive(e): continue
+			Bus.explosion.emit(e.global_position, 20.0, "es")
+			_deal(e, dmg * 0.5, "es", Vector2.ZERO, from))
+
+func _jalur_es(from: Vector2, dir: Vector2, dmg: float, own: String, up: bool, hit: Dictionary, beku: float, lebar: float) -> void:      # lebar: sela antar delapan jalur ikut kena
 	var stop := [false]      # gelombang merayap di tanah: tebing dan dinding bumi memutusnya
 	for k in 6:
 		var at := from + dir * (20.0 + k * 17.0)
@@ -288,11 +316,93 @@ func _palm(from: Vector2, dir: Vector2, dmg: float, own: String) -> void:
 			var r := 15.0 + k * 2.4
 			Bus.explosion.emit(at, r, "es")
 			_sim("freeze", [at, r, 14.0])
-			for e in _in_radius(at, r, own):
+			for e in _in_radius(at, r * lebar, own):
 				if hit.has(e): continue
 				hit[e] = true
 				_deal(e, dmg, "es", dir * 50.0, from)
-				if _alive(e) and e.has_method("apply_status"): e.apply_status("freeze", 1.8))
+				if _alive(e) and e.has_method("apply_status"): e.apply_status("freeze", beku))
+
+# ---------------------------------------------------------------- evolusi jurus (hanya pemain)
+func _luka(at: Vector2, r: float, dmg: float, el: String, dorong: float, pusing := 0.0) -> void:
+	for e in _in_radius(at, r, "player"):
+		_deal(e, dmg, el, at.direction_to(e.global_position) * dorong, at)
+		if pusing > 0.0 and _alive(e): e.apply_status("stun", pusing)
+
+## Teratai api, lalu (wujud 3) sembilan matahari yang mencari musuh terdekat.
+func _mekar(p: Vector2, dmg: float, g: int) -> void:
+	Bus.jurus.emit("teratai_api", p, Vector2(g, 0))
+	later(0.16, func() -> void:
+		for i in 6: Bus.explosion.emit(p + Vector2.from_angle(i * TAU / 6.0) * 38.0, 20.0, "api")
+		_luka(p, 58.0, dmg * 0.45, "api", 90.0))
+	if g < 3: return
+	for i in 9:
+		later(0.3 + i * 0.12, func() -> void:
+			var at := _snap(p + Vector2.from_angle(i * 2.4) * (18.0 + i * 7.0), 45.0)
+			Bus.jurus.emit("matahari", at, Vector2.ZERO)
+			later(0.36, func() -> void:
+				Bus.explosion.emit(at, 26.0, "api")
+				_luka(at, 26.0, dmg * 0.12, "api", 40.0)))
+
+## Petir meloncat ke musuh terdekat yang belum kena; tanpa musuh ia menyambar tanah di sekitarnya.
+func _loncat(dari: Vector2, dmg: float, n: int, kena: Dictionary) -> void:
+	var best := 110.0
+	var e: Node2D
+	for x in _targets("player"):
+		var d: float = x.hit_dist(dari)
+		if d < best and not kena.has(x):
+			best = d
+			e = x
+	var ke := e.global_position if e else dari + Vector2.from_angle(randf() * TAU) * randf_range(38.0, 64.0)
+	Bus.jurus.emit("loncat", dari, ke)
+	if e:
+		kena[e] = true
+		Sfx.play("bolt", ke, -9.0)
+		_deal(e, dmg, "petir", dari.direction_to(ke) * 50.0, dari)
+	if n > 1: later(0.08, _loncat.bind(ke if e else dari, dmg * 0.88, n - 1, kena))
+
+func _naga(at: Vector2, dmg: float) -> void:
+	Bus.jurus.emit("naga", at, Vector2.ZERO)
+	Sfx.play("roar", at, -4.0)
+	later(0.3, _luka.bind(at, 58.0, dmg, "petir", 120.0))
+
+## Topan berjalan maju sampai tebing atau dinding, menyeret musuh ke tengahnya.
+func _topan(from: Vector2, dir: Vector2, dmg: float) -> void:
+	var titik: Array[Vector2] = []
+	for k in 13:
+		var at := from + dir * (34.0 + k * 13.0)
+		var i := World.idx(at)
+		if World.solid[i] or World.cliff[i] == 1 or World.wall[i] > 0.0: break
+		titik.append(at)
+	if titik.is_empty(): return
+	while titik.size() < 13: titik.append(titik[-1])      # tertahan: berputar di tempat
+	Bus.jurus.emit("topan", titik[0], titik[-1])
+	for k in 13:
+		later(0.1 + k * 0.13, func() -> void:
+			_gust(titik[k], dir, 30.0, 120.0)
+			_luka(titik[k], 36.0, dmg, "angin", -110.0))
+
+func _tombak(mid: Vector2, dir: Vector2, dmg: float) -> void:
+	var kena := {}
+	for k in 3:
+		for s: int in [-1, 0, 1]:
+			var at := mid + dir * (20.0 + k * 17.0) + dir.orthogonal() * s * (17.0 + k * 5.0)
+			var i := World.idx(at)
+			if World.solid[i] or World.cliff[i] == 1: continue
+			later(0.12 + k * 0.08, func() -> void:
+				Bus.jurus.emit("tombak", at, dir)
+				for e in _in_radius(at, 15.0, "player"):
+					if kena.has(e): continue
+					kena[e] = true
+					_deal(e, dmg, "tanah", dir * 90.0, mid)
+					if _alive(e): e.apply_status("stun", 0.6))
+
+func _segel(at: Vector2, dmg: float) -> void:
+	later(0.25, func() -> void:
+		Bus.jurus.emit("segel", at, Vector2.ZERO)
+		later(0.42, func() -> void:
+			Sfx.play("quake", at)
+			Bus.explosion.emit(at, 54.0, "tanah")
+			_luka(at, 56.0, dmg, "tanah", 160.0, 1.2)))
 
 func _wall(from: Vector2, dir: Vector2, dist: float, dmg: float, own: String) -> void:
 	var mid := from + dir * clampf(dist, 26.0, 120.0)
@@ -427,6 +537,7 @@ func _land(s: Shot) -> void:
 				_deal(e, s.dmg * fall, "api", s.p.direction_to(e.global_position) * 130.0, s.p)
 			for o in drops:
 				if o.p.distance_to(s.p) < r: o.v += s.p.direction_to(o.p) * 120.0; o.vz = 90.0
+			if s.evo >= 2 and s.own == "player": _mekar(s.p, s.dmg, s.evo)
 		"ice": Bus.explosion.emit(s.p, 9.0, "es")
 		"wind": if s.graze > 0: Bus.explosion.emit(s.p, 12.0, "angin")      # tampak pecah di tebing
 		"water":

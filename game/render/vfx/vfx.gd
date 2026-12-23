@@ -2,7 +2,7 @@ extends Node2D
 ## Mesin VFX: lapisan MultiMesh + shader, waktu henti, guncangan trauma, kilat aman, gelombang kejut.
 ## muat() dan butir() cukup dipanggil sekali; GPU memainkan seluruh hidup efek, termasuk mulai tertunda.
 ## Grup "vfx". Isi tiap efek ada di resep.gd, pengamat keadaan pemain/musuh/peluru di pantau.gd.
-enum J { KOSONG, BUSUR, BINTANG, GELOMBANG, LEDAK, KRISTAL, PETIR, PUSAR, BILAH, KOMET, RETAK, NODA, KUMPUL, AURA, PILAR, ASAP, MAHKOTA, SEMBUR, TANDA, KILAP, FORMASI, GARIS, URAT }
+enum J { KOSONG, BUSUR, BINTANG, GELOMBANG, LEDAK, KRISTAL, PETIR, PUSAR, BILAH, KOMET, RETAK, NODA, KUMPUL, AURA, PILAR, ASAP, MAHKOTA, SEMBUR, TANDA, KILAP, FORMASI, GARIS, URAT, TERATAI, SURYA, NAGA, TOPAN, SEGEL }
 enum B { PIJAR, KEPING, BARA, SERPIH, JIWA, KELOPAK, TETES, KEDIP }
 enum Pal { API, ES, PETIR, ANGIN, TANAH, QI, EMAS, AIR, ASAP, HANGUS, BAHAYA, JIWA, BAJA, API3, UNGU, DEBU, ES3, PETIR3, ANGIN3, TANAH3, DAUN, DARAH, BUNGA }
 enum L { TANAH, BAWAH, TANDA, ATAS }        # noda tanah | asap terkena cahaya | peringatan & formasi | menyala sendiri

@@ -211,6 +211,11 @@ func skill_mult(id: String) -> float:
 	if lv == 0: return 0.0
 	return D.SKILLS[id].power * (1.0 + 0.2 * (lv - 1)) * (1.5 if id == root_element else 1.0)
 
+## Wujud jurus: 1 dasar, 2 dan 3 sesudah berevolusi.
+func evo(id: String) -> int: return 1 + D.EVO_LV.filter(func(lv: int) -> bool: return skills.get(id, 0) >= lv).size()
+func skill_name(id: String) -> String: return D.SKILLS[id].name if evo(id) == 1 else D.SKILLS[id].evo[evo(id) - 2][0]
+func skill_desc(id: String) -> String: return D.SKILLS[id].desc if evo(id) == 1 else D.SKILLS[id].evo[evo(id) - 2][1]
+
 func spend_qi(n: float) -> bool:
 	if qi < n: return false
 	qi -= n
@@ -366,9 +371,15 @@ func learn(id: String) -> bool:
 	if c.is_empty(): return _deny("Jurus ini sudah sempurna")
 	if stage < c.stage: return _deny("Ranahmu belum cukup untuk jurus ini")
 	if not take_item("stone", c.stone): return _deny("Butuh %d spirit stone" % c.stone)
+	var lama := skill_name(id)
 	skills[id] = skills.get(id, 0) + 1
-	Sfx.play("learn")
-	Bus.toast.emit("%s tingkat %d" % [D.SKILLS[id].name, skills[id]])
+	if skills[id] in D.EVO_LV:
+		Sfx.play("levelup")
+		Bus.toast.emit("%s berevolusi menjadi %s!" % [lama, skill_name(id)])
+		Bus.jurus.emit("evolusi:" + id, Vector2.ZERO, Vector2.ZERO)
+	else:
+		Sfx.play("learn")
+		Bus.toast.emit("%s tingkat %d" % [lama, skills[id]])
 	_quest_touch("learn")
 	return true
 
@@ -562,7 +573,10 @@ func _habitat(kind: String) -> Variant:
 		far = D.HABITAT[kind].far
 	else:
 		var tabel: Dictionary = D.PETA_SKRIP[World.peta].get_script_constant_map().get("SPAWN", {})
+		var puncak := 0.0
+		for g in tabel: puncak = maxf(puncak, tabel[g].get(kind, 0.0))
 		for g in tabel:
+			if tabel[g].get(kind, 0.0) * 2.0 < puncak: continue      # jalan tua gurun: mumi hanya sesekali lewat
 			if not tabel[g].has(kind) or (tabel[g][kind] * 2.0 < tabel[g].values().max() and tabel[g].size() > 1): continue      # tunjuk hanya tempat ia benar-benar banyak
 			if g is String: air = true
 			else: tanah.append(g)
@@ -572,17 +586,28 @@ func _habitat(kind: String) -> Variant:
 	if not _hab.has(kind) or from.distance_to(_hab[kind].from) > 160.0:
 		var best := INF
 		var at := Vector2.INF
-		for y in range(6, World.N - 6, 3):
-			for x in range(6, World.N - 6, 3):
-				var i := y * World.N + x
-				if World.cliff[i] or World.solid[i] or (World.base_water[i] < 0.25 or World.base_water[i] > 1.0 if air else not World.ground0[i] in tanah or World.base_water[i] > 0.0): continue
-				var c := World.center(Vector2i(x, y))
-				if kind == "snake" and World.boss_naga != Vector2.ZERO and c.distance_to(World.boss_naga) < 45 * 16.0: continue      # jangan kirim pemula ke sarang naga
-				if c.distance_to(World.spawn) > far * 16.0 and c.distance_squared_to(from) < best:
-					best = c.distance_squared_to(from)
-					at = c
+		for k in 82 * 82 * 2:      # putaran kedua: petak sempit pun boleh bila tak ada hamparan luas
+			if k == 82 * 82 and at != Vector2.INF: break
+			var x := 6 + k % 82 * 3
+			var y := 6 + k / 82 % 82 * 3
+			var i := y * World.N + x
+			if World.cliff[i] or World.solid[i] or (World.base_water[i] < 0.25 or World.base_water[i] > 1.0 if air else not World.ground0[i] in tanah or World.base_water[i] > 0.0): continue
+			var c := World.center(Vector2i(x, y))
+			if kind == "snake" and World.boss_naga != Vector2.ZERO and c.distance_to(World.boss_naga) < 45 * 16.0: continue      # jangan kirim pemula ke sarang naga
+			if c.distance_to(World.spawn) > far * 16.0 and c.distance_squared_to(from) < best:
+				if k < 82 * 82 and not air and not _hamparan(i, tanah): continue
+				best = c.distance_squared_to(from)
+				at = c
 		_hab[kind] = {"from": from, "at": at}
 	return null if _hab[kind].at == Vector2.INF or from.distance_to(_hab[kind].at) < 130.0 else _hab[kind].at
+
+## Musuh muncul 20-27 petak dari pemain, jadi satu petak yang cocok saja tidak cukup.
+func _hamparan(i: int, tanah: Array) -> bool:
+	var n := 0
+	for k in 24:
+		var t := Vector2i(i % World.N, i / World.N) + Vector2i(Vector2.from_angle(k * TAU / 8.0) * (6 + k / 8 * 8))
+		n += int(World.inside(t) and World.ground0[t.y * World.N + t.x] in tanah)
+	return n >= 11
 
 func _npc_pos(id: String) -> Variant:
 	for n in World.npcs:

@@ -76,7 +76,7 @@ func _show(id: String, pl: Node2D) -> void:
 	match id:
 		"jalan": keys = ["W", "A", "S", "D"]; text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
 		"serang": keys = ["Klik kiri", "J"]; text = "Menebas ke arah kursor"
-		"jurus": keys = [str(hud.SKILL_ORDER.find(GS.root_element) + 1)]; text = "%s ke arah kursor" % D.SKILLS[GS.root_element].name
+		"jurus": keys = [str(hud.SKILL_ORDER.find(GS.root_element) + 1)]; text = "%s ke arah kursor" % GS.skill_name(GS.root_element)
 		"hindar": keys = ["Spasi"]; text = "Menghindar, kebal sesaat"
 		"sembuh": keys = ["H"]; text = "Telan Healing Pill"
 		"duduk": keys = ["Q"]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"

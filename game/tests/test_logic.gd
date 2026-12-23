@@ -134,6 +134,14 @@ func test_economy() -> void:
 	ok(gs.upgrade_sword() and gs.sword == 1 and gs.stones == 52 and not gs.upgrade_sword(), "tempa")
 	ok(is_equal_approx(gs.atk(), 11.0), "pedang menambah serangan")
 	ok(not gs.learn("es") and gs.stones == 52, "ranah kurang")
+	var simpan := [gs.stage, gs.stones, gs.skills.duplicate()]
+	gs.stage = 20; gs.stones = 999999; gs.skills["petir"] = 1
+	var nama := []
+	for i in 6:
+		gs.learn("petir")
+		nama.append(gs.skill_name("petir"))
+	ok(nama == ["Heavenly Thunder", "Chain Lightning", "Chain Lightning", "Chain Lightning", "Tribulation Dragon", "Tribulation Dragon"], "evolusi di tingkat 3 dan 6")
+	gs.stage = simpan[0]; gs.stones = simpan[1]; gs.skills = simpan[2]
 	ok(not gs.use_pill("p_heal"), "tak punya pil")
 	gs.inv = {"p_heal": 1}
 	ok(not gs.use_pill("p_heal") and gs.item_count("p_heal") == 1, "darah penuh tak membuang pil")

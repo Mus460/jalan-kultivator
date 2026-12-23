@@ -23,7 +23,7 @@ func _initialize() -> void:
 			quit()
 			return
 	_setup()
-	for t in ["_physics", "_dash_fly", "_combo", "_skills", "_lightning", "_wind_clash", "_slip_buffer", "_ground_wave", "_drops", "_harvest_talk", "_meditate", "_death", "_tribulation", "_cost"]:
+	for t in ["_physics", "_dash_fly", "_combo", "_skills", "_evolusi", "_lightning", "_wind_clash", "_slip_buffer", "_ground_wave", "_drops", "_harvest_talk", "_meditate", "_death", "_tribulation", "_cost"]:
 		print("-- ", t)
 		_reset()
 		await call("_t" + t)
@@ -251,6 +251,37 @@ func _t_lightning() -> void:
 	hp = GS.hp
 	bus.lightning.emit(W.spawn, 1.0)
 	ok(GS.hp < hp, "petir alam melukai")
+
+## Tiap evolusi harus melukai lebih banyak musuh atau lebih keras daripada wujud sebelumnya, dan tidak melukai pemain.
+func _t_evolusi() -> void:
+	for id in ["api", "es", "petir", "angin", "tanah"]:
+		var lalu := 0.0
+		for lv in [2, 3, 6]:
+			_reset()
+			GS.skills[id] = lv
+			var semua := [Vector2(70, 0), Vector2(100, 34), Vector2(100, -34), Vector2(128, 0), Vector2(-60, 0)].map(func(o: Vector2) -> Node2D: return dummy(o, "golem", 30))
+			var awal := []
+			for e in semua: awal.append(e.hp)
+			var darah: float = GS.hp
+			pl.aim_override = W.spawn + Vector2(70, 0)
+			pl.cast(id); run(2.6)
+			var luka := 0.0
+			var kena := 0
+			for i in 5:
+				luka += (awal[i] - semua[i].hp) / GS.skill_mult(id)
+				if semua[i].hp < awal[i]: kena += 1
+			ok(luka > lalu * 1.15 and GS.hp == darah, "%s tingkat %d %s: %d musuh, luka relatif %.0f" % [id, lv, GS.skill_name(id), kena, luka])
+			lalu = luka
+	# musuh yang lenyap di tengah rangkaian tidak membuat galat
+	for id in ["api", "es", "petir", "angin", "tanah"]:
+		_reset(); GS.skills[id] = 8
+		var e := dummy(Vector2(70, 0))
+		pl.aim_override = e.position
+		pl.cast(id); run(0.35)
+		if is_instance_valid(e): e.free()
+		mobs.list.clear()
+		run(2.6)
+	ok(cb.shots.is_empty(), "sasaran lenyap di tengah jurus")
 
 func _t_wind_clash() -> void:
 	cb.shoot("orb", W.spawn + Vector2(80, 0), Vector2.LEFT, 5, "enemy")

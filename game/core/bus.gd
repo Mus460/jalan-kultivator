@@ -6,6 +6,7 @@ signal game_started
 signal toast(text: String)
 signal damage_popup(pos: Vector2, amount: int, element: String, on_player: bool)
 signal explosion(pos: Vector2, radius: float, element: String)
+signal jurus(efek: String, p: Vector2, q: Vector2)      # gambar jurus evolusi, lihat render/vfx/resep.gd
 signal lightning(pos: Vector2, power: float)
 signal splash(pos: Vector2, strength: float)
 signal shake(amount: float)

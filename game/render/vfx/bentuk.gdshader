@@ -19,7 +19,7 @@ varying flat vec4 K;                // umur, u, jenis, palet
 varying flat vec4 S;
 
 const int BUSUR = 1, BINTANG = 2, GELOMBANG = 3, LEDAK = 4, KRISTAL = 5, PETIR = 6, PUSAR = 7, BILAH = 8, KOMET = 9, RETAK = 10, NODA = 11, KUMPUL = 12,
-	AURA = 13, PILAR = 14, ASAP = 15, MAHKOTA = 16, SEMBUR = 17, TANDA = 18, KILAP = 19, FORMASI = 20, GARIS = 21, URAT = 22;
+	AURA = 13, PILAR = 14, ASAP = 15, MAHKOTA = 16, SEMBUR = 17, TANDA = 18, KILAP = 19, FORMASI = 20, GARIS = 21, URAT = 22, TERATAI = 23, SURYA = 24, NAGA = 25, TOPAN = 26, SEGEL = 27;
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.x;
@@ -40,6 +40,11 @@ void vertex() {
 	else if (k == KUMPUL) h = vec2(P.x + 4.0);
 	else if (k == AURA) { h = vec2(P.z * 1.7 + 6.0, P.x * 0.65 + 6.0); c.y = -P.x * 0.45; }
 	else if (k == PILAR) { h = vec2(P.x * 1.9 + 4.0, 170.0); c.y = -160.0; }
+	else if (k == TERATAI) { h = vec2(P.x + 5.0, P.x * 0.85 + 5.0); c.y = -P.x * 0.25; }
+	else if (k == SURYA) { h = vec2(P.z * 0.25 + P.x * 2.5, P.z * 0.5 + P.x * 2.5); c = vec2(P.z * 0.22, -P.z * 0.5); }
+	else if (k == NAGA) { h = vec2(72.0, P.x * 0.5 + 30.0); c.y = -P.x * 0.5; }
+	else if (k == TOPAN) { h = vec2(P.z * 1.35 + 8.0, P.x * 0.55 + 8.0); c.y = -P.x * 0.48; }
+	else if (k == SEGEL) { h = vec2(P.x * 1.5 + 4.0, P.z * 0.5 + P.x * 1.6); c.y = -P.z * 0.5 - P.x * 0.8; }
 	if (age < 0.0 || age >= INSTANCE_CUSTOM.y || k == 0) h = vec2(0.0);
 	w = o + c + VERTEX * h;
 	VERTEX = inverse(proyeksi) * w;
@@ -401,6 +406,108 @@ void fragment() {
 			}
 			if (bay > min(1.0, (1.0 - u) * 5.0) * min(1.0, K.x * 3.0)) ix = -1.0;
 		}
+	}
+	else if (k == TERATAI) {    // bunga teratai mekar: delapan kelopak luar, lima dalam, digambar dari belakang ke depan
+		float b = cepat(u * 2.4), layu = smoothstep(0.55, 1.0, u);
+		for (int i = 0; i < 13; i++) {
+			bool luar = i < 8;
+			float j = float(luar ? i : i - 8), n = luar ? 8.0 : 5.0;
+			float a = -1.5708 + (mod(j, 2.0) * 2.0 - 1.0) * floor((j + 1.0) * 0.5) * PUTAR / n + (luar ? 0.2 : 0.0);
+			vec2 tip = vec2(cos(a), sin(a) * 0.5) * R * (luar ? 0.98 : 0.55) * b + vec2(0.0, -R * (luar ? 0.20 : 0.55) * b);
+			float L = max(length(tip), 1.0);
+			vec2 ax = tip / L;
+			float s = dot(d, ax) / L, x = d.x * -ax.y + d.y * ax.x;
+			if (s <= 0.0 || s >= 1.0) continue;
+			float hw = R * (luar ? 0.21 : 0.19) * sin(3.1416 * pow(s, 0.75)) * (0.6 + 0.4 * abs(ax.x));
+			if (abs(x) > hw) continue;
+			ix = 1.6 + s * 2.8 - abs(x) / hw * 0.7;
+			if (hw - abs(x) < 1.1) ix = x < 0.0 || s > 0.7 ? 5.0 : 0.8;
+			else if (abs(x) < 0.6 && s < 0.75) ix += 1.2;
+		}
+		if (length(d + vec2(0.0, R * 0.06)) < R * 0.13 * b) ix = 5.0;
+		if (h2(floor(d / 2.0) + sd * 50.0) < layu * 1.05) ix = -1.0;
+	}
+	else if (k == SURYA) {      // matahari kecil: muncul di langit, lalu jatuh ke titik dasar; p1 = tinggi
+		float f = 1.0 - pow(clamp((u - 0.25) / 0.75, 0.0, 1.0), 2.0);
+		vec2 q = d - vec2(p1 * 0.42, -p1) * f, ekor = normalize(vec2(0.42, -1.0));
+		float r = length(q), Rb = R * min(1.0, u * 6.0), s = dot(q, ekor), x = abs(q.x * -ekor.y + q.y * ekor.x);
+		float n = vn(vec2(s * 0.2 - tn * 14.0, x * 0.5 + sd * 20.0)), pj = R * 3.0 * (1.0 - f) + R;
+		if (s > 0.0 && s < pj && x < Rb * (1.0 - s / pj) * (0.6 + n * 0.7)) ix = 4.0 - s / pj * 3.0 + n;
+		float a = atan(q.y, q.x);
+		if (r < Rb * (1.0 + 0.45 * pow(abs(cos(a * 4.0 + tn * 5.0)), 6.0))) ix = 3.0;
+		if (r < Rb) ix = r < Rb * 0.7 ? 5.0 : 4.0;
+	}
+	else if (k == NAGA) {       // naga petir bangkit dari tanah dan meliuk ke langit; R = tinggi
+		float H = R * cepat(u * 1.25), Lb = R * 0.72, y = -d.y;
+		float A = 24.0 * smoothstep(0.0, 40.0, y), f = y * 0.052 - t * 7.0;
+		float x0 = sin(f) * A, x1 = cos(f) * A * 0.052;
+		float q = (H - y) / Lb, x = (d.x - x0) / sqrt(1.0 + x1 * x1), sisi = x1 >= 0.0 ? 1.0 : -1.0;
+		if (y > 0.0 && q > 0.0 && q < 1.0) {
+			float hw = 9.5 * sqrt(1.0 - q) * min(1.0, 0.6 + q * 5.0), sirip = fract((H - y) / 9.0);
+			if (abs(x) < hw) {
+				ix = 3.4 - x * sisi / hw * 1.2 + (abs(fract((H - y) * 0.16 + abs(x) * 0.08) - 0.5) < 0.16 ? -1.6 : 0.0);
+				if (hw - abs(x) < 1.2) ix = 5.0;
+			}
+			else if (x * sisi < 0.0 && abs(x) < hw + (1.0 - sirip) * 5.0) ix = 4.0;      // sirip punggung
+			else if (abs(x) < hw + 7.0 && bay < 0.3) ix = 1.0;
+			float kaki = abs(q - 0.3) * Lb, kaki2 = abs(q - 0.62) * Lb;
+			if (min(kaki, kaki2) < 1.6 && abs(x) < hw + 9.0 && abs(x) > hw) ix = 4.0;
+		}
+		float fh = H * 0.052 - t * 7.0, muka = cos(fh) >= 0.0 ? 1.0 : -1.0;
+		vec2 l = d - vec2(sin(fh) * 24.0 * smoothstep(0.0, 40.0, H), -H);      // kepala: menoleh ke arah liukan, l.x maju, l.y turun
+		l.x *= muka;
+		l = rot(l, 0.45);
+		float hd = -1.0;
+		for (int i = 0; i < 5; i++) {       // surai menyala ke belakang
+			float g = float(i), m = -l.x + 2.0, ln = 24.0 - g * 2.5;
+			if (m > 0.0 && m < ln && abs(l.y + 7.0 - g * 4.0 + m * (0.35 - g * 0.16) - sin(m * 0.3 + g + tn * 14.0) * 2.0) < 2.4 * (1.0 - m / ln)) hd = 2.6 + mod(g, 2.0) * 1.4;
+		}
+		for (int i = 0; i < 2; i++) {       // tanduk
+			float g = float(i), m = -l.x + 3.0 - g * 5.0;
+			if (m > 0.0 && m < 20.0 && abs(l.y + 9.0 + m * 0.55 - m * m * 0.012) < 2.1 * (1.0 - m / 23.0)) hd = 5.0;
+		}
+		vec2 e1 = l / vec2(12.0, 9.5);
+		if (length(e1) < 1.0) hd = length(e1) > 0.86 ? 1.0 : 3.6 - e1.y * 0.8;
+		if (l.x > 5.0 && l.x < 25.0 && l.y > -5.5 + max(0.0, l.x - 20.0) * 0.5 && l.y < 1.5) hd = l.y < -4.0 ? 5.0 : (l.y > 0.4 ? 1.0 : 3.6);      // moncong
+		if (l.x > 4.0 && l.x < 20.0 && abs(l.y - 5.0 - (l.x - 4.0) * 0.32) < 2.0) hd = 3.0;                                                    // rahang terbuka
+		if (l.x > 10.0 && l.x < 23.0 && l.y > 1.4 && l.y < 4.4 && fract(l.x * 0.25) < 0.4 - (l.y - 1.4) * 0.1) hd = 5.0;                         // taring
+		if (l.x > 22.0 && l.x < 40.0 && abs(l.y - sin(l.x * 0.3 + tn * 12.0) * 3.5) < 0.8) hd = 4.0;                                             // sungut
+		if (length(l - vec2(5.0, -3.5)) < 3.0) hd = length(l - vec2(5.8, -3.3)) < 1.5 ? 0.0 : 5.0;
+		if (hd >= 0.0) ix = hd;
+		if (h2(floor(d / 2.0) + sd * 50.0) < smoothstep(0.72, 1.0, u) * 1.05) ix = -1.0;
+	}
+	else if (k == TOPAN) {      // corong topan; R = tinggi, p1 = jari mulut atas
+		float y = -d.y / R, buka = min(1.0, u * 7.0) * (1.0 - smoothstep(0.88, 1.0, u));
+		if (y > -0.05 && y < 1.0) {
+			float W = p1 * (0.20 + 0.80 * pow(max(y, 0.0), 1.2)) * buka, x = d.x - sin(y * 4.5 - t * 8.0) * 5.0 * y;
+			float v = x / max(W, 0.5);
+			if (abs(v) < 1.0) {
+				float a = asin(v), n = vn(vec2(a * 1.3 - tn * 12.0, y * 13.0 - a * 1.1 + sd * 9.0));
+				float g = fract(y * 5.5 - a * 0.34 + tn * 2.4);
+				if (g < 0.34) ix = 5.0 - g * 7.0 - abs(v) * 0.8;
+				else if (n > 0.5) ix = 1.2 + n * 2.6;
+				else if (bay < 0.45) ix = 1.0;
+				if (abs(v) > 0.93 && bay < 0.7) ix = 4.0;
+			}
+			else if (abs(v) < 1.3 && h2(floor(vec2(x * 0.3 - tn * 40.0, d.y))) > 0.93) ix = 4.0;
+		}
+	}
+	else if (k == SEGEL) {      // segel batu raksasa jatuh, mendarat, lalu runtuh; R = setengah lebar, p1 = tinggi jatuh, p2 = detik jatuh
+		float f = clamp(K.x / p2, 0.0, 1.0), y = -d.y - (1.0 - f * f) * p1;
+		float T = R * 1.35, x = d.x;
+		bool tiba = f >= 1.0;
+		if (y > 0.0 && y < T && abs(x) < R) {
+			ix = 2.2 + (vn(d / 5.0 + sd * 40.0) - 0.5) * 1.2 - x / R * 0.6;
+			if (R - abs(x) < 1.5 || y < 1.5) ix = 0.6;
+			else if (R - abs(x) < 4.0 || y < 4.0 || T - y < 3.0) ix = 3.6;
+			vec2 z = vec2(x, y - T * 0.24) / R;      // aksara gunung
+			bool gores = z.y > 0.0 && ((abs(z.x) < 0.09 && z.y < 0.82) || (abs(abs(z.x) - 0.52) < 0.09 && z.y < 0.52) || (abs(z.x) < 0.61 && z.y < 0.16));
+			if (gores) { pal = 6; ix = tiba ? 5.0 - fract(K.x * 1.5) * 1.2 : 4.0; }
+		}
+		else if (y >= T && y < T + R * 0.42 && abs(x) < R * (1.0 - (y - T) / R * 0.7)) ix = y - T < 1.2 ? 5.0 : 4.0 - (y - T) / R * 1.5;      // sisi atas
+		else if (y >= T + R * 0.42 && y < T + R * 0.95 && abs(x) < R * 0.34 + sin((y - T) * 0.25) * 2.0) ix = x < 0.0 ? 4.4 : 2.4;                    // gagang
+		else if (!tiba && y > T && abs(x) < R * 0.9 && fract(x * 0.17 + sd) < 0.2 && bay < 0.6) ix = 3.0;                                               // garis jatuh
+		if (h2(floor(vec2(x, y) / 3.0) + sd * 50.0) < smoothstep(0.72, 1.0, u) * 1.05) ix = -1.0;
 	}
 	if (ix < 0.0) discard;
 	COLOR = vec4(texelFetch(ramp, ivec2(clamp(int(ix), 0, 5), pal), 0).rgb, al);

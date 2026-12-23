@@ -40,6 +40,12 @@ Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lant
 
 - **Cloud Boat**: datangi perahu di tiap wilayah lalu tekan E untuk berlayar. Kamu bebas kembali ke wilayah lama.
 - **Pilihan**: jawabanmu diingat, mengubah perasaan tokoh, dan menentukan akhir cerita.
+- **Jurus berevolusi** di tingkat 3 dan 6. Naikkan tingkatnya di Rak Kitab Wen Yu:
+  - Fireball → Blazing Lotus → Nine Suns Inferno
+  - Frost Palm → Glacial Bloom → Absolute Zero Domain
+  - Heavenly Thunder → Chain Lightning → Tribulation Dragon
+  - Gale Slash → Triple Gale Fangs → Heaven-Splitting Typhoon
+  - Earth Wall → Stone Spear Array → Mountain Emperor Seal
 - **Hong Ling, Lin Feng, Bai Xue**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
 - **Kisah sampingan**: 24 kisah, ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal.
 
