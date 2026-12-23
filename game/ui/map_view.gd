@@ -10,6 +10,7 @@ static var dirty := false
 
 var round_view := true
 var target: Variant = null   # Vector2 atau null
+var kisah: Array[Vector2] = []  # tujuan kisah sampingan di peta ini
 var pick := Vector2.INF        # tanda yang disorot di peta besar, px dunia
 var _base: TextureRect
 var _over: Control
@@ -127,8 +128,12 @@ func _draw_over() -> void:
 	for n in World.npcs:
 		var q := _at(n.pos, false)
 		if q == Vector2.INF: continue
+		if n.get("ikut", false):
+			K.draw_hati(o, (q - Vector2(7, 6) * k).round(), 2.0 * k)
+			continue
 		o.draw_circle(q, 7.0 * k, K.INK)
 		o.draw_circle(q, 5.0 * k, K.JADE)
+	for t: Vector2 in kisah: _diamond(o, _at(t, true), 6.0 * k, Color("ff9fc4"))
 	if target is Vector2:
 		var q := _at(target, true)
 		_star(o, q, (11.0 + sin(Time.get_ticks_msec() * 0.005) * 2.0) * k, K.GOLD)
@@ -196,6 +201,7 @@ func marks() -> Array:
 	if World.gerbang != Vector2.ZERO: cand.append(["Perahu Awan", World.gerbang])
 	for n in World.npcs: cand.append([D.NPCS.get(n.id, {}).get("name", n.id), n.pos])
 	for c in World.crystals: cand.append(["Urat roh: meditasi lebih cepat di sini", c])
+	for t in kisah: cand.append(["Tujuan kisah sampingan", t])
 	if target is Vector2: cand.push_front(["Tujuan misi", target])
 	return cand
 
@@ -217,4 +223,6 @@ func glyph(o: CanvasItem, what: String, p: Vector2) -> void:
 		"dead": _boss(o, p, 1.3, true)
 		"qi": _diamond(o, p, 9.0, Color("7fe6ff"))
 		"perahu": _perahu(o, p, 1.4)
+		"kisah": _diamond(o, p, 9.0, Color("ff9fc4"))
+		"teman": K.draw_hati(o, p - Vector2(10, 9), 3.0)
 		"npc": o.draw_circle(p, 10, K.INK); o.draw_circle(p, 7.5, K.JADE)

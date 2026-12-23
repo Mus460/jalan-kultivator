@@ -1,0 +1,347 @@
+extends Node2D
+## Orang yang sedang ikut berjalan (GS.teman): mengikuti pemain, membantu bertarung, sesekali nyeletuk. Tidak bisa mati.
+## Celetukan (`ucap`) digambar ui/hud.gd supaya hurufnya tajam.
+const Gerak := preload("res://actors/gerak.gd")
+const DEKAT := 34.0              # jarak santai; di luar jangkauan sapaan 20 px, supaya E tetap untuk memetik
+const JAUH := 250.0              # tertinggal sejauh ini: muncul di dekat pemain
+const LAWAN := 130.0             # musuh dibantu bila sedekat ini dari pemain
+const KUAT := 0.25               # bagian dari GS.atk() per pukulan
+const HAMPA := Vector2.INF
+## jarak = jangkauan serang, jeda = detik antar serangan
+const GAYA := {"laras": {"jarak": 62.0, "jeda": 1.5}, "bayu": {"jarak": 24.0, "jeda": 0.62}, "kirana": {"jarak": 135.0, "jeda": 1.8}}
+## [syarat GS, suasana, ucapan]. Suasana: "" kapan saja, jenis cuaca, "malam", atau kejadian: temu, bos, petir, luka.
+const KATA := {
+	"laras": [
+		["", "temu", "Jangan jalan di depanku. Di belakang juga jangan. Nah, situ."],
+		["", "temu", "Aku ikut. Kalau ada yang tanya, aku tersesat."],
+		["", "bos", "Yang besar itu untukmu. Aku mengurus sisanya, kalau ada."],
+		["", "petir", "Itu urusanmu dengan langit. Aku menonton dari sini."],
+		["", "luka", "Kau bocor. Minum pilmu, baru pamer."],
+		["", "hujan", "Rambutku butuh satu jam. Hujan butuh satu menit."],
+		["", "hujan", "Sumbu basah, sepatu basah. Tinggal mulutku yang kering."],
+		["", "badai", "Kalau tersambar, aku mau yang kiri. Kiriku lebih bagus."],
+		["", "kabut", "Kabut begini bagus untuk mencuri. Aku cuma bilang."],
+		["", "salju", "Jari kakiku melapor satu per satu. Dua belum melapor."],
+		["", "debu", "Ada gurun di gigiku."],
+		["", "malam", "Dua belas bintang. Tiga belas. ...Yang itu kunang-kunang."],
+		["", "malam", "Malam di luar Bandar gelap sekali. Siapa yang mengizinkan?"],
+		["peta:embun & !ranu_gugur", "", "Tetua menyapaku pakai nama lain lagi. Kali ini 'Lestari'. Kubiarkan."],
+		["peta:embun", "", "Pulau sekecil ini dan kau masih bisa tersesat. Mengagumkan."],
+		["peta:embun & ranu_gugur", "", "Aku menaruh gula di dapur. Di tempat yang beliau tunjukkan."],
+		["peta:lentera", "", "Jangan menoleh. Aku berutang pada tukang bakpao itu."],
+		["peta:lentera", "", "Lentera ketiga dari kiri miring. Sudah sebelas tahun. Biarkan."],
+		["peta:kabut", "", "Tangga lagi. Orang jujur suka sekali menyiksa lutut."],
+		["peta:pasir", "", "Aku tidak suka tempat ini. Jalan terus, dan ajak aku bicara."],
+		["peta:puncak", "", "Tuan Salju membungkuk padaku. Topinya jatuh. Kami sama-sama pura-pura tidak lihat."],
+		["peta:langit", "", "Jangan lihat ke bawah. Aku sudah, untuk kita berdua."],
+		["pasangan:laras", "", "Tanganmu kosong. Tanganku juga. Pemborosan."],
+		["pasangan:laras", "malam", "Kalau kau tidur duluan, aku yang menghitung lampunya."],
+	],
+	"bayu": [
+		["", "temu", "Aku di kiri, setengah langkah di belakang. Itu bukan formasi. Itu kebiasaan."],
+		["", "temu", "Siap. Kau boleh berjalan duluan. Aku tidak akan menilai langkahmu. Banyak."],
+		["", "bos", "Lihat bahunya, bukan cakarnya. Bahu tidak bisa berbohong."],
+		["", "petir", "Aku tidak boleh menebas petir. Sudah kucoba. Berdirilah di tanah kering."],
+		["", "luka", "Kau berdarah. Mundur satu langkah. Itu bukan kalah."],
+		["", "hujan", "Pedang harus dilap tiap hujan. Berarti di pulaumu, tiap hari."],
+		["", "badai", "Pedangku besi. Pedangmu juga. Kita tidak memikirkan ini dengan matang."],
+		["", "kabut", "Kabut membuatku tenang. Semua orang jadi sama-sama tidak tahu arah."],
+		["", "salju", "Kenapa salju jatuh pelan? Karena... tidak ada yang menunggunya. Tunggu, itu sedih."],
+		["", "debu", "Ada pasir di sarung pedangku. Aku akan membersihkannya tiga kali."],
+		["", "malam", "Kau tidur saja nanti. Aku jaga. Aku memang tidak bisa tidur."],
+		["", "malam", "Bulan sabit. Di sekte kami itu lambang. Di sini cuma bulan. Lebih enak dilihat."],
+		["peta:embun & !ranu_gugur", "", "Tetua Ranu bertanya tidurku nyenyak atau tidak. Aku menjawab dalam posisi tegak."],
+		["peta:embun", "", "Bang Jala menawar pedangku. Lalu menawar sepatuku. Lalu aku."],
+		["peta:embun & ranu_gugur", "", "Aku melap bangku itu pagi ini. Lalu hujan. Kurasa memang begitu maunya."],
+		["peta:lentera", "", "Penjual itu bilang harganya khusus untukku. Kurasa itu bukan pujian."],
+		["peta:kabut", "", "Dua ratus tiga anak tangga. Aku pernah menyapunya karena tertawa."],
+		["peta:kabut", "", "Suri melihat kita. Seluruh lembah akan tahu sebelum makan siang."],
+		["peta:pasir", "", "Tidak ada pohon, tidak ada bayangan. Tempat latihan yang jujur."],
+		["peta:puncak", "", "Kirana bertanya apakah leluconku sakit. Aku belum menemukan jawabannya."],
+		["peta:langit", "", "Pilar patah semua. Pembangunnya pasti orang yang tidak bisa berkata 'cukup'."],
+		["pasangan:bayu", "", "Jarak kita tadi setengah langkah. Sekarang seperempat. Aku hanya melaporkan."],
+		["pasangan:bayu", "", "Aku menyiapkan lelucon untuk hari ini. Nanti saja. Aku gugup."],
+	],
+	"kirana": [
+		["", "temu", "Aku ikut! Aku sudah memakai dua kaus kaki. Di kaki yang sama. Itu salah, ya?"],
+		["", "temu", "Berjalan ternyata cuma jatuh yang dibatalkan terus-menerus."],
+		["", "bos", "Dia besar sekali. Apakah kita sudah mencoba menyapanya?"],
+		["", "petir", "Langit mengetuk. Dulu aku tidur waktu itu terjadi. Semangat!"],
+		["", "luka", "Yang merah itu harusnya di dalam. Aku cukup yakin."],
+		["", "hujan", "Hujan itu salju yang tidak sabar."],
+		["", "badai", "Berisik sekali. Tiga ratus tahun dan langit belum belajar bicara pelan."],
+		["", "kabut", "Ini awan yang capek. Kita injak pelan-pelan."],
+		["", "salju", "Yang ini kenalanku. Bukan, yang sebelahnya."],
+		["", "debu", "Pasirnya terbang! Tidak ada yang menyuruhnya?"],
+		["", "malam", "Bintang yang itu dulu di sebelah sana. Kami sama-sama pindah."],
+		["", "malam", "Aku tidak mengantuk. Aku sudah tidur banyak, kau tahu."],
+		["peta:embun & !ranu_gugur", "", "Tetua memberiku bangku. Basah! Aku suka. Aku tahu rasanya."],
+		["peta:embun", "", "Nyai Sekar bilang jangan sentuh kuali. Jadi kusentuh sendoknya."],
+		["peta:embun & ranu_gugur", "", "Beliau bilang senang ada yang lebih tua. Sekarang aku yang tertua lagi."],
+		["peta:lentera", "", "Mereka menyalakan lampu siang-siang. Aku mengerti. Aku juga takut ketinggalan."],
+		["peta:lentera", "", "Mi! Ini tali yang bisa dimakan! Siapa yang memulainya?"],
+		["peta:kabut", "", "Bambu tumbuh sejengkal sehari. Aku dulu tumbuh nol. Aku kalah telak."],
+		["peta:pasir", "", "Jadi begini rasanya panas. Aku mau satu lagi. Tidak, cukup."],
+		["peta:puncak", "", "Tuan Salju menyimpan sepatu kecilku. Tiga ratus tahun, disemir tiap pagi."],
+		["peta:langit", "", "Tinggi sekali. Kalau jatuh, kita punya waktu untuk mengobrol."],
+		["pasangan:kirana", "", "Daftar hari ini, nomor satu: kau. Nomor dua: sup. Beda tipis."],
+		["pasangan:kirana", "salju", "Tanganku dingin. Itu bukan keluhan. Itu undangan."],
+	],
+}
+static var _sudah := {}          # ucapan yang sudah terdengar, supaya habis dulu sebelum berulang
+
+var id := ""
+var vel := Vector2.ZERO
+var z := 0.0
+var facing := Vector2.DOWN
+var ucap := ""
+var _ucap_t := 0.0
+var _kata_t := 25.0
+var _kejadian_t := 0.0
+var _n := {}                     # butir di World.npcs, posisinya diperbarui di sini
+var _pl: Node2D
+var _tex: Texture2D
+var _jejak: Array[Vector2] = []
+var _tuju := HAMPA
+var _pikir := 0.0
+var _macet := 0.0
+var _jeda := 0.0
+var _atk_t := 0.0
+var _musuh: Node2D
+var _walk := 0.0
+var _duduk := false
+var _asap := 1.0                 # umur kepulan saat muncul
+
+func _ready() -> void:
+	add_to_group("pendamping")
+	Bus.warga_berubah.connect(_sinkron)
+	Bus.quest_changed.connect(_sinkron)
+	Bus.player_respawned.connect(func() -> void: if id != "": _muncul())
+	Bus.tribulation_started.connect(func(_x: int) -> void: _celetuk("petir"))
+	_sinkron()
+
+func _pemain() -> Node2D:
+	if not is_instance_valid(_pl): _pl = get_tree().get_first_node_in_group("player") as Node2D
+	return _pl
+
+## Samakan dengan GS.teman dan pastikan tercatat di World.npcs.
+func _sinkron() -> void:
+	if GS.teman != id:
+		id = GS.teman
+		ucap = ""
+		_musuh = null
+		_n = {}
+		visible = id != ""
+		if id != "":
+			_tex = Art.tex("laku_" + id if Art.has("laku_" + id) else "npc_" + id if Art.has("npc_" + id) else "player")      # npc_: hanya dua bingkai diam
+			var asal: Variant = null
+			for w in World.warga: if w.id == id: asal = w.pos
+			_muncul()
+			if asal is Vector2 and _pemain() and _pl.position.distance_to(asal) < 90.0: position = asal      # diajak di tempat: berangkat dari tempatnya berdiri
+			_n = {"id": id, "pos": position, "ikut": true}
+			_kata_t = randf_range(25.0, 50.0)
+			_celetuk("temu")
+	if id != "" and not World.npcs.any(func(x: Dictionary) -> bool: return x.id == id):
+		World.npcs.append(_n)
+
+## Melompat ke pijakan kosong di serong belakang pemain.
+func _muncul() -> void:
+	if _pemain() == null: return
+	var f: Vector2 = _pl.facing
+	position = _pl.position
+	for r: float in [30.0, 22.0, 44.0, 14.0]:
+		var ketemu := false
+		for k in 8:
+			var p := _pl.position + (-f).rotated(0.9 + ceilf(k / 2.0) * (PI / 4.0) * (1 if k % 2 else -1)) * r
+			if World._box(p, 4.0, false) or World.depth_at(p) > World.DEEP or not _lurus(p, _pl.position): continue
+			position = p
+			ketemu = true
+			break
+		if ketemu: break
+	vel = Vector2.ZERO
+	_jejak.clear()
+	_tuju = HAMPA
+	_macet = 0.0
+	_asap = 0.0
+
+func _lurus(a: Vector2, b: Vector2) -> bool:
+	var n := ceili(a.distance_to(b) / 6.0)
+	for i in range(1, n + 1): if World._box(a.lerp(b, float(i) / n), 4.0, false): return false
+	return true
+
+func _physics_process(dt: float) -> void:
+	if id == "" or not World.ready_data() or _pemain() == null: return
+	_ucap_t -= dt
+	if _ucap_t <= 0.0: ucap = ""
+	_jeda -= dt
+	_atk_t -= dt
+	_asap += dt * 2.5
+	_kejadian_t -= dt
+	var terbang: bool = _pl.flying
+	z = move_toward(z, 14.0 if terbang else 0.0, dt * 50.0)
+	if _jejak.is_empty() or _jejak[-1].distance_to(_pl.position) > 12.0:
+		_jejak.append(_pl.position)
+		if _jejak.size() > 40: _jejak.pop_front()
+	var jarak := position.distance_to(_pl.position)
+	if jarak > JAUH or _macet > 1.4 or (not terbang and z < 1.0 and World.blocked(position)):
+		_muncul()
+		jarak = position.distance_to(_pl.position)
+	_pikir -= dt
+	if _pikir <= 0.0:
+		_pikir = 0.15
+		_musuh = _cari_musuh()
+		_tuju = _arah(jarak, terbang)
+	_duduk = _pl.meditating and _tuju == HAMPA and jarak < 80.0
+	_gerak(dt, jarak, terbang)
+	if _musuh and is_instance_valid(_musuh) and _jeda <= 0.0 and _musuh.hit_dist(position) <= GAYA[id].jarak: _serang()
+	_bicara(dt)
+	_n.pos = position
+	queue_redraw()
+
+## Titik yang dituju sekarang, atau HAMPA bila sudah nyaman di tempat.
+func _arah(jarak: float, terbang: bool) -> Vector2:
+	if GS.tribulation:      # petir memburu pemain: beri ruang, jangan menghalangi
+		return position + _pl.position.direction_to(position) * 40.0 if jarak < 105.0 else HAMPA
+	if _musuh and _musuh.hit_dist(position) > GAYA[id].jarak * 0.8 and (terbang or _lurus(position, _musuh.position + _musuh.position.direction_to(position) * 14.0)): return _musuh.position
+	if _musuh and id != "bayu" and _musuh.hit_dist(position) < 26.0: return position + _musuh.position.direction_to(position) * 30.0
+	if jarak < (DEKAT if _musuh == null else 90.0):
+		_jejak.clear()
+		return position + _pl.position.direction_to(position) * 16.0 if jarak < 28.0 and _musuh == null and _pl.vel.length() < 5.0 else HAMPA      # beri jarak supaya E tetap bebas
+	if terbang or _lurus(position, _pl.position):
+		_jejak.clear()
+		return _pl.position
+	for i in range(_jejak.size() - 1, -1, -1):      # jejak pemain pasti bisa dilalui: ambil yang terjauh yang terlihat
+		if position.distance_to(_jejak[i]) < 120.0 and _lurus(position, _jejak[i]):
+			for k in i: _jejak.pop_front()
+			return _jejak[0]
+	return _pl.position
+
+func _gerak(dt: float, jarak: float, terbang: bool) -> void:
+	var mau := Vector2.ZERO
+	if _tuju != HAMPA and position.distance_to(_tuju) > 4.0 and _atk_t <= 0.0:
+		mau = position.direction_to(_tuju) * (clampf(jarak * 2.4, 70.0, 215.0) if _musuh == null else 125.0)
+	vel = vel.lerp(mau, 1.0 - exp(-(5.0 if terbang else 11.0) * dt))
+	var langkah := vel * dt
+	var ke := World.move(position, langkah, 4.0, terbang or z > 4.0)
+	if mau != Vector2.ZERO and not terbang and (ke - position).length() < langkah.length() * 0.35:
+		var geser := Gerak.slip(position, langkah, 4.0)
+		if geser != Vector2.ZERO: ke = World.move(position, geser, 4.0)
+	_macet = _macet + dt if mau != Vector2.ZERO and (ke - position).length() < 0.15 and jarak > DEKAT * 1.5 else 0.0
+	_walk += (ke - position).length() * 0.11
+	position = ke
+	if _atk_t > 0.0: return
+	if mau != Vector2.ZERO: facing = mau.normalized()
+	elif jarak < 90.0 and _musuh == null: facing = position.direction_to(_pl.position)
+
+# ---------------------------------------------------------------- bertarung
+## Hanya yang sudah memusuhi pemain; yang masih tidur tidak dibangunkan.
+func _cari_musuh() -> Node2D:
+	if GS.tribulation or _pl.dead or _pl.meditating: return null
+	var best := LAWAN
+	var out: Node2D
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.get("dead") == true or float(e.get("hp")) <= 0.0 or e.get("state") in [null, 0, 1, 6]: continue      # WANDER, SUSPECT, RETURN
+		var d: float = e.hit_dist(_pl.position)
+		if e == _musuh: d -= 30.0      # tidak bimbang di antara dua sasaran
+		if d < best:
+			best = d
+			out = e
+	return out
+
+func _serang() -> void:
+	var cb := get_tree().get_first_node_in_group("combat")
+	if cb == null: return
+	var arah := position.direction_to(_musuh.position + Vector2(0, -4))
+	var dmg := GS.atk() * KUAT
+	facing = arah
+	_jeda = float(GAYA[id].jeda) * randf_range(0.9, 1.15)
+	_atk_t = 0.3
+	match id:
+		"bayu":
+			Sfx.play("swing_1", position, -7.0)
+			cb.melee(position + Vector2(0, -z), arah, dmg, 34.0, false, randf() < 0.5)
+		"kirana":
+			cb.shoot("ice", position + arah * 8.0, arah, dmg, "player")
+			_lepaskan(cb, arah)
+		"laras":      # kipas api tidak lewat peluru: bola api membakar hutan di sekitar pemain
+			Sfx.play("fire", position, -5.0)
+			var kena := {}
+			for k in 3:
+				cb.later(k * 0.07, func() -> void:
+					for s in [-1, 0, 1]:
+						if k == 0 and s != 0: continue
+						var p := position + arah.rotated(s * 0.42) * (24.0 + k * 20.0)
+						Bus.explosion.emit(p, 11.0 + k * 2.0, "api")
+						for e in get_tree().get_nodes_in_group("enemies"):
+							if kena.has(e) or e.hp <= 0.0 or e.hit_dist(p) > 16.0: continue
+							kena[e] = true
+							e.hurt(dmg, "api", arah * 60.0)
+							if e.hp > 0.0: e.apply_status("burn", 0.5))      # satu denyut; terbakar terus menggerogoti persen darah
+
+## combat.shoot mewariskan tinggi dan laju pemain; ini tembakan orang lain.
+func _lepaskan(cb: Node, arah: Vector2) -> void:
+	var s: RefCounted = cb.shots[-1]
+	s.z = 10.0 + z
+	s.fly = z > 4.0
+	s.v = arah * float(s.d.speed)
+
+# ---------------------------------------------------------------- celetukan
+func _bicara(dt: float) -> void:
+	if _musuh:
+		if _kejadian_t <= 0.0 and GS.hp < GS.max_hp() * 0.3: _celetuk("luka")
+		elif _kejadian_t <= 0.0 and _musuh.get("is_boss") == true: _celetuk("bos")
+		return
+	if GS.tribulation or _pl.dead: return
+	_kata_t -= dt
+	if _kata_t > 0.0: return
+	_kata_t = randf_range(80.0, 150.0)
+	var w := get_tree().get_first_node_in_group("weather")
+	var suasana: Array = ["", str(w.get("kind")) if w else ""]
+	if World.is_night(): suasana.append("malam")
+	_ucapkan(suasana)
+
+func _celetuk(kejadian: String) -> void:
+	if id == "" or _kejadian_t > 0.0: return
+	_kejadian_t = 90.0 if kejadian != "temu" else 0.0
+	_ucapkan([kejadian])
+
+func _ucapkan(suasana: Array) -> void:
+	var cocok: Array = KATA[id].filter(func(k: Array) -> bool: return k[1] in suasana and GS.syarat(k[0]))
+	var baru := cocok.filter(func(k: Array) -> bool: return not _sudah.has(k[2]))
+	if baru.is_empty():
+		for k in cocok: _sudah.erase(k[2])
+		baru = cocok
+	if baru.is_empty(): return
+	ucap = baru.pick_random()[2]
+	_sudah[ucap] = true
+	_ucap_t = 2.6 + ucap.length() * 0.05
+
+# ---------------------------------------------------------------- gambar
+func _draw() -> void:
+	if _tex == null: return
+	var now := Time.get_ticks_msec() * 0.001
+	var dalam := 0.0 if z > 4.0 else World.depth_at(position)
+	var sink := roundf(minf(dalam * 17.0, 14.0)) if dalam > World.SHALLOW else 0.0
+	if sink == 0.0:
+		var w := 22.0 - z * 0.5
+		draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(roundf(-w * 0.5), roundf(-w * 0.2), w, roundf(w * 0.4)), false, Color(1, 1, 1, 0.85 - z * 0.025))
+	if z > 0.5:
+		draw_set_transform(Vector2(0, roundf(1.0 - z + sin(now * 3.0))), facing.angle(), Vector2(1.15, -1.0 if facing.x < 0.0 else 1.0))
+		draw_texture_rect(Art.tex("sword_fly", Vector2i(32, 12)), Rect2(-16, -6, 32, 12), false, Color(1.15, 1.2, 1.3))
+	var row := 2 if absf(facing.x) >= absf(facing.y) * 0.9 else 0 if facing.y > 0.0 else 1
+	var col := int(_walk) % 4 if vel.length() > 12.0 else 0
+	if _duduk: row = 0; col = 6
+	elif _atk_t > 0.0: col = 5 if _atk_t < 0.2 else 4
+	elif z > 4.0: col = 7
+	var flip := facing.x < 0.0
+	if _tex.get_height() < 96:
+		row = 0
+		col = 1 if fposmod(now, 1.8) > 0.9 else 0
+	elif row != 2: flip = false
+	draw_set_transform(Vector2(0, roundf(-z + (sin(now * 3.0) if z > 4.0 else 0.0))), 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+	draw_texture_rect_region(_tex, Rect2(-12, -32 + sink, 24, 32 - sink), Rect2(col * 24, row * 32, 24, 32 - sink))
+	draw_set_transform(Vector2.ZERO)
+	if sink > 0.0: draw_line(Vector2(-9.0 + sin(now * 4.0), 0), Vector2(9.0 + sin(now * 4.0), 0), Color(0.88, 0.97, 1.0, 0.75), 1.0)
+	if _asap < 1.0:
+		for k in 3:
+			draw_texture_rect_region(Art.tex("smoke", Vector2i(64, 16)), Rect2(Vector2(-16 + k * 8, -14 - k % 2 * 7 - _asap * 6.0).round(), Vector2(16, 16)), Rect2(clampi(int(_asap * 4.0), 0, 3) * 16, 0, 16, 16), Color(0.92, 0.97, 1.0, 0.8))

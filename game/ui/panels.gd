@@ -93,7 +93,7 @@ func _fill(new_rows: Array, empty: String, to_action := false) -> void:
 		var h := K.hbox(16)
 		h.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		h.offset_left = 14; h.offset_right = -18
-		var ic := K.pic(K.icon(r.icon), Vector2(56, 56))
+		var ic := K.pic(K.icon(r.icon) if r.icon is String else r.icon, Vector2(56, 56))
 		if r.get("dim", false): ic.modulate = Color(0.55, 0.55, 0.62)
 		h.add_child(ic)
 		var v := K.vbox(-4)
@@ -343,13 +343,14 @@ func _map() -> void:
 	m.round_view = false
 	m.custom_minimum_size = Vector2(800, 800)
 	m.target = GS.quest_info().get("target")
+	for k in GS.kisah_berjalan(): if k.target is Vector2: m.kisah.append(k.target)
 	h.add_child(m)
 	m.mouse_filter = MOUSE_FILTER_STOP
 	var v := K.vbox(16)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(v)
 	v.add_child(K.label("Keterangan", 30, K.GOLD, "judul"))
-	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga"], ["perahu", "Perahu Awan"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Urat roh"]]:
+	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga"], ["teman", "Teman seperjalanan"], ["kisah", "Kisah sampingan"], ["perahu", "Perahu Awan"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Urat roh"]]:
 		var l := K.hbox(16)
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(40, 36)
@@ -379,12 +380,12 @@ func _map() -> void:
 
 # ---------- perjalanan ----------
 func _layar() -> void:
-	_frame(Vector2(1560, 1000), "Perahu Awan", "舟")
+	_frame(Vector2(1560, 740), "Perahu Awan", "舟")
 	_purse.text = K.num(GS.stones)
 	var h := K.hbox(28)
 	body.add_child(h)
 	var m := Control.new()
-	m.custom_minimum_size = Vector2(1056, 594)      # peta_dunia.png 480x270
+	m.custom_minimum_size = Vector2(960, 540)      # peta_dunia.png 480x270, tepat dua kali
 	m.draw.connect(func() -> void:
 		if Art.has("peta_dunia"): m.draw_texture_rect(Art.tex("peta_dunia"), Rect2(Vector2.ZERO, m.size), false)
 		else: m.draw_rect(Rect2(Vector2.ZERO, m.size), Color("24505c"))
@@ -399,12 +400,14 @@ func _layar() -> void:
 		var buka := GS.peta_terbuka(id)
 		var b := K.button(D.PETA[id].nama if buka else "?", func() -> void: _go_action(), id == tuju)
 		b.add_theme_font_size_override("font_size", 20)
-		b.position = D.PETA[id].di_peta * 2.2 - Vector2(100 if buka else 26, 0)
+		b.custom_minimum_size.y = 44
+		m.add_child(b)      # sebelum diukur: huruf tema diwariskan dari induk
+		b.size = b.get_combined_minimum_size()
+		b.position = (D.PETA[id].di_peta * 2.0 - Vector2(b.size.x * 0.5, 0)).clamp(Vector2(8, 8), m.custom_minimum_size - b.size - Vector2(8, 8)).round()
 		b.disabled = not buka
 		b.focus_mode = FOCUS_ALL if buka else FOCUS_NONE
 		b.focus_entered.connect(_tujuan.bind(id))
 		b.mouse_entered.connect(func() -> void: if buka: b.grab_focus())
-		m.add_child(b)
 		if awal == null or id == World.peta or id == tuju: awal = b if buka and (awal == null or id == tuju or tuju == "") else awal
 	K.focus(awal)
 
@@ -417,6 +420,8 @@ func _tujuan(id: String) -> void:
 	for r: Array in p.lv: if GS.syarat(r[0]): lv = r
 	_stat("Tingkat musuh", "%d sampai %d" % [int(lv[1]), int(lv[1] + lv[2])])
 	_stat("Tingkatmu", str(GS.stage))
+	var kisah := GS.kisah_berjalan().filter(func(k: Dictionary) -> bool: return (D.SIDE[k.id].lapor if k.ready else D.SIDE[k.id].peta) == id)
+	if not kisah.is_empty(): detail.add_child(K.para("Kisah di sini: " + ", ".join(kisah.map(func(k: Dictionary) -> String: return k.title)) + ".", 22, Color("ff9fc4")))
 	if id == GS.tujuan_peta(): detail.add_child(K.para("Misimu menunggu di sini.", 24, K.GOLD))
 	_act("Kau di sini" if id == World.peta else "Berlayar", id != World.peta and not GS.tribulation, "" if id == World.peta else "Tidak bisa berlayar di tengah petir.", func() -> void: ui.berlayar(id))
 
@@ -426,11 +431,11 @@ func _jurnal() -> void:
 	_split()
 	var q := GS.quest_info()
 	var r := [{"id": "utama", "icon": "sword", "name": q.title, "sub": "Kisah utama", "right": "%d/%d" % [q.progress, q.goal]}]
-	for k in GS.kisah_berjalan(): r.append({"id": "kisah:" + k.id, "icon": "herb", "name": k.title, "sub": "Kisah sampingan", "right": "Selesai" if k.ready else "%d/%d" % [k.progress, k.goal]})
+	for k in GS.kisah_berjalan(): r.append({"id": "kisah:" + k.id, "icon": K.wajah(D.SIDE[k.id].dari), "name": k.title, "sub": "Kisah sampingan", "right": "Selesai" if k.ready else "%d/%d" % [k.progress, k.goal]})
 	for id: String in GS.hati:
 		if GS.syarat({"laras": "kenal_laras", "bayu": "kenal_bayu", "kirana": "punya_cermin"}[id]):
-			r.append({"id": "hati:" + id, "icon": "lotus", "name": D.NPCS[id].name, "sub": "Pasangan" if GS.pasangan == id else D.NPCS[id].title, "right": "%d/%d" % [GS.hati[id], GS.HATI_MAX]})
-	for id: String in GS.sampingan: if GS.sampingan[id] < 0: r.append({"id": "tamat:" + id, "icon": "herb", "name": D.SIDE[id].title, "sub": "Sudah selesai", "dim": true})
+			r.append({"id": "hati:" + id, "icon": K.wajah(id), "right_col": Color("ff9fc4"), "name": D.NPCS[id].name, "sub": "Pasangan" if GS.pasangan == id else D.NPCS[id].title, "right": "%d/%d" % [GS.hati[id], GS.HATI_MAX]})
+	for id: String in GS.sampingan: if GS.sampingan[id] < 0: r.append({"id": "tamat:" + id, "icon": K.wajah(D.SIDE[id].dari), "name": D.SIDE[id].title, "sub": "Sudah selesai", "dim": true})
 	_fill(r, "")
 
 func _detail_jurnal(id: String) -> void:
@@ -446,28 +451,39 @@ func _detail_jurnal(id: String) -> void:
 				if k.id != x: continue
 				detail.add_child(K.para(k.title, 36, K.GOLD))
 				detail.add_child(K.para(k.desc, 26))
+				_stat("Diminta oleh", D.NPCS[D.SIDE[x].dari].name)
+				_stat("Tempat", D.PETA[D.SIDE[x].lapor if k.ready else D.SIDE[x].peta].nama)
+				if k.goal > 1: _stat("Kemajuan", "%d / %d" % [k.progress, k.goal])
 		"tamat":
 			detail.add_child(K.para(D.SIDE[x].title, 36, K.GOLD))
 			detail.add_child(K.para(D.SIDE[x].desc, 26, K.MUTED))
 		"hati":
 			var h := K.hbox(22)
-			var t := AtlasTexture.new()
-			t.atlas = Art.tex("wajah_" + x) if Art.has("wajah_" + x) else Art.tex(D.NPCS[x].art, Vector2i(48, 32))
-			t.region = Rect2(0, 0, 64, 64) if Art.has("wajah_" + x) else Rect2(0, 0, 24, 24)
-			h.add_child(K.pic(t, Vector2(192, 192)))
-			var v := K.vbox(4)
+			h.add_child(K.pic(K.wajah(x), Vector2(192, 192)))
+			var v := K.vbox(8)
 			v.alignment = BoxContainer.ALIGNMENT_CENTER
 			v.add_child(K.label(D.NPCS[x].name, 40, K.GOLD, "judul"))
 			v.add_child(K.label(D.NPCS[x].title, 22, K.MUTED))
-			v.add_child(K.label("♥".repeat(GS.hati[x]) + "♡".repeat(GS.HATI_MAX - GS.hati[x]), 34, Color("ff9fc4")))
+			v.add_child(K.hati(GS.hati[x], GS.HATI_MAX))
 			h.add_child(v)
 			detail.add_child(h)
 			detail.add_child(K.para("Kau dan %s berjalan bersama." % D.NPCS[x].name if GS.pasangan == x else ["Kalian baru saling kenal.", "Ada sesuatu yang mulai tumbuh.", "Ia menunggumu lebih sering daripada yang ia akui."][0 if GS.hati[x] < 3 else 1 if GS.hati[x] < 6 else 2], 26))
-			for k: String in D.NPCS[x].get("suka", {}): _stat("Hadiah kesukaan", D.ITEMS[k].name if GS.hadiah.has(x) else "Belum tahu")
+			_stat("Hadiah kesukaan", ", ".join(D.NPCS[x].get("suka", {}).keys().map(func(k: String) -> String: return D.ITEMS[k].name)) if GS.hadiah.has(x) else "Belum tahu")
+			_stat("Hadiah hari ini", "Sudah" if GS.hadiah.get(x, 0) == World.day else "Belum")
+			if GS.boleh_ajak(x): _stat("Perjalanan", "Ikut denganmu" if GS.teman == x else "Bisa diajak ikut")
 
 # ---------- hadiah ----------
 func _hadiah() -> void:
 	_frame(Vector2(1480, 860), "Hadiah untuk " + D.NPCS[arg].name, "贈")
+	var h := K.hbox(20)
+	h.add_child(K.pic(K.wajah(arg), Vector2(64, 64)))
+	var hati := K.hati(GS.hati[arg], GS.HATI_MAX)
+	hati.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(hati)
+	var ket := K.para("Satu hadiah sehari. Perhatikan apa yang membuatnya diam sebentar.", 22, K.MUTED)
+	ket.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(ket)
+	body.add_child(h)
 	_split()
 	var r := []
 	for id in D.ITEMS: if id != "stone" and D.ITEMS[id].kind == "bahan" and GS.item_count(id) > 0: r.append({"id": id, "icon": id, "name": D.ITEMS[id].name, "sub": "", "right": "×%d" % GS.item_count(id)})

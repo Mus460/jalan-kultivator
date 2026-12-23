@@ -5,7 +5,7 @@ const MapView := preload("res://ui/map_view.gd")
 const D := preload("res://logic/data.gd")
 const Hint := preload("res://ui/hint.gd")
 const SKILL_ORDER := ["api", "es", "petir", "angin", "tanah"]
-const WEATHER := {"cerah": "Cerah", "berawan": "Berawan", "hujan": "Hujan", "badai": "Badai petir", "kabut": "Berkabut", "salju": "Bersalju"}
+const WEATHER := {"cerah": "Cerah", "berawan": "Berawan", "hujan": "Hujan", "badai": "Badai petir", "kabut": "Berkabut", "salju": "Bersalju", "debu": "Badai debu"}
 const HOURS := ["Tikus", "Kerbau", "Macan", "Kelinci", "Naga", "Ular", "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"]
 
 class Bar extends Control:
@@ -123,6 +123,13 @@ var boss_bar: Bar
 var boss_name: Label
 var vign: Control
 var hint: Control
+var kisah_box: PanelContainer
+var teman_box: Control
+var bubble: Control
+var _kisah: Array[Dictionary] = []
+var _kisah_t := 0.0
+var _teman_sig := ""
+var _bubble_t := ""
 var state_lbl: Label
 var _quest := {}
 var _dir := 0.0
@@ -151,6 +158,7 @@ func _ready() -> void:
 	Bus.tribulation_started.connect(func(n: int): banner("Petir Kesengsaraan", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
 	Bus.quest_changed.connect(func():
 		_quest = {}
+		_kisah_t = 0.0
 		var t := create_tween()
 		quest_box.modulate = Color(1.8, 1.6, 1.0)
 		t.tween_property(quest_box, "modulate", Color.WHITE, 0.9))
@@ -235,6 +243,13 @@ func _build_right() -> void:
 	quest_dist = K.label("", 20, K.MUTED)
 	for c in [quest_bar, K.gap(), quest_arrow, quest_dist]: h.add_child(c)
 	v.add_child(h)
+	kisah_box = PanelContainer.new()
+	kisah_box.mouse_filter = MOUSE_FILTER_IGNORE
+	var sk := K.box(Color(K.INK, 0.72), Color("ff9fc4"), 0, Vector2(18, 8), 0)
+	sk.border_width_right = 5
+	kisah_box.add_theme_stylebox_override("panel", sk)
+	_place(kisah_box, self, PRESET_TOP_RIGHT, Vector2(-400, 520), Vector2(380, 0))
+	kisah_box.add_child(K.vbox(2))
 
 func _build_bottom() -> void:
 	var row := K.hbox(14)
@@ -256,7 +271,11 @@ func _build_bottom() -> void:
 	var menu := K.hbox(8)
 	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-430, -86), Vector2(410, 56))
 	menu.alignment = BoxContainer.ALIGNMENT_END
-	bottom.assign([row, menu])
+	teman_box = Control.new()
+	teman_box.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(teman_box, self, PRESET_BOTTOM_LEFT, Vector2(28, -112), Vector2(296, 84))
+	teman_box.draw.connect(_draw_teman)
+	bottom.assign([row, menu, teman_box])
 	for m in [["I  Tas", "bag"], ["M  Peta", "map"], ["Esc  Jeda", "menu"]]:
 		menu.add_child(_hud_button(m[0], func(): ui.open(m[1])))
 
@@ -302,6 +321,10 @@ func _build_center() -> void:
 		K.text_mid(prompt, "isi", "E", Vector2(x + 22, 0), 22, K.INK)
 		K.text_at(prompt, "isi", prompt_text, Vector2(x + 47, 9), 24, K.PAPER))
 	add_child(prompt)
+	bubble = Control.new()
+	bubble.mouse_filter = MOUSE_FILTER_IGNORE
+	bubble.draw.connect(_draw_bubble)
+	add_child(bubble)
 
 var _vign_a := 0.0
 func _draw_vign() -> void:
@@ -355,6 +378,7 @@ func _toast_life(p: Control) -> void:
 func for_panel(kind: String) -> void:
 	visible = ui.playing and kind in ["", "dead", "talk", "ascend"]
 	for c in bottom: c.visible = kind in ["", "dead"]
+	_tick = 0.0
 	place_toasts()
 	if kind != "":   # panel butuh ruang
 		for i in toasts.get_child_count() - _toast_max(): toasts.get_child(i).hide()
@@ -391,6 +415,7 @@ func _process(dt: float) -> void:
 	if _ready_brk: brk.scale = Vector2.ONE * (1.0 + 0.035 * sin(Time.get_ticks_msec() * 0.006)); brk.modulate = Color.WHITE * (1.1 + 0.2 * sin(Time.get_ticks_msec() * 0.006)); brk.modulate.a = 1.0
 	if is_instance_valid(_boss_ref): boss_bar.set_v(_boss_ref.get("hp"), _boss_ref.get("max_hp"), "%s / %s" % [K.num(maxf(0, _boss_ref.get("hp"))), K.num(_boss_ref.get("max_hp"))])
 	_update_prompt(pl)
+	_update_bubble()
 
 func _slow(pl: Node2D) -> void:
 	stage.text = GS.stage_name()
@@ -418,7 +443,7 @@ func _slow(pl: Node2D) -> void:
 	var kind: String = str(w.get("kind")) if w else "cerah"
 	sky.text = "Jam %s, %s" % [HOURS[int(fmod(hour + 1.0, 24.0) / 2.0)], WEATHER.get(kind, kind).to_lower()]
 	_quest = GS.quest_info()
-	quest_box.visible = str(_quest.get("title", "")) != ""
+	quest_box.visible = str(_quest.get("title", "")) != "" and ui.kind != "talk"      # pilihan dialog butuh sisi kanan
 	quest_title.text = str(_quest.get("title", ""))
 	quest_desc.text = str(_quest.get("desc", ""))
 	var goal: int = int(_quest.get("goal", 0))
@@ -436,6 +461,11 @@ func _slow(pl: Node2D) -> void:
 	quest_box.reset_size()
 	quest_box.position.x = size.x - 400
 	quest_box.size.x = 380
+	_update_kisah()
+	var sig := "%s%s%s" % [GS.teman, GS.pasangan, GS.hati]
+	if sig != _teman_sig:
+		_teman_sig = sig
+		teman_box.queue_redraw()
 	var st := ""
 	if pl:
 		if pl.get("meditating"):
@@ -446,6 +476,65 @@ func _slow(pl: Node2D) -> void:
 	state_lbl.text = st
 	state_lbl.visible = st != ""
 	_find_boss(pl)
+
+## Kisah sampingan yang berjalan: satu baris tiap kisah, sebanyak yang muat.
+func _update_kisah() -> void:
+	_kisah_t -= 0.12
+	if _kisah_t <= 0.0:
+		_kisah_t = 0.6
+		_kisah = GS.kisah_berjalan()
+		minimap.kisah.clear()
+		for k in _kisah: if k.target is Vector2: minimap.kisah.append(k.target)
+		var v := kisah_box.get_child(0)
+		for c in v.get_children(): v.remove_child(c); c.queue_free()
+		for k in _kisah.slice(0, 3):
+			var h := K.hbox(10)
+			var l := K.label(k.title, 20, K.PAPER if not k.ready else K.GOLD)
+			l.size_flags_horizontal = SIZE_EXPAND_FILL
+			l.clip_text = true
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			h.add_child(l)
+			h.add_child(K.label("lapor" if k.ready else "%d/%d" % [k.progress, k.goal] if k.goal > 1 else "", 20, K.GOLD if k.ready else K.JADE))
+			v.add_child(h)
+		if _kisah.size() > 3: v.add_child(K.label("dan %d lagi di jurnal (L)" % (_kisah.size() - 3), 18, K.MUTED))
+	kisah_box.visible = not _kisah.is_empty() and ui.kind != "talk" and quest_box.position.y + quest_box.size.y < size.y - 260.0
+	kisah_box.reset_size()
+	kisah_box.position = Vector2(size.x - 400, quest_box.position.y + quest_box.size.y + 8 if quest_box.visible else quest_box.position.y)
+	kisah_box.size.x = 380
+
+## Potret kecil orang yang sedang ikut, atau pasangan yang menunggu.
+func _draw_teman() -> void:
+	var id: String = GS.teman if GS.teman != "" else GS.pasangan
+	if id == "": return
+	var b := teman_box
+	b.draw_rect(Rect2(0, 0, 296, 84), Color(K.INK, 0.72))
+	b.draw_rect(Rect2(0, 0, 4, 84), Color("ff9fc4") if id == GS.pasangan else K.JADE)
+	b.draw_rect(Rect2(12, 8, 68, 68), Color("2f5148"))
+	b.draw_texture_rect(K.wajah(id), Rect2(14, 10, 64, 64), false)
+	b.draw_rect(Rect2(12, 8, 68, 68), K.JADE_DK, false, 2.0)
+	K.text_at(b, "judul", D.NPCS[id].name, Vector2(92, 30), 24, K.PAPER)
+	K.text_at(b, "isi", "Ikut berjalan" if GS.teman == id else "Menunggumu", Vector2(92, 53), 18, K.JADE if GS.teman == id else K.MUTED)
+	for i in GS.HATI_MAX: K.draw_hati(b, Vector2(92 + i * 19, 62), 2.0, i < GS.hati[id])
+
+func _update_bubble() -> void:
+	var p := get_tree().get_first_node_in_group("pendamping") as Node2D
+	var t: String = p.ucap if p and ui.kind == "" and not is_instance_valid(_banner) else ""      # nama peta dulu, celetukan belakangan
+	bubble.visible = t != ""
+	if t == "": return
+	bubble.position = (world_to_ui(p.position + Vector2(0, -38 - p.z)) - Vector2(0, 52 if prompt.visible else 0)).round()
+	if t != _bubble_t: _bubble_t = t; bubble.queue_redraw()
+	bubble.position = bubble.position.clamp(Vector2(230, 150), size - Vector2(230, 140))
+
+func _draw_bubble() -> void:
+	var f := K.font()
+	var s := f.get_multiline_string_size(_bubble_t, HORIZONTAL_ALIGNMENT_CENTER, 400, 21)
+	var w := minf(s.x, 400.0)
+	var r := Rect2(-w * 0.5 - 16, -s.y - 26, w + 32, s.y + 16)
+	bubble.draw_rect(r.grow(3), K.INK)
+	bubble.draw_rect(r, K.PAPER)
+	bubble.draw_colored_polygon(PackedVector2Array([Vector2(-12, -13), Vector2(12, -13), Vector2(0, 3)]), K.INK)
+	bubble.draw_colored_polygon(PackedVector2Array([Vector2(-8, -14), Vector2(8, -14), Vector2(0, -3)]), K.PAPER)
+	bubble.draw_multiline_string(f, Vector2(-w * 0.5, r.position.y + 8 + f.get_ascent(21)), _bubble_t, HORIZONTAL_ALIGNMENT_CENTER, w + 1, 21, -1, K.INK)
 
 ## Detik meditasi sampai kultivasi penuh di tempat ini.
 func full_in(pl: Node2D) -> int:

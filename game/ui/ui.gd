@@ -8,7 +8,7 @@ const Screens := preload("res://ui/screens.gd")
 const MapView := preload("res://ui/map_view.gd")
 const Adegan := preload("res://ui/adegan.gd")
 const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah"]
-const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending"]
+const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending", "bab"]
 var cfg_path := "user://settings.cfg"
 const UI_KEYS := {"ui_up": KEY_W, "ui_down": KEY_S, "ui_left": KEY_A, "ui_right": KEY_D, "ui_accept": KEY_E}
 
@@ -19,10 +19,13 @@ var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
 var playing := false
 var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "kurangi": false, "petunjuk": true}
+var pembuka := true     # layar judul bab; uji otomatis lain tidak boleh terjeda olehnya
+var _spanduk := false   # nama peta belum disebut sejak tiba
 var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkannya
 
 func _ready() -> void:
 	layer = 50
+	pembuka = not ("--auto" in OS.get_cmdline_user_args() or get_tree().get_script() != null)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for a in UI_KEYS:
 		var ev := InputEventKey.new()
@@ -86,11 +89,26 @@ func close() -> void:
 		open("ending")
 		Sfx.stinger("ending")
 		return
+	if _sambut(): return
 	# Lanjut sesaat kemudian: tombol yang menutup panel tidak boleh terbaca juga sebagai aksi di dunia.
 	_resume += 1
 	var id := _resume
 	await get_tree().create_timer(0.06, true).timeout
 	if id == _resume: get_tree().paused = false
+
+## Judul bab sekali saat bab baru dimulai, lalu nama peta sesudah tiba. true = layar judul terbuka.
+func _sambut() -> bool:
+	if kind != "" or not playing or GS.tunda != "": return false
+	var q: Dictionary = D.QUESTS[GS.quest] if GS.quest < D.QUESTS.size() else {}
+	if pembuka and not q.is_empty() and not GS.bendera.has("bab_%d" % q.bab):
+		GS.bendera["bab_%d" % q.bab] = true
+		if q.id == D.BAB[q.bab - 1].QUESTS[0].id:      # simpanan lama di tengah bab: cukup ditandai
+			open("bab", q.bab)
+			return true
+	if _spanduk and not (q.get("type", "") == "go" and GS.quest_ready()):      # adegan kedatangan sebentar lagi: tunggu
+		_spanduk = false
+		hud.banner(D.PETA[World.peta].nama, D.PETA[World.peta].judul)
+	return false
 
 func _drop() -> void:
 	if panel: panel.queue_free(); root.remove_child(panel)
@@ -150,6 +168,8 @@ func _on_started() -> void:
 	if GS.tunda != "":      # permainan ditutup di tengah adegan: putar lagi
 		var q: Dictionary = D.QUESTS[D.misi(GS.tunda)]
 		open("talk", {"id": q.npc, "lines": q.done})
+	_spanduk = true
+	_sambut()
 
 func _on_talk(id: String) -> void:
 	if not playing or kind != "": return

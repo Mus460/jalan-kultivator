@@ -28,8 +28,9 @@ const AMB := {"rain": "Ambience", "wind": "Ambience", "snow": "Ambience", "night
 const BODY := ["fly", "meditate", "lowhp"]   # dengung tubuh: 0 dB, mulai dari awal berkas, diam saat dijeda
 const AMB_DB := -5.0
 var adegan := ""                 # lagu yang diminta adegan cerita; "" = ikuti suasana
-var MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "battle_drums": -9.0}
-const BAR := {"title": 3.3333, "day": 3.0, "night": 4.0, "meditate": 5.0, "battle": 1.5, "boss": 2.0, "battle_drums": 1.5}   # detik per birama
+var MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "battle_drums": -9.0, "arga": -6.0}   # lagu lain di berkas music_*.res: -8
+const BAR := {"title": 3.3333, "day": 3.0, "night": 4.0, "meditate": 5.0, "battle": 1.5, "boss": 2.0, "battle_drums": 1.5,
+	"lentera": 2.5, "kabut": 4.2857, "pasir": 2.8571, "puncak": 4.0, "langit": 3.6364, "romansa": 3.3333, "duka": 4.4444, "arga": 1.8182}   # detik per birama
 const STING_DB := {"victory": -10.0, "breakthrough_major": -10.0, "defeat": -80.0, "ending": -80.0}   # turunnya lagu latar selama stinger
 const SCAN := 12         # radius pindai api & air, tile
 const COAST := 64        # air tenang sedekat ini ke tepi peta = laut

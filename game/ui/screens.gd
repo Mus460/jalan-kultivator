@@ -1,5 +1,5 @@
 extends Control
-## Layar penuh: title, roots, settings, menu (jeda), loading, dead, ascend, ending. ui.gd membuat satu contoh tiap kali dibuka.
+## Layar penuh: title, roots, settings, menu (jeda), loading, dead, ascend, ending, bab. ui.gd membuat satu contoh tiap kali dibuka.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const ROOTS := {
@@ -35,7 +35,8 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	if kind in ["ascend", "title", "roots", "settings"]: queue_redraw()
+	if kind in ["ascend", "title", "roots", "settings", "bab"]: queue_redraw()
+	if kind == "bab" and _t > 5.0: _tutup_bab()
 
 func _draw() -> void:
 	match kind:
@@ -44,6 +45,7 @@ func _draw() -> void:
 		"loading": draw_rect(Rect2(Vector2.ZERO, size), K.INK)
 		"dead": draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.02, 0.02, 0.78))
 		"ascend": _draw_ascend()
+		"bab": _draw_bab()
 		"ending": draw_rect(Rect2(Vector2.ZERO, size), Color(K.INK, 0.90))
 		_: draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.05, 0.66))
 
@@ -316,6 +318,37 @@ func _draw_ascend() -> void:
 		prev = now
 	var z := clampf((_t - 0.5) * 3.0, 0.0, 1.0)
 	if z > 0.0: K.text_mid(self, "segel", REALM_CH[r], c, int(lerpf(320, 200, z)), Color(K.PAPER, z))
+
+# ---------- judul bab ----------
+func _bab() -> void:
+	var v := _col(Rect2(-760, 60, 1520, 260), 6)
+	for p in [["Bab %d" % arg, 30, K.GOLD], [D.BAB[arg - 1].JUDUL, 64, K.PAPER]]:
+		var l := K.para(p[0], p[1], p[2])
+		l.add_theme_font_override("font", K.font("judul"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	v.modulate.a = 0.0
+	create_tween().tween_property(v, "modulate:a", 1.0, 0.8).set_delay(0.5)
+	Sfx.play("gong", Vector2.INF, -8.0)
+
+## Goresan kuas di bawah angka bab, seperti sampul gulungan.
+func _draw_bab() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), K.INK)
+	var c := size * 0.5 + Vector2(0, -90)
+	K.text_mid(self, "segel", "一二三四五六七八"[clampi(int(arg), 1, 8) - 1], c + Vector2(0, -60), 230, Color(K.PAPER, clampf(_t * 1.4, 0.0, 1.0)))
+	var n := int(clampf(_t / 0.7, 0.0, 1.0) * 120.0)
+	for i in n:
+		var u := i / 119.0
+		var h := 13.0 * sin(PI * pow(u, 0.55)) + 1.5 * sin(i * 1.7) + 2.0
+		draw_rect(Rect2(c.x - 330 + u * 660, c.y + 112 - h * 0.5 - 10.0 * sin(PI * u), 6.0, h), K.CIN if (i * 7) % 11 or u < 0.6 else K.CIN_DK)
+
+func _input(e: InputEvent) -> void:
+	if kind != "bab" or not e.is_pressed() or e.is_echo() or not (e is InputEventKey or e is InputEventMouseButton): return
+	get_viewport().set_input_as_handled()
+	if _t > 0.5: _tutup_bab()
+
+func _tutup_bab() -> void:
+	if ui.panel == self: ui.close()
 
 func _ending() -> void:
 	var v := _framed(Vector2(1100, 800), "Tamat", "終")

@@ -22,6 +22,7 @@ var _more: Label
 var _choices: VBoxContainer
 var _aksi: HBoxContainer
 var _cg: TextureRect
+var _fokus: Control              # tombol terakhir yang dipegang, untuk dikembalikan bila fokus lepas
 var _tirai: ColorRect            # kilat dan gelap
 
 func _ready() -> void:
@@ -105,19 +106,41 @@ func _maju() -> void:
 				_antre = (b.isi if ya else b.get("lain", [])) + _antre
 				continue
 			if not ya: continue
-		if b.has("pilih"): return _tawarkan(b.pilih)
-		GS.terap(b)
+		if b.has("pilih"):
+			if _tawarkan(b.pilih): return
+			continue
+		_terap(b)
 		if b.has("gambar"): _ganti_gambar(b.gambar)
 		if b.has("musik"): Sfx.adegan = b.musik
 		if b.has("efek"): _efek(b.efek)
 		if b.has("t"): return _tampil(b)
 	_tutup()
 
+## GS.terap ditambah tanda hati di potret bila perasaan seseorang bergeser.
+func _terap(e: Dictionary) -> void:
+	var was: Dictionary = GS.hati.duplicate()
+	GS.terap(e)
+	for k: String in was:
+		var d: int = GS.hati[k] - was[k]
+		if d == 0: continue
+		if d > 0 and Sfx._streams.has("hati"): Sfx.play("hati")
+		for i in absi(d): _hati_naik(i, d > 0)
+
+func _hati_naik(i: int, naik: bool) -> void:
+	var c := K.hati(1 if naik else 0, 1, 6.0)
+	c.position = Vector2(120 + i * 62, 60)
+	c.modulate.a = 0.0
+	frame.add_child(c)
+	var t := c.create_tween()
+	t.tween_interval(i * 0.12)
+	t.tween_property(c, "modulate:a", 1.0, 0.1)
+	t.parallel().tween_property(c, "position:y", -50.0 if naik else 130.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(c, "modulate:a", 0.0, 0.35)
+	t.tween_callback(c.queue_free)
+
 func _tampil(b: Dictionary) -> void:
-	b = b.duplicate()      # naskah const hanya bisa dibaca
-	_baris = b
 	var w: String = b.get("w", _id)
-	b.w = w
+	_baris = {"w": w, "r": b.get("r", "biasa")}
 	var n: Dictionary = {"name": "Kau", "title": GS.stage_name()} if w == "kau" else D.NPCS.get(w, D.ENEMIES.get(w, {}))
 	_nama.text = str(n.get("name", w.capitalize())).get_slice(",", 0)
 	_gelar.text = n.get("title", "")
@@ -130,6 +153,10 @@ func _tampil(b: Dictionary) -> void:
 	frame.queue_redraw()
 
 func _process(dt: float) -> void:
+	if _memilih or _selesai:
+		var f := get_viewport().gui_get_focus_owner()
+		if f and is_ancestor_of(f): _fokus = f
+		elif is_instance_valid(_fokus) and _fokus.is_inside_tree(): _fokus.grab_focus()
 	if _text.visible_characters < 0: return
 	_shown += dt * 55.0
 	_text.visible_characters = int(_shown)
@@ -138,33 +165,58 @@ func _process(dt: float) -> void:
 func _line_done() -> void:
 	_text.visible_characters = -1
 	if not _antre.is_empty() and _antre[0] is Dictionary and _antre[0].has("pilih"): _maju()
-	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "Lanjut (E)"
+	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "E  lanjut      Esc  percepat"
 	else: _tutup()
 
 ## Pilihan jawaban. Yang syaratnya belum terpenuhi tetap terlihat bila punya "hati", supaya pemain tahu jalan itu ada.
-func _tawarkan(opsi: Array) -> void:
+## false = tidak satu pun bisa dipilih; adegan diteruskan supaya tidak buntu.
+func _tawarkan(opsi: Array) -> bool:
+	if not opsi.any(func(o: Dictionary) -> bool: return GS.syarat(o.get("jika", ""))): return false
 	_memilih = true
 	_more.text = ""
 	if _text.visible_characters >= 0: _text.visible_characters = -1
 	for o: Dictionary in opsi:
 		var ya := GS.syarat(o.get("jika", ""))
 		if not ya and not "hati:" in o.jika: continue
-		var b := K.button(o.t if ya else o.t + "   (belum cukup dekat)", func() -> void: _pilih(o))
+		var t: String = o.t if ya else o.t + "   (kalian belum cukup dekat)"
+		var b := K.button(t, func() -> void: _pilih(o))
+		_choices.add_child(b)      # sebelum gaya dibaca: tema diwariskan dari induk
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		for k in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:      # ruang untuk nomor
+			var st: StyleBox = b.get_theme_stylebox(k).duplicate()
+			st.content_margin_left = 64
+			b.add_theme_stylebox_override(k, st)
+		var no := K.label(str(_choices.get_child_count()), 22, K.GOLD if ya else K.MUTED)
+		no.add_theme_color_override("font_outline_color", K.INK)
+		no.add_theme_constant_override("outline_size", 8)
+		no.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+		no.offset_left = 26
+		no.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_child(no)
 		b.disabled = not ya
 		b.focus_mode = FOCUS_ALL if ya else FOCUS_NONE
-		b.custom_minimum_size.y = 60
+		var baris := ceili(K.font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x / 1030.0)      # lebar isi 1094, sisakan untuk pemenggalan kata
+		b.custom_minimum_size.y = 28 + 34 * baris
 		b.mouse_entered.connect(func() -> void: if not b.disabled: b.grab_focus())
-		_choices.add_child(b)
 	for b in _choices.get_children():
 		if not b.disabled:
 			b.grab_focus()
 			break
+	return true
+
+## Angka memilih langsung.
+func _input(e: InputEvent) -> void:
+	if not _memilih or not e is InputEventKey or not e.pressed or e.echo: return
+	var i: int = e.physical_keycode - KEY_1
+	if i < 0 or i >= _choices.get_child_count() or _choices.get_child(i).disabled: return
+	get_viewport().set_input_as_handled()
+	_choices.get_child(i).pressed.emit()
 
 func _pilih(o: Dictionary) -> void:
 	_memilih = false
 	for c in _choices.get_children(): _choices.remove_child(c); c.queue_free()
-	Sfx.play("click")
-	GS.terap(o)
+	_terap(o)
 	_antre = o.get("isi", []) + _antre
 	_maju()
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Uji tata letak: tiap layar di 1280x720, 1920x1080, dan 1024x768 diperiksa untuk teks terpotong, isi keluar bingkai, tumpang tindih HUD,
-## dan tombol yang tak terjangkau panah. ./run.sh win --audio-driver Dummy -s res://ui/uji_tata.gd -- --dir=C:/folder [--ukuran=1280x720]
+## dan tombol yang tak terjangkau panah. ./run.sh win --audio-driver Dummy -s res://ui/uji_tata.gd -- --dir=C:/folder [--ukuran=1280x720]  (butuh WAKTU=300 untuk tiga ukuran)
 var dir := ""
 var sizes := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1024, 768)]
 var ui: Node
@@ -96,7 +96,7 @@ func check(n: String, s := 0.12, nav := true) -> void:
 		var h: Control = ui.hud
 		if h.visible:
 			var l := [["darah", h.hp], ["qi", h.qi], ["xp", h.xp], ["terobos", h.brk], ["catatan", h.brk_note], ["keadaan", h.state_lbl], ["peta", h.minimap],
-				["jam", h.clock.get_parent()], ["misi", h.quest_box], ["jurus", h.slots[0].get_parent()], ["menu", h.bottom[1]], ["bos", h.boss_box], ["judul", h._banner if is_instance_valid(h._banner) else null], ["petunjuk", h.hint.box], ["nama ranah", h.stage], ["batu", h.stones]]
+				["jam", h.clock.get_parent()], ["misi", h.quest_box], ["jurus", h.slots[0].get_parent()], ["menu", h.bottom[1]], ["bos", h.boss_box], ["judul", h._banner if is_instance_valid(h._banner) else null], ["petunjuk", h.hint.box], ["nama ranah", h.stage], ["batu", h.stones], ["kisah", h.kisah_box], ["teman", h.teman_box if gs.teman + gs.pasangan != "" else null]]
 			for t in h.toasts.get_children(): l.append(["pesan", t])
 			if ui.kind == "talk": l.append(["dialog", ui.panel.frame])
 			overlap(l)
@@ -125,8 +125,11 @@ func hint(want: String) -> void:
 func newbie(pl: Node2D) -> void:
 	tag = "pemula"
 	await hint("jalan")
+	var liar: Node = current_scene.root.get_node("Entities/Enemies")      # musuh yang kebetulan lewat mengubah petunjuk
+	liar.auto = false
+	for e in get_nodes_in_group("enemies"): e.hurt(1e9, "phys", Vector2.ZERO)
 	await key(KEY_S, true, false)
-	await wait(1.0)
+	for i in 40: if ui.hud.hint._walked < 70.0: await wait(0.1)
 	await key(KEY_S, false, true)
 	await hint("")
 	await check("05b_tanda", 0.2, false)
@@ -134,7 +137,7 @@ func newbie(pl: Node2D) -> void:
 	await wait(0.3)
 	ok(ui.hud.prompt.visible, "petunjuk E di dekat Tetua")
 	await key(KEY_E)
-	for i in 20:
+	for i in 60:
 		if ui.kind != "talk": break
 		await key(KEY_E)
 	await wait(0.3)
@@ -176,6 +179,7 @@ func newbie(pl: Node2D) -> void:
 	await hint("sembuh")
 	await key(KEY_H); await hint("petik")
 	w.free()
+	liar.auto = true
 	gs.hp = gs.max_hp(); gs.stage = 0; gs.xp = 0.0; gs.inv = {"p_heal": 2}; gs.quest = 0
 
 func mouse(p: Vector2, down := true, up := true) -> void:
@@ -228,8 +232,63 @@ func clicks(pl: Node2D) -> void:
 		await wait(3.5)
 		if pl._hold_attack: fails += 1; print("GAGAL %s dilepas saat tumbang: pemain terus menyerang" % how)
 
+## Semua baris adegan termasuk isi cabangnya.
+func _semua(l: Array) -> Array:
+	var out := []
+	for b in l:
+		if b is String: b = {"t": b}
+		out.append(b)
+		for k in ["isi", "lain"]: out += _semua(b.get(k, []))
+		for o in b.get("pilih", []): out += _semua(o.get("isi", []))
+	return out
+
+func cerita() -> void:
+	gs.bendera.merge({"kenal_laras": true, "kenal_bayu": true, "kenal_kirana": true, "teman_laras": true, "punya_cermin": true})
+	gs.hati = {"laras": 7, "bayu": 4, "kirana": 2}
+	gs.pasangan = "laras"
+	for id in gs.D.SIDE: gs.sampingan[id] = 0
+	# pilihan terpanjang dan terbanyak dari naskah, lalu empat yang sengaja kepanjangan
+	var berat := []
+	var skor := 0
+	for s in gs.D.QUESTS + gs.D.SIDE.values():
+		for b in _semua(s.done):
+			var n := 0
+			for o in b.get("pilih", []): n += 60 + o.t.length()
+			if n > skor: skor = n; berat = b.pilih
+	var p := "Aku memilih yang tidak pernah menjawab lurus, sebab orang yang selalu menjawab lurus belum tentu pernah ditanya hal yang benar-benar penting baginya."
+	for x in [["20_pilihan_naskah", berat], ["21_pilihan_panjang", [{"t": p}, {"t": p}, {"t": p, "jika": "hati:laras:10"}, {"t": p}]]]:
+		ui.open("talk", {"id": "laras", "lines": [p, {"pilih": x[1]}]})
+		for i in 3: if not ui.panel._memilih: ui.panel.advance()
+		await check(x[0])
+		if ui.panel._choices.get_global_rect().position.y < 0.0: bad("pilihan keluar layar atas")
+		if ui.panel._choices.get_global_rect().end.y > ui.panel.frame.get_global_rect().position.y: bad("pilihan menimpa kotak dialog")
+	gs.quest = gs.D.QUESTS.size() - 2      # semua orang sudah dikenal di jurnal
+	ui.open("jurnal"); await check("22_jurnal")
+	for r in ui.panel.rows.size():
+		ui.panel._select(r)
+		await wait(0.05)
+		tag = "jurnal baris %d" % r
+		for c in ui.root.get_children(): walk(c, root.get_visible_rect())
+	ui.open("hadiah", "laras"); await check("23_hadiah")
+	ui.open("layar"); await check("24_layar")
+	for i in gs.D.BAB.size(): ui.open("bab", i + 1); await check("25_bab%d" % (i + 1), 1.2, false)
+	ui.close(); await wait(0.3)
+	gs.ajak("laras")
+	get_first_node_in_group("pendamping").ucap = "Aku di kiri, setengah langkah di belakang. Itu bukan formasi. Itu kebiasaan."
+	get_first_node_in_group("pendamping")._ucap_t = 60.0
+	gs.xp = 0.0
+	for t in ui.hud.toasts.get_children(): t.free()
+	for q in gs.D.QUESTS.size():
+		gs.quest = q
+		await wait(0.13)
+		tag = "misi %d dengan kisah" % q
+		if ui.hud.kisah_box.visible and ui.hud.kisah_box.get_global_rect().end.y > 1000.0: bad("daftar kisah terlalu rendah %s" % ui.hud.kisah_box.get_global_rect())
+	await check("26_hud_cerita", 0.6, false)
+	gs.sampingan = {}; gs.pasangan = ""
+	gs.ajak("")
+
 func _run() -> void:
-	create_timer(170.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
+	create_timer(280.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
 	await process_frame
 	gs = root.get_node("/root/GS"); world = root.get_node("/root/World"); bus = root.get_node("/root/Bus")
 	gs.save_path = "user://save_uji_tata_%d.json" % OS.get_process_id()
@@ -254,7 +313,7 @@ func _run() -> void:
 	gs.stones = 1234567
 	for q in gs.D.QUESTS.size():      # keterangan misi terpanjang tidak boleh keluar layar
 		gs.quest = q
-		ui.close(); await wait(0.25)
+		ui.close(); await wait(0.15)
 		tag = "misi %d" % q
 		if ui.hud.quest_box.get_global_rect().end.y > 940.0: bad("kotak misi terlalu tinggi %s" % ui.hud.quest_box.get_global_rect())
 	gs.quest = 7; gs.stage = 10; gs.xp = gs.xp_need(); gs.hp = 20.0
@@ -280,9 +339,10 @@ func _run() -> void:
 	ui.open("settings", null, "menu"); await check("12_pengaturan_main")
 	var longest := ""
 	for q in gs.D.QUESTS:
-		for l in q.done: if l.length() > longest.length(): longest = l
+		for l in _semua(q.done): if l.get("t", "").length() > longest.length(): longest = l.t
 	ui.open("talk", {"id": "pedagang", "lines": [longest]})
 	ui.panel.advance(); await check("13_dialog")
+	await cerita()
 	ui.open("dead", "Langit belum selesai denganmu. Kau akan terbangun di sekte, sedikit kultivasi hilang bersama angin."); await check("14_mati", 0.8, false)
 	for r in [1, 4]: ui.open("ascend", r); await check("15_ranah%d" % r, 1.8)
 	ui.open("ending"); await check("16_tamat")

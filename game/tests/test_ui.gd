@@ -48,8 +48,78 @@ func mouse(p: Vector2, click := false) -> void:
 		await process_frame
 		await process_frame
 
+## Pilihan, teman, kisah sampingan, jurnal, hadiah, perahu, dan judul bab.
+func cerita(pl: Node2D) -> void:
+	gs.bendera.merge({"kenal_laras": true, "teman_laras": true, "teman_kirana": true})
+	gs.hati.laras = 5
+	var lines := [{"pilih": [{"t": "Terkunci.", "jika": "hati:laras:9"}, {"t": "Kedua.", "set": "uji_a"}, {"t": "Ketiga.", "set": "uji_b", "hati": {"laras": 2}, "isi": ["Lanjutan."]}]}]
+	ui.open("talk", {"id": "laras", "lines": lines})
+	await wait()
+	var c: Control = ui.panel._choices
+	ok(c.get_child(0).disabled and root.gui_get_focus_owner() == c.get_child(1), "fokus melompati pilihan terkunci")
+	await key(KEY_1)
+	ok(ui.panel._memilih, "angka pilihan terkunci tidak bereaksi")
+	await key(KEY_S)
+	ok(root.gui_get_focus_owner() == c.get_child(2), "S pindah ke pilihan berikutnya")
+	root.gui_release_focus()
+	await wait(0.1)
+	ok(root.gui_get_focus_owner() == c.get_child(2), "fokus yang lepas kembali ke pilihan terakhir")
+	await mouse(c.get_child(1).get_global_rect().get_center())
+	ok(root.gui_get_focus_owner() == c.get_child(1), "tetikus memindahkan fokus")
+	await key(KEY_3)
+	ok(gs.bendera.has("uji_b") and not gs.bendera.has("uji_a") and gs.hati.laras == 7, "angka 3 memilih jawaban ketiga")
+	await shot("21_hati", 0.3)
+	while ui.kind == "talk" and not ui.panel._selesai: await key(KEY_E)
+	ui.close()
+	await wait()
+	ui.open("talk", {"id": "", "lines": [{"pilih": [{"t": "Mustahil.", "jika": "hati:bayu:10"}]}, "Sesudahnya."]})
+	ok(not ui.panel._memilih, "pilihan tanpa jalan keluar dilewati")
+	for i in 6: if ui.kind == "talk": await key(KEY_E)
+	await wait()
+	ok(ui.kind == "" and not paused, "adegan tanpa warga menutup sendiri")
+	# teman
+	gs.ajak("laras")
+	await wait(0.6)
+	var p: Node2D = get_first_node_in_group("pendamping")
+	ok(p.id == "laras" and p.position.distance_to(pl.position) < 60.0, "teman berdiri di dekat pemain")
+	ok(world.npcs.any(func(n: Dictionary) -> bool: return n.id == "laras" and n.get("ikut", false) and n.pos == p.position), "teman terdaftar sebagai warga yang ikut")
+	pl.position += Vector2(600, 0)
+	await wait(0.4)
+	ok(p.position.distance_to(pl.position) < 60.0, "teman yang tertinggal jauh menyusul")
+	gs.sampingan = {"utang": 0}
+	bus.quest_changed.emit()
+	await shot("22_teman_kisah", 0.5)
+	ok(ui.hud.kisah_box.visible and ui.hud.teman_box.visible, "kisah sampingan dan teman tampil di HUD")
+	await key(KEY_L)
+	ok(ui.kind == "jurnal", "L membuka jurnal")
+	await shot("23_jurnal")
+	await key(KEY_ESCAPE)
+	await wait()
+	for k in [["hadiah", "laras"], ["layar", null]]:
+		ui.open(k[0], k[1])
+		await shot("24_" + k[0])
+		ok(ui.kind == k[0] and root.gui_get_focus_owner() != null, "panel %s berfokus" % k[0])
+		await key(KEY_ESCAPE)
+		await wait()
+	gs.ajak("")
+	await wait()
+	ok(not p.visible and not world.npcs.any(func(n: Dictionary) -> bool: return n.get("ikut", false)), "berpisah")
+	# judul bab
+	ui.pembuka = true
+	gs.quest = gs.D.misi("berlayar"); gs.bendera.erase("bab_2")
+	ok(ui._sambut() and ui.kind == "bab", "bab baru dibuka dengan judulnya")
+	await shot("25_bab", 1.5)
+	await key(KEY_E)
+	await wait()
+	ok(ui.kind == "" and not paused and not ui._sambut(), "judul bab ditutup tombol dan tidak berulang")
+	gs.quest = gs.D.misi("duel"); gs.bendera.erase("bab_3")
+	ok(not ui._sambut() and gs.bendera.has("bab_3"), "simpanan di tengah bab tidak disela")
+	ui.pembuka = false
+	gs.quest = 4
+	gs.sampingan = {}
+
 func _run() -> void:
-	create_timer(75.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
+	create_timer(110.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
 	await process_frame
 	gs = root.get_node("/root/GS"); world = root.get_node("/root/World"); bus = root.get_node("/root/Bus")
 	gs.save_path = "user://save_uji_ui_%d.json" % OS.get_process_id()
@@ -167,16 +237,17 @@ func _run() -> void:
 		bus.talk.emit(id)
 		await shot("12_dialog_" + id, 0.8)
 		ok(ui.kind == "talk" and paused, "dialog " + id)
-		for i in 20:
-			if ui.panel._choices.get_child_count() > 0: break
+		for i in 40:
+			if ui.kind != "talk" or ui.panel._selesai: break
 			await key(KEY_E)
 		await shot("13_pilihan_" + id)
-		await key(KEY_E)
+		if ui.kind == "talk": await key(KEY_E)      # layanan warga; adegan misi menutup sendiri
 		await wait()
-		ok(ui.kind == ("" if id == "tetua" else "craft"), "E pada pilihan dialog " + id)
+		ok(ui.kind == ("" if id == "tetua" else "craft"), "dialog %s berakhir di tempatnya" % id)
 		if ui.kind != "": await key(KEY_ESCAPE)
 		await wait()
 	ok(gs.quest == 4, "alkemis di luar gilirannya tidak memajukan quest")
+	await cerita(pl)
 	# terobosan, bos, mati, naik ranah, tamat
 	gs.xp = gs.xp_need()
 	await shot("14_terobos", 0.6)
@@ -209,13 +280,12 @@ func _run() -> void:
 	ok(ui.kind == "ascend", "layar naik ranah")
 	await key(KEY_ENTER)
 	await wait()
-	gs.quest = 18; gs.stage = 18
-	bus.talk.emit("tetua")
+	gs.quest = gs.D.QUESTS.size() - 1; gs.stage = 24
+	bus.talk.emit(gs.D.QUESTS[-1].npc)
 	await wait()
-	for i in 20:
-		if ui.panel._choices.get_child_count() > 0: break
+	for i in 120:
+		if ui.kind != "talk": break
 		await key(KEY_E)
-	await key(KEY_E)
 	await shot("19_tamat", 0.5)
 	ok(ui.kind == "ending", "layar tamat setelah misi terakhir")
 	await key(KEY_ENTER)
@@ -232,7 +302,7 @@ func _run() -> void:
 		if ui.playing: break
 		await wait(0.1)
 	await wait(0.5)
-	ok(ui.playing and gs.stage == 18, "Lanjutkan memuat simpanan")
+	ok(ui.playing and gs.stage == 24, "Lanjutkan memuat simpanan")
 	print("selesai, gagal = ", fails)
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(gs.save_path + x)
 	DirAccess.remove_absolute(cfg)      # bukan ui.cfg_path: ui sudah diganti dan menunjuk settings.cfg milik pemain

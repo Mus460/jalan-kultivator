@@ -204,6 +204,34 @@ static func draw_frame(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(Rect2(r.position + Vector2(10, 12), r.size), Color(0, 0, 0, 0.4))
 	ci.draw_style_box(art_box("panel", 3, 12, Vector2.ZERO), r)
 
+## Hati piksel, digambar sendiri: fon sistem sering tidak punya glifnya. isi 0..1 tidak dibulatkan: penuh atau kosong saja.
+const HATI := ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]
+static func draw_hati(ci: CanvasItem, p: Vector2, px: float, penuh := true) -> void:
+	for y in 6:
+		for x in 7:
+			if HATI[y][x] == "0": continue
+			var tepi: bool = y == 0 or x == 0 or x == 6 or y == 5 or HATI[y + 1][x] == "0" or HATI[y - 1][x] == "0"
+			var c := Color("ff7fae") if penuh else Color("3a2c46")
+			if penuh and x == 1 and y == 1: c = Color("ffe1ec")
+			elif penuh and x >= 5: c = Color("d9487f")
+			elif not penuh and tepi: c = Color("6d5878")
+			ci.draw_rect(Rect2(p + Vector2(x, y) * px, Vector2(px, px)), c)
+
+static func hati(n: int, dari: int, px := 4.0) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(dari * 8 * px, 6 * px)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void: for i in dari: draw_hati(c, Vector2(i * 8 * px, 0), px, i < n))
+	return c
+
+## Wajah tokoh untuk potret kecil; setengah badan dari sprite bila lembar wajahnya belum ada.
+static func wajah(id: String) -> Texture2D:
+	var t := AtlasTexture.new()
+	var ada: bool = Art.has("wajah_" + id)
+	t.atlas = Art.tex("wajah_" + id if ada else "npc_" + id if Art.has("npc_" + id) else "npc_kitab")
+	t.region = Rect2(0, 0, 64, 64) if ada else Rect2(0, 0, 24, 24)
+	return t
+
 static func num(v: float) -> String:
 	if v >= 1000000.0: return ("%.1f jt" % (v / 1000000.0)).replace(".", ",")
 	if v >= 10000.0: return ("%.1f rb" % (v / 1000.0)).replace(".", ",")

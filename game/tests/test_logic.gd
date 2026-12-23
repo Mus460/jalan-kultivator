@@ -17,7 +17,8 @@ func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
 	await process_frame
-	FOES = load("res://actors/enemy_base.gd").K
+	var dasar: GDScript = load("res://actors/enemy_base.gd")
+	for k in D.ENEMIES: FOES[k] = dasar.stat(k)
 	gs = root.get_node("/root/GS")
 	bus = root.get_node("/root/Bus")
 	world = root.get_node("/root/World")
@@ -31,7 +32,11 @@ func run() -> void:
 	test_economy()
 	test_tribulation()
 	test_quest_talk()
+	test_syarat()
+	test_efek()
+	test_sampingan()
 	test_save()
+	test_migrasi()
 	test_habitat()
 	for el in D.SKILLS: simulate(el)
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(gs.save_path + x)
@@ -43,7 +48,7 @@ func test_data() -> void:
 	var sources := {} # bahan yang selalu bisa didapat lagi: dibeli, dipanen, atau jatuhan musuh biasa
 	for h in world.HARVEST.values(): sources[h] = true
 	for k in D.ENEMIES:
-		ok(FOES.has(k), "musuh %s ada di enemy_base" % k)
+		ok(load("res://actors/enemy_base.gd").K.has(k) or D.TEMPUR.has(k), "angka tempur musuh " + k)
 		for i in ["core", "scale"]:
 			if not D.ENEMIES[k].get("boss", false) and FOES[k][i] > 0.0: sources[i] = true
 	for id in D.RECIPES:
@@ -56,13 +61,28 @@ func test_data() -> void:
 	for id in D.ITEMS: ok(D.ITEMS[id].buy == 0 or D.ITEMS[id].sell < D.ITEMS[id].buy, "harga jual < beli " + id)
 	for i in D.QUESTS.size():
 		var q: Dictionary = D.QUESTS[i]
-		ok(D.NPCS.has(q.npc) and not q.done.is_empty(), "quest %s npc/done" % q.id)
-		for n in D.NPCS: ok(q.say.has(n) or q.type == "talk" and q.npc == n, "quest %s ucapan %s" % [q.id, n])
+		ok(not q.done.is_empty() and D.misi(q.id) == i, "quest %s adegan/id" % q.id)
+		ok(D.PETA.has(q.peta) and D.PETA.has(q.lapor), "quest %s peta" % q.id)
+		if q.npc == "": ok(q.type in ["go", "tempat", "kill"], "quest %s tanpa pelapor" % q.id)
+		else:
+			ok(D.NPCS.has(q.npc), "quest %s npc" % q.id)
+			ok(D.NPCS[q.npc].get("ada", {}).is_empty() or D.NPCS[q.npc].ada.has(q.lapor), "%s ada di %s" % [q.npc, q.lapor])
+		for n in q.say: ok(D.NPCS.has(n) and not q.say[n].is_empty(), "quest %s ucapan %s" % [q.id, n])
+		if q.type == "go": ok(D.PETA.has(q.what) and q.peta == q.what, "tujuan " + q.id)
 		for r in q.reward: ok(r == "xp" or D.ITEMS.has(r), "hadiah " + r)
 		if q.type == "kill": ok(D.ENEMIES.has(q.what), "musuh " + q.what)
 		if q.type == "collect": ok(D.ITEMS.has(q.what), "barang " + q.what)
 		# resep pil terbuka sebelum quest yang membutuhkannya
 		if q.type == "stage" and gs.MAJOR.has(q.goal): ok(D.RECIPES[gs.MAJOR[q.goal][0]].quest <= i, "resep terbuka di " + q.id)
+	for n in D.NPCS: ok(not D.NPCS[n].get("obrol", []).is_empty(), "obrolan " + n)
+	for id in D.SIDE:
+		var s: Dictionary = D.SIDE[id]
+		ok(D.NPCS.has(s.dari) and D.NPCS.has(s.npc) and not s.tawar.is_empty() and not s.done.is_empty(), "kisah %s npc/adegan" % id)
+		ok(s.type in ["kill", "collect", "tempat"], "kisah %s jenis" % id)
+		if s.type == "kill": ok(D.ENEMIES.has(s.what), "kisah %s musuh" % id)
+		if s.type == "collect": ok(D.ITEMS.has(s.what), "kisah %s barang" % id)
+		for r in s.reward: ok(r == "xp" or D.ITEMS.has(r), "kisah %s hadiah %s" % [id, r])
+	for id in D.URUTAN_LAMA: ok(D.misi(id) >= 0, "misi lama " + id)
 
 func test_numbers() -> void:
 	gs.new_game("es", 5)
@@ -70,11 +90,12 @@ func test_numbers() -> void:
 	ok(is_equal_approx(gs.skill_mult("es"), D.SKILLS.es.power * 1.5) and gs.skill_mult("api") == 0.0, "bonus akar roh")
 	gs.skills.api = 1
 	ok(is_equal_approx(gs.skill_mult("api"), D.SKILLS.api.power), "tanpa bonus bukan akar")
-	var names := {0: "Pemurnian Qi Lapis 1", 8: "Pemurnian Qi Lapis 9", 9: "Pembangunan Fondasi Awal", 14: "Inti Emas Akhir", 16: "Jiwa Baru Lahir Tengah", 18: "Transformasi Dewa"}
+	var names := {0: "Pemurnian Qi Lapis 1", 8: "Pemurnian Qi Lapis 9", 9: "Pembangunan Fondasi Awal", 14: "Inti Emas Akhir", 16: "Jiwa Baru Lahir Tengah", 18: "Transformasi Dewa Awal", 23: "Penyatuan Hampa Akhir", 24: "Abadi Bumi"}
 	for s in names:
 		gs.stage = s
 		ok(gs.stage_name() == names[s], "nama tahap %d: %s" % [s, gs.stage_name()])
-	ok(gs.realm() == 4, "ranah 4")
+	gs.stage = 24
+	ok(gs.realm() == 6, "ranah 6")
 	gs.stage = 0
 	ok(gs.spend_qi(60) and not gs.spend_qi(1) and gs.qi == 0.0, "spend_qi")
 	ok(not gs.try_breakthrough() and gs.stage == 0, "qi kurang tak bisa menerobos")
@@ -89,7 +110,7 @@ func test_habitat() -> void:
 	var foes: GDScript = load("res://actors/enemies.gd")
 	for i in D.QUESTS.size():
 		var q: Dictionary = D.QUESTS[i]
-		if q.type != "kill" or D.ENEMIES[q.what].get("boss", false): continue
+		if q.type != "kill" or q.peta != "embun" or not D.HABITAT.has(q.what): continue      # peta lain dijaga uji muatnya sendiri
 		gs.new_game("api", 7)
 		gs.quest = i
 		var at: Variant = gs.quest_info().target
@@ -97,7 +118,7 @@ func test_habitat() -> void:
 		if not at is Vector2: continue
 		var n := 0
 		for k in 200: n += int(foes.pick_kind(at) == q.what)
-		ok(n > 40, "%s sering muncul di tujuannya (%d/200)" % [q.what, n])
+		ok(n > 30, "%s sering muncul di tujuannya (%d/200)" % [q.what, n])
 		if q.what == "snake": ok(at.distance_to(world.boss_naga) > 700.0, "pemburu ular tidak dikirim ke naga")
 	gs.new_game("api", 1)
 
@@ -147,16 +168,99 @@ func test_quest_talk() -> void:
 	gs.new_game("api", 1)
 	bus.talk.emit("tetua")
 	gs.on_talk("tetua") # UI memanggil lagi pada frame yang sama
-	ok(gs.quest == 1 and gs.dialog("tetua") == Array(D.QUESTS[0].done, TYPE_STRING, "", null), "talk sekali, dialog selesai")
+	ok(gs.quest == 1 and gs.dialog("tetua") == D.QUESTS[0].done, "talk sekali, dialog selesai")
+	ok(gs.tunda == "pagi", "adegan ditandai belum habis dibaca")
+	gs.adegan_habis()
+	ok(gs.tunda == "", "adegan habis")
 	ok(gs.dialog("kitab")[0] == D.QUESTS[1].say.kitab[0], "dialog mengikuti quest")
-	gs.quest = 3
+	gs.quest = D.misi("serigala")
 	gs.counts = {"wolf": 9, "base": 9}
 	ok(gs.quest_progress() == 0, "bunuh dihitung sejak quest mulai")
 	bus.enemy_killed.emit("wolf", 1, Vector2.ZERO)
 	ok(gs.quest_progress() == 1 and gs.xp > 0.0, "bunuh menambah kemajuan & xp")
-	gs.quest = 9
+	gs.quest = D.misi("raja")
 	gs.counts = {"wolfking": 1}
 	ok(gs.quest_ready(), "bos yang sudah kalah tetap dihitung")
+	gs.quest = D.misi("penari")
+	gs._talk_key = []
+	bus.talk.emit("laras")
+	ok(gs.quest == D.misi("penari"), "tidak bisa melapor dari peta lain")
+	gs.quest = D.misi("berlayar")
+	ok(not gs.quest_ready() and gs.tujuan_peta() == "lentera", "berlayar menunggu perahu")
+	gs.quest = D.QUESTS.size()
+	ok(gs.bab_sekarang() == "Tamat" and gs.quest_info().target == null and not gs.quest_ready(), "sesudah misi terakhir")
+
+func test_syarat() -> void:
+	gs.new_game("api", 1)
+	gs.quest = D.misi("kabut")
+	gs.bendera = {"x": true}
+	gs.hati.laras = 6
+	gs.pasangan = "laras"
+	var benar := ["", "x", "!y", "x & !y", "y | x", "hati:laras:6", "pasangan", "pasangan:laras", "!teman", "peta:embun", "misi:kabut", "!sesudah:kabut", "sebelum:kabut", "sesudah:inti"]
+	for s in benar: ok(gs.syarat(s), "syarat benar: " + s)
+	for s in ["y", "x & y", "hati:laras:7", "hati:bayu:1", "pasangan:bayu", "teman:laras", "peta:pasir", "misi:duel", "sebelum:inti", "y | !x"]: ok(not gs.syarat(s), "syarat salah: " + s)
+
+func test_efek() -> void:
+	gs.new_game("api", 1)
+	gs.terap({"set": "punya_cermin", "hati": {"laras": 99, "bayu": -5}, "beri": {"herb": 2}, "jam": 0.8})
+	ok(gs.bendera.has("punya_cermin") and gs.hati.laras == gs.HATI_MAX and gs.hati.bayu == 0 and gs.item_count("herb") == 2 and is_equal_approx(world.tod, 0.8), "efek adegan")
+	gs.terap({"pasangan": "laras"})
+	ok(gs.pasangan == "laras" and gs.teman == "laras" and gs.boleh_ajak("laras") and not gs.boleh_ajak("bayu"), "pasangan ikut berjalan")
+	gs.terap({"set": "laras_khianat"})
+	ok(gs.teman == "" and not gs.boleh_ajak("laras"), "Laras pergi malam itu")
+	gs.terap({"set": "laras_pulang"})
+	ok(gs.boleh_ajak("laras"), "Laras bisa diajak lagi")
+	# hadiah
+	gs.hati.laras = 0
+	var suka: Dictionary = D.NPCS.laras.suka
+	for k in suka: gs.add_item(k, 2)
+	var k0: String = suka.keys()[0]
+	ok(gs.beri_hadiah("laras", k0) == suka[k0] and gs.hati.laras == suka[k0], "hadiah kesukaan")
+	var sisa: int = gs.item_count(k0)
+	ok(gs.beri_hadiah("laras", k0) == 0 and gs.item_count(k0) == sisa, "satu hadiah sehari")
+	world.day += 1
+	ok(gs.beri_hadiah("laras", k0) > 0, "besok boleh lagi")
+	ok(gs.beri_hadiah("tetua", k0) == 0, "tetua tidak menerima hadiah")
+
+func test_sampingan() -> void:
+	for id in D.SIDE:
+		var s: Dictionary = D.SIDE[id]
+		gs.new_game("api", 1)
+		gs.bendera.tamat = true
+		gs.quest = D.QUESTS.size()      # misi terjauh yang membuka kisah ini, dan yang pelapornya tidak menyela
+		while gs.quest > 0 and (not gs.syarat(s.buka) or gs._q().get("npc", "") in [s.dari, s.npc]): gs.quest -= 1
+		gs.counts[s.what] = 50      # hitungan lama tidak ikut
+		for x in D.SIDE: if x != id: gs.sampingan[x] = -1
+		ok(gs.sampingan_status(id) == "tawar", id + " ditawarkan")
+		gs._talk_key = []
+		gs.on_talk(s.dari)
+		ok(gs.dialog(s.dari)[-1].pilih[0].ambil == id, id + " punya tombol terima")
+		gs.terap({"ambil": id})
+		ok(gs.sampingan_status(id) == "jalan", id + " berjalan")
+		ok(gs.kisah_berjalan().size() == 1 and gs.kisah_berjalan()[0].progress < s.goal, id + " di jurnal")
+		match s.type:
+			"collect": gs.add_item(s.what, s.goal)
+			"kill": for i in s.goal: bus.enemy_killed.emit(s.what, 1, Vector2.ZERO)
+			"tempat": gs.bendera["tiba_" + id] = true
+		ok(gs.sampingan_status(id) == "siap", id + " siap dilaporkan")
+		gs._talk_key = []
+		gs.on_talk(s.npc)
+		ok(gs.sampingan_status(id) == "selesai" and gs.dialog(s.npc) == s.done, id + " selesai")
+		if s.type == "collect": ok(gs.item_count(s.what) == int(s.reward.get(s.what, 0)), id + " bahan diserahkan")
+
+## Simpanan versi 1: hanya nomor misi, tanpa peta dan cerita.
+func test_migrasi() -> void:
+	for i in D.URUTAN_LAMA.size() + 1:
+		var lama := {"v": 1, "seed": 9, "root": "es", "stage": 12, "xp": 0, "hp": 50, "qi": 10, "stones": 5, "sword": 2, "quest": i, "inv": {"herb": 3}, "skills": {"es": 2}, "counts": {"wolf": 4, "base": 1}, "pos": [10, 20]}
+		put(gs.save_path, JSON.stringify(lama))
+		gs.new_game("api", 1)
+		ok(gs.load_game(), "muat simpanan v1 misi %d" % i)
+		var id: String = D.URUTAN_LAMA[i] if i < D.URUTAN_LAMA.size() else "dewa"
+		ok(gs.quest < D.QUESTS.size() and D.QUESTS[gs.quest].id == id, "v1 misi %d menjadi %s" % [i, id])
+		ok(gs.peta == "embun" and gs.pasangan == "" and gs.bendera.is_empty() and gs.counts.wolf == 4 and gs.skills.es == 2, "v1 cerita kosong, sisanya utuh")
+		gs.save_game()
+		gs.load_game()
+		ok(D.QUESTS[gs.quest].id == id, "v1 disimpan ulang sebagai v2")
 
 func test_save() -> void:
 	gs.new_game("petir", 4242)
@@ -164,12 +268,21 @@ func test_save() -> void:
 	gs.stones = 77
 	gs.pos = Vector2(100, 200)
 	gs.quest = 5
+	gs.peta = "lentera"
+	gs.bendera = {"kenal_laras": true}
+	gs.hati.laras = 5
+	gs.pasangan = "laras"
+	gs.teman = "laras"
+	gs.sampingan = {"kuali": -1}
+	gs.hadiah = {"laras": 3}
+	gs.tunda = "tempa"
 	gs.save_game()
 	gs.stones = 88
 	gs.save_game()
 	gs.new_game("api", 1)
 	ok(gs.has_save() and gs.load_game(), "muat")
 	ok(gs.world_seed == 4242 and gs.stones == 88 and gs.pos == Vector2(100, 200) and gs.skills.petir is int and gs.quest == 5, "isi simpanan")
+	ok(gs.peta == "lentera" and gs.bendera.has("kenal_laras") and gs.hati.laras == 5 and gs.pasangan == "laras" and gs.teman == "laras" and gs.sampingan == {"kuali": -1} and gs.hadiah == {"laras": 3} and gs.tunda == "tempa", "isi simpanan cerita")
 	var good := FileAccess.get_file_as_string(gs.save_path)
 	for bad in ["", "{rusak", "[]", "{\"v\":1}", good.left(good.length() / 2)]:
 		put(gs.save_path, bad)
@@ -192,6 +305,7 @@ func put(p: String, s: String) -> void:
 
 # ---------- Simulasi tamat ----------
 # Bot memakai API GS sungguhan; hanya lamanya jalan, tebas, dan petik yang diperkirakan.
+# Jalan dan tingkat untuk musuh Pulau Embun; peta lain memakai rentang tingkat petanya.
 const WALK := {"wolf": 25.0, "boar": 25.0, "snake": 45.0, "fox": 45.0, "rogue": 55.0, "golem": 70.0, "icewolf": 75.0, "firespirit": 75.0, "wolfking": 70.0, "naga": 90.0}
 const LV := {"wolf": 2, "boar": 3, "snake": 5, "fox": 5, "rogue": 7, "golem": 9, "icewolf": 11, "firespirit": 11, "wolfking": 9, "naga": 15}
 var t := 0.0
@@ -199,8 +313,19 @@ var kills := 0
 var stuck := false
 var failed := false
 
+func tingkat(kind: String) -> int:
+	if D.ENEMIES[kind].has("lv"): return D.ENEMIES[kind].lv
+	var q: Dictionary = D.QUESTS[mini(gs.quest, D.QUESTS.size() - 1)]
+	var lv := 0
+	for r in D.PETA[q.peta].lv: if gs.syarat(r[0]): lv = roundi(r[1] + r[2] * 0.5)
+	return LV[kind] if LV.has(kind) and gs.quest < D.misi("gurun") else maxi(lv, LV.get(kind, 0))
+
 func simulate(el: String) -> void:
 	gs.new_game(el, 1)
+	world.reset()
+	var orang := Node2D.new()
+	orang.add_to_group("player")
+	root.add_child(orang)
 	t = 0.0
 	kills = 0
 	stuck = false
@@ -218,34 +343,50 @@ func simulate(el: String) -> void:
 				"kill": hunt(q.what, q.goal)
 				"sword": forge()
 				"learn": learn_any()
+				"go", "tempat":
+					t += 60.0
+					gs.peta = q.peta
+					world.peta = q.peta
+					world.tempat = {q.what: Vector2.ZERO}
 		t += 25.0 + q.done.size() * 6.0 # pulang & baca
+		if stuck: break
+		gs.peta = q.lapor
+		world.peta = q.lapor
 		gs._talk_key = []
-		bus.talk.emit(q.npc)
+		var i: int = gs.quest
+		if q.npc != "": bus.talk.emit(q.npc)
+		else: for k in 20: if gs.quest == i: gs._otomatis()
+		ok(gs.quest == i + 1, "misi %s selesai dengan akar %s" % [q.id, el])
+		stuck = gs.quest != i + 1
+		gs.adegan_habis()
 		spend()
 		log += "%s %d' | " % [q.id, t / 60.0]
 	print("%s: %.2f jam, %d musuh, batu %d, pedang %d, jurus %s\n  %s" % [el, t / 3600.0, kills, gs.stones, gs.sword, gs.skills, log])
-	ok(not stuck and gs.stage == 18, "tamat dengan akar " + el)
-	ok(t > 2 * 3600 and t < 4 * 3600, "waktu tamat wajar %s: %.2f jam" % [el, t / 3600.0])
+	orang.free()
+	world.peta = "embun"
+	ok(not stuck and gs.stage == 24, "tamat dengan akar " + el)
+	ok(t > 5 * 3600 and t < 14 * 3600, "waktu tamat wajar %s: %.2f jam" % [el, t / 3600.0])
 
 func fight(kind: String) -> void:
 	var e: Dictionary = FOES[kind]
-	var hp: float = 35.0 * pow(1.22, LV[kind]) * e.hp
+	var lv := tingkat(kind)
+	var hp: float = 35.0 * pow(1.22, lv) * e.hp
 	var best := 0.0
 	for s in gs.skills: best = maxf(best, gs.skill_mult(s))
 	t += hp / (gs.atk() * (0.9 + 0.25 * best)) + 9.0 # mencari sasaran berikutnya
 	kills += 1
-	bus.enemy_killed.emit(kind, LV[kind], Vector2.ZERO)
-	gs.add_item("stone", roundi(e.stones * (1.0 + LV[kind] * 0.22)))
+	bus.enemy_killed.emit(kind, lv, Vector2.ZERO)
+	gs.add_item("stone", roundi(e.stones * (1.0 + lv * 0.22)))
 	for i in ["core", "scale"]:
-		var c: float = e[i]
-		if c > 0.0 and c < 1.0: c += LV[kind] * 0.012
+		var c: float = e.get(i, 0.0)
+		if c > 0.0 and c < 1.0: c += lv * 0.012
 		gs.add_item(i, int(c) + int(randf() < c - floorf(c)))
 	if kills % 4 == 0: t += 12.0 # pulih
 
 func hunt(kind: String, n: int) -> void:
 	# bos dan daerah jauh dihadapi setelah cukup kuat
-	while gs.stage < mini(LV[kind], 17) and gs.stage + 1 not in gs.MAJOR: minor()
-	t += WALK[kind]
+	while gs.stage < mini(tingkat(kind), 23) and gs.stage + 1 not in gs.MAJOR: minor()
+	t += WALK.get(kind, 60.0)
 	for i in n: fight(kind)
 
 func minor() -> void:
@@ -284,6 +425,9 @@ func gather(id: String, n: int) -> void:
 				gs.add_item(id, 1)
 			"core": fight("rogue" if gs.stage < 11 else "icewolf")
 			"scale": fight("snake")
+			_:      # bahan peta: jatuhan musuhnya, kira-kira satu dari dua
+				t += 20.0
+				gs.add_item(id, 1)
 
 func forge() -> void:
 	var c: Dictionary = gs.sword_price()

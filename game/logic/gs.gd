@@ -417,7 +417,9 @@ func terap(e: Dictionary) -> void:
 	if e.has("teman"): ajak(e.teman)
 	if e.has("ambil"): mulai_sampingan(e.ambil)
 	if e.has("jam"): World.tod = e.jam
-	if e.has("set"): Bus.quest_changed.emit()
+	if e.has("set"):
+		if teman != "" and e.set == "laras_khianat" and not boleh_ajak(teman): teman = ""      # ia pergi malam itu, juga bila sedang ikut
+		Bus.quest_changed.emit()
 
 func ubah_hati(id: String, n: int) -> void:
 	if not hati.has(id): return
@@ -431,7 +433,7 @@ func ajak(id: String) -> void:
 	teman = id if hati.has(id) else ""
 	Bus.quest_changed.emit()
 
-func boleh_ajak(id: String) -> bool: return hati.has(id) and bendera.has("teman_" + id)
+func boleh_ajak(id: String) -> bool: return hati.has(id) and bendera.has("teman_" + id) and (id != "laras" or not bendera.has("laras_khianat") or bendera.has("laras_pulang"))
 
 ## Hadiah: satu per hari untuk tiap orang. Kesukaan memberi lebih.
 func beri_hadiah(npc: String, id: String) -> int:
@@ -456,6 +458,7 @@ func segarkan_warga() -> void:
 
 ## Dipanggil sesudah dunia dibangun dan saat misi bergeser: tingkat musuh dan warga peta ini.
 func segarkan_peta() -> void:
+	_hab.clear()
 	for r: Array in D.PETA[World.peta].lv:
 		if syarat(r[0]):
 			World.lv_dasar = r[1]
@@ -546,7 +549,7 @@ func _buruan_di(kind: String) -> Variant:
 		if e.get("kind") == kind: at.append(e.position)
 	return _nearest(at) if not at.is_empty() else _habitat(kind)
 
-var _hab := {}      # {kind, from, at}
+var _hab := {}      # kind -> {from, at}; beberapa buruan bisa dicari sekaligus
 ## Wilayah terdekat tempat buruan quest muncul; null bila pemain sudah berdiri di sana.
 func _habitat(kind: String) -> Variant:
 	if not World.ready_data(): return null
@@ -566,7 +569,7 @@ func _habitat(kind: String) -> Variant:
 		if not tanah.is_empty(): air = false
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	var from: Vector2 = p.position if p else World.spawn
-	if _hab.is_empty() or _hab.kind != kind or from.distance_to(_hab.from) > 160.0:
+	if not _hab.has(kind) or from.distance_to(_hab[kind].from) > 160.0:
 		var best := INF
 		var at := Vector2.INF
 		for y in range(6, World.N - 6, 3):
@@ -578,8 +581,8 @@ func _habitat(kind: String) -> Variant:
 				if c.distance_to(World.spawn) > far * 16.0 and c.distance_squared_to(from) < best:
 					best = c.distance_squared_to(from)
 					at = c
-		_hab = {"kind": kind, "from": from, "at": at}
-	return null if _hab.at == Vector2.INF or from.distance_to(_hab.at) < 130.0 else _hab.at
+		_hab[kind] = {"from": from, "at": at}
+	return null if _hab[kind].at == Vector2.INF or from.distance_to(_hab[kind].at) < 130.0 else _hab[kind].at
 
 func _npc_pos(id: String) -> Variant:
 	for n in World.npcs:
