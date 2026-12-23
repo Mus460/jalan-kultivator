@@ -182,7 +182,7 @@ func _on_talk(id: String) -> void:
 	open("talk", {"id": id, "lines": GS.dialog(id)})
 
 func _on_died() -> void:
-	open("dead", "Langit belum selesai denganmu. %s, sedikit kultivasi hilang bersama angin." % D.PETA[World.peta].bangun)
+	open("dead", "Belum waktunya kamu mati. %s, tapi kultivasimu berkurang sedikit." % D.PETA[World.peta].bangun)
 
 func _on_stage(stage: int, major: bool) -> void:
 	if major: get_tree().create_timer(1.8, false, false, true).timeout.connect(_layar_naik)

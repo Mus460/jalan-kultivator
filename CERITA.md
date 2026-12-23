@@ -3,7 +3,8 @@
 Acuan tunggal untuk dunia, tokoh, nada, alur, dan format data cerita. Teks misi utama ada di `game/logic/cerita/bab*.gd`; tokoh, musuh, dan kisah sampingan tiap peta ada di `game/logic/peta/<peta>.gd`.
 
 ## Nada
-Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal kecil (teh, bangku basah, kuah kurang garam), bukan pidato. Humor datang dari watak, bukan dari lelucon tempelan. Sedih tidak pernah dijelaskan dua kali. Hindari: "Aku merasa sedih karena...", kata sifat bertumpuk, istilah Inggris, tanda pisah panjang. Semua tokoh memanggil pemain "kau"; pemain tidak bernama dan tidak berjenis kelamin (jangan pernah memakai "Young Miss/Tuan/kakak laki-laki"). Romansa: dewasa saling menghormati, malu-malu, lucu, tanpa isi seksual; semua tokoh romansa berumur 24 tahun ke atas.
+Cara bicara tiap tokoh dan aturan bahasanya: GAYA_DIALOG.md.
+Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal kecil (teh, bangku basah, kuah kurang garam), bukan pidato. Humor datang dari watak, bukan dari lelucon tempelan. Sedih tidak pernah dijelaskan dua kali. Hindari: "Aku merasa sedih karena...", kata sifat bertumpuk, istilah Inggris, tanda pisah panjang. Semua tokoh memanggil pemain "kamu"; pemain tidak bernama dan tidak berjenis kelamin (jangan pernah memakai "Young Miss/Tuan/kakak laki-laki"). Romansa: dewasa saling menghormati, malu-malu, lucu, tanpa isi seksual; semua tokoh romansa berumur 24 tahun ke atas.
 
 ## Dunia
 **Nine Veins Isles.** Sembilan urat Qi (nadi) mengikat langit pada bumi. Heavenly Tribulation adalah denyutnya: langit mengetuk, bumi menjawab, seseorang naik. Tiga puluh tahun lalu denyut itu mulai cacat. Petir jatuh terlalu keras atau salah alamat; siluman yang mencoba naik patah di tengah jalan; laut naik; gurun melebar.

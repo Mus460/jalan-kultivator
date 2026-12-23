@@ -426,7 +426,7 @@ func _tujuan(id: String) -> void:
 	var kisah := GS.kisah_berjalan().filter(func(k: Dictionary) -> bool: return (D.SIDE[k.id].lapor if k.ready else D.SIDE[k.id].peta) == id)
 	if not kisah.is_empty(): detail.add_child(K.para("Kisah di sini: " + ", ".join(kisah.map(func(k: Dictionary) -> String: return k.title)) + ".", 22, Color("ff9fc4")))
 	if id == GS.tujuan_peta(): detail.add_child(K.para("Misimu menunggu di sini.", 24, K.GOLD))
-	_act("Kau di sini" if id == World.peta else "Berlayar", id != World.peta and not GS.tribulation, "" if id == World.peta else "Tidak bisa berlayar di tengah petir.", func() -> void: ui.berlayar(id))
+	_act("Kamu di sini" if id == World.peta else "Berlayar", id != World.peta and not GS.tribulation, "" if id == World.peta else "Tidak bisa berlayar di tengah petir.", func() -> void: ui.berlayar(id))
 
 # ---------- jurnal ----------
 func _jurnal() -> void:
@@ -470,7 +470,7 @@ func _detail_jurnal(id: String) -> void:
 			v.add_child(K.hati(GS.hati[x], GS.HATI_MAX))
 			h.add_child(v)
 			detail.add_child(h)
-			detail.add_child(K.para("Kau dan %s berjalan bersama." % D.NPCS[x].name if GS.pasangan == x else ["Kalian baru saling kenal.", "Ada sesuatu yang mulai tumbuh.", "Ia menunggumu lebih sering daripada yang ia akui."][0 if GS.hati[x] < 3 else 1 if GS.hati[x] < 6 else 2], 26))
+			detail.add_child(K.para("Kamu dan %s sudah jadi pasangan." % D.NPCS[x].name if GS.pasangan == x else ["Kalian baru saling kenal.", "Kalian makin akrab.", "Sepertinya dia menyukaimu, tapi belum berani bilang."][0 if GS.hati[x] < 3 else 1 if GS.hati[x] < 6 else 2], 26))
 			_stat("Hadiah kesukaan", ", ".join(D.NPCS[x].get("suka", {}).keys().map(func(k: String) -> String: return D.ITEMS[k].name)) if GS.hadiah.has(x) else "Belum tahu")
 			_stat("Hadiah hari ini", "Sudah" if GS.hadiah.get(x, 0) == World.day else "Belum")
 			if GS.boleh_ajak(x): _stat("Perjalanan", "Ikut denganmu" if GS.teman == x else "Bisa diajak ikut")

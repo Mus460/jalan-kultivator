@@ -13,12 +13,12 @@ const REALMS := ["Qi Condensation", "Foundation Establishment", "Golden Core", "
 const REALM_CH := ["氣", "基", "丹", "嬰", "神", "虛", "仙"]
 const REALM_TEXT := [
 	"",
-	"Lumpur di dasar mengeras jadi batu. Mulai hari ini, Qi punya tempat berpijak.",
-	"Matahari kecil menyala di bawah pusar. Ia tidak pernah tidur.",
-	"Sepasang mata kedua terbuka di balik kelopak. Dunia terlihat dua kali.",
-	"Langit mengetuk sembilan kali, lalu membuka pintunya sendiri.",
-	"Kau dan kekosongan duduk semeja. Tidak ada yang perlu bicara lebih dulu.",
-	"Bumi berhenti menghitung umurmu. Ia hanya bertanya kau mau pulang jam berapa.",
+	"Fondasi di tubuhmu sudah kokoh. Mulai sekarang Qi-mu punya tempat menetap.",
+	"Inti emas menyala di bawah pusarmu, hangat seperti matahari kecil.",
+	"Jiwamu lahir untuk kedua kalinya. Sekarang kamu bisa melihat yang dulu tidak kelihatan.",
+	"Langit mengujimu sembilan kali, dan kamu lulus semuanya.",
+	"Kamu sudah berdamai dengan kekosongan. Tidak ada lagi yang perlu kamu takuti.",
+	"Umurmu tidak ada batasnya lagi. Tapi orang rumah tetap tanya kamu pulang jam berapa.",
 ]
 var ui: Node
 var kind := ""
@@ -81,7 +81,7 @@ func _title() -> void:
 	var l := K.label("Jalan Kultivator", 100, K.PAPER, "judul")
 	h.add_child(l)
 	v.add_child(h)
-	var sub := K.label("Laut naik, sekte tinggal berlima, dan langit menunggu ketukanmu.", 26)
+	var sub := K.label("Laut terus naik, sekte tinggal berlima, dan kamu murid barunya.", 26)
 	v.add_child(sub)
 	for x in [l, sub]:
 		x.add_theme_color_override("font_outline_color", K.INK)
@@ -108,7 +108,7 @@ func _roots() -> void:
 	var t := K.label("Pilih akar rohmu", 60, K.PAPER, "judul")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var warn := "Akar menentukan jurus pertama dan jurus yang paling tajam di tanganmu. Empat jurus lain tetap bisa dipelajari."
+	var warn := "Akar menentukan jurus pertamamu dan jurus mana yang paling kuat. Empat jurus lain tetap bisa dipelajari."
 	var saved: bool = GS.has_save()
 	if saved: warn += "\nSimpanan lama akan tertimpa."
 	var s := K.para(warn, 24)
@@ -353,9 +353,9 @@ func _tutup_bab() -> void:
 
 func _ending() -> void:
 	var v := _framed(Vector2(1100, 800), "Tamat", "終")
-	v.add_child(K.para("Langit sudah dijahit, sembilan nadi berdenyut lagi, dan bangku di beranda masih basah.", 28))
-	v.add_child(K.para({"laras": "Hong Ling menghitung lentera setiap malam. Sesekali hitungannya tepat, dan kalian pura-pura tidak melihat.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk latihan ketabahan.",
-		"kirana": "Bai Xue bangun setiap pagi sebelum matahari, takut ketinggalan. Ia belum pernah ketinggalan satu pun."}.get(GS.pasangan, "Kau punya sebuah rumah yang berisik, dan setiap orang di dalamnya hafal letak cangkirmu."), 28))
+	v.add_child(K.para("Langit yang robek sudah menutup, sembilan nadi hidup lagi, dan bangku di beranda masih saja basah.", 28))
+	v.add_child(K.para({"laras": "Hong Ling masih menghitung lentera setiap malam. Kalau hitungannya kebetulan benar, kalian berdua pura-pura tidak sadar.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk melatih kesabaran murid.",
+		"kirana": "Bai Xue selalu bangun sebelum matahari terbit karena takut ketinggalan pagi. Sampai sekarang belum pernah ketinggalan."}.get(GS.pasangan, "Rumahmu selalu ramai, dan semua orang di dalamnya hafal di mana cangkirmu ditaruh."), 28))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 60)

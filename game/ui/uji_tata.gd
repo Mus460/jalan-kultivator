@@ -343,7 +343,7 @@ func _run() -> void:
 	ui.open("talk", {"id": "pedagang", "lines": [longest]})
 	ui.panel.advance(); await check("13_dialog")
 	await cerita()
-	ui.open("dead", "Langit belum selesai denganmu. Kau akan terbangun di sekte, sedikit kultivasi hilang bersama angin."); await check("14_mati", 0.8, false)
+	ui.open("dead", "Belum waktunya kamu mati. Kamu akan terbangun di sekte, tapi kultivasimu berkurang sedikit."); await check("14_mati", 0.8, false)
 	for r in [1, 4]: ui.open("ascend", r); await check("15_ranah%d" % r, 1.8)
 	ui.open("ending"); await check("16_tamat")
 	await clicks(pl)

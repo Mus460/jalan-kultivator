@@ -141,7 +141,7 @@ func _hati_naik(i: int, naik: bool) -> void:
 func _tampil(b: Dictionary) -> void:
 	var w: String = b.get("w", _id)
 	_baris = {"w": w, "r": b.get("r", "biasa")}
-	var n: Dictionary = {"name": "Kau", "title": GS.stage_name()} if w == "kau" else D.NPCS.get(w, D.ENEMIES.get(w, {}))
+	var n: Dictionary = {"name": "Kamu", "title": GS.stage_name()} if w == "kau" else D.NPCS.get(w, D.ENEMIES.get(w, {}))
 	_nama.text = str(n.get("name", w.capitalize())).get_slice(",", 0)
 	_gelar.text = n.get("title", "")
 	_text.add_theme_color_override("font_color", K.PAPER if w != "" else Color("b9d6c8"))

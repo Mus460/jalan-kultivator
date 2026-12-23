@@ -55,7 +55,7 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 	var m := 1.7 if lunglai else (1.25 if atas else 0.15)
 	if not atas and not _pesan:
 		_pesan = true
-		Bus.toast.emit("Pasir menelan pukulanmu. Tunggu ia menyembul.")
+		Bus.toast.emit("Pasir menelan pukulanmu. Tunggu sampai dia muncul ke atas.")
 	super(amount * m, element, knock * 0.0)
 	if dead: return
 	phase = maxi(phase, 3 if hp < max_hp * 0.33 else (2 if hp < max_hp * 0.66 else 1))

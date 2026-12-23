@@ -232,9 +232,9 @@ func gain_xp(n: float) -> void:
 func can_breakthrough() -> Dictionary:
 	var r := {"ok": false, "major": MAJOR.has(stage + 1), "need_item": "", "why": ""}
 	if r.major: r.need_item = MAJOR[stage + 1][0]
-	if stage >= MAX_STAGE: r.why = "Kau sudah di puncak"
+	if stage >= MAX_STAGE: r.why = "Kamu sudah di puncak"
 	elif tribulation: r.why = "Heavenly Tribulation sedang turun"
-	elif hp <= 0.0: r.why = "Kau sedang tumbang"
+	elif hp <= 0.0: r.why = "Kamu sedang tumbang"
 	elif xp < xp_need(): r.why = "Qi belum penuh"
 	elif r.major and item_count(r.need_item) < 1: r.why = "Butuh " + D.ITEMS[r.need_item].name
 	else: r.ok = true

@@ -54,9 +54,9 @@ static func _resep() -> Dictionary:
 
 ## buy/sell = harga di pedagang (0 = tidak dijual / tidak diterima). kind: bahan | pil | terobosan | uang
 const ITEMS_DASAR := {
-	"herb": {"name": "Spirit Dew Grass", "kind": "bahan", "buy": 6, "sell": 2, "desc": "Tumbuh di padang dan hutan. Pahit, tetapi jujur."},
-	"lotus": {"name": "Clear Jade Lotus", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Mekar di air tenang. Kelopaknya menyimpan Qi semalam."},
-	"flame": {"name": "Ember Flower", "kind": "bahan", "buy": 20, "sell": 7, "desc": "Hanya mau tumbuh di abu selatan. Jangan digenggam lama-lama."},
+	"herb": {"name": "Spirit Dew Grass", "kind": "bahan", "buy": 6, "sell": 2, "desc": "Tumbuh di padang dan hutan. Rasanya pahit, tapi manjur."},
+	"lotus": {"name": "Clear Jade Lotus", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Mekar di air tenang. Kelopaknya penuh Qi."},
+	"flame": {"name": "Ember Flower", "kind": "bahan", "buy": 20, "sell": 7, "desc": "Hanya tumbuh di tanah abu sebelah selatan. Panas kalau dipegang lama."},
 	"ore": {"name": "Spirit Iron Ore", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Batu yang berdenging bila diketuk. Bahan tempa pedang."},
 	"core": {"name": "Beast Core", "kind": "bahan", "buy": 60, "sell": 18, "desc": "Qi yang mengeras di dada siluman. Masih hangat."},
 	"scale": {"name": "Dragon Scale", "kind": "bahan", "buy": 110, "sell": 32, "desc": "Rontok dari naga atau keturunannya, para ular air. Selalu basah."},
@@ -66,7 +66,7 @@ const ITEMS_DASAR := {
 	"p_inti": {"name": "Golden Core Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Golden Core."},
 	"p_jiwa": {"name": "Nascent Soul Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Nascent Soul."},
 	"p_dewa": {"name": "Body Shedding Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep terakhir Master Shen. Syarat Spirit Severing."},
-	"p_hampa": {"name": "Void Fusion Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep istana es, tiga ratus tahun tidak dibaca orang. Syarat Void Refinement."},
+	"p_hampa": {"name": "Void Fusion Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep kuno dari istana es. Syarat Void Refinement."},
 	"p_abadi": {"name": "Last Dawn Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep Madam Su sendiri. Syarat menjadi Earth Immortal."},
 	"stone": {"name": "Spirit Stone", "kind": "uang", "buy": 0, "sell": 0, "desc": "Mata uang para kultivator."},
 }
