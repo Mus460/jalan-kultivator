@@ -53,3 +53,21 @@ Lembar karakter: baris = arah (0 bawah,1 atas,2 kanan; kiri dicerminkan), kolom 
 - Bunyi yang bisa batal: simpan pemutar dan `get_meta("id")`, lalu `Sfx.fade(v, id)`. Ancang-ancang musuh: isi `CUE` di enemy_base.gd atau `_cue_name()`; `_windup()` memutar, menyelaraskan dengan waktu henti, dan memudarkannya.
 - `Bus.explosion/lightning/splash/item_gained/...` sudah berbunyi lewat Sfx: jangan panggil `play()` lagi untuk kejadian yang sama. Musik sekali putar: `Sfx.stinger("nama", jeda)`.
 - Uji: `test_suara.gd`; keselarasan bunyi, gambar, dan benturan: `./run.sh win --resolution 640x360 -s res://tests/uji_selaras.gd -- --cek` (sekitar 2,5 menit).
+
+## Banyak peta (v2)
+Baca `CERITA.md` dulu: dunia, tokoh, nada, format adegan. Naskah misi utama ada di `logic/cerita/bab1..8.gd` (jangan diubah tanpa alasan; laporkan bila janggal).
+
+**Data peta** `logic/peta/<id>.gd` (id: embun lentera kabut pasir puncak langit):
+- `INFO`: `nama, judul, buka (syarat), di_peta, gen, lv [[syarat, dasar, rentang]], musik, bangun`; opsional `cuaca {jenis_bawaan: pengganti}` (jenis: cerah berawan hujan badai kabut salju debu), `air` (6 Vector3 warna, dangkal ke dalam), `gambar {"b_nama": Vector2i(lebar, tinggi frame)}` untuk bangunan baru.
+- `ITEMS`, `NPCS` (`suka {barang: hati}`, `ada {peta: syarat}`, `obrol [[syarat, [baris]]]`, opsional `balas`, `balas_suka`), `ENEMIES {id: {name, xp, boss?, syarat?, sekali?, lv?}}`.
+- `K {id musuh: {laku, tex, hp, dmg, spd, ...}}`: mewarisi angka `enemy_base.K[laku]`. `laku` = perilaku dasar yang dipinjam: wolf boar fox snake golem firespirit rogue. Tambahan: `gambar` (nama png bila beda), `elemen` (elemen pukulan badan), `jatuh {barang: peluang}` (bahan misi), `skrip "res://actors/musuh/x.gd"` (bos dengan perilaku sendiri, `extends "res://actors/enemy_base.gd"`; contoh: wolf_king.gd, naga.gd).
+- `SPAWN {G.X: {musuh: bobot}, "air": {musuh: bobot}}` (kunci = nilai enum tanah). Semua musuh misi wajib terdaftar.
+- `SIDE {id: {...}}` kisah sampingan, format di CERITA.md.
+
+**Generator** `world/gen_<id>.gd` `extends "res://world/world_gen.gd"`, timpa fungsi yang perlu saja (`_shape _lakes _rivers _biomes _sect _lava _roads _places` ...). Wajib mengisi: `W.spawn`, `W.gerbang` (tempat Perahu Awan, dekat spawn, dengan bangunan `b_perahu`), `W.warga` (setiap NPC yang `ada` di peta itu, ditambah titik untuk laras/bayu/kirana bila mereka ada di sana), `W.bos[id]`, `W.tempat[id]` (semua `what` misi bertipe `tempat`), `W.crystals`. Semuanya terjangkau jalan kaki. `W.warga.append({"id":..., "pos":...})`.
+
+**Seni bertema**: `Art.tex("x")` memakai `x_<peta>.png` bila ada. Jadi `ground_pasir.png`, `cliff_pasir.png`, `tree_oak_pasir.png`, `rock_pasir.png`, `paving_pasir.png` dst. menggantikan aslinya di peta itu dengan ukuran frame yang SAMA. Ini cara utama membuat peta terlihat berbeda: arti tiap enum tanah dan pohon bebas ditentukan ulang per peta. Pembuatnya `tools/peta_<id>.py` (PIL, impor `palette.py` dan contoh gaya di `tools/make_env.py`, `tools/make_chars.py`).
+
+**Lain**: `wajah_<npc>.png` 320x64 (5 raut 64x64: biasa senyum sedih marah kaget; juga `wajah_kau`), `cg_*.png` 480x270, `peta_dunia.png` 480x270, `ikon_<barang>.png` 24x24, `npc_<id>.png` 48x32, `music_<nama>.res` (nama = INFO.musik, id bos, atau `{"musik": x}` di adegan).
+
+**Uji**: `./run.sh headless -s res://tests/uji_muat.gd` (naskah), `./run.sh headless --fixed-fps 60 -s res://tests/uji_peta.gd -- --only=<id>` (peta, bos, tempat, musuh), gambar: `./run.sh win -- --auto --peta=<id> --misi=<id misi> --tp=<tempat|bos|x,y> --tod=0.4 --shot=5:C:/abs/x.png --quit=7`. run.sh sudah mengantre: satu jendela dan empat proses headless.
