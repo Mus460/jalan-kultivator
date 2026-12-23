@@ -108,12 +108,12 @@ func talk(id: String) -> void:
 	ok(await walk(npc(id) + Vector2(0, 18), 14.0), "sampai di dekat " + id)
 	await key(KEY_E)
 	if not ok(ui.kind == "talk" and ui.panel.arg.id == id, "E membuka dialog " + id): return
-	ok(ui.panel.arg.lines.size() > 0 and ui.panel.arg.lines[0] != "...", "%s: %s" % [id, str(ui.panel.arg.lines[0]).left(60)])
-	for k in 40:
-		if ui.panel._choices.get_child_count() > 0: break
+	ok(ui.panel.arg.lines.size() > 0 and str(ui.panel.arg.lines[0]) != "...", "%s: %s" % [id, str(ui.panel.arg.lines[0]).left(60)])
+	for k in 200:      # E membaca baris, memilih jawaban pertama, dan menekan tombol yang terfokus di akhir
+		if ui.kind != "talk" or ui.panel._selesai: break
 		await key(KEY_E)
-	await key(KEY_ESCAPE)
-	await until(func() -> bool: return ui.kind == "" and not paused, 2.0)
+	if ui.kind == "talk": await key(KEY_ESCAPE)
+	await until(func() -> bool: return ui.kind == "" and not paused or ui.kind == "ending", 2.0)
 	if ui.kind == "ending": await key(KEY_ENTER)
 
 ## Bertarung sungguhan: dekati, tebas, dan rapalkan jurus. heal = pil tak terbatas.
@@ -306,7 +306,7 @@ func _run() -> void:
 	print("Simpan dan muat")
 	place(W.spawn + Vector2(120, 60)); await wait(0.3)
 	var before := {}
-	for k in ["world_seed", "root_element", "stage", "stones", "inv", "skills", "sword", "quest", "counts"]:
+	for k in ["world_seed", "root_element", "stage", "stones", "inv", "skills", "sword", "quest", "counts", "peta", "bendera", "hati"]:
 		before[k] = GS.get(k).duplicate() if GS.get(k) is Dictionary else GS.get(k)
 	var pos: Vector2 = pl.position
 	var land: int = hash(W.height)
@@ -324,10 +324,11 @@ func _run() -> void:
 	ok(mgr._boss.naga > 0.0, "bos yang sudah kalah belum muncul lagi")
 
 	print("Tamat")
+	for t in [18, 21, 24]: await tribulation(t)
 	GS.quest = D.QUESTS.size() - 1
-	await tribulation(18)
-	await talk("tetua")
-	ok(GS.quest == D.QUESTS.size() and GS.stage == 18, "cerita tamat: " + GS.stage_name())
+	bus.quest_changed.emit()
+	await talk("kitab")
+	ok(GS.quest == D.QUESTS.size() and GS.stage == 24, "cerita tamat: " + GS.stage_name())
 	await until(func() -> bool: return ui.kind == "", 3.0)
 	await wait(60.0)      # hidup terus setelah tamat, siang-malam dan cuaca berjalan
 	for m in log_.found: print("  LOG  ", m)
