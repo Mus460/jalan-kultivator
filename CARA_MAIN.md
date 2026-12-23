@@ -12,6 +12,7 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | Klik kiri / J | Menebas ke arah kursor; tebasan ketiga paling keras. Boleh ditahan |
 | 1 2 3 4 5 | Fireball, Frost Palm, Heavenly Thunder, Gale Slash, Earth Wall |
 | Spasi | Cloud Step: melesat dan kebal sesaat |
+| F11 / Alt + Enter | Layar penuh atau jendela |
 | Q | Duduk bermeditasi, tekan lagi untuk berdiri |
 | B | Terobos ke lapis berikutnya saat Cultivation penuh |
 | E | Bicara, petik, tambang |

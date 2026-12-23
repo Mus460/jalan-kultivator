@@ -40,6 +40,7 @@ func _ready() -> void:
 	hud.ui = self
 	root.add_child(hud)
 	_load_cfg()
+	get_window().size_changed.connect(_dibesarkan)
 	Bus.game_started.connect(_on_started)
 	Bus.talk.connect(_on_talk)
 	Bus.ui_open.connect(func(p: String):
@@ -119,6 +120,10 @@ func _drop() -> void:
 
 func _input(e: InputEvent) -> void:
 	if e.is_echo() or not e.is_pressed(): return
+	if e is InputEventKey and (e.keycode == KEY_F11 or e.alt_pressed and e.keycode == KEY_ENTER):
+		get_viewport().set_input_as_handled()
+		_penuh(not cfg.full)
+		return
 	if kind == "talk" and (e.is_action("ui_accept") or e.is_action("interact") or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
 		if panel.advance(): get_viewport().set_input_as_handled()
 		return
@@ -200,6 +205,14 @@ func save_quit() -> void:
 	get_tree().quit()
 
 # ---------- pengaturan ----------
+func _penuh(ya: bool) -> void:
+	set_cfg("full", ya)
+	if kind == "settings": open("settings", null, back)      # tombol pilihannya ikut berubah
+
+## Tombol kotak di bilah judul berarti layar penuh juga; tanpa ini taskbar dan judul tetap terlihat.
+func _dibesarkan() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED: _penuh.call_deferred(true)
+
 func set_cfg(k: String, v: Variant) -> void:
 	cfg[k] = v
 	var f := ConfigFile.new()
@@ -226,7 +239,9 @@ func _apply(k: String) -> void:
 		"full":
 			if DisplayServer.get_name() == "headless": return
 			var now := DisplayServer.window_get_mode()
-			if cfg.full: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+			if cfg.full:
+				if now == DisplayServer.WINDOW_MODE_MAXIMIZED: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)      # supaya kembalinya ke jendela biasa
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			elif now == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
