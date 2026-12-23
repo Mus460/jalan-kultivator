@@ -100,3 +100,13 @@ Sesudah tamat permainan jalan terus tanpa batas. Semua pilihan sah; tidak ada pi
 
 ## 8. Siapa memiliki berkas apa
 Lihat tugas masing-masing. Berkas bersama yang hanya boleh diubah pemiliknya: `gs.gd data.gd` (ranah), `main.gd gen_benua.gd situs.gd` (peta), `player.gd combat.gd vfx/*` (tempur), `ui.gd hud.gd panels.gd bus.gd` (antarmuka), `sfx.gd` (suara), `objects.gd lighting.gd` (bangunan rumah).
+
+## 9. Nama gambar bersama (pembuat gambar dan pemakai memakai daftar yang sama)
+- **Bangunan sekte**: nama di kolom gambar `data/bangunan.gd` (`b_s_*`). Lebar gambar = lebar tapak x 16 px (boleh lebih 8 px untuk atap). `b_s_lahan` = lahan yang sedang dibangun (perancah), 96x64.
+- **Kota dan situs** (`b_k_*`): gerbang tembok rumah rumah2 toko kedai lapak lapak2 menara kuil istana paviliun balai gudang sumur patung dermaga barak panji puing tambang gubuk tenda. `panji` dan hiasan kain dibuat abu muda supaya bisa diwarnai `modulate` menurut warna faksi.
+- **Markas** (`b_m_<faksi>`): 13 faksi besar masing-masing satu gedung utama khas, dan `b_m_kecil` untuk sekte kecil.
+- **Tema medan** (`Art.tema`): gunung salju bintang pasir padang awan rimba api bambu surga. Berkas `ground_<tema>.png cliff_<tema>.png tree_*_<tema>.png rock_<tema>.png paving_<tema>.png`; yang tidak ada memakai aslinya.
+- **Orang lalu-lalang** (susunan persis `player.png`, 24x32): `o_warga1..8 o_bangsawan1..2 o_pedagang1..2 o_murid_l1..3 o_murid_p1..3 o_inti_l o_inti_p o_tetua_l o_tetua_p o_prajurit o_pemanah o_langit` dan anak 16x24 `o_anak_l o_anak_p o_remaja_l o_remaja_p`. Kain seragam abu muda pada murid dan prajurit supaya bisa diwarnai menurut faksi.
+- **Tokoh**: `npc_<id>.png` 48x32 dan `wajah_<id>.png` 320x64 untuk semua tokoh bagian 6 dan ketua sekte lain (id: `jianwuchen huomei tieshan manqiu miaoyin leiyin xinglan hanyuxi shalang liusan fengbaobao hebairong ou luheizi shidadan`).
+- **Barang**: `ikon_<barang>.png` 24x24 untuk semua isi `data/barang.gd`.
+- **Gambar cerita**: `cg_b9_1.png` dan seterusnya, 480x270, satu sampai dua per bab.

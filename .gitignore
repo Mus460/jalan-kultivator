@@ -15,3 +15,5 @@ vfx_v2/*
 # Lagu unduhan dan hasil olahannya, dibuat ulang tools/pasang_lagu.py
 musik_unduhan/
 audio_v2/lagu/
+# Catatan kemajuan subagent
+kemajuan/
