@@ -9,13 +9,13 @@ var _spot := Vector2.ZERO
 
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	super(m, k, p, lv)
-	swims = k == "snake"
+	swims = laku == "snake"
 	_strafe = _side
 
 func _status(dt: float) -> void:
 	super(dt)
 	# Roh api padam oleh air & hujan.
-	if kind == "firespirit" and not dead and (in_water or World.rain > 0.25):
+	if laku == "firespirit" and not dead and (in_water or World.rain > 0.25):
 		var rate := 0.45 if in_water else 0.09 * (0.5 + World.rain)
 		hp -= max_hp * rate * dt
 		_bar = 1.0
@@ -25,7 +25,7 @@ func _status(dt: float) -> void:
 			die()
 
 func _bad_water(w: float) -> bool:
-	match kind:
+	match laku:
 		"firespirit": return w > World.SHALLOW
 		"snake": return w <= World.SHALLOW and state == S.WANDER
 	return super(w)
@@ -33,7 +33,7 @@ func _bad_water(w: float) -> bool:
 # ---------------------------------------------------------------- kejar
 func _chase(dt: float, to: Vector2, dist: float) -> void:
 	if state == S.CHASE and dist > 1.0: face = to / dist
-	match kind:
+	match laku:
 		"wolf", "icewolf": _chase_pack(to, dist)
 		"boar":
 			if dist < 150.0 and dist > 30.0 and cd <= 0.0 and los(position + to): _windup("seruduk", 0.75, to)
@@ -133,7 +133,7 @@ func _windup(name_: String, dur: float, dir: Vector2) -> void:
 
 func _cue_name() -> String:
 	match atk:
-		"terkam": return kind + "_growl"
+		"terkam": return laku + "_growl"
 		"terjang": return "spirit_flare"
 		"tebas": return "rogue_draw" if t0 > 0.3 else "rogue_ready"
 	return super()
@@ -149,7 +149,7 @@ func _windup_step(_dt: float, to: Vector2) -> void:
 
 func _attack_start(to: Vector2) -> void:
 	match atk:
-		"terkam": t = 0.27; vel = aim * 270.0; vz = 55.0; z = 0.1; Sfx.play(kind + "_attack", global_position)
+		"terkam": t = 0.27; vel = aim * 270.0; vz = 55.0; z = 0.1; Sfx.play(laku + "_attack", global_position)
 		"gigit": t = 0.2; vel = aim * 250.0; Sfx.play("snake_bite", global_position)
 		"seruduk": t = 1.0; _hold("boar_run")
 		"tanduk", "tebas":
@@ -179,7 +179,7 @@ func _attack_step(dt: float, _to_: Vector2) -> void:
 	match atk:
 		"terkam", "gigit", "terjang":
 			want = aim * 200.0
-			if not hit_done and _strike(radius + 4.0, 1.0, {"icewolf": "es", "firespirit": "api"}.get(kind, "phys")): hit_done = true
+			if not hit_done and _strike(radius + 4.0, 1.0, {"icewolf": "es", "firespirit": "api"}.get(laku, "phys") if elemen == "" else elemen): hit_done = true
 			if atk == "terjang": _trail(dt * 5.0)
 		"seruduk":
 			want = aim * 285.0
@@ -204,22 +204,22 @@ func _attack_end() -> void:
 	cd = {"terkam": 1.4, "gigit": 1.0, "semprot": 1.6, "seruduk": 1.8, "tanduk": 1.0, "orb": 1.7, "hantam": 1.3, "bola": 1.7,
 		"terjang": 1.4, "tebas": 1.3, "jurus": 1.6}.get(atk, 1.0) * randf_range(0.85, 1.25) * (0.8 if World.is_night() else 1.0)
 	_side = -_side
-	_to(S.RETREAT, {"golem": 0.5, "fox": 0.15, "rogue": 0.3, "boar": 0.7, "firespirit": 0.4}.get(kind, 0.75))
+	_to(S.RETREAT, {"golem": 0.5, "fox": 0.15, "rogue": 0.3, "boar": 0.7, "firespirit": 0.4}.get(laku, 0.75))
 
 func _retreat(dt: float, to: Vector2, dist: float) -> void:
-	if kind == "golem": return
+	if laku == "golem": return
 	super(dt, to, dist)
 
 func _on_death() -> void:
-	if kind == "firespirit" and atk != "padam":
+	if laku == "firespirit" and atk != "padam":
 		Bus.explosion.emit(global_position, 20.0, "api")
 		if World.rain < 0.25: _sim("ignite", [global_position, 14.0])
-	elif kind == "golem": Bus.explosion.emit(global_position, 24.0, "tanah")
+	elif laku == "golem": Bus.explosion.emit(global_position, 24.0, "tanah")
 	elif freeze_t > 0.0: Bus.explosion.emit(global_position, 18.0, "es")
 
 # ---------------------------------------------------------------- gambar
 func _draw_body() -> void:
-	if kind == "rogue":
+	if laku == "rogue":
 		var row := 2
 		if absf(face.y) > absf(face.x): row = 0 if face.y > 0.0 else 1
 		var col := int(_anim) % 4 if vel.length_squared() > 60.0 else 0
@@ -232,7 +232,7 @@ func _draw_body() -> void:
 		if state == S.WINDUP and atk == "jurus": _glow(ELEM_COL[_skill], aim * 8.0 + Vector2(0, -14))
 		return
 	var off := Vector2.ZERO
-	if kind == "firespirit": off.y = -4.0 + sin(Time.get_ticks_msec() * 0.005 + home.x) * 2.0
+	if laku == "firespirit": off.y = -4.0 + sin(Time.get_ticks_msec() * 0.005 + home.x) * 2.0
 	_draw_sprite(off, _frame(), 0, _tint())
 	if state == S.WINDUP and atk in ["orb", "bola", "semprot"]:
 		_glow({"orb": Color("c79bff"), "bola": ELEM_COL.api, "semprot": Color("7fc8ff")}[atk], aim * 12.0 + Vector2(0, -11))

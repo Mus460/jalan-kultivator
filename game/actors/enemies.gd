@@ -16,13 +16,15 @@ var list: Array = []             # semua musuh hidup & sekarat
 var auto := true                 # tes mematikan kemunculan otomatis
 var _spawn_t := 2.0
 var _pack_t := 0.0
-var _boss := {"wolfking": 0.0, "naga": 0.0}   # hitung mundur muncul; -1 = sedang ada
+const D := preload("res://logic/data.gd")
+var _boss := {}   # hitung mundur muncul; -1 = sedang ada
 var _frame := 0
 var _down := false
 var _grid := AStarGrid2D.new()  # dipakai pengejar yang terhalang tebing
 
 func _ready() -> void:
 	y_sort_enabled = true
+	for k: String in World.bos: _boss[k] = 0.0
 	for k: String in _boss:      # waktu mati bos ikut tersimpan di GS.counts
 		if GS.counts.has("mati_" + k): _boss[k] = clampf(BOSS_RESPAWN - (GS.play_time - GS.counts["mati_" + k]), 0.0, BOSS_RESPAWN)
 	_grid.region = Rect2i(0, 0, World.N, World.N)
@@ -63,8 +65,7 @@ func player_ok() -> bool: return is_instance_valid(player) and not _down and not
 func in_sanctuary(p: Vector2) -> bool: return p.distance_to(World.spawn) < SANCT
 
 static func level_at(p: Vector2) -> int:
-	var dd := p.distance_to(World.spawn) / 16.0
-	return maxi(0, roundi(maxf(0.0, (dd - 16.0) / 95.0 * 14.0)) + randi_range(-1, 1))
+	return maxi(0, roundi(World.level_di(p)) + randi_range(-1, 1))
 
 # ---------------------------------------------------------------- putaran utama
 func _physics_process(dt: float) -> void:
@@ -121,7 +122,7 @@ func _separate(dt: float) -> void:
 
 ## Kawanan membagi sudut di sekeliling pemain secara merata tanpa saling silang.
 func _arrange_packs(pp: Vector2) -> void:
-	var pack: Array = list.filter(func(e: Base) -> bool: return not e.dead and (e.kind == "wolf" or e.kind == "icewolf") and e.state >= Base.S.CHASE and e.state != Base.S.RETURN)
+	var pack: Array = list.filter(func(e: Base) -> bool: return not e.dead and e.laku in ["wolf", "icewolf"] and e.state >= Base.S.CHASE and e.state != Base.S.RETURN)
 	if pack.is_empty(): return
 	pack.sort_custom(func(a: Base, b: Base) -> bool: return (a.position - pp).angle() < (b.position - pp).angle())
 	var base := (pack[0].position as Vector2 - pp).angle() + 0.12
@@ -133,17 +134,17 @@ func may_attack(who: Base) -> bool:
 	var f: Variant = player.get("facing")
 	if f is Vector2 and (f as Vector2).dot(who.position - player_pos()) < 0.0: lim += 1
 	for e: Base in list:
-		if e != who and not e.dead and not e.is_boss and e.kind != "fox" and (e.state == Base.S.WINDUP or e.state == Base.S.ATTACK): lim -= 1
+		if e != who and not e.dead and not e.is_boss and e.laku != "fox" and (e.state == Base.S.WINDUP or e.state == Base.S.ATTACK): lim -= 1
 	return lim > 0
 
 ## Teman sejenis di sekitar ikut waspada.
 func alarm(who: Base, r: float) -> void:
 	for e: Base in list:
-		if e != who and not e.dead and not e.is_boss and (e.kind == who.kind or who.kind == "wolfking") and e.position.distance_to(who.position) < r: e.provoke()
+		if e != who and not e.dead and not e.is_boss and (e.kind == who.kind or who.is_boss) and e.position.distance_to(who.position) < r: e.provoke()
 
 func scatter(who: Base) -> void:
 	for e: Base in list:
-		if e != who and not e.dead and e.kind in ["wolf", "icewolf"]: e._to(Base.S.RETURN)
+		if e != who and not e.dead and e.laku in ["wolf", "icewolf"]: e._to(Base.S.RETURN)
 
 # ---------------------------------------------------------------- kemunculan
 func alive() -> int:
@@ -152,7 +153,8 @@ func alive() -> int:
 	return n
 
 func spawn(kind: String, p: Vector2, level := -1) -> Node2D:
-	var e: Base = {"wolfking": WolfKing, "naga": Naga}.get(kind, Minion).new()
+	var skrip: String = D.TEMPUR.get(kind, {}).get("skrip", "")
+	var e: Base = (load(skrip) if skrip != "" else {"wolfking": WolfKing, "naga": Naga}.get(kind, Minion)).new()
 	e.setup(self, kind, p, level_at(p) if level < 0 else level)
 	add_child(e)
 	list.append(e)
@@ -175,8 +177,13 @@ static func pick_kind(p: Vector2) -> String:
 	var i := World.idx(p)
 	var w := {}
 	var night := World.is_night()
-	if World.depth_at(p) > 0.25: return "snake"
-	match World.ground[i]:
+	var wet := World.depth_at(p) > 0.25
+	var q: Dictionary = GS.D.QUESTS[GS.quest] if GS.quest < GS.D.QUESTS.size() else {}
+	if q.get("serbu", false) and q.peta == World.peta and not wet: return q.what
+	var sendiri: Dictionary = D.PETA_SKRIP[World.peta].get_script_constant_map().get("SPAWN", {})
+	if not sendiri.is_empty(): w = sendiri.get("air" if wet else World.ground[i], {}).duplicate()
+	elif wet: return "snake"
+	else: match World.ground[i]:
 		World.G.GRASS: w = {"wolf": 5, "boar": 4, "fox": 2}
 		World.G.FOREST: w = {"wolf": 5, "boar": 4, "fox": 3, "rogue": 1}
 		World.G.BAMBOO: w = {"fox": 6, "wolf": 2, "rogue": 2}
@@ -186,14 +193,13 @@ static func pick_kind(p: Vector2) -> String:
 		World.G.BURNT: w = {"firespirit": 3, "boar": 1}
 		World.G.SAND: w = {"boar": 2, "rogue": 1}
 		World.G.PATH: w = {"rogue": 1}
-	if p.distance_to(World.spawn) < 40 * 16.0: w.erase("rogue")       # terlalu berat untuk pemula
+	if World.peta == "embun" and p.distance_to(World.spawn) < 40 * 16.0: w.erase("rogue")       # terlalu berat untuk pemula
 	if night:
 		for k in ["wolf", "icewolf", "fox", "rogue"]:
 			if w.has(k): w[k] *= 2
 		w.erase("boar")
 	if World.rain > 0.2: w.erase("firespirit")
-	var q: Dictionary = GS.D.QUESTS[GS.quest] if GS.quest < GS.D.QUESTS.size() else {}
-	if q.get("type") == "kill" and w.has(q.what): w[q.what] *= 3       # buruan quest lebih sering muncul di wilayahnya
+	for b: String in GS.buruan(): if w.has(b): w[b] *= 3       # buruan misi lebih sering muncul di wilayahnya
 	var total := 0
 	for k in w: total += w[k]
 	if total == 0: return ""
@@ -221,12 +227,13 @@ func _spawner(dt: float, pp: Vector2) -> void:
 		var k := pick_kind(p)
 		if k == "": continue
 		var n := 1
-		if k == "wolf" or k == "icewolf": n = randi_range(2, 5 if night else 4)
-		elif k == "firespirit" or k == "snake": n = randi_range(1, 2)
+		var laku: String = D.TEMPUR.get(k, {}).get("laku", k)
+		if laku == "wolf" or laku == "icewolf": n = randi_range(2, 5 if night else 4)
+		elif laku == "firespirit" or laku == "snake": n = randi_range(1, 2)
 		if p.distance_to(World.spawn) < 28 * 16.0: n = mini(n, 2)
 		for j in mini(n, free):
 			var q := p + Vector2(randf_range(-26, 26), randf_range(-26, 26)) * float(j > 0)
-			if World.blocked(q) or (World.depth_at(q) > 0.25) != (k == "snake"): continue
+			if World.blocked(q) or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
 			spawn(k, q, level_at(q) + int(night))
 		return
 
@@ -234,12 +241,13 @@ func _bosses(dt: float, pp: Vector2) -> void:
 	for k: String in _boss:
 		if _boss[k] < 0.0: continue
 		_boss[k] = maxf(0.0, _boss[k] - dt)
-		var lair: Vector2 = World.boss_wolf if k == "wolfking" else World.boss_naga
-		if _boss[k] > 0.0 or lair == Vector2.ZERO: continue
+		var lair: Vector2 = World.bos.get(k, Vector2.ZERO)
+		var info: Dictionary = D.ENEMIES.get(k, {})
+		if _boss[k] > 0.0 or lair == Vector2.ZERO or not GS.syarat(info.get("syarat", "")): continue
+		if info.get("sekali", false) and GS.counts.get(k, 0) > 0: continue
 		var dist := lair.distance_to(pp)
 		if dist < 300.0 or dist > BOSS_WAKE: continue
-		var dd := lair.distance_to(World.spawn) / 16.0
-		spawn(k, lair, roundi(maxf(0.0, (dd - 16.0) / 95.0 * 14.0)) + 1)
+		spawn(k, lair, info.get("lv", roundi(World.level_di(lair)) + 1))
 		_boss[k] = -1.0
 
 # ---------------------------------------------------------------- jarahan
@@ -249,6 +257,8 @@ func drop_loot(e: Base) -> void:
 		GS.counts["mati_" + e.kind] = maxi(1, int(GS.play_time))
 	var st: int = roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * randf_range(0.7, 1.3))
 	_give("stone", maxi(1, st), e.global_position)
+	for id: String in e.d.get("jatuh", {}):      # bahan misi: {barang: peluang}
+		if randf() < float(e.d.jatuh[id]): _give(id, 1, e.global_position)
 	for id: String in ["core", "scale"]:
 		var c: float = e.d[id]
 		if not e.is_boss and c > 0.0: c = minf(0.8, c + e.level * 0.012)

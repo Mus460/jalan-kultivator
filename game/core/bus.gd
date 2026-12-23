@@ -17,6 +17,9 @@ signal stage_up(stage: int, major: bool)
 signal tribulation_started(strikes: int)
 signal tribulation_ended(success: bool)
 signal talk(npc_id: String)
+signal adegan(npc_id: String, lines: Array)   # adegan tanpa menyapa NPC
+signal pergi(peta: String)                   # pindah peta dengan Perahu Awan
+signal warga_berubah
 signal ui_open(panel: String)
 signal weather_changed(kind: String)
 signal tile_changed(tile: Vector2i)

@@ -7,6 +7,7 @@ const KINDS := {   # nilai tujuan, lama (detik), angin (px/detik), peluang lanju
 	"hujan": { cloud = 0.85, rain = 0.55, storm = 0.15, fog = 0.12, snow = 0.0, sec = [50, 90], wind = [16, 34], next = { badai = 0.4, berawan = 0.6 } },
 	"badai": { cloud = 1.0, rain = 1.0, storm = 1.0, fog = 0.15, snow = 0.0, sec = [45, 75], wind = [42, 70], next = { hujan = 0.7, berawan = 0.3 } },
 	"kabut": { cloud = 0.4, rain = 0.0, storm = 0.0, fog = 0.85, snow = 0.0, sec = [40, 70], wind = [2, 7], next = { cerah = 0.7, berawan = 0.3 } },
+	"debu": { cloud = 0.25, rain = 0.0, storm = 0.0, fog = 0.6, snow = 0.0, sec = [40, 70], wind = [48, 78], next = { cerah = 0.7, berawan = 0.3 } },   # badai pasir
 	"salju": { cloud = 0.75, rain = 0.0, storm = 0.1, fog = 0.2, snow = 1.0, sec = [50, 90], wind = [10, 30], next = { berawan = 0.7, cerah = 0.3 } },
 }
 const FADE := 14.0   # detik untuk pergeseran penuh
@@ -15,6 +16,7 @@ var kind := "cerah"
 var snow := 0.0      # 0..1, intensitas salju turun
 var left := 90.0     # sisa detik keadaan ini
 var _forced := false
+var _paksa := false
 var _speed := 12.0
 var _speed_to := 12.0
 var _angle := 0.0
@@ -36,11 +38,14 @@ func force(k: String, sec: float) -> void:
 	if not KINDS.has(k):
 		push_warning("cuaca tidak dikenal: " + k)
 		return
+	_paksa = true
 	_enter(k)
+	_paksa = false
 	left = sec
 	_forced = true
 
 func _enter(k: String) -> void:
+	if not _paksa: k = GS.D.PETA[World.peta].get("cuaca", {}).get(k, k)      # tiap peta boleh mengganti cuaca bawaan
 	var changed := k != kind
 	kind = k
 	_forced = false

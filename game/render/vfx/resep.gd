@@ -9,7 +9,7 @@ const P := V.Pal
 const L := V.L
 const AKAR := {"api": P.API, "es": P.ES, "petir": P.PETIR, "angin": P.ANGIN, "tanah": P.TANAH, "phys": P.BAJA, "air": P.AIR, "water": P.AIR}
 const PUNCAK := {"api": P.API3, "es": P.ES3, "petir": P.PETIR3, "angin": P.ANGIN3, "tanah": P.TANAH3}
-const RANAH := [P.QI, P.JIWA, P.EMAS, P.UNGU, P.EMAS]       # warna aura per ranah
+const RANAH := [P.QI, P.JIWA, P.EMAS, P.UNGU, P.EMAS, P.ES, P.QI]       # warna aura per ranah
 const TUBUH := {"wolf": P.ASAP, "icewolf": P.ES, "boar": P.DEBU, "fox": P.UNGU, "snake": P.AIR, "golem": P.TANAH, "firespirit": P.API, "rogue": P.DARAH, "wolfking": P.UNGU, "naga": P.AIR}
 
 var v: V
@@ -66,13 +66,13 @@ func kena(e: Node2D, dir: Vector2, el: String, berat: bool) -> void:
 	var a := dir.angle()
 	v.muat(L.ATAS, J.BINTANG, at, (21.0 if berat else 11.0) * (1.25 if e.is_boss else 1.0), 0.26 if berat else 0.2, c, a, 0.9 if berat else 0.6, 11.0 if berat else 8.0)
 	v.pancar(12 if berat else 6, B.PIJAR, at, 4.0, c, a, 0.55, 230.0 if berat else 160.0, 90.0, 0.4)
-	match e.kind:       # bahan tubuh menentukan serpihannya
+	match e.laku:       # bahan tubuh menentukan serpihannya
 		"golem": v.pancar(6 if berat else 3, B.KEPING, at, 6.0, P.ASAP, a, 0.9, 90.0, 120.0, 1.2, 2.0)
 		"firespirit": v.pancar(5, B.BARA, at, 4.0, P.API, a, 0.8, 80.0, 50.0, 0.8, 1.0, 0.0, 1.5)
 		"icewolf": v.pancar(4, B.SERPIH, at, 4.0, P.ES, a, 0.7, 90.0, 90.0, 0.8, 2.0)
 		"snake", "naga": v.pancar(4, B.TETES, at, 4.0, P.AIR, a, 0.8, 80.0, 110.0, 0.8, 1.0)
-		_: v.pancar(3, B.KEPING, at, 4.0, TUBUH.get(e.kind, P.DEBU), a, 0.7, 80.0, 90.0, 0.7)
-	if e.kind != "naga": sosok(e, P.BAJA if el == "phys" else c, 0, 0.055)
+		_: v.pancar(3, B.KEPING, at, 4.0, TUBUH.get(e.laku, P.DEBU), a, 0.7, 80.0, 90.0, 0.7)
+	if e.laku != "naga": sosok(e, P.BAJA if el == "phys" else c, 0, 0.055)
 	v.tendang(dir, 1.6 if berat else 0.8)
 
 ## Siluet musuh pada pose sekarang.
@@ -80,10 +80,10 @@ func sosok(e: Node2D, warna: int, mode: int, sec: float) -> void:
 	var sz := Vector2(e.d.tex)
 	var kol: int = e._frame()
 	var brs := 0
-	if e.kind == "rogue":
+	if e.laku == "rogue":
 		kol = 5 if e.state == 4 else (4 if e.state == 3 else 0)
 		brs = 2 if absf(e.face.y) <= absf(e.face.x) else (0 if e.face.y > 0.0 else 1)
-	v.siluet(e._tex, Rect2(Vector2(kol, brs) * sz, sz), e.global_position, float(e.z), e.face.x < 0.0 and (e.kind != "rogue" or brs == 2), warna, mode, sec, mode == 0)
+	v.siluet(e._tex, Rect2(Vector2(kol, brs) * sz, sz), e.global_position, float(e.z), e.face.x < 0.0 and (e.laku != "rogue" or brs == 2), warna, mode, sec, mode == 0)
 
 func terluka(dir: Vector2, el: String) -> void:
 	var c: int = P.DARAH if el == "phys" else AKAR.get(el, P.DARAH)
@@ -93,9 +93,8 @@ func terluka(dir: Vector2, el: String) -> void:
 	v.tendang(dir, 3.0)
 	v.henti(0.05)
 
-func mati(e: Node2D, jenis: String, p: Vector2) -> void:
+func mati(e: Node2D, jenis: String, p: Vector2, bos := false) -> void:
 	var c: int = TUBUH.get(jenis, P.ASAP)
-	var bos: bool = jenis == "wolfking" or jenis == "naga"
 	if e and jenis != "naga":
 		sosok(e, c, 2, 1.5 if bos else 0.5)
 		e.self_modulate.a = 0.0             # tubuh lama digantikan sosok yang terkikis

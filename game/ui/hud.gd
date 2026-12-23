@@ -490,8 +490,11 @@ func _update_prompt(pl: Node2D) -> void:
 	if pl and ui.kind == "" and not get_tree().paused:
 		var bd := 34.0
 		for n in World.npcs:
-			var d: float = pl.position.distance_to(n.pos)
+			var d: float = pl.position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)
 			if d < bd: bd = d; txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
+		if txt == "" and World.gerbang != Vector2.ZERO and pl.position.distance_to(World.gerbang) < 44.0:
+			txt = "Naik Perahu Awan" if GS.peta_terbuka("lentera") else "Perahu Bang Jala (rusak)"
+			at = World.gerbang + Vector2(0, -40)
 		if txt == "":
 			var t := World.tile(pl.position)
 			bd = 26.0

@@ -6,6 +6,7 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Objects", "res://render/objects.gd", "entities"],
 	["Player", "res://actors/player.gd", "entities"],
 	["Npcs", "res://actors/npcs.gd", "entities"],
+	["Pendamping", "res://actors/pendamping.gd", "entities"],
 	["Enemies", "res://actors/enemies.gd", "entities"],
 	["Combat", "res://actors/combat.gd", "world"],
 	["Fx", "res://render/fx.gd", "world"],
@@ -36,6 +37,7 @@ func _ready() -> void:
 	ui = _mod("Ui", "res://ui/ui.gd", self)
 	Bus.new_game.connect(func(r): start(r, false))
 	Bus.continue_game.connect(func(): start("", true))
+	Bus.pergi.connect(pergi)
 	var args := OS.get_cmdline_user_args()
 	if "--auto" in args:
 		Bus.game_started.connect(_debug.bind(args), CONNECT_ONE_SHOT)
@@ -46,11 +48,31 @@ func _ready() -> void:
 
 func start(element: String, resume: bool) -> void:
 	if root: root.free()
-	get_tree().paused = false
+	root = null
 	if resume: GS.load_game()
 	else: GS.new_game(element, int(_arg(OS.get_cmdline_user_args(), "seed", str(randi() % 1000000))))
+	if not resume and _arg(OS.get_cmdline_user_args(), "peta") != "": GS.peta = _arg(OS.get_cmdline_user_args(), "peta")
+	_bangun()
+
+## Pindah peta: simpan, bongkar dunia lama, bangun yang baru.
+func pergi(id: String) -> void:
+	if not GS.D.PETA.has(id): return
+	if root: root.free()
+	root = null
+	GS.peta = id
+	GS.pos = Vector2.ZERO
+	_bangun()
+	GS.save_game()
+
+func _bangun() -> void:
+	get_tree().paused = false
 	World.reset()
-	load("res://world/world_gen.gd").new().generate(GS.world_seed)
+	World.peta = GS.peta
+	Art.tema = GS.peta
+	var info: Dictionary = GS.D.PETA[GS.peta]
+	var gen: String = info.gen if ResourceLoader.exists(info.gen) else "res://world/world_gen.gd"
+	load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
+	GS.segarkan_peta()
 	root = Node2D.new()
 	root.name = "WorldRoot"
 	root.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -103,11 +125,16 @@ func _arg(args: PackedStringArray, k: String, def := "") -> String:
 		if a.begins_with("--%s=" % k): return a.substr(k.length() + 3)
 	return def
 
-## Pilihan uji, hanya bersama --auto: --root=es --seed=7 --tp=x,y (tile) atau --tp=wolf|naga|kristal --tod=0..1 --weather=badai --stage=12 --panel=bag
+## Pilihan uji, hanya bersama --auto: --peta=lentera --misi=karam (mulai dari misi itu) --tp=<id bos atau tempat> ; --root=es --seed=7 --tp=x,y (tile) atau --tp=wolf|naga|kristal --tod=0..1 --weather=badai --stage=12 --panel=bag
 func _debug(args: PackedStringArray) -> void:
 	var pl := get_tree().get_first_node_in_group("player") as Node2D
 	var tp := _arg(args, "tp")
-	var at := {"wolf": World.boss_wolf, "naga": World.boss_naga, "kristal": World.crystals[0]}
+	var at := {"wolf": World.boss_wolf, "naga": World.boss_naga, "kristal": World.crystals[0], "perahu": World.gerbang}
+	at.merge(World.bos)
+	at.merge(World.tempat)
+	if _arg(args, "misi") != "":
+		GS.quest = maxi(0, GS.D.misi(_arg(args, "misi")))
+		GS.segarkan_peta()
 	if at.has(tp): pl.position = at[tp]
 	elif tp != "": pl.position = World.center(Vector2i(int(tp.get_slice(",", 0)), int(tp.get_slice(",", 1))))
 	if _arg(args, "tod") != "": World.tod = float(_arg(args, "tod"))

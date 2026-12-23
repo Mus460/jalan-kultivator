@@ -296,10 +296,15 @@ func interact() -> void:
 	var best := 34.0
 	var who := ""
 	for n in World.npcs:
-		var d := position.distance_to(n.pos)
+		var d: float = position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)      # pendamping mengalah pada warga lain
 		if d < best:
 			best = d
 			who = n.id
+	if who == "" and World.gerbang != Vector2.ZERO and position.distance_to(World.gerbang) < 44.0:
+		_stop_meditation()
+		vel = Vector2.ZERO
+		Bus.ui_open.emit("layar")
+		return
 	if who != "":
 		_stop_meditation()
 		vel = Vector2.ZERO
@@ -505,6 +510,7 @@ func _enter_water() -> void:
 func _push_from_npcs(dt: float) -> void:
 	if z > 4.0: return
 	for n in World.npcs:
+		if n.get("ikut", false): continue
 		var to: Vector2 = position - n.pos
 		if to.length_squared() < 100.0: vel += (to.normalized() if to != Vector2.ZERO else Vector2.DOWN) * 900.0 * dt
 

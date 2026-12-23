@@ -27,7 +27,8 @@ const BUS_ALIAS := {"Musik": "Music", "Efek": "Sfx"}   # layar pengaturan memaka
 const AMB := {"rain": "Ambience", "wind": "Ambience", "snow": "Ambience", "night": "Ambience", "fire": "Fire", "lava": "Fire", "river": "River", "sea": "River", "fly": "Sfx", "meditate": "Sfx", "lowhp": "Sfx"}
 const BODY := ["fly", "meditate", "lowhp"]   # dengung tubuh: 0 dB, mulai dari awal berkas, diam saat dijeda
 const AMB_DB := -5.0
-const MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "battle_drums": -9.0}
+var adegan := ""                 # lagu yang diminta adegan cerita; "" = ikuti suasana
+var MUSIC_DB := {"title": -6.0, "day": -8.0, "night": -9.0, "meditate": -9.0, "battle": -7.0, "boss": -6.0, "battle_drums": -9.0}
 const BAR := {"title": 3.3333, "day": 3.0, "night": 4.0, "meditate": 5.0, "battle": 1.5, "boss": 2.0, "battle_drums": 1.5}   # detik per birama
 const STING_DB := {"victory": -10.0, "breakthrough_major": -10.0, "defeat": -80.0, "ending": -80.0}   # turunnya lagu latar selama stinger
 const SCAN := 12         # radius pindai api & air, tile
@@ -62,6 +63,7 @@ var _scan_t := 0.0
 var _mood_t := 0.0
 var _fight := 0.0                # sisa detik musik tarung
 var _boss := 0.0
+var _lagu_bos := "boss"
 var _near := false               # musuh dekat, belum menyerang
 var _heard := 0.0                # lama lagu jelajah berjalan
 var _rest := 0.0                 # sisa detik jeda antar lagu jelajah
@@ -91,6 +93,8 @@ func _ready() -> void:
 		_amb_p[n] = _player(AMB[n], load(DIR + n + "_loop.res"))
 		amb[n] = 0.0
 		_want[n] = 0.0
+	for f: String in files:      # lagu peta dan adegan: cukup taruh music_<nama>.res
+		if f.begins_with("music_") and not MUSIC_DB.has(f.substr(6)): MUSIC_DB[f.substr(6)] = -8.0
 	for n: String in MUSIC_DB:
 		_mus_p[n] = _player("Music", load(DIR + "music_" + n + ".res"))
 		_mus_v[n] = 0.0
@@ -110,9 +114,9 @@ func _ready() -> void:
 		play("breakthrough" if major else "levelup")
 		if major: stinger("breakthrough_major", 1.2))   # efek sudah turun 10 dB saat nada pertama stinger masuk
 	Bus.enemy_killed.connect(func(kind: String, _lv: int, _p: Vector2) -> void:
-		if kind in ["wolfking", "naga"]:
+		if GS.D.ENEMIES.get(kind, {}).get("boss", false):
 			_boss = 0.0
-			stinger("victory", 1.8 if kind == "wolfking" else 2.8))
+			stinger("victory", 2.8 if kind == "naga" else 1.8))
 	Bus.tribulation_started.connect(func(_n: int) -> void:
 		play("gong")
 		play("trib_start"))
@@ -442,7 +446,9 @@ func _mood(h: Node2D) -> void:
 		stop_stinger()
 		return
 	_near = false
-	if GS.get("tribulation") == true: _boss = 2.0
+	if GS.get("tribulation") == true:
+		_boss = 2.0
+		_lagu_bos = "boss"
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e is Node2D or e.get("dead") == true or e.get("hp") == null or e.hp <= 0.0: continue
 		var d: float = e.global_position.distance_to(h.global_position)
@@ -451,13 +457,18 @@ func _mood(h: Node2D) -> void:
 		if st != null and (int(st) < 2 or int(st) > 4):
 			if d < 230.0 and int(st) < 2: _near = true
 			continue
-		if e.get("is_boss") == true: _boss = 6.0
+		if e.get("is_boss") == true:
+			_boss = 6.0
+			_lagu_bos = e.kind if _mus_p.has(e.kind) else "boss"
 		elif d < 230.0: _fight = 5.0
-	if _boss > 0.0: music = "boss"
+	if adegan != "" and _mus_p.has(adegan): music = adegan
+	elif _boss > 0.0: music = _lagu_bos
 	elif _fight > 0.0: music = "battle"
 	elif h.get("meditating") == true and h.get("_med_t") > 1.5: music = "meditate"
 	else:
 		var t := "night" if World.is_night() else "day"
+		var lagu: String = GS.D.PETA[World.peta].get("musik", "")
+		if _mus_p.has(lagu): t = lagu      # peta lain punya satu lagu jelajah untuk siang dan malam
 		if _rest > 0.0:
 			_rest -= 0.3
 			music = ""
@@ -471,8 +482,8 @@ func _mood(h: Node2D) -> void:
 				_rest = randf_range(30.0, 60.0)
 
 func _fade_music(dt: float) -> void:
-	var sec := 1.2 if music in ["battle", "boss"] else 3.5
-	if _sting.playing and music in ["battle", "boss"] and _sting_db < -40.0 and GS.hp > 0.0: stop_stinger()   # penutup cerita mengalah pada bahaya
+	var sec := 1.2 if music in ["battle", "boss", _lagu_bos] else 3.5
+	if _sting.playing and music in ["battle", "boss", _lagu_bos] and _sting_db < -40.0 and GS.hp > 0.0: stop_stinger()   # penutup cerita mengalah pada bahaya
 	_duck = move_toward(_duck, _sting_db if _sting.playing else 0.0, dt * (60.0 if _sting.playing else 12.0))
 	for n: String in _mus_p:
 		var p: AudioStreamPlayer = _mus_p[n]
@@ -480,7 +491,7 @@ func _fade_music(dt: float) -> void:
 		_mus_v[n] = move_toward(_mus_v[n], 1.0 if on else 0.0, dt / sec)
 		if _mus_v[n] <= 0.0:
 			if p.playing:
-				if n in ["day", "night"]: _mus_at[n] = p.get_playback_position()
+				if n in ["day", "night"] or n == GS.D.PETA[World.peta].get("musik", ""): _mus_at[n] = p.get_playback_position()
 				p.stop()
 			continue
 		if not p.playing: p.play(_entry(n))
@@ -488,7 +499,7 @@ func _fade_music(dt: float) -> void:
 
 ## Detik masuk sebuah lagu: birama satunya jatuh tepat di birama satu lagu yang sedang berbunyi; lagu jelajah melanjutkan birama terakhirnya.
 func _entry(n: String) -> float:
-	var bar: float = BAR[n]
+	var bar: float = BAR.get(n, 3.0)
 	var at := floorf(float(_mus_at.get(n, 0.0)) / bar + 0.01) * bar
 	if n == "meditate": return fmod(_amb_p.meditate.get_playback_position(), bar) if _amb_p.meditate.playing else 0.0   # satu birama = satu napas
 	var src := ""

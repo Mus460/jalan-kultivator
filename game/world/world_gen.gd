@@ -42,7 +42,7 @@ func generate(seed_value: int) -> void:
 	for a in ["ground", "cliff", "obj", "solid", "river", "keep", "reach"]:
 		var b := PackedByteArray(); b.resize(NN); set(a, b)
 	parent.resize(NN)
-	W.buildings.clear(); W.npcs.clear(); W.crystals.clear()
+	W.buildings.clear(); W.warga.clear(); W.crystals.clear()
 	_shape()
 	_lakes()
 	_flood()
@@ -412,8 +412,12 @@ func _sect() -> void:
 	_building("b_house", 138.5, 138, 5, 3)
 	_building("b_cauldron", 120.0, 126, 2, 1)
 	_building("b_gate", CX, 143, 5, 1, true)
-	for n: Array in [["tetua", 128, 122], ["alkemis", 122, 127], ["pedagang", 142, 132], ["kitab", 114, 123]]:
-		W.npcs.append({ "id": n[0], "pos": W.center(Vector2i(n[1], n[2])) })
+	_building("b_perahu", 137.0, 146, 6, 2)
+	W.gerbang = W.center(Vector2i(136, 148))
+	_pave(130, 147, 139, 148)
+	W.tempat["bangku"] = W.center(Vector2i(130, 124))
+	for n: Array in [["tetua", 128, 122], ["alkemis", 122, 127], ["pedagang", 142, 132], ["kitab", 114, 123], ["laras", 134, 133], ["bayu", 146, 127], ["kirana", 121, 134], ["arga", 125, 135], ["murid", 128, 127]]:
+		W.warga.append({ "id": n[0], "pos": W.center(Vector2i(n[1], n[2])) })
 		keep[n[2] * N + n[1]] = 1
 	for l: Vector2i in [Vector2i(124, 121), Vector2i(132, 121), Vector2i(119, 121), Vector2i(137, 121),
 			Vector2i(120, 134), Vector2i(136, 134), Vector2i(126, 141), Vector2i(131, 141), Vector2i(126, 146),

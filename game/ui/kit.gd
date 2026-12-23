@@ -107,6 +107,7 @@ static func theme() -> Theme:
 
 static func icon(id: String) -> Texture2D:
 	if _icons.has(id): return _icons[id]
+	if not ICONS.has(id) and Art.has("ikon_" + id): return Art.tex("ikon_" + id)      # barang peta lain: satu berkas per ikon
 	var a := AtlasTexture.new()
 	a.atlas = Art.tex("icons", Vector2i(24 * ICONS.size(), 24))
 	a.region = Rect2(maxi(0, ICONS.find(id)) * 24, 0, 24, 24)

@@ -6,7 +6,8 @@ const Hud := preload("res://ui/hud.gd")
 const Panels := preload("res://ui/panels.gd")
 const Screens := preload("res://ui/screens.gd")
 const MapView := preload("res://ui/map_view.gd")
-const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk"]
+const Adegan := preload("res://ui/adegan.gd")
+const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah"]
 const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending"]
 var cfg_path := "user://settings.cfg"
 const UI_KEYS := {"ui_up": KEY_W, "ui_down": KEY_S, "ui_left": KEY_A, "ui_right": KEY_D, "ui_accept": KEY_E}
@@ -18,7 +19,6 @@ var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
 var playing := false
 var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "kurangi": false, "petunjuk": true}
-var _epilog := false
 var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkannya
 
 func _ready() -> void:
@@ -39,7 +39,13 @@ func _ready() -> void:
 	_load_cfg()
 	Bus.game_started.connect(_on_started)
 	Bus.talk.connect(_on_talk)
-	Bus.ui_open.connect(func(p: String): if playing: open(p))
+	Bus.ui_open.connect(func(p: String):
+		if not playing: return
+		if p == "layar" and not GS.peta_terbuka("lentera"):
+			Sfx.play("denied")
+			Bus.toast.emit("Perahu Bang Jala masih rusak")
+		else: open(p))
+	Bus.adegan.connect(func(id: String, lines: Array): if playing: open("talk", {"id": id, "lines": lines}))
 	Bus.player_died.connect(_on_died)
 	Bus.player_respawned.connect(func(): if kind == "dead": close())
 	Bus.stage_up.connect(_on_stage)
@@ -59,7 +65,7 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	back = back_to
 	_resume += 1
 	get_tree().paused = playing and k != "dead"   # pemain perlu waktu berjalan untuk bangkit
-	panel = (Panels if k in PANEL_KINDS else Screens).new()
+	panel = (Adegan if k == "talk" else Panels if k in PANEL_KINDS else Screens).new()
 	panel.ui = self
 	panel.kind = k
 	panel.arg = arg
@@ -74,8 +80,9 @@ func close() -> void:
 	var was := kind
 	if was != "dead": Sfx.play("ui_close")
 	_drop()
-	if was == "talk" and _epilog:
-		_epilog = false
+	if was == "talk" and GS.bendera.has("tamat") and not GS.bendera.has("tamat_dilihat"):
+		GS.bendera["tamat_dilihat"] = true
+		GS.save_game()
 		open("ending")
 		Sfx.stinger("ending")
 		return
@@ -99,13 +106,17 @@ func _input(e: InputEvent) -> void:
 		return
 	var done := true
 	if e.is_action("menu"):
-		if kind != "": close()
+		if kind == "talk" and panel.lewati(): pass
+		elif kind != "": close()
 		elif playing: open("menu")
 	elif not playing: done = false
 	elif e.is_action("bag") or e.is_action("map"):
 		var k := "bag" if e.is_action("bag") else "map"
 		if kind == k: close()
 		elif kind == "": open(k)
+	elif kind in ["", "jurnal"] and e is InputEventKey and e.physical_keycode == KEY_L:
+		if kind == "": open("jurnal")
+		else: close()
 	elif kind == "" and e is InputEventKey and e.physical_keycode == KEY_R: quick_pill("p_qi")
 	else: done = false
 	if done: get_viewport().set_input_as_handled()
@@ -121,25 +132,31 @@ func continue_game() -> void:
 	await _frames()
 	Bus.continue_game.emit()
 
+func berlayar(id: String) -> void:
+	open("loading", "Berlayar ke " + D.PETA[id].nama)
+	GS.save_game()
+	await _frames()
+	Bus.pergi.emit(id)
+
 func _frames() -> void: for i in 3: await get_tree().process_frame
 
 func _on_started() -> void:
 	_drop()
 	_resume += 1
-	_epilog = false
 	playing = true
 	MapView.rebuild()
 	hud.for_panel("")
 	get_tree().paused = false
+	if GS.tunda != "":      # permainan ditutup di tengah adegan: putar lagi
+		var q: Dictionary = D.QUESTS[D.misi(GS.tunda)]
+		open("talk", {"id": q.npc, "lines": q.done})
 
 func _on_talk(id: String) -> void:
 	if not playing or kind != "": return
-	var lines: Array = GS.dialog(id)
-	_epilog = GS.quest >= D.QUESTS.size() and lines == D.QUESTS[-1].done
-	open("talk", {"id": id, "lines": lines})
+	open("talk", {"id": id, "lines": GS.dialog(id)})
 
 func _on_died() -> void:
-	open("dead", "Langit belum selesai denganmu. Kau akan terbangun di sekte, sedikit kultivasi hilang bersama angin." )
+	open("dead", "Langit belum selesai denganmu. %s, sedikit kultivasi hilang bersama angin." % D.PETA[World.peta].bangun)
 
 func _on_stage(stage: int, major: bool) -> void:
 	if major: get_tree().create_timer(1.8, false, false, true).timeout.connect(_layar_naik)

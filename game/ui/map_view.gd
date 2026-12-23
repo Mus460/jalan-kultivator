@@ -110,8 +110,10 @@ func _draw_over() -> void:
 			var q := _at(e.position, false)
 			if q != Vector2.INF: o.draw_circle(q, 3.5, K.INK); o.draw_circle(q, 2.5, K.CIN)
 	var named := Rect2()
-	for b in [["wolfking", World.boss_wolf], ["naga", World.boss_naga]]:
-		if b[1] == Vector2.ZERO: continue
+	if World.gerbang != Vector2.ZERO:
+		var q := _at(World.gerbang, false)
+		if q != Vector2.INF: _perahu(o, q, k)
+	for b in _bos():
 		var dead: bool = GS.counts.get(b[0], 0) > 0 and not live.has(b[0])
 		var at := _at(live.get(b[0], b[1]), true)
 		_boss(o, at, k, dead)
@@ -158,6 +160,17 @@ func _star(o: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 		for i in 8: pts.append(p + Vector2.from_angle(TAU * i / 8.0 - PI * 0.5) * (s[0] if i % 2 == 0 else s[0] * 0.42))
 		o.draw_colored_polygon(pts, s[1])
 
+## Sarang bos yang sudah boleh diketahui pemain.
+func _bos() -> Array:
+	return World.bos.keys().filter(func(b: String) -> bool: return World.bos[b] != Vector2.ZERO and GS.syarat(D.ENEMIES[b].get("syarat", ""))).map(func(b: String) -> Array: return [b, World.bos[b]])
+
+func _perahu(o: CanvasItem, p: Vector2, k: float) -> void:
+	for s in [[1.35, K.INK], [1.0, K.GOLD]]:
+		var pts := PackedVector2Array()
+		for q in [Vector2(-9, 1), Vector2(9, 1), Vector2(5, 7), Vector2(-5, 7)]: pts.append(p + q * k * s[0])
+		o.draw_colored_polygon(pts, s[1])
+	o.draw_line(p + Vector2(0, 1) * k, p + Vector2(0, -9) * k, K.GOLD, 2.0)
+
 ## Kepala bertanduk.
 func _boss(o: CanvasItem, p: Vector2, k: float, dead: bool) -> void:
 	var col := K.MUTED if dead else K.CIN
@@ -179,7 +192,8 @@ func _arrow(o: CanvasItem, p: Vector2, a: float, r: float) -> void:
 
 ## Semua tanda bernama di peta besar: [nama, px dunia].
 func marks() -> Array:
-	var cand: Array = [[D.ENEMIES.wolfking.name, World.boss_wolf], [D.ENEMIES.naga.name, World.boss_naga]]
+	var cand: Array = _bos().map(func(b: Array) -> Array: return [D.ENEMIES[b[0]].name, b[1]])
+	if World.gerbang != Vector2.ZERO: cand.append(["Perahu Awan", World.gerbang])
 	for n in World.npcs: cand.append([D.NPCS.get(n.id, {}).get("name", n.id), n.pos])
 	for c in World.crystals: cand.append(["Urat roh: meditasi lebih cepat di sini", c])
 	if target is Vector2: cand.push_front(["Tujuan misi", target])
@@ -202,4 +216,5 @@ func glyph(o: CanvasItem, what: String, p: Vector2) -> void:
 		"boss": _boss(o, p, 1.3, false)
 		"dead": _boss(o, p, 1.3, true)
 		"qi": _diamond(o, p, 9.0, Color("7fe6ff"))
+		"perahu": _perahu(o, p, 1.4)
 		"npc": o.draw_circle(p, 10, K.INK); o.draw_circle(p, 7.5, K.JADE)

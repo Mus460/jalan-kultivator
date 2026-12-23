@@ -24,11 +24,22 @@ var burn := PackedFloat32Array()        # sisa detik api, 0 = tidak terbakar
 var ice := PackedFloat32Array()         # sisa detik es
 var wall := PackedFloat32Array()        # sisa detik dinding bumi
 var buildings: Array[Dictionary] = []   # {art:String, pos:Vector2 (tengah bawah, px)}
-var npcs: Array[Dictionary] = []        # {id:String, pos:Vector2}
+var npcs: Array[Dictionary] = []        # {id:String, pos:Vector2, ikut?:bool}; hanya yang sedang ada (GS.segarkan_warga)
+var warga: Array[Dictionary] = []       # semua tempat NPC di peta ini, termasuk yang belum atau tidak lagi ada
 var crystals: Array[Vector2] = []       # urat roh, px
 var spawn := Vector2(N * T / 2.0, N * T / 2.0)
-var boss_wolf := Vector2.ZERO
-var boss_naga := Vector2.ZERO
+var bos := {}                           # jenis bos -> sarangnya, px
+var tempat := {}                        # id tempat cerita -> px
+var gerbang := Vector2.ZERO             # tempat naik Perahu Awan
+var peta := "embun"
+var lv_dasar := 0.0                     # tingkat musuh dekat spawn, dan tambahannya sampai ±95 petak
+var lv_rentang := 14.0
+var boss_wolf: Vector2:
+	get: return bos.get("wolfking", Vector2.ZERO)
+	set(v): bos["wolfking"] = v
+var boss_naga: Vector2:
+	get: return bos.get("naga", Vector2.ZERO)
+	set(v): bos["naga"] = v
 
 # Cuaca & waktu (ditulis world/weather.gd)
 var wind := Vector2(12, 0)   # piksel/detik
@@ -44,7 +55,12 @@ func reset() -> void:
 		var f := PackedFloat32Array(); f.resize(N * N); set(a, f)
 	for a in ["ground", "ground0", "cliff", "obj", "solid"]:
 		var b := PackedByteArray(); b.resize(N * N); set(a, b)
-	buildings.clear(); npcs.clear(); crystals.clear()
+	buildings.clear(); npcs.clear(); warga.clear(); crystals.clear(); bos.clear(); tempat.clear()
+	gerbang = Vector2.ZERO
+
+## Tingkat musuh menurut jarak dari spawn.
+func level_di(p: Vector2) -> float:
+	return lv_dasar + maxf(0.0, (p.distance_to(spawn) / T - 16.0) / 95.0 * lv_rentang)
 
 func ready_data() -> bool: return height.size() == N * N
 func tile(p: Vector2) -> Vector2i: return Vector2i(clampi(int(p.x) / T, 0, N - 1), clampi(int(p.y) / T, 0, N - 1))

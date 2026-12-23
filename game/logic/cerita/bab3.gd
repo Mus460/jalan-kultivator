@@ -1,0 +1,93 @@
+extends RefCounted
+## Bab 3: Pedang yang Tidak Bertanya. Format: CERITA.md.
+const JUDUL := "Pedang yang Tidak Bertanya"
+const QUESTS := [
+	{"id": "kabut", "title": "Mengetuk dengan Sopan", "desc": "Berlayar ke Lembah Kabut dengan Perahu Awan.", "type": "go", "what": "kabut", "npc": "", "peta": "kabut",
+		"reward": {"stone": 200, "xp": 1200},
+		"say": {"tetua": ["Bila mereka menghunus pedang, itu salam. Bila mereka menghunus dua pedang, itu bukan salam."], "alkemis": ["Tulisan tangan di resep itu milik adikku, Melati. Jangan tanya sekarang. Aku sedang mengiris bawang."],
+			"pedagang": ["Lembah Kabut! Orang di sana membeli pedang seperti orang lain membeli bakpao."], "kitab": ["Peraturan pertama sekte mereka: 'Pedang tidak bertanya.' Peraturan pertama kita: 'Jangan taruh kitab dekat jendela.'"]},
+		"done": [
+			{"w": "", "t": "Kabut di sini tidak menutupi bambu; ia tampak seperti menopangnya. Di anak tangga batu, seseorang berdiri dengan punggung selurus penggaris."},
+			{"w": "bayu", "t": "Berhenti. Sebutkan nama, asal, dan jumlah senjata."},
+			{"pilih": [
+				{"t": "Pulau Embun. Satu pedang, agak penyok.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Penyok di sebelah mana? ...Maaf. Itu bukan pertanyaan resmi.", "r": "kaget"}]},
+				{"t": "Apakah lidah termasuk senjata?", "hati": {"bayu": 1}, "isi": [{"w": "", "t": "Ia berpikir sungguh-sungguh."}, {"w": "bayu", "t": "Dalam kasus adik seperguruanku, ya."}]},
+				{"t": "Aku ingin bertemu Guru Wulung.", "isi": [{"w": "bayu", "t": "Semua orang ingin. Itu sebabnya ada tangga."}]}]},
+			{"w": "bayu", "t": "Aku Bayu, pedang pertama Sekte Pedang Bulan. Tamu yang ingin menghadap Guru harus melewati satu ujian: aku. Pelataran latihan ada di timur aula. Aku akan menahan diri. Sedikit."}, {"set": "kenal_bayu"}]},
+	{"id": "duel", "title": "Satu Ujian: Aku", "desc": "Kalahkan Bayu dalam latih tanding di pelataran.", "type": "kill", "what": "bayu_duel", "goal": 1, "npc": "bayu", "peta": "kabut",
+		"reward": {"stone": 500, "ore": 4, "xp": 1700},
+		"say": {"bayu": ["Pelataran. Matahari di kirimu, supaya adil."], "suri": ["Kau mau melawan Kak Bayu? Boleh aku jual tiket?"], "wulung": ["Aku sedang bermeditasi. Datanglah setelah kau punya alasan untuk kudengar."]},
+		"done": [
+			{"w": "bayu", "t": "Aku kalah.", "r": "kaget"},
+			{"w": "", "t": "Ia mengatakannya seperti orang yang mencicipi makanan baru."},
+			{"w": "suri", "t": "SEMUANYA! KAK BAYU KALAH! Aku ulangi untuk yang di dapur!"},
+			{"pilih": [
+				{"t": "Kau menahan tebasan terakhir.", "hati": {"bayu": 2}, "isi": [{"w": "bayu", "t": "Kau melihatnya? Tidak ada yang pernah melihatnya. Kakimu terpeleset daun. Menang karena daun bukan menang.", "r": "senyum"}]},
+				{"t": "Latih tanding yang bagus.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Bagus. Ya. Kata itu cukup.", "r": "senyum"}]},
+				{"t": "Jadi, berapa harga tiketnya?", "isi": [{"w": "suri", "t": "Kau dapat sepersepuluh. Aku adil."}]}]},
+			{"w": "bayu", "t": "Aku berutang satu lelucon padamu, itu adat kami bagi yang kalah. Kenapa pedang tidak pernah tersesat? ...Karena selalu tajam arahnya."},
+			{"w": "", "t": "Bambu berderit. Suri menutup wajahnya dengan kedua tangan."},
+			{"w": "bayu", "t": "Aku tahu. Aku sudah mengasahnya sejak musim gugur.", "r": "sedih"},
+			{"w": "bayu", "t": "Guru belum bisa menemuimu. Boneka Pedang penjaga rumpun bambu mengamuk sejak nadi melemah. Bantu aku menghentikan delapan, dan kumintakan waktu beliau."}]},
+	{"id": "boneka", "title": "Delapan Boneka Tanpa Tuan", "desc": "Hentikan 8 Boneka Pedang di hutan bambu.", "type": "kill", "what": "boneka", "goal": 8, "npc": "bayu", "peta": "kabut",
+		"reward": {"stone": 600, "p_heal": 3, "xp": 2200},
+		"say": {"bayu": ["Mereka mengikuti perintah terakhir yang pernah diberikan. Aku mengerti perasaan mereka."], "suri": ["Boneka nomor tujuh kuberi nama Pipit. Kalau bisa, jangan Pipit."], "wulung": ["Boneka itu setia. Kesetiaan yang tidak tahu kapan berhenti. Sayang sekali, bukan?"]},
+		"done": [
+			{"w": "bayu", "t": "Aku membuka dada salah satunya. Perintah di dalamnya bukan 'jaga lembah'. Bunyinya 'jangan biarkan siapa pun mendekati jangkar'. Itu tulisan tangan Guru."},
+			{"w": "bayu", "t": "Pasti ada alasannya. Guru selalu punya alasan."},
+			{"pilih": [
+				{"t": "Kau yakin, atau kau berharap?", "hati": {"bayu": 1}, "set": "bayu_ragu", "isi": [{"w": "bayu", "t": "...Aku belum pernah diajari membedakannya.", "r": "sedih"}]},
+				{"t": "Kita tanyakan langsung padanya.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Pedang tidak bertanya. Tapi kau bukan pedang. Baik. Kau yang bertanya, aku yang mendengar."}]},
+				{"t": "Gurumu menyembunyikan sesuatu.", "isi": [{"w": "bayu", "t": "Hati-hati dengan kalimat itu di sini.", "r": "marah"}]}]},
+			{"w": "bayu", "t": "Jangkar nadi ada di Makam Pedang, di ujung utara lembah. Setiap murid yang gugur menancapkan pedangnya di sana. Aku ke sana setiap tahun untuk adikku. Temui aku malam ini."}]},
+	{"id": "makam", "title": "Makam Pedang", "desc": "Datangi Makam Pedang di utara lembah.", "type": "tempat", "what": "makam_pedang", "npc": "", "peta": "kabut",
+		"reward": {"stone": 400, "xp": 2200},
+		"say": {"bayu": ["Aku menyusul dari jalan samping. Kalau ada yang tanya, aku sedang menghitung bambu."], "suri": ["Kak Bayu bilang dia mau menghitung bambu. Kak Bayu tidak pernah berbohong, jadi hasilnya begini."]},
+		"done": [
+			{"gambar": "cg_makam"}, {"musik": "duka"},
+			{"w": "", "t": "Ratusan pedang tertancap seperti ladang yang lupa dipanen. Angin melewatinya dan setiap bilah menyebut satu nada."},
+			{"w": "bayu", "t": "Yang pendek itu milik Tara. Adikku. Umurnya sebelas, pedangnya kebesaran. Boneka penjaga salah mengenalinya. Guru bilang itu takdir, dan aku menerimanya, karena pedang tidak bertanya."},
+			{"pilih": [
+				{"t": "Duduk di sebelahnya.", "hati": {"bayu": 2}, "isi": [{"w": "", "t": "Kau duduk di tanah yang dingin. Sesudah lama, ia duduk juga. Punggungnya, untuk pertama kali, tidak lurus."}]},
+				{"t": "Kau boleh bertanya sekarang.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Kalau aku mulai, aku tidak yakin bisa berhenti.", "r": "sedih"}]},
+				{"t": "Aku ikut berduka.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Terima kasih. Dia akan suka padamu. Dia suka semua orang yang pedangnya penyok.", "r": "senyum"}]}]},
+			{"gambar": ""}, {"musik": ""},
+			{"w": "", "t": "Di tengah ladang pedang, jangkar nadi berdiri: tiang batu sebesar pohon, terpotong rata. Potongannya halus. Dipotong oleh orang yang sangat ahli, dan tidak terburu-buru."},
+			{"w": "bayu", "t": "Hanya satu orang di lembah ini yang bisa membuat potongan seperti itu."},
+			{"w": "", "t": "Ia tidak menyebut namanya. Ia berdiri, merapikan bajunya, lalu berjalan ke arah aula seperti orang yang berjalan di atas es tipis."}]},
+	{"id": "wulung", "title": "Pertanyaan Pertama Sebilah Pedang", "desc": "Hadapi Guru Wulung di Aula Bulan bersama Bayu.", "type": "talk", "npc": "wulung", "peta": "kabut",
+		"reward": {"stone": 500, "p_qi": 4, "xp": 2400},
+		"say": {"bayu": ["Kau yang masuk dulu. Aku... sebentar. Aku sedang mengikat tali sepatu. Aku tidak memakai tali sepatu."], "suri": ["Kenapa semua orang berwajah seperti itu? Kenapa Kak Bayu memegang pedangnya terbalik?"]},
+		"done": [
+			"Kau sudah melihatnya. Duduklah, tehnya pahit.",
+			{"w": "bayu", "t": "Guru. Aku ingin bertanya."},
+			{"w": "", "t": "Cangkir di tangan Wulung berhenti di udara. Tiga puluh tahun mengajar, dan kalimat itu belum pernah ia dengar."},
+			"Anakku, Galuh, meninggal waktu umurnya enam. Demam. Bukan pertempuran, bukan takdir besar. Demam. Orang yang bernama Arga datang dan bilang, orang mati tidak pergi jauh. Mereka hanya butuh pintu, dan pintu butuh dibayar.",
+			"Aku membayarnya dengan nadi. Lalu bonekanya kehilangan arah, dan Tara... Bayu, aku tahu. Aku selalu tahu.",
+			{"w": "bayu", "t": "Dan Galuh? Apakah dia kembali?", "r": "sedih"},
+			"...Yang kembali punya wajahnya. Tidak pernah berkedip. Kukubur lagi dengan tanganku sendiri.",
+			{"pilih": [
+				{"t": "Kau harus mengakuinya di depan seluruh sekte.", "set": "wulung_mengaku", "isi": ["Ya. Besok pagi. Bukan karena kau menyuruhku. Karena dia akhirnya bertanya."]},
+				{"t": "Bayu yang berhak memutuskan.", "hati": {"bayu": 2}, "set": "wulung_bayu", "isi": [{"w": "bayu", "t": "Aku tidak akan menghunus pedang padamu, Guru. Itu terlalu mudah untuk kita berdua. Kau akan merawat makam itu. Setiap pedang. Setiap hari. Mulai dari yang pendek.", "r": "sedih"}]},
+				{"t": "Orang berduka tidak seharusnya dibiarkan sendirian.", "hati": {"bayu": 1}, "set": "wulung_ampun", "isi": ["Kalimat itu terlambat dua puluh tahun, Nak. Tapi aku senang sempat mendengarnya."]}]},
+			"Jangkarnya masih bisa disambung selama penjaganya mau. Nyai Ambar, rubah tua di telaga kabut. Tapi ia mengira semua manusia sama sepertiku, dan ia tidak salah."]},
+	{"id": "ambar", "title": "Rubah yang Mengingat Semuanya", "desc": "Hadapi Nyai Ambar, Rubah Ekor Sembilan, di telaga kabut.", "type": "kill", "what": "ambar", "goal": 1, "npc": "bayu", "peta": "kabut",
+		"reward": {"stone": 1300, "core": 5, "xp": 3200},
+		"say": {"bayu": ["Bayangannya banyak, tubuhnya satu. Yang asli tidak pernah menginjak daun."], "suri": ["Nenek Rubah pernah memberiku permen waktu kecil. Permennya kerikil. Aku tetap makan."], "wulung": ["Sampaikan maafku. Tidak, jangan. Biar aku sendiri, kalau aku berani."]},
+		"done": [
+			{"w": "ambar", "t": "Cukup, cukup. Kau memukul seperti orang yang minta maaf. Aku benci itu. Aku jadi ingin mendengarkan."},
+			{"w": "ambar", "t": "Dulu ada dua anak manusia sering ke telagaku. Yang laki-laki, Arga, membawa teh. Yang perempuan, Melati, membawa pertanyaan. Ia ingin tahu apakah langit kesepian."},
+			{"gambar": "cg_melati"}, {"musik": "romansa"},
+			{"w": "ambar", "t": "Mereka akan naik bersama, katanya. Ranu menyiapkan formasi, Sekar meracik pilnya. Melati lebih dulu. Petir kesembilan datang, dan pil itu... kurang satu kelopak. Satu."},
+			{"w": "ambar", "t": "Arga menangkap jiwanya dengan tangan kosong. Tidak ada yang pernah melakukan itu. Ia merobek langit sedikit, hanya sedikit, dan menaruhnya di sana supaya tidak pergi. 'Sebentar saja', katanya."},
+			{"gambar": ""}, {"musik": ""},
+			{"w": "ambar", "t": "Itu tiga puluh tahun lalu. Luka itu tidak menutup, dan luka yang tidak menutup harus diberi makan."},
+			{"w": "", "t": "Kau teringat Nyai Sekar, yang selalu menghitung ulang bahan. Lima batang. Bukan empat. Bukan empat setengah."},
+			{"w": "ambar", "t": "Jangkarnya akan kujaga dengan ekorku sendiri. Tujuh ekor cukup untuk hidup. Pergilah. Di pulaumu, naga itu mulai mendengar luka itu memanggil."},
+			{"w": "bayu", "t": "Guru melepas jabatannya pagi ini. Mereka memintaku menggantikan. Kubilang, aku harus belajar bertanya dulu, dan guru terbaiknya tinggal di pulau yang selalu hujan."},
+			{"pilih": [
+				{"t": "Pulau itu punya kamar kosong.", "hati": {"bayu": 2}, "isi": [{"w": "bayu", "t": "Aku tidak butuh kamar. Beranda cukup. ...Kamar juga boleh.", "r": "senyum"}]},
+				{"t": "Lembah ini membutuhkanmu.", "hati": {"bayu": 1}, "isi": [{"w": "bayu", "t": "Suri akan menjaganya. Tidak akan ada penyusup yang tahan dengan suaranya."}]}]},
+			{"set": "teman_bayu"},
+			{"w": "kirana", "t": "Dagu? Kau di sana? Aku mendengar rubah. Aku suka rubah. Aku pernah punya sarung tangan rubah. Oh. Jangan bilang pada rubahnya."}]},
+]

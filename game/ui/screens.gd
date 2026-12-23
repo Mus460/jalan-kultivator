@@ -9,14 +9,16 @@ const ROOTS := {
 	"angin": ["風", "Akar Angin", "Mulai dengan Tebasan Angin. Menembus barisan, mendorong musuh, dan membesarkan api.", "Cepat dan murah. Jaga jarak, terus bergerak."],
 	"tanah": ["土", "Akar Tanah", "Mulai dengan Dinding Bumi. Batu yang menahan musuh dan membelokkan arus banjir.", "Paling aman bertahan. Lebih sabar saat menyerang."],
 }
-const REALMS := ["Pemurnian Qi", "Pembangunan Fondasi", "Inti Emas", "Jiwa Baru Lahir", "Transformasi Dewa"]
-const REALM_CH := ["氣", "基", "丹", "嬰", "神"]
+const REALMS := ["Pemurnian Qi", "Pembangunan Fondasi", "Inti Emas", "Jiwa Baru Lahir", "Transformasi Dewa", "Penyatuan Hampa", "Abadi Bumi"]
+const REALM_CH := ["氣", "基", "丹", "嬰", "神", "虛", "仙"]
 const REALM_TEXT := [
 	"",
 	"Lumpur di dasar mengeras jadi batu. Mulai hari ini, Qi punya tempat berpijak.",
 	"Matahari kecil menyala di bawah pusar. Ia tidak pernah tidur.",
 	"Sepasang mata kedua terbuka di balik kelopak. Dunia terlihat dua kali.",
 	"Langit mengetuk sembilan kali, lalu membuka pintunya sendiri.",
+	"Kau dan kekosongan duduk semeja. Tidak ada yang perlu bicara lebih dulu.",
+	"Bumi berhenti menghitung umurmu. Ia hanya bertanya kau mau pulang jam berapa.",
 ]
 var ui: Node
 var kind := ""
@@ -210,7 +212,7 @@ func _menu() -> void:
 	g.add_theme_constant_override("v_separation", 6)
 	h.add_child(g)
 	for p in [["W A S D", "Berjalan"], ["J / klik kiri", "Menebas"], ["1 sampai 5", "Jurus, ke arah kursor"], ["Spasi", "Menghindar"], ["Q", "Bermeditasi (ketuk atau tahan)"],
-			["B", "Menerobos ranah"], ["F", "Terbang (dari Fondasi)"], ["E", "Bicara, petik, tambang"], ["H / R", "Pil Pemulih / Pil Qi"], ["I / M", "Tas / Peta"], ["Esc", "Jeda, tutup panel"]]:
+			["B", "Menerobos ranah"], ["F", "Terbang (dari Fondasi)"], ["E", "Bicara, petik, tambang"], ["H / R", "Pil Pemulih / Pil Qi"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]]:
 		g.add_child(K.label(p[0], 23, K.GOLD))
 		g.add_child(K.label(p[1], 23))
 
@@ -275,7 +277,7 @@ func _dead() -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
 
 func _ascend() -> void:
-	var r: int = clampi(int(arg), 0, 4)
+	var r: int = clampi(int(arg), 0, 6)
 	var v := _col(Rect2(-560, 90, 1120, 420), 12)
 	var t := K.label(REALMS[r], 78, K.PAPER, "judul")
 	var s := K.para(REALM_TEXT[r], 28, K.GOLD)
@@ -298,7 +300,7 @@ func _ascend() -> void:
 func _draw_ascend() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(K.INK, minf(_t * 1.6, 0.88)))
 	var c := size * 0.5 + Vector2(0, -170)
-	var r: int = clampi(int(arg), 0, 4)
+	var r: int = clampi(int(arg), 0, 6)
 	for i in 36:   # sinar tinta
 		var a := TAU * i / 36.0 + _t * 0.05
 		var l := (330.0 + 110.0 * sin(i * 2.7 + _t)) * clampf(_t - 0.3, 0.0, 1.0)
@@ -317,8 +319,9 @@ func _draw_ascend() -> void:
 
 func _ending() -> void:
 	var v := _framed(Vector2(1100, 800), "Tamat", "終")
-	v.add_child(K.para("Sembilan petir datang, dan sembilan kali kau masih berdiri. Di beranda, empat orang bertepuk tangan; salah satunya menangis dan menyalahkan kelembapan.", 28))
-	v.add_child(K.para("Laut tenang. Di kolam sekte, seekor ikan mas berbelang di sirip kiri naik ke permukaan, lalu turun lagi.", 28))
+	v.add_child(K.para("Langit sudah dijahit, sembilan nadi berdenyut lagi, dan bangku di beranda masih basah.", 28))
+	v.add_child(K.para({"laras": "Laras menghitung lentera setiap malam. Sesekali hitungannya tepat, dan kalian pura-pura tidak melihat.", "bayu": "Bayu menulis buku lelucon. Sekte tetangga memakainya untuk latihan ketabahan.",
+		"kirana": "Kirana bangun setiap pagi sebelum matahari, takut ketinggalan. Ia belum pernah ketinggalan satu pun."}.get(GS.pasangan, "Kau punya sebuah rumah yang berisik, dan setiap orang di dalamnya hafal letak cangkirmu."), 28))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 60)
@@ -327,7 +330,7 @@ func _ending() -> void:
 	var kills := 0
 	for k in GS.counts: if D.ENEMIES.has(k): kills += int(GS.counts[k])
 	for p in [["Akar roh", ROOTS.get(GS.root_element, ["", "-"])[1]], ["Hari dilalui", str(World.day)], ["Waktu bermain", "%d jam %02d menit" % [int(GS.play_time / 3600.0), int(fmod(GS.play_time, 3600.0) / 60.0)]],
-			["Musuh dikalahkan", str(kills)], ["Pedang", "Tempaan +%d" % GS.sword], ["Jurus dikuasai", "%d dari 5" % GS.skills.size()]]:
+			["Musuh dikalahkan", str(kills)], ["Pedang", "Tempaan +%d" % GS.sword], ["Jurus dikuasai", "%d dari 5" % GS.skills.size()], ["Kisah sampingan", "%d dari %d" % [GS.sampingan.values().count(-1), D.SIDE.size()]]]:
 		g.add_child(K.label(p[0], 25, K.GOLD)); g.add_child(K.label(p[1], 25))
 	v.add_child(K.gap())
 	first = K.button("Tetap di pulau", ui.close, true)

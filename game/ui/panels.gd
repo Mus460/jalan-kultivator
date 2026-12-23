@@ -1,5 +1,5 @@
 extends Control
-## Panel dalam permainan: bag, map, craft, shop, learn, talk. Pola daftar di kiri, rincian di kanan.
+## Panel dalam permainan: bag, map, craft, shop, learn, layar (Perahu Awan), jurnal, hadiah. Pola daftar di kiri, rincian di kanan.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const MapView := preload("res://ui/map_view.gd")
@@ -27,7 +27,7 @@ func _ready() -> void:
 	call("_" + kind)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.05, 0.35 if kind == "talk" else 0.6))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.05, 0.6))
 
 func _frame(sz: Vector2, title: String, ch: String) -> void:
 	frame = Control.new()
@@ -237,10 +237,11 @@ func _detail_craft(id: String) -> void:
 
 # ---------- toko & tempa ----------
 func _shop() -> void:
-	_frame(Vector2(1480, 860), "Lapak Bang Jala", "市")
+	var di: String = arg if arg is String else "pedagang"
+	_frame(Vector2(1480, 860), "Lapak " + D.NPCS[di].name, "市")
 	var tabs := K.hbox(10)
 	var grp := ButtonGroup.new()
-	for i in 3:
+	for i in 3 if di == "pedagang" else 2:      # hanya Bang Jala yang menempa
 		var b := K.button(["Beli", "Jual", "Tempa pedang"][i], func(): tab = i; sel = 0; _fill_shop())
 		b.toggle_mode = true
 		b.button_group = grp
@@ -264,7 +265,7 @@ func _fill_shop(to_action := false) -> void:
 			var n: int = GS.item_count(id)
 			if tab == 0 and it.buy > 0: r.append({"id": id, "icon": id, "name": it.name, "sub": "Punya %d" % n, "right": "%d" % it.buy, "dim": GS.stones < it.buy})
 			if tab == 1 and it.sell > 0 and n > 0: r.append({"id": id, "icon": id, "name": it.name, "sub": "Punya %d" % n, "right": "%d" % it.sell})
-	_fill(r, "Tidak ada yang bisa dijual. Bang Jala menerima bahan dan pil biasa.", to_action)
+	_fill(r, "Tidak ada yang bisa dijual. Yang diterima: bahan dan pil biasa.", to_action)
 
 func _detail_shop(id: String) -> void:
 	if tab == 2:
@@ -334,7 +335,7 @@ func _stage_name(s: int) -> String:
 
 # ---------- peta ----------
 func _map() -> void:
-	_frame(Vector2(1340, 970), "Peta Pulau", "圖")
+	_frame(Vector2(1340, 970), D.PETA[World.peta].nama, "圖")
 	_purse.text = K.num(GS.stones)
 	var h := K.hbox(32)
 	body.add_child(h)
@@ -348,7 +349,7 @@ func _map() -> void:
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(v)
 	v.add_child(K.label("Keterangan", 30, K.GOLD, "judul"))
-	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga sekte"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Urat roh"]]:
+	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga"], ["perahu", "Perahu Awan"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Urat roh"]]:
 		var l := K.hbox(16)
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(40, 36)
@@ -376,89 +377,104 @@ func _map() -> void:
 		x.accept_event())
 	K.focus(x)
 
-# ---------- dialog ----------
-var _lines: Array = []
-var _line := 0
-var _shown := 0.0
-var _text: Label
-var _choices: HBoxContainer
-var _npc := {}
-var _more: Label
+# ---------- perjalanan ----------
+func _layar() -> void:
+	_frame(Vector2(1560, 1000), "Perahu Awan", "舟")
+	_purse.text = K.num(GS.stones)
+	var h := K.hbox(28)
+	body.add_child(h)
+	var m := Control.new()
+	m.custom_minimum_size = Vector2(1056, 594)      # peta_dunia.png 480x270
+	m.draw.connect(func() -> void:
+		if Art.has("peta_dunia"): m.draw_texture_rect(Art.tex("peta_dunia"), Rect2(Vector2.ZERO, m.size), false)
+		else: m.draw_rect(Rect2(Vector2.ZERO, m.size), Color("24505c"))
+		m.draw_rect(Rect2(Vector2.ZERO, m.size), K.JADE_DK, false, 4.0))
+	h.add_child(m)
+	detail = K.vbox(14)
+	detail.size_flags_horizontal = SIZE_EXPAND_FILL
+	h.add_child(detail)
+	var tuju: String = GS.tujuan_peta()
+	var awal: Button
+	for id: String in D.PETA:
+		var buka := GS.peta_terbuka(id)
+		var b := K.button(D.PETA[id].nama if buka else "?", func() -> void: _go_action(), id == tuju)
+		b.add_theme_font_size_override("font_size", 20)
+		b.position = D.PETA[id].di_peta * 2.2 - Vector2(100 if buka else 26, 0)
+		b.disabled = not buka
+		b.focus_mode = FOCUS_ALL if buka else FOCUS_NONE
+		b.focus_entered.connect(_tujuan.bind(id))
+		b.mouse_entered.connect(func() -> void: if buka: b.grab_focus())
+		m.add_child(b)
+		if awal == null or id == World.peta or id == tuju: awal = b if buka and (awal == null or id == tuju or tuju == "") else awal
+	K.focus(awal)
 
-func _talk() -> void:
-	var id := str(arg.id)
-	_npc = D.NPCS.get(id, {"name": id, "title": "", "role": "", "art": "npc_" + id})
-	_lines = arg.lines if arg.lines else ["..."]
-	frame = Control.new()
-	add_child(frame)
-	frame.set_anchors_preset(PRESET_CENTER_BOTTOM)
-	frame.offset_left = -780; frame.offset_right = 780; frame.offset_top = -390; frame.offset_bottom = -50
-	frame.mouse_filter = MOUSE_FILTER_PASS
-	frame.draw.connect(func():
-		K.draw_frame(frame, Rect2(Vector2.ZERO, frame.size))
-		var r := Rect2(36, 36, 268, 268)
-		frame.draw_rect(r, Color("2f5148"))
-		frame.draw_circle(r.get_center() + Vector2(0, -10), 104, Color("55806f"))
-		# setengah badan atas dari sprite 24x32
-		var t := Art.tex(_npc.art, Vector2i(48, 32))
-		frame.draw_texture_rect_region(t, Rect2(r.position + Vector2(2, 2), Vector2(264, 264)), Rect2(0, 0, 24, 24))
-		frame.draw_rect(r, K.JADE, false, 3.0))
-	var v := K.vbox(8)
-	v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	v.offset_left = 336; v.offset_right = -44; v.offset_top = 34; v.offset_bottom = -34
-	frame.add_child(v)
-	var h := K.hbox(16)
-	h.add_child(K.label(_npc.name, 36, K.GOLD, "judul"))
-	var ti := K.label(_npc.title, 22, K.MUTED)
-	ti.size_flags_vertical = SIZE_SHRINK_CENTER
-	h.add_child(ti)
-	v.add_child(h)
-	_text = K.para("", 28)
-	_text.size_flags_vertical = SIZE_EXPAND_FILL
-	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
-	v.add_child(_text)
-	_more = K.label("", 22, K.JADE)
-	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_child(_more)
-	_choices = K.hbox(14)
-	_choices.alignment = BoxContainer.ALIGNMENT_END
-	v.add_child(_choices)
-	_say(0)
+func _tujuan(id: String) -> void:
+	_clear_detail()
+	var p: Dictionary = D.PETA[id]
+	detail.add_child(K.label(p.nama, 34, K.PAPER, "judul"))
+	detail.add_child(K.para(p.judul + ".", 24, K.JADE))
+	var lv: Array = p.lv[0]
+	for r: Array in p.lv: if GS.syarat(r[0]): lv = r
+	_stat("Tingkat musuh", "%d sampai %d" % [int(lv[1]), int(lv[1] + lv[2])])
+	_stat("Tingkatmu", str(GS.stage))
+	if id == GS.tujuan_peta(): detail.add_child(K.para("Misimu menunggu di sini.", 24, K.GOLD))
+	_act("Kau di sini" if id == World.peta else "Berlayar", id != World.peta and not GS.tribulation, "" if id == World.peta else "Tidak bisa berlayar di tengah petir.", func() -> void: ui.berlayar(id))
 
-func _say(i: int) -> void:
-	_line = i
-	_shown = 0.0
-	_text.text = _lines[i]
-	_text.visible_characters = 0
-	_more.text = ""
+# ---------- jurnal ----------
+func _jurnal() -> void:
+	_frame(Vector2(1480, 860), "Jurnal", "記")
+	_split()
+	var q := GS.quest_info()
+	var r := [{"id": "utama", "icon": "sword", "name": q.title, "sub": "Kisah utama", "right": "%d/%d" % [q.progress, q.goal]}]
+	for k in GS.kisah_berjalan(): r.append({"id": "kisah:" + k.id, "icon": "herb", "name": k.title, "sub": "Kisah sampingan", "right": "Selesai" if k.ready else "%d/%d" % [k.progress, k.goal]})
+	for id: String in GS.hati:
+		if GS.syarat({"laras": "kenal_laras", "bayu": "kenal_bayu", "kirana": "punya_cermin"}[id]):
+			r.append({"id": "hati:" + id, "icon": "lotus", "name": D.NPCS[id].name, "sub": "Pasangan" if GS.pasangan == id else D.NPCS[id].title, "right": "%d/%d" % [GS.hati[id], GS.HATI_MAX]})
+	for id: String in GS.sampingan: if GS.sampingan[id] < 0: r.append({"id": "tamat:" + id, "icon": "herb", "name": D.SIDE[id].title, "sub": "Sudah selesai", "dim": true})
+	_fill(r, "")
 
-func _process(dt: float) -> void:
-	if kind != "talk" or _text.visible_characters < 0: return
-	_shown += dt * 55.0
-	_text.visible_characters = int(_shown)
-	if _shown >= _text.text.length(): _line_done()
+func _detail_jurnal(id: String) -> void:
+	var x := id.get_slice(":", 1)
+	match id.get_slice(":", 0):
+		"utama":
+			var q := GS.quest_info()
+			detail.add_child(K.para(GS.bab_sekarang(), 24, K.JADE))
+			detail.add_child(K.para(q.title, 36, K.GOLD))
+			detail.add_child(K.para(q.desc, 26))
+		"kisah":
+			for k in GS.kisah_berjalan():
+				if k.id != x: continue
+				detail.add_child(K.para(k.title, 36, K.GOLD))
+				detail.add_child(K.para(k.desc, 26))
+		"tamat":
+			detail.add_child(K.para(D.SIDE[x].title, 36, K.GOLD))
+			detail.add_child(K.para(D.SIDE[x].desc, 26, K.MUTED))
+		"hati":
+			var h := K.hbox(22)
+			var t := AtlasTexture.new()
+			t.atlas = Art.tex("wajah_" + x) if Art.has("wajah_" + x) else Art.tex(D.NPCS[x].art, Vector2i(48, 32))
+			t.region = Rect2(0, 0, 64, 64) if Art.has("wajah_" + x) else Rect2(0, 0, 24, 24)
+			h.add_child(K.pic(t, Vector2(192, 192)))
+			var v := K.vbox(4)
+			v.alignment = BoxContainer.ALIGNMENT_CENTER
+			v.add_child(K.label(D.NPCS[x].name, 40, K.GOLD, "judul"))
+			v.add_child(K.label(D.NPCS[x].title, 22, K.MUTED))
+			v.add_child(K.label("♥".repeat(GS.hati[x]) + "♡".repeat(GS.HATI_MAX - GS.hati[x]), 34, Color("ff9fc4")))
+			h.add_child(v)
+			detail.add_child(h)
+			detail.add_child(K.para("Kau dan %s berjalan bersama." % D.NPCS[x].name if GS.pasangan == x else ["Kalian baru saling kenal.", "Ada sesuatu yang mulai tumbuh.", "Ia menunggumu lebih sering daripada yang ia akui."][0 if GS.hati[x] < 3 else 1 if GS.hati[x] < 6 else 2], 26))
+			for k: String in D.NPCS[x].get("suka", {}): _stat("Hadiah kesukaan", D.ITEMS[k].name if GS.hadiah.has(x) else "Belum tahu")
 
-func _line_done() -> void:
-	_text.visible_characters = -1
-	if _line < _lines.size() - 1:
-		_more.text = "%d/%d    Lanjut (E)" % [_line + 1, _lines.size()]
-	elif _choices.get_child_count() == 0:
-		_more.hide()
-		var svc: Dictionary = {"racik": ["Racik pil", "craft"], "toko": ["Lihat dagangan", "shop"], "jurus": ["Buka rak kitab", "learn"]}
-		var first: Button
-		if svc.has(_npc.role):
-			var s: Array = svc[_npc.role]
-			first = K.button(s[0], func(): ui.open(s[1]), true)
-			_choices.add_child(first)
-		var bye := K.button("Pamit", ui.close)
-		_choices.add_child(bye)
-		for b in _choices.get_children(): b.custom_minimum_size.x = 220
-		(first if first else bye).grab_focus()
+# ---------- hadiah ----------
+func _hadiah() -> void:
+	_frame(Vector2(1480, 860), "Hadiah untuk " + D.NPCS[arg].name, "贈")
+	_split()
+	var r := []
+	for id in D.ITEMS: if id != "stone" and D.ITEMS[id].kind == "bahan" and GS.item_count(id) > 0: r.append({"id": id, "icon": id, "name": D.ITEMS[id].name, "sub": "", "right": "×%d" % GS.item_count(id)})
+	_fill(r, "Tasmu tidak berisi apa pun yang pantas dihadiahkan.")
 
-## Dipanggil ui.gd untuk E/Enter/Spasi/klik selama dialog belum sampai pilihan. true = dipakai.
-func advance() -> bool:
-	if kind != "talk" or _choices.get_child_count() > 0: return false
-	Sfx.play("click")
-	if _text.visible_characters >= 0: _line_done()
-	else: _say(_line + 1)
-	return true
+func _detail_hadiah(id: String) -> void:
+	_title_block(id, D.ITEMS[id].name, "Punya %d" % GS.item_count(id), D.ITEMS[id].desc)
+	_act("Berikan", true, "", func() -> void:
+		var suka := GS.beri_hadiah(arg, id) > 0
+		ui.open("talk", {"id": arg, "lines": D.NPCS[arg].get("balas_suka" if suka else "balas", ["Untukku? ...Terima kasih." if suka else "Oh. Terima kasih. Akan kusimpan."])}))

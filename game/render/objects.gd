@@ -10,13 +10,13 @@ const GLINT := 3
 const CRYSTAL := 4
 const FLOAT := 6
 const LAMP := 7
-const SIZE := { # ukuran frame; kolom = varian
+static var SIZE := { # ukuran frame; kolom = varian
 	"tree_oak": Vector2i(48, 56), "tree_pine": Vector2i(40, 60), "tree_bamboo": Vector2i(32, 56), "tree_snowpine": Vector2i(40, 60),
 	"tree_dead": Vector2i(40, 48), "tree_peach": Vector2i(48, 56), "rock": Vector2i(24, 20), "herb": Vector2i(16, 16),
 	"lotus": Vector2i(16, 16), "flame": Vector2i(16, 16), "ore": Vector2i(20, 20), "lantern": Vector2i(16, 32),
 	"crystal": Vector2i(24, 36), "tuft": Vector2i(12, 12), "reed": Vector2i(12, 18), "cliff": Vector2i(16, 32), "wall_earth": Vector2i(16, 28),
 	"b_hall": Vector2i(144, 112), "b_house": Vector2i(80, 72), "b_pagoda": Vector2i(64, 128), "b_forge": Vector2i(72, 64),
-	"b_cauldron": Vector2i(32, 36), "b_gate": Vector2i(80, 64),
+	"b_cauldron": Vector2i(32, 36), "b_gate": Vector2i(80, 64), "b_perahu": Vector2i(96, 80),
 }
 # O -> [gambar, goyang px, jenis]
 var _spec := {
@@ -61,6 +61,7 @@ var _blasts: Array[Vector4] = [] # x, y, jari-jari, sisa 0..1
 func _ready() -> void:
 	y_sort_enabled = true
 	process_priority = 1002
+	SIZE.merge(GS.D.PETA[World.peta].get("gambar", {}))
 	_build_atlas()
 	_mat.shader = preload("res://render/object.gdshader")
 	_mat_s.shader = preload("res://render/object_shadow.gdshader")

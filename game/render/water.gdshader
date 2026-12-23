@@ -9,7 +9,7 @@ uniform float night;
 uniform float cloud;
 uniform vec2 wind = vec2(12.0, 0.0);
 varying vec2 wp;
-const vec3 PAL[6] = vec3[6](vec3(0.55, 0.83, 0.74), vec3(0.33, 0.70, 0.70), vec3(0.20, 0.55, 0.66), vec3(0.15, 0.41, 0.58), vec3(0.13, 0.30, 0.49), vec3(0.11, 0.21, 0.39));
+uniform vec3 PAL[6];      // dangkal ke dalam; diisi water_view.gd menurut peta
 const float OPA[6] = float[6](0.22, 0.42, 0.62, 0.80, 0.92, 1.0);
 
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }

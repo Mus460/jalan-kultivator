@@ -29,6 +29,7 @@ func _ready() -> void:
 	z_index = -19
 	process_priority = 1001
 	_mat.shader = preload("res://render/water.gdshader")
+	_mat.set_shader_parameter("PAL", PackedVector3Array(GS.D.PETA[World.peta].get("air", [Vector3(0.55, 0.83, 0.74), Vector3(0.33, 0.70, 0.70), Vector3(0.20, 0.55, 0.66), Vector3(0.15, 0.41, 0.58), Vector3(0.13, 0.30, 0.49), Vector3(0.11, 0.21, 0.39)])))
 	material = _mat
 	_water = World.water.duplicate()
 	_ice_data = World.ice.duplicate()

@@ -34,7 +34,10 @@ const TELE := Color(1.0, 0.32, 0.18)
 const ELEM_COL := {"api": Color("ff8a3c"), "es": Color("9be8ff"), "petir": Color("d9c2ff"), "angin": Color("b8ffd2"), "tanah": Color("d9a865"), "phys": Color.WHITE}
 
 var mgr: Node2D
+const D := preload("res://logic/data.gd")
 var kind := "wolf"
+var laku := "wolf"      # perilaku dasar, bunyi, dan bentuk lembar gambar; sama dengan kind untuk musuh Pulau Embun
+var elemen := ""        # elemen serangan badan bila berbeda dari perilakunya
 var level := 0
 var hp := 1.0
 var max_hp := 1.0
@@ -101,9 +104,18 @@ var _cue: AudioStreamPlayer
 var _cue_id := 0
 var _cue_pitch := 1.0
 
+## Angka tempur: musuh dasar dari K, musuh peta dari D.TEMPUR yang mewarisi angka perilaku dasarnya.
+static func stat(k: String) -> Dictionary:
+	if K.has(k): return K[k]
+	var v: Dictionary = D.TEMPUR.get(k, {}).duplicate()
+	v.merge(K[v.get("laku", "wolf")] if K.has(v.get("laku", "wolf")) else K.wolf)
+	return v
+
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	mgr = m; kind = k; level = lv; position = p; home = p
-	d = K[k]
+	d = stat(k)
+	laku = d.get("laku", k)
+	elemen = d.get("elemen", "")
 	max_hp = HP0 * pow(1.22, lv) * d.hp
 	hp = max_hp
 	dmg = DMG0 * pow(1.2, lv) * d.dmg
@@ -113,10 +125,10 @@ func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	_anim = randf() * 4.0
 	_side = 1.0 if randf() < 0.5 else -1.0
 	var sz: Vector2i = d.tex
-	_tex = Art.tex("naga_head" if k == "naga" else k, Vector2i(sz.x * _cols(), sz.y * (3 if k == "rogue" else 1)))
+	_tex = Art.tex("naga_head" if k == "naga" else str(d.get("gambar", k)), Vector2i(sz.x * _cols(), sz.y * (3 if laku == "rogue" else 1)))
 	add_to_group("enemies")
 
-func _cols() -> int: return 8 if kind == "rogue" else (2 if kind == "naga" else 6)
+func _cols() -> int: return 8 if laku == "rogue" else (2 if laku == "naga" else 6)
 
 # ---------------------------------------------------------------- langkah
 func step(dt: float) -> void:
@@ -182,7 +194,7 @@ func _hold(n: String, pitch := 1.0) -> void:
 	_cue = Sfx.play(n, global_position, 0.0, pitch)
 	_cue_pitch = pitch
 	if _cue: _cue_id = _cue.get_meta("id")
-func _voice(what: String) -> void: Sfx.play(VOICE.get(kind, kind) + what, global_position, 0.0, 1.08 if kind == "icewolf" else 1.0)
+func _voice(what: String) -> void: Sfx.play(VOICE.get(laku, laku) + what, global_position, 0.0, 1.08 if laku == "icewolf" else 1.0)
 
 func _phys(dt: float) -> void:
 	var depth := World.depth_at(position)
@@ -238,7 +250,7 @@ func apply_status(s: String, sec: float) -> void:
 			if d.res.get("es", 1.0) < 0.5: return
 			freeze_t = maxf(freeze_t, sec * (1.4 if wet else 1.0))
 			burn_t = 0.0
-		"stun": stun_t = maxf(stun_t, sec * (0.5 if kind == "golem" else 1.0))
+		"stun": stun_t = maxf(stun_t, sec * (0.5 if laku == "golem" else 1.0))
 		"basah", "wet":
 			wet_t = maxf(wet_t, sec); burn_t = 0.0
 
@@ -276,9 +288,9 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 	mgr.alarm(self, 130.0)
 	if state == S.WINDUP and real > max_hp * float(d.poise): _to(S.RETREAT, 0.35)
 	_flash = 0.12
-	if element == "phys": Sfx.play("hit_stone" if kind == "golem" else ("hit_water" if in_water else "hit"), global_position)
+	if element == "phys": Sfx.play("hit_stone" if laku == "golem" else ("hit_water" if in_water else "hit"), global_position)
 	_damage(real, element)
-	if not dead and kind != "golem": _voice("_hurt")
+	if not dead and laku != "golem": _voice("_hurt")
 
 func _damage(real: float, element: String) -> void:
 	hp -= real
@@ -288,8 +300,8 @@ func _damage(real: float, element: String) -> void:
 
 func provoke() -> void:
 	if state == S.WANDER or state == S.SUSPECT or (state == S.RETURN and (is_boss or _may_return_fight())):
-		if is_boss and state == S.WANDER and kind == "naga": Sfx.play("roar", global_position)
-		elif kind == "wolf" and randf() < 0.3: Sfx.play("howl", global_position, -4.0)
+		if is_boss and state == S.WANDER and laku == "naga": Sfx.play("roar", global_position)
+		elif laku == "wolf" and randf() < 0.3: Sfx.play("howl", global_position, -4.0)
 		_mark = 0.7
 		alert = 1.0
 		_to(S.CHASE)
@@ -324,7 +336,7 @@ func _strike(reach: float, mult := 1.0, element := "phys", from := Vector2.INF) 
 	var pl: Node2D = mgr.player
 	if pl == null or not mgr.player_ok(): return false
 	if from == Vector2.INF: from = global_position
-	if (float(pl.get("z")) >= 14.0 + z and kind != "naga") or pl.global_position.distance_to(from) > reach + 5.0: return false
+	if (float(pl.get("z")) >= 14.0 + z and laku != "naga") or pl.global_position.distance_to(from) > reach + 5.0: return false
 	pl.hurt(dmg * mult * (1.2 if World.is_night() else 1.0), element, from)
 	return true
 
@@ -341,7 +353,7 @@ func _sim(fn: String, args: Array) -> void:
 	if s and s.has_method(fn): s.callv(fn, args)
 
 # ---------------------------------------------------------------- indra & kemudi
-func _fireproof() -> bool: return kind == "firespirit" or is_boss
+func _fireproof() -> bool: return laku == "firespirit" or is_boss
 
 func _sense(dt: float) -> void:
 	_detour -= dt
@@ -562,7 +574,7 @@ func _draw_sprite(off: Vector2, col: int, row: int, tint: Color, flip := face.x 
 		draw_line(Vector2(-w, 0), Vector2(w, 0), Color(0.85, 0.95, 1.0, 0.55), 1.0)
 		draw_line(Vector2(-w * 0.6, 2), Vector2(w * 0.7, 2), Color(0.85, 0.95, 1.0, 0.25), 1.0)
 
-func _top() -> float: return -float(d.tex.y) - z + (4.0 if kind != "golem" else 0.0)
+func _top() -> float: return -float(d.tex.y) - z + (4.0 if laku != "golem" else 0.0)
 
 func _draw_status() -> void:
 	var now := Time.get_ticks_msec() * 0.001

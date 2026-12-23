@@ -321,7 +321,7 @@ func _ancang(e: Node2D, m: Musuh) -> void:
 			m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + Vector2(0, -34), 34.0, t, P.TANAH, 0.0, 7.0, 13.0))
 			v.pancar(9, B.BARA, p, 0.0, P.DEBU, 0.0, PI, 26.0, 34.0, t, 2.0, 0.0, 0.8)
 		"terjang":
-			if e.kind == "naga": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, e._mouth(), 44.0, t, P.BAHAYA, 0.0, 9.0, 16.0))
+			if e.laku == "naga": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, e._mouth(), 44.0, t, P.BAHAYA, 0.0, 9.0, 16.0))
 			else: m.kumpul.append(v.muat(L.ATAS, J.AURA, p, 40.0, t, P.API, 0.0, 10.0, 1.0))
 		"auman":
 			m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + Vector2(e.face.x * 22.0, -28), 52.0, t - 0.18, P.UNGU, 0.0, 9.0, 18.0))
@@ -342,7 +342,7 @@ func _mulai(e: Node2D, m: Musuh) -> void:
 	var a: float = e.aim.angle()
 	match e.atk:
 		"terkam", "gigit", "seruduk", "terjang":
-			var c: int = {"icewolf": P.ES, "firespirit": P.API, "wolfking": P.UNGU, "naga": P.AIR, "snake": P.AIR}.get(e.kind, P.DEBU)
+			var c: int = {"icewolf": P.ES, "firespirit": P.API, "wolfking": P.UNGU, "naga": P.AIR, "snake": P.AIR}.get(e.laku, P.DEBU)
 			m.ikut = v.muat(L.ATAS if c != P.DEBU else L.BAWAH, J.KOMET, p, e.radius * 0.9, 3.0, c, a, 30.0, 4.0)
 			r.asap(p - e.aim * 6.0, e.radius, P.DEBU, 2, 0.5)
 		"tebas": v.muat(L.ATAS, J.BUSUR, p + Vector2(0, -10), 34.0, 0.2, P.DARAH, a, 0.0, 1.0 if e._combo % 2 == 0 else -1.0)
@@ -368,7 +368,7 @@ func _serang(e: Node2D, m: Musuh, dt: float) -> void:
 	match e.atk:
 		"seruduk": v.muat(L.BAWAH, J.ASAP, p - e.aim * 8.0, 10.0, 0.5, P.DEBU, 0.0, 8.0, 0.0, 0.0, 1.0, 0.9)      # derap tiap 125 md
 		"terjang":
-			if e.kind == "naga":
+			if e.laku == "naga":
 				v.muat(L.ATAS, J.MAHKOTA, p, 30.0, 0.55, P.AIR, 0.0, 1.0)
 				v.riak(p, 20.0, 2.0)
 			else: v.pancar(5, B.BARA, p, 8.0, P.API, (-e.aim).angle(), 0.6, 60.0, 40.0, 0.7, 2.0, 0.0)
@@ -383,7 +383,7 @@ func _mati(jenis: String, _lv: int, p: Vector2) -> void:
 			siapa = e
 			_m[e].redup = true
 			break
-	r.mati(siapa, jenis, p)
+	r.mati(siapa, GS.D.TEMPUR.get(jenis, {}).get("laku", jenis), p, GS.D.ENEMIES[jenis].get("boss", false))
 
 # ---------------------------------------------------------------- alam
 func _alam(dt: float) -> void:
