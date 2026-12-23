@@ -16,6 +16,18 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Sim", "res://world/sim.gd", "world"],
 	["Weather", "res://world/weather.gd", "world"],
 ]
+const Wil := preload("res://logic/sekte/data/wilayah.gd")
+const Benua := preload("res://world/gen_benua.gd")
+const Terrain := preload("res://render/terrain.gd")
+const Iso := preload("res://logic/iso.gd")
+const SISI := {"barat": Vector2i.LEFT, "timur": Vector2i.RIGHT, "utara": Vector2i.UP, "selatan": Vector2i.DOWN}
+const TEPI := 56.0            # px dari tepi peta: di sini pemain menyeberang ke daerah sebelah
+const DATANG := 76.0          # dan muncul sejauh ini dari tepi seberangnya
+const INTIP := 46 * 16.0      # daerah sebelah mulai dibuat di belakang layar
+
+var _calon := ""              # daerah yang sedang atau sudah dibuat di belakang layar
+var _dunia: Node              # isinya: salinan world.gd di luar pohon
+var _tugas := -1
 var container: SubViewportContainer
 var view: SubViewport
 var root: Node2D
@@ -37,7 +49,7 @@ func _ready() -> void:
 	ui = _mod("Ui", "res://ui/ui.gd", self)
 	Bus.new_game.connect(func(r): start(r, false))
 	Bus.continue_game.connect(func(): start("", true))
-	Bus.pergi.connect(pergi)
+	Bus.pergi.connect(_berlayar)
 	var args := OS.get_cmdline_user_args()
 	if "--miring" in args or "--klasik" in args: World.miring = "--miring" in args
 	if "--auto" in args:
@@ -54,6 +66,85 @@ func start(element: String, resume: bool) -> void:
 	else: GS.new_game(element, int(_arg(OS.get_cmdline_user_args(), "seed", str(randi() % 1000000))))
 	if not resume and _arg(OS.get_cmdline_user_args(), "peta") != "": GS.peta = _arg(OS.get_cmdline_user_args(), "peta")
 	_bangun()
+
+## Perahu Awan dari pulau lama hanya bisa bersandar di Nine Veins Port, atau di dermaga sekte sendiri.
+func _berlayar(id: String) -> void:
+	if Wil.ada(id) and not Wil.ada(World.peta) and not (id == Wil.RUMAH and Sekte.bangunan.lv("dermaga") > 0): id = Wil.PELABUHAN
+	pergi(id)
+
+func _process(_dt: float) -> void:
+	if root == null or get_tree().paused or not Wil.ada(World.peta): return
+	var pl := get_tree().get_first_node_in_group("player") as Node2D
+	if pl == null: return
+	var p := pl.position
+	var jauh := World.N * World.T
+	var dekat := INTIP
+	var sisi := ""
+	for s: String in SISI:
+		var d: float = {"barat": p.x, "timur": jauh - p.x, "utara": p.y, "selatan": jauh - p.y}[s]
+		if d < dekat and Wil.di(Wil.sel(World.peta) + SISI[s]) != "": dekat = d; sisi = s
+	if sisi == "": return
+	var id := Wil.di(Wil.sel(World.peta) + SISI[sisi])
+	_siapkan(id)
+	if dekat < TEPI and pl.vel.dot(Vector2(SISI[sisi])) > 5.0 and not pl.dead and not GS.tribulation: _seberang(id, sisi, pl)
+
+## Buat medan daerah sebelah di thread lain; paling banyak satu sekaligus.
+func _siapkan(id: String) -> void:
+	if id == _calon or _tugas >= 0 and not WorkerThreadPool.is_task_completed(_tugas): return
+	_buang_calon()
+	_calon = id
+	_dunia = World.get_script().new()
+	_dunia.reset()
+	_dunia.peta = id
+	var g := Benua.new()
+	var w := _dunia
+	var benih: int = GS.world_seed
+	g.W = w
+	_tugas = WorkerThreadPool.add_task(func() -> void:      # lambda, bukan g.generate.bind: Callable biasa tidak menahan g tetap hidup
+		g.generate(benih)
+		w.tebing = Terrain.panggang(w), false, "daerah sebelah")
+
+func _buang_calon() -> void:
+	if _tugas >= 0: WorkerThreadPool.wait_for_task_completion(_tugas)
+	_tugas = -1
+	if _dunia: _dunia.free()
+	_dunia = null
+	_calon = ""
+
+func _exit_tree() -> void: _buang_calon()
+
+## Menyeberang batas: gambar lama ditahan sebentar lalu memudar, sementara dunia diganti di baliknya.
+func _seberang(id: String, sisi: String, pl: Node2D) -> void:
+	var lama := TextureRect.new()
+	lama.texture = ImageTexture.create_from_image(view.get_texture().get_image()) if DisplayServer.get_name() != "headless" else null
+	lama.set_anchors_preset(PRESET_FULL_RECT)
+	lama.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	lama.stretch_mode = TextureRect.STRETCH_SCALE
+	lama.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(lama)
+	move_child(lama, container.get_index() + 1)
+	var bawa := {}
+	for k: String in ["vel", "facing", "flying", "z"]: bawa[k] = pl.get(k)
+	var ujung := World.N * World.T
+	var p := pl.position
+	match sisi:
+		"barat": p.x = ujung - DATANG
+		"timur": p.x = DATANG
+		"utara": p.y = ujung - DATANG
+		"selatan": p.y = DATANG
+	var kering: bool = World.depth_at(pl.position) <= World.SHALLOW
+	World.sambung = true
+	root.free()
+	root = null
+	GS.peta = id
+	_bangun(p, kering)
+	World.sambung = false
+	pl = get_tree().get_first_node_in_group("player")
+	for k: String in bawa: pl.set(k, bawa[k])
+	GS.save_game()
+	var t := create_tween()
+	t.tween_property(lama, "modulate:a", 0.0, 0.35)
+	t.tween_callback(lama.queue_free)
 
 ## Pindah peta: simpan, bongkar dunia lama, bangun yang baru.
 func pergi(id: String) -> void:
@@ -73,14 +164,26 @@ func ganti_gaya() -> void:
 	root = null
 	_bangun()
 
-func _bangun() -> void:
+## datang = titik yang dituju di peta baru (INF: spawn atau simpanan).
+func _bangun(datang := Vector2.INF, kering := true) -> void:
 	get_tree().paused = false
 	World.reset()
 	World.peta = GS.peta
 	Art.tema = GS.D.PETA[GS.peta].get("tema", GS.peta)
 	var info: Dictionary = GS.D.PETA[GS.peta]
 	var gen: String = info.gen if ResourceLoader.exists(info.gen) else "res://world/world_gen.gd"
-	load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
+	if Wil.ada(GS.peta):      # semua daerah benua memakai benih yang sama supaya batasnya cocok
+		if _calon == GS.peta:
+			WorkerThreadPool.wait_for_task_completion(_tugas)
+			_tugas = -1
+			World.terima(_dunia)
+			Benua.selesai()
+		else: Benua.new().generate(GS.world_seed)
+		if datang == Vector2.INF and GS.pos == Vector2.ZERO and World.gerbang != Vector2.ZERO: datang = World.gerbang      # turun dari perahu
+		_ukuran(info)
+	else: load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
+	_buang_calon()
+	if datang != Vector2.INF: GS.pos = World.lapang(datang, kering)
 	GS.segarkan_peta()
 	root = Node2D.new()
 	root.name = "WorldRoot"
@@ -97,6 +200,18 @@ func _bangun() -> void:
 	if World.miring: _miringkan(ents)
 	_hangatkan()
 	Bus.game_started.emit()
+
+## Ukuran gambar dan titik lampu bangunan yang dipakai daerah ini saja, supaya atlasnya muat.
+func _ukuran(info: Dictionary) -> void:
+	info.merge(Benua.TAMPIL.get(info.tema, {}))
+	info["gambar"] = {}
+	info["cahaya"] = {}
+	for b: Dictionary in World.buildings:
+		if info.gambar.has(b.art): continue
+		var ada: Array = GS.D.PETA.values().filter(func(p: Dictionary) -> bool: return not p.get("benua", false) and p.get("gambar", {}).has(b.art))
+		info.gambar[b.art] = ada[0].gambar[b.art] if ada else Iso.DEPAN[b.art][0] if Iso.DEPAN.has(b.art) else Vector2i(Art.tex(b.art, Vector2i(80, 72)).get_size())
+		if ada and ada[0].get("cahaya", {}).has(b.art): info.cahaya[b.art] = ada[0].cahaya[b.art]
+		elif Iso.DEPAN.has(b.art): info.cahaya[b.art] = Iso.DEPAN[b.art][1]
 
 ## Urutan depan-belakang ikut proyeksi: di server gambar, Entities dititipkan ke induk pengurut yang basisnya saling meniadakan.
 func _miringkan(ents: Node2D) -> void:
@@ -150,7 +265,7 @@ func _arg(args: PackedStringArray, k: String, def := "") -> String:
 func _debug(args: PackedStringArray) -> void:
 	var pl := get_tree().get_first_node_in_group("player") as Node2D
 	var tp := _arg(args, "tp")
-	var at := {"wolf": World.boss_wolf, "naga": World.boss_naga, "kristal": World.crystals[0], "perahu": World.gerbang}
+	var at := {"wolf": World.boss_wolf, "naga": World.boss_naga, "kristal": World.crystals[0] if World.crystals else World.spawn, "perahu": World.gerbang}
 	at.merge(World.bos)
 	at.merge(World.tempat)
 	if _arg(args, "misi") != "":

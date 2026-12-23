@@ -9,6 +9,7 @@ const SAFE := 17 * 16.0          # tak ada musuh lahir sedekat ini ke sekte
 const SANCT := 13 * 16.0         # pengejar berbalik di sini
 const FAR := 660.0
 const BOSS_WAKE := 720.0
+const INTI: Array[int] = [0, 2, 2, 2, 2, 3, 3, 4, 4, 5]      # tingkat Beast Core menurut tingkat daerah
 const BOSS_RESPAWN := 720.0      # satu hari dunia
 
 var player: Node2D
@@ -24,9 +25,6 @@ var _grid := AStarGrid2D.new()  # dipakai pengejar yang terhalang tebing
 
 func _ready() -> void:
 	y_sort_enabled = true
-	for k: String in World.bos: _boss[k] = 0.0
-	for k: String in _boss:      # waktu mati bos ikut tersimpan di GS.counts
-		if GS.counts.has("mati_" + k): _boss[k] = clampf(BOSS_RESPAWN - (GS.play_time - GS.counts["mati_" + k]), 0.0, BOSS_RESPAWN)
 	_grid.region = Rect2i(0, 0, World.N, World.N)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_grid.update()
@@ -36,8 +34,26 @@ func _ready() -> void:
 			var t := Vector2i(i % World.N, i / World.N)
 			if World.cliff[i] or World.solid[i] or World.ground[i] == World.G.LAVA or not World.obj[i] in pass_: _grid.set_point_solid(t)
 			elif World.water[i] > World.DEEP: _grid.set_point_weight_scale(t, 6.0)
+		for k: String in D.ENEMIES:      # bos cerita yang petanya tidak menyediakan sarang
+			if D.ENEMIES[k].get("di", "") == World.peta and World.bos.get(k, Vector2.ZERO) == Vector2.ZERO: World.bos[k] = _sarang()
+	for k: String in World.bos:      # waktu mati bos ikut tersimpan di GS.counts
+		_boss[k] = clampf(BOSS_RESPAWN - (GS.play_time - GS.counts["mati_" + k]), 0.0, BOSS_RESPAWN) if GS.counts.has("mati_" + k) else 0.0
 	Bus.player_died.connect(func() -> void: _down = true)
 	Bus.player_respawned.connect(func() -> void: _down = false)
+
+## Tanah lapang terdekat di luar sekte yang bisa dicapai jalan kaki.
+func _sarang() -> Vector2:
+	for jauh in range(22, 90, 4):
+		for k in 16:
+			var t := World.tile(World.spawn) + Vector2i((Vector2.from_angle(k * TAU / 16.0) * jauh).round())
+			var lapang := true
+			for i in 49:
+				var q := t + Vector2i(i % 7 - 3, i / 7 - 3)
+				lapang = lapang and World.inside(q) and not _grid.is_point_solid(q) and World.water[q.y * World.N + q.x] <= World.SHALLOW
+			if not lapang: continue
+			var jalur := path(World.spawn, World.center(t))
+			if not jalur.is_empty() and jalur[-1] == t: return World.center(t)
+	return Vector2.ZERO
 
 func player_pos() -> Vector2: return player.global_position if is_instance_valid(player) else World.spawn
 ## Petak demi petak dari a ke b, sejauh yang terjangkau.
@@ -199,7 +215,11 @@ static func pick_kind(p: Vector2, cari: Array = []) -> String:
 		for k in ["wolf", "icewolf", "fox", "rogue"]:
 			if w.has(k): w[k] *= 2
 		w.erase("boar")
-	if World.rain > 0.2: w.erase("firespirit")
+	if World.rain > 0.2:
+		for k: String in w.keys(): if D.TEMPUR.get(k, {}).get("laku", k) == "firespirit": w.erase(k)
+	if q.get("type") == "kill" and q.peta == World.peta and not wet and not w.is_empty() and not D.ENEMIES[q.what].get("boss", false) \
+			and not sendiri.is_empty() and not sendiri.values().any(func(g: Dictionary) -> bool: return g.has(q.what)):
+		w[q.what] = w.values().max()      # buruan misi yang bukan penghuni daerah ini tetap harus bisa ditemukan
 	for b: String in cari: if w.has(b): return b
 	for b: String in GS.buruan(): if w.has(b): w[b] *= 3       # buruan misi lebih sering muncul di wilayahnya
 	var total := 0
@@ -231,7 +251,8 @@ func _spawner(dt: float, pp: Vector2) -> void:
 		if k == "" or not cari.is_empty() and not k in cari and (tries < 24 or free <= 0): continue
 		var n := 1
 		var laku: String = D.TEMPUR.get(k, {}).get("laku", k)
-		if laku == "wolf" or laku == "icewolf": n = randi_range(2, 5 if night else 4)
+		if D.TEMPUR.get(k, {}).has("kawan"): n = randi_range(1, D.TEMPUR[k].kawan)
+		elif laku == "wolf" or laku == "icewolf": n = randi_range(2, 5 if night else 4)
 		elif laku == "firespirit" or laku == "snake": n = randi_range(1, 2)
 		if p.distance_to(World.spawn) < 28 * 16.0: n = mini(n, 2)
 		for j in mini(n, maxi(free, 1)):
@@ -261,15 +282,32 @@ func drop_loot(e: Base) -> void:
 	var st: int = roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * randf_range(0.7, 1.3))
 	_give("stone", maxi(1, st), e.global_position)
 	for id: String in e.d.get("jatuh", {}):      # bahan misi: {barang: peluang}
-		if randf() < float(e.d.jatuh[id]): GS.add_item(id, 1)      # langsung masuk tas: barang misi tidak boleh hanyut atau tertinggal
+		GS.add_item(id, _acak(e.d.jatuh[id]))      # langsung masuk tas: barang misi tidak boleh hanyut atau tertinggal
 	for id: String in ["core", "scale"]:
 		var c: float = e.d[id]
 		if not e.is_boss and c > 0.0: c = minf(0.8, c + e.level * 0.012)
-		var n := int(c) + int(randf() < c - floorf(c))
-		if n > 0: _give(id, n, e.global_position)
+		_give(id, _acak(c), e.global_position)
+	var tk: int = 9 if World.peta == "surga" else (D.Wil.tingkat(World.peta) if D.Wil.ada(World.peta) else 0)
+	if tk > 0: _give("core%d" % INTI[tk], _acak(2.0 if e.is_boss else (1.0 if e.d.get("langka", false) else (0.04 if tk < 3 else 0.08))), e.global_position)
+
+## 1,3 = satu pasti, satu lagi berpeluang 30%.
+static func _acak(c: float) -> int: return int(c) + int(randf() < c - floorf(c))
 
 func _give(id: String, n: int, p: Vector2) -> void:
+	if n <= 0: return
 	var c := get_tree().get_first_node_in_group("combat")
 	if c and c.has_method("drop"): c.drop(id, n, p)
 	elif id == "stone": GS.stones += n
 	elif GS.has_method("add_item"): GS.add_item(id, n)
+
+## Luka susulan di satu titik: lingkaran peringatan dulu, baru meledak. Batal bila pemiliknya sudah kalah.
+func tanda(e: Base, p: Vector2, r: float, sec: float, mult: float, el: String) -> void:
+	var c := get_tree().get_first_node_in_group("combat")
+	if c == null or not c.has_method("mark") or World.blocked(p, true): return
+	c.mark(p, r, sec, Base.TELE if el == "phys" else Base.ELEM_COL[el])
+	c.later(sec, func() -> void:
+		if not is_instance_valid(e) or e.dead: return
+		if el == "petir": c.strike(p, r, e.dmg * mult, "enemy", 0.35)
+		else:
+			Bus.explosion.emit(p, r, el)
+			e._strike(r, mult, el, p))

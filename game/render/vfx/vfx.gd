@@ -2,12 +2,13 @@ extends Node2D
 ## Mesin VFX: lapisan MultiMesh + shader, waktu henti, guncangan trauma, kilat aman, gelombang kejut.
 ## muat() dan butir() cukup dipanggil sekali; GPU memainkan seluruh hidup efek, termasuk mulai tertunda.
 ## Grup "vfx". Isi tiap efek ada di resep.gd, pengamat keadaan pemain/musuh/peluru di pantau.gd.
-enum J { KOSONG, BUSUR, BINTANG, GELOMBANG, LEDAK, KRISTAL, PETIR, PUSAR, BILAH, KOMET, RETAK, NODA, KUMPUL, AURA, PILAR, ASAP, MAHKOTA, SEMBUR, TANDA, KILAP, FORMASI, GARIS, URAT, TERATAI, SURYA, NAGA, TOPAN, SEGEL }
+enum J { KOSONG, BUSUR, BINTANG, GELOMBANG, LEDAK, KRISTAL, PETIR, PUSAR, BILAH, KOMET, RETAK, NODA, KUMPUL, AURA, PILAR, ASAP, MAHKOTA, SEMBUR, TANDA, KILAP, FORMASI, GARIS, URAT, TERATAI, SURYA, NAGA, TOPAN, SEGEL, BURUNG, LILIT, MEDAN, GUNUNG, PEDANG, DHARMA, TELAPAK, PAGODA, SAYAT }
 enum B { PIJAR, KEPING, BARA, SERPIH, JIWA, KELOPAK, TETES, KEDIP }
 enum Pal { API, ES, PETIR, ANGIN, TANAH, QI, EMAS, AIR, ASAP, HANGUS, BAHAYA, JIWA, BAJA, API3, UNGU, DEBU, ES3, PETIR3, ANGIN3, TANAH3, DAUN, DARAH, BUNGA }
-enum L { TANAH, BAWAH, TANDA, ATAS }        # noda tanah | asap terkena cahaya | peringatan & formasi | menyala sendiri
-const CAP := [48, 48, 40, 128]
-const Z := [0, 21, 103, 112]                # Lighting ada di 100
+enum L { TANAH, BAWAH, TANDA, ATAS, LATAR }  # noda tanah | asap terkena cahaya | peringatan & formasi | menyala sendiri | sosok raksasa: menyala, tetapi di bawah peringatan
+const TEGAK := [L.BAWAH, L.ATAS, L.LATAR]   # berdiri di ruang layar; sisanya rebah di tanah
+const CAP := [48, 48, 40, 128, 72]
+const Z := [0, 21, 103, 112, 102]                # Lighting ada di 100
 const BUTIR := [420, 200]                   # menyala, terkena cahaya
 const SILUET := 28
 const GEL := 8
@@ -30,7 +31,7 @@ var trauma := 0.0
 
 var _mm: Array[MultiMesh] = []
 var _data: Array[PackedVector4Array] = []   # per slot: mulai, lama, jenis, palet
-var _next := [0, 0, 0, 0]
+var _next := [0, 0, 0, 0, 0]
 var _gen := PackedInt32Array()
 var _seq := 0
 var _bm: Array[MultiMesh] = []
@@ -49,6 +50,9 @@ var _skala := 1.0
 var _nyata := 0.0
 var _kilat := 0.0
 var _kilat_at := -9.0
+var _gelap := 0.0
+var _gelap_mau := 0.0
+var _gelap_t := 0.0
 var _tendang := Vector2.ZERO
 var _gel: Array[Dictionary] = []
 var _gv := PackedVector4Array()
@@ -69,10 +73,10 @@ func _ready() -> void:
 		for m: ShaderMaterial in [_tmat, _bmat]: m.set_shader_parameter("proyeksi", World.MIRING)
 		_mat.set_shader_parameter("lubang", World.MIRING)
 	_gv.resize(GEL)
-	_gen.resize(512)
+	_gen.resize(1024)
 	_noise.frequency = 1.0
-	for i in 4:
-		_mm.append(_lapis(CAP[i], Z[i], _tmat if i in [L.BAWAH, L.ATAS] else _mat, i == L.TANAH))
+	for i in CAP.size():
+		_mm.append(_lapis(CAP[i], Z[i], _tmat if i in TEGAK else _mat, i == L.TANAH))
 		var d := PackedVector4Array()
 		d.resize(CAP[i])
 		_data.append(d)
@@ -119,7 +123,8 @@ func _lapis(n: int, z: int, m: Material, tanah: bool) -> MultiMesh:
 func _pasang_tanah(node: Node2D) -> void:
 	var ents := get_node("../Entities")
 	ents.get_parent().add_child(node)
-	ents.get_parent().move_child(node, ents.get_index())
+	var urut := ents.get_parent().get_node_or_null("Urut")      # gaya miring: Entities digambar oleh simpul ini (main._miringkan)
+	ents.get_parent().move_child(node, (urut if urut else ents).get_index())
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
@@ -145,21 +150,32 @@ func muat(lap: int, j: int, p: Vector2, r: float, sec: float, pal: int, ang := 0
 	var c := Vector4(now + tunda, sec, j, pal)
 	_data[lap][i] = c
 	var m := _mm[lap]
-	if World.miring and lap in [L.BAWAH, L.ATAS]: ang = World.layar(Vector2.from_angle(ang)).angle()
+	if World.miring and lap in TEGAK: ang = World.layar(Vector2.from_angle(ang)).angle()
 	m.set_instance_transform_2d(i, Transform2D(Vector2(r, ang), Vector2(p1, p2), p.round()))
 	m.set_instance_color(i, Color(randf(), a, b, 1.0 if tembus else 0.0))
 	m.set_instance_custom_data(i, Color(c.x, c.y, c.z, c.w))
 	_seq += 1
 	_gen[lap * 128 + i] = _seq
-	return _seq * 512 + lap * 128 + i
+	return _seq * 1024 + lap * 128 + i
 
 ## Slot milik id, atau -1 bila sudah dipakai efek lain.
-func _slot(id: int) -> int: return id % 512 if id >= 0 and _gen[id % 512] == id / 512 else -1
+func _slot(id: int) -> int: return id % 1024 if id >= 0 and _gen[id % 1024] == id / 1024 else -1
+
+func hidup(id: int) -> bool:
+	var s := _slot(id)
+	return s >= 0 and _data[s / 128][s % 128].x + _data[s / 128][s % 128].y > now
+
+## Ganti besar dan p1 di tempat.
+func bentuk(id: int, r: float, p1: float) -> void:
+	var s := _slot(id)
+	if s < 0: return
+	var t := _mm[s / 128].get_instance_transform_2d(s % 128)
+	_mm[s / 128].set_instance_transform_2d(s % 128, Transform2D(Vector2(r, t.x.y), Vector2(p1, t.y.y), t.origin))
 
 ## Untuk bentuk yang mengikuti sesuatu.
 func pindah(id: int, p: Vector2, r: float, ang := 0.0, p1 := 0.0, p2 := 0.0) -> void:
 	var s := _slot(id)
-	if World.miring and s / 128 in [L.BAWAH, L.ATAS]: ang = World.layar(Vector2.from_angle(ang)).angle()
+	if World.miring and s / 128 in TEGAK: ang = World.layar(Vector2.from_angle(ang)).angle()
 	if s >= 0: _mm[s / 128].set_instance_transform_2d(s % 128, Transform2D(Vector2(r, ang), Vector2(p1, p2), p.round()))
 
 ## Geser letaknya saja.
@@ -239,6 +255,11 @@ func kilat(k: float) -> void:
 	if kurangi or _nyata - _kilat_at < JEDA_KILAT: return
 	_kilat_at = _nyata
 	_kilat = clampf(k, 0.0, 0.75)
+
+## Dunia meredup supaya jurus agung menonjol; tanda bahaya dan efek ada di atas pencahayaan jadi tetap terang.
+func redup(k: float, sec: float) -> void:
+	_gelap_mau = k
+	_gelap_t = sec
 
 ## Gelombang kejut (px kuat); negatif = gelembung udara panas menetap.
 func kejut(p: Vector2, r: float, kuat: float, sec := 0.35, tunda := 0.0) -> void:
@@ -321,7 +342,9 @@ func _kamera(rdt: float) -> void:
 func _layar(rdt: float) -> void:
 	if lampu == null: return
 	_kilat = maxf(0.0, _kilat - rdt * 2.6)  # satu puncak lalu turun mulus, tanpa kedip
-	lampu._mat.set_shader_parameter("flash", _kilat)
+	_gelap_t -= rdt
+	_gelap = move_toward(_gelap, _gelap_mau if _gelap_t > 0.0 else 0.0, rdt * 2.4)
+	lampu._mat.set_shader_parameter("flash", _kilat if _kilat > 0.02 else -_gelap * lerpf(0.25, 1.0, lampu.daylight()))
 	var n := 0
 	for i in range(_gel.size() - 1, -1, -1):
 		var g := _gel[i]

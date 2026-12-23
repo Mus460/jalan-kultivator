@@ -4,6 +4,8 @@ extends RefCounted
 const V := preload("res://render/vfx/vfx.gd")
 const J := V.J
 const B := V.B
+const Aura := preload("res://render/aura.gd")
+const Bos := preload("res://actors/musuh/bos_benua.gd")
 const P := V.Pal
 const L := V.L
 const SERANG := {"orb": P.UNGU, "bola": P.API, "semprot": P.AIR, "semburan": P.AIR, "badai": P.PETIR, "banjir": P.AIR, "terjang": P.BAHAYA, "auman": P.UNGU}
@@ -78,7 +80,7 @@ func _pemain(dt: float) -> void:
 	if pl._hurt_t > _hurt + 0.05: r.terluka((pl.vel as Vector2).normalized(), "phys")
 	_hurt = pl._hurt_t
 	for id: String in pl.cooldowns:
-		if id != "dash" and float(pl.cooldowns[id]) > float(_cd.get(id, 0.0)) + 0.05: r.rapal(id)
+		if GS.D.SKILLS.has(id) and float(pl.cooldowns[id]) > float(_cd.get(id, 0.0)) + 0.05: r.rapal(id)
 	_cd = pl.cooldowns.duplicate()
 	# pil: jumlah berkurang dan batangnya naik di bingkai yang sama
 	var pil := Vector2i(GS.item_count("p_heal"), GS.item_count("p_qi"))
@@ -87,14 +89,15 @@ func _pemain(dt: float) -> void:
 	if pil.x < _pil.x and h > _hp + 0.01: r.telan(P.JIWA)
 	if pil.y < _pil.y and q > _qi + 0.01: r.telan(P.QI)
 	_pil = pil
+	r.langkah_ikut()
 	_hp = h
 	_qi = q
 	_terbang_dan_duduk(dt, p)
 
 func _terbang_dan_duduk(dt: float, p: Vector2) -> void:
 	var pl := v.pl
-	var ranah := GS.realm()
-	var c: int = r.RANAH[ranah]
+	var c: int = r.RANAH[GS.realm()]
+	var ranah := mini(GS.realm(), 7)      # hanya untuk ukuran; di atasnya aura tubuh yang berbicara
 	var kaki := p + Vector2(0, 1)
 	if pl.flying != _terbang:
 		_terbang = pl.flying
@@ -135,7 +138,7 @@ func _terbang_dan_duduk(dt: float, p: Vector2) -> void:
 		v.butir(B.BARA, kaki + Vector2.from_angle(a) * jauh * v.pipih(0.5), randf_range(0, 6), -Vector2.from_angle(a) * jauh * 1.1 * v.pipih(0.5), randf_range(16, 34), 1.1, c if randf() < 0.6 else r.AKAR[GS.root_element], 2.0 if randf() < 0.35 else 1.0, 0.0, 1.0)
 		for k: Vector2 in _urat:
 			if randf() < 0.3: v.butir(B.KEDIP, k + v.fx._disc(8.0), randf_range(8, 30), Vector2.ZERO, 14.0, 0.7, P.QI, 3.0, 0.0)
-	elif ranah > 0:     # wibawa: hanya beberapa butir, supaya pemain tetap bersih terbaca
+	elif ranah > 0:     # wibawa: beberapa butir saja, bentuknya ada di render/aura.gd
 		_napas = 0.75 / ranah
 		v.butir(B.BARA, kaki + v.fx._disc(11.0), 1.0 + float(pl.z), Vector2.ZERO, randf_range(16, 30), 1.0, c, 1.0, 0.0, 0.5)
 
@@ -231,6 +234,8 @@ func _musuh(dt: float) -> void:
 		if m == null:
 			m = Musuh.new()
 			_m[e] = m
+			if (e is Bos or (e.is_boss and e.laku == "rogue")) and e.level >= 9 and not e.has_node("AuraTubuh"):      # bos berwujud orang memancarkan ranahnya
+				Aura.pasang(e, GS.D.Ranah.undak_aura(e.level), e._warna() if e is Bos else e.ELEM_COL.get(e.elemen, Color("b9a2ff")))
 		if e.dead:
 			_bersih(m)
 			continue

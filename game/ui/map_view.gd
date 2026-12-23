@@ -23,7 +23,7 @@ static func rebuild() -> void:
 	var n := World.N
 	_warna = GROUND
 	_air = [Color("4f9aae"), Color("173f57")]
-	if Art.has("ground_" + World.peta):      # peta lain: warna rata-rata dari gambar tanahnya sendiri
+	if Art.has("ground_" + Art.tema):      # peta lain: warna rata-rata dari gambar tanahnya sendiri
 		var im: Image = Art.tex("ground").get_image()
 		if im.is_compressed(): im.decompress()
 		im.resize(12, 1, Image.INTERPOLATE_LANCZOS)
@@ -186,7 +186,7 @@ func _star(o: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 
 ## Sarang bos yang sudah boleh diketahui pemain.
 func _bos() -> Array:
-	return World.bos.keys().filter(func(b: String) -> bool: return World.bos[b] != Vector2.ZERO and GS.syarat(D.ENEMIES[b].get("syarat", ""))).map(func(b: String) -> Array: return [b, World.bos[b]])
+	return World.bos.keys().filter(func(b: String) -> bool: return World.bos[b] != Vector2.ZERO and D.ENEMIES.has(b) and GS.syarat(D.ENEMIES[b].get("syarat", ""))).map(func(b: String) -> Array: return [b, World.bos[b]])
 
 func _perahu(o: CanvasItem, p: Vector2, k: float) -> void:
 	for s in [[1.35, K.INK], [1.0, K.GOLD]]:

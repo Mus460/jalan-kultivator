@@ -30,7 +30,16 @@ var crystals: Array[Vector2] = []       # urat roh, px
 var spawn := Vector2(N * T / 2.0, N * T / 2.0)
 var bos := {}                           # jenis bos -> sarangnya, px
 var tempat := {}                        # id tempat cerita -> px
-var gerbang := Vector2.ZERO             # tempat naik Perahu Awan
+var gerbang := Vector2.ZERO             # tempat naik Perahu Awan; ZERO = tidak ada di peta ini
+# Benua (diisi world/gen_benua.gd; kosong di pulau lama)
+var situs: Array[Dictionary] = []       # {jenis, faksi, kotak: Rect2 px, pusat: px, gerbang: Array[px]}; jenis: ibukota kota pelabuhan desa benteng markas tambang kuil reruntuhan rumah
+var masuk := {}                         # sisi -> px jalan masuk dari daerah tetangga: "barat" "timur" "utara" "selatan"; pasukan penyerang datang dari sini
+var medan := {}                         # pertempuran: {pusat: px yang dipertahankan, bertahan: Array[px] barisan kita, serang: Array[px] titik lahir lawan}
+## Orang lalu-lalang: {"jalur": PackedVector2Array, "siapa": [..], "ramai": 0..1} berjalan bolak-balik, atau {"titik": px, "siapa": [..], "hadap": Vector2} berdiri di tempat.
+## siapa: warga bangsawan pedagang murid prajurit anak. "faksi" = pemilik seragamnya ("" = rakyat).
+var keramaian: Array[Dictionary] = []
+var tebing := []                        # kontur tebing yang sudah dihitung di belakang layar (render/terrain.gd); kosong = dihitung saat dipasang
+var sambung := false                    # sedang menyeberang batas daerah: cuaca diteruskan, bukan diulang
 var peta := "embun"
 var lv_dasar := 0.0                     # tingkat musuh dekat spawn, dan tambahannya sampai ±95 petak
 var lv_rentang := 14.0
@@ -76,6 +85,27 @@ func reset() -> void:
 		var b := PackedByteArray(); b.resize(N * N); set(a, b)
 	buildings.clear(); npcs.clear(); warga.clear(); crystals.clear(); bos.clear(); tempat.clear()
 	gerbang = Vector2.ZERO
+	situs.clear(); masuk.clear(); medan.clear(); keramaian.clear()
+	tebing = []
+
+const ISI := ["seed_value", "height", "water", "base_water", "flow_x", "flow_y", "ground", "ground0", "cliff", "obj", "solid", "burn", "ice", "wall", "buildings", "warga", "crystals", "spawn", "bos", "tempat", "gerbang", "situs", "masuk", "medan", "keramaian", "tebing"]
+## Ambil isi dunia yang sudah dibuat di belakang layar (salinan skrip ini di luar pohon).
+func terima(d: Node) -> void:
+	for a: String in ISI: set(a, d.get(a))
+
+## Di dalam permukiman: tidak ada siluman yang lahir di sini.
+const AMAN := ["ibukota", "kota", "pelabuhan", "desa", "benteng", "markas", "rumah"]
+func aman(p: Vector2) -> bool:
+	for t in situs: if t.jenis in AMAN and t.kotak.has_point(p): return true
+	return false
+
+## Titik terdekat ke p yang lapang untuk berdiri; p sendiri bila tidak ketemu.
+func lapang(p: Vector2, kering := true) -> Vector2:
+	for r in range(0, 640, 8):
+		for k in maxi(1, r / 4):
+			var q := p + Vector2.from_angle(k * TAU / maxi(1, r / 4)) * r
+			if not _box(q, 5.0, false) and not (kering and depth_at(q) > SHALLOW) and ground[idx(q)] != G.LAVA: return q
+	return p
 
 ## Tingkat musuh menurut jarak dari spawn.
 func level_di(p: Vector2) -> float:

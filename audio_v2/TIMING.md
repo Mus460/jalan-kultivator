@@ -124,3 +124,16 @@ Terobosan v1 punya pembuka 1,2 detik sebelum puncak, sedangkan cincin emas muncu
 | Ditolak | jeda 800 | 5, 125 | 0 | 0-140 | 140-380 | `_deny()` | denied |
 | Racik pil | sesaat | 60, 420, 800 | 0-800 | 800-900 | 900-1900 | `craft()` | craft |
 | Tempa pedang | sesaat | 0, 260, 520 | 0-520 | 520-600 | 600-2000 | `upgrade_sword()` | forge |
+
+## Babak dua: jurus agung dan wujud tinggi
+Puncak terukur dari `sfx_benua.py --check`; t = 0 saat `Sfx.play()`.
+| Berkas suara | Puncak (ms) | Bentuk |
+|---|---|---|
+| agung_aura | 616 | tarikan 0-450, senyap, hantaman 600 |
+| agung_pedang | 675 | naik 0-700, putus; hujan pedang mulai 900 |
+| pedang_jatuh / pedang_agung | 7 / 6 | saat menancap |
+| agung_dharma / dharma_telapak | 1196 / 8 | raksasa berdiri 1200 / saat kena |
+| agung_domain / domain_tutup | 1122 / 594 | napas 0-900, mekar 1100 / menggembung lalu padam |
+| burung_api / matahari_jatuh | 76 / 768 | sapuan / siulan turun, ledakan 800 memakai fire_hit |
+| naga_es / titah_petir | 159 / 422 | auman / geram, putus di 450 |
+| sayat_hampa / gunung_jatuh | 226 / 8 | desis 0-180, robek 215 / saat mendarat |

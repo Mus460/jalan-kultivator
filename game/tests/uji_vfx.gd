@@ -41,6 +41,17 @@ func _initialize() -> void:
 	mgr = main.root.get_node("Entities/Enemies")
 	mgr.auto = false
 	tempat = W.spawn + Vector2(420, 260)
+	var jarang := 99999
+	for y in range(28, 228, 6):      # tempat paling lapang, supaya pohon tidak menutupi yang diuji
+		for x in range(40, 216, 6):
+			var n := 0
+			for j in range(-12, 13): for i in range(-18, 19):
+				var k: int = (y + j) * 256 + x + i
+				n += int(W.solid[k]) + 3 * int(W.cliff[k] == 1) + 3 * int(W.water[k] > 0.2)
+			if W.ground[y * 256 + x] == W.G.GRASS and n < jarang:
+				jarang = n
+				tempat = Vector2(x, y) * 16.0
+	print("tempat ", tempat, " halangan ", jarang)
 	if "--cek" in OS.get_cmdline_user_args(): await _cek()
 	elif "--ukur" in OS.get_cmdline_user_args(): await _ukur()
 	else:
@@ -58,7 +69,8 @@ func bingkai(n := 1) -> void:
 func _siap(stage := 13, lv := 1) -> void:
 	paused = false
 	for e in mgr.list: if is_instance_valid(e): e.queue_free()
-	cb.shots.clear(); cb.marks.clear(); cb._timers.clear()
+	cb.shots.clear(); cb.marks.clear(); cb._timers.clear(); cb.medan.clear()
+	vx.resep._lepas_ikut()
 	while not cb.drops.is_empty(): cb._remove_drop(0)
 	GS.tribulation = false; pl._trib = {}
 	GS.stage = stage; GS.hp = GS.max_hp(); GS.qi = GS.max_qi()
@@ -131,21 +143,81 @@ func a_dash() -> void:
 	pl.dash()
 	await lembar("dash", [1, 3, 6, 9, 12, 16, 20, 26], func(): return tempat + Vector2(40, -10), Vector2i(170, 80), 4)
 
+var tingkat := [1, 4, 7]
 func jurus(id: String, ke: Array, jauh := 75.0, uk := Vector2i(170, 110), fokus := 45.0) -> void:
-	for lv in [1, 4, 7]:
+	for lv in tingkat:
 		await _siap(13, lv)
 		var e := musuh("golem", Vector2(jauh, 4), 40)
 		e.cd = 99.0
 		pl.aim_override = e.position
 		await bingkai(3)
 		pl.cast(id)
-		await lembar("%s_t%d" % [id, {1: 1, 4: 2, 7: 3}[lv]], ke, func(): return tempat + Vector2(fokus, -14), uk, 4)
+		await lembar("%s_t%d" % [id, GS.evo(id)], ke, func(): return tempat + Vector2(fokus, -14), uk, 4)
 
 func a_api() -> void: await jurus("api", [12, 21, 27, 36, 50, 66, 84, 110], 75.0, Vector2i(230, 190), 60.0)
 func a_es() -> void: await jurus("es", [4, 10, 16, 22, 34, 50, 62, 80], 75.0, Vector2i(270, 190), 20.0)
 func a_petir() -> void: await jurus("petir", [7, 13, 16, 22, 34, 48, 66, 90], 60.0, Vector2i(230, 230), 40.0)
 func a_angin() -> void: await jurus("angin", [5, 9, 15, 24, 36, 60, 90, 110], 75.0, Vector2i(270, 170), 80.0)
 func a_tanah() -> void: await jurus("tanah", [3, 9, 15, 24, 36, 44, 60, 96], 50.0, Vector2i(230, 230), 70.0)
+
+## Wujud keempat dan kelima, seluruh layar.
+func evo45(id: String, ke4: Array, ke5: Array) -> void:
+	for i in 2:
+		tingkat = [[10], [15]][i]
+		await jurus(id, [ke4, ke5][i], 75.0, Vector2i(400, 262), 40.0)
+	tingkat = [1, 4, 7]
+func a_api45() -> void: await evo45("api", [44, 52, 62, 80], [50, 66, 74, 90])
+func a_es45() -> void: await evo45("es", [42, 60, 80, 110], [20, 60, 120, 220])
+func a_petir45() -> void: await evo45("petir", [16, 50, 70, 100], [20, 31, 36, 60])
+func a_angin45() -> void: await evo45("angin", [14, 40, 70, 100], [8, 14, 20, 34])
+func a_tanah45() -> void: await evo45("tanah", [40, 62, 80, 110], [24, 44, 54, 90])
+
+## Sembilan undak aura: berdiri di siang hari, malam hari, dan saat menghadap ke belakang.
+func a_aura() -> void:
+	for u in range(1, 10):
+		await _siap([9, 15, 24, 33, 42, 51, 60, 69, 78][u - 1])
+		W.tod = 0.42
+		await bingkai(40)
+		var ke := [1, 14, 28]
+		await lembar("aura_%d" % u, ke, diri, Vector2i(160, 140), 3, 3)
+	await _siap(78)
+	W.tod = 0.95
+	await lembar("aura_malam", [90], diri, Vector2i(300, 200), 1, 3)
+	await _siap(51)
+	W.tod = 0.95
+	await lembar("aura_malam6", [90], diri, Vector2i(300, 200), 1, 3)
+
+func agung(id: String, ke: Array) -> void:
+	await _siap(75)
+	for i in 5:
+		var e := musuh(["golem", "wolf", "rogue", "boar", "fox"][i], Vector2(70, 0) + Vector2.from_angle(i * 1.3) * 34.0, 60)
+		e.cd = 99.0
+	pl.aim_override = pl.position + Vector2(72, 4)
+	await bingkai(3)
+	pl._cast_t = cb.AGUNG[id].kena
+	pl.facing = Vector2.RIGHT
+	cb.agung(id, pl.position, pl.aim_override, GS.atk() * 0.02)
+	await lembar("agung_" + id, ke, diri, Vector2i(480, 270), 2, 2)
+func a_agung_aura() -> void: await agung("aura", [24, 34, 42, 56, 80, 160])
+func a_agung_pedang() -> void: await agung("pedang", [30, 50, 80, 150, 226, 262])
+func a_agung_dharma() -> void: await agung("dharma", [24, 56, 72, 76, 110, 170])
+func a_agung_domain() -> void: await agung("domain", [40, 62, 74, 100, 200, 400])
+
+func a_aura_bos() -> void:
+	for k: String in ["yanzhuo", "lingxiao", "wuming", "yuncang", "shuo_duel"]:
+		if not GS.D.ENEMIES.has(k): print("bos belum ada: ", k); continue
+		await _siap(60)
+		var e := musuh(k, Vector2(70, 0), {"yanzhuo": 40, "lingxiao": 66, "wuming": 72, "yuncang": 80, "shuo_duel": 30}[k])
+		e.provoke()
+		await bingkai(40)
+		await lembar("bos_" + k, [1, 60, 120], func() -> Vector2: return e.global_position + W.naik(Vector2(0, -20)) if is_instance_valid(e) else diri(), Vector2i(260, 180), 3, 2)
+
+func a_terobosan2() -> void:
+	B.stage_up.disconnect(main.ui._on_stage)
+	for st in [18, 42, 69, 81]:
+		await _siap(st - 1)
+		GS._advance(true)
+		await lembar("terobosan_%d" % st, [10, 50, 80, 130], diri, Vector2i(480, 270), 2, 2)
 
 func a_ukuran_nyata() -> void:
 	await _siap(13, 4)
@@ -350,7 +422,8 @@ func _ukur() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	RenderingServer.viewport_set_measure_render_time(main.view.get_viewport_rid(), true)
 	for aktif in ([false, true] if vx else [false]):      # tanpa simpul Vfx = pembanding permainan lama
-		await _siap(13, 7)
+		var puncak := "--puncak" in OS.get_cmdline_user_args()      # keadaan terberat: undak 8, wujud kelima, jurus agung bergiliran
+		await _siap(75 if puncak else 13, 15 if puncak else 7)
 		if vx: vx.set_process(false)                   # dipanggil sendiri supaya waktunya terukur
 		pl._inv = 9999.0
 		var ms := PackedFloat64Array()
@@ -371,6 +444,7 @@ func _ukur() -> void:
 				if not dekat.is_empty(): pl.aim_override = dekat.pick_random().position
 				if urut % 3 == 2: pl.attack()
 				else: pl.cast(["api", "es", "petir", "angin", "tanah"][urut % 5])
+				if puncak and urut % 8 == 0: cb.agung(["domain", "dharma", "aura", "pedang"][(urut / 8) % 4], pl.position, pl.aim_override, 1.0)
 				urut += 1
 			var t0 := Time.get_ticks_usec()
 			if aktif:

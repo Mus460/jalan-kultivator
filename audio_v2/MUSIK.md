@@ -86,3 +86,24 @@ Semua kenyaringan jalur ada di pemanggilan `render({...})` tiap lagu di `music_s
 - **Guzheng.** Nada fa dan ti didapat dengan menekan senar; *lun* adalah tremolo jari ([Wikipedia: Guzheng](https://en.wikipedia.org/wiki/Guzheng)). Diterapkan: tekanan naik, vibrato yang hanya menaikkan nada, tremolo pada nada panjang pipa.
 - **Petikan sintetis.** Karplus-Strong diperluas: letak petikan sebagai filter sisir, redaman per frekuensi, penala pecahan ([J. O. Smith, CCRMA](https://ccrma.stanford.edu/~jos/pasp/Extended_Karplus_Strong_Algorithm.html)).
 - **Vibrato erhu.** Lebih lebar daripada biola ([Science Friday](https://www.sciencefriday.com/?p=37795)). Vibrato yang masuk belakangan, napas dizi, dan produksi lo-fi tidak saya temukan sumbernya; itu keputusan dari pengetahuan umum.
+
+## Babak dua: lagu menurut tempat
+Tidak ada lagu baru. Peta dengan `INFO.musik` memakai lagunya sendiri; daerah benua memakai tabel `LAGU` di `sfx.gd`.
+
+| Tempat | Siang | Malam |
+|---|---|---|
+| Cloudrest (rumah), Imperial Heartland | day | night |
+| Jade River | lentera | night |
+| Stargaze Highlands | night | langit |
+| Iron Spine | kabut | night |
+| Frostcrown | puncak | puncak |
+| Drifting Sands | pasir | night |
+| Crimson Basin | pasir | kabut |
+| Thousand Beast Wilds | kabut | kabut |
+| Di dalam kota dan pelabuhan | lentera | lentera |
+| Di dalam Zhaojing | title | lentera |
+| Heavenly Court | langit | langit |
+| Pertempuran sekte | boss (Five Armies) | boss |
+| Wuming, Yun Cang | arga (The Descent) | arga |
+
+Lagu kota baru berhenti 160 px di luar tembok supaya tidak bolak-balik di gerbang. Semua lagu jelajah mengingat posisinya.

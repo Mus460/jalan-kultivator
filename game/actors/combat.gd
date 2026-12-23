@@ -14,6 +14,12 @@ const RANGE := 230.0
 const WALL_SEC := 10.0
 const DROP_SEC := 180.0
 const MAX_DROPS := 120
+## Jurus agung: detik hantaman sesudah ditekan (gambar di resep.agung memakai angka yang sama), jangkauan, lama, pengali atk per kena.
+const AGUNG := {
+	"aura": {"kena": 0.6, "r": 205.0, "lama": 5.0, "dmg": 6.0}, "pedang": {"kena": 0.9, "r": 86.0, "lama": 2.1, "dmg": 3.5},
+	"dharma": {"kena": 1.2, "r": 54.0, "lama": 12.0, "dmg": 13.0}, "domain": {"kena": 1.1, "r": 185.0, "lama": 10.0, "dmg": 5.0},
+}
+const PEDANG_N := 36
 
 class Shot:
 	var kind := ""
@@ -49,6 +55,7 @@ var marks: Array[Dictionary] = []    # {p, r, t, m, c} lingkaran peringatan, dig
 var _slashes: Array[Dictionary] = []  # dibaca dan dikosongkan render/vfx/pantau.gd
 var _timers: Array[Array] = []       # [sisa detik, Callable]
 var _own_bolt := false
+var medan: Array[Dictionary] = []    # wilayah yang masih berlaku: {jenis, p, r, t, tick, dmg}
 var _icons := {}
 var _ground := Node2D.new()          # di bawah pemain & musuh
 var _items := Node2D.new()           # ikut y-sort
@@ -67,10 +74,12 @@ func _ready() -> void:
 		add_child(_items)
 		add_child(_ground)
 	Bus.lightning.connect(_on_lightning)
+	Bus.player_died.connect(func() -> void: medan.clear())
 
 func _place_ground(ents: Node) -> void:
 	ents.get_parent().add_child(_ground)
-	ents.get_parent().move_child(_ground, ents.get_index())
+	var urut := ents.get_parent().get_node_or_null("Urut")      # gaya miring: Entities digambar oleh simpul ini
+	ents.get_parent().move_child(_ground, (urut if urut else ents).get_index())
 
 func _exit_tree() -> void:
 	if not _ground.is_inside_tree(): _ground.queue_free()
@@ -96,7 +105,8 @@ func cast(id: String, from: Vector2, target: Vector2, dmg: float, own: String) -
 		"petir":
 			var at := from + (target - from).limit_length(RANGE)
 			if own == "player": at = _snap(at, 26.0)
-			var r: float = [24.0, 28.0, 38.0][g - 1]
+			var r: float = [24.0, 28.0, 38.0, 40.0, 66.0][g - 1]
+			if g == 5: return _titah(at, r, dmg)
 			mark(at, r, 0.2, Color(0.72, 0.66, 1.0))
 			Sfx.play("bolt_charge", at)
 			later(0.2, func() -> void:
@@ -104,18 +114,24 @@ func cast(id: String, from: Vector2, target: Vector2, dmg: float, own: String) -
 				for e in _in_radius(at, r, own): kena[e] = true
 				strike(at, r, dmg, own)
 				if g >= 2: _loncat(at, dmg * 0.6, 3 if g == 2 else 6, kena)
-				if g == 3: _naga(at, dmg * 0.4))
+				if g >= 3: _naga(at, dmg * 0.4)
+				if g >= 4: _sembilan(at, dmg * 0.25))
 		"angin":
 			shoot("wind", from + dir * 10.0, dir, dmg, own)
 			_gust(from, dir, 34.0, 190.0)
 			if g >= 2:
 				for s: float in [-0.3, 0.3]: shoot("wind", from + dir * 10.0, dir.rotated(s), dmg * 0.5, own, true)
-			if g == 3: _topan(from, dir, dmg * 0.09)
+			match g:
+				3: _topan(from, dir, dmg * 0.09)
+				4: _topan(from, dir, dmg * 0.15, 62.0)
+				5: _sayat(from, dir, dmg * 2.6)
 		"tanah":
 			_wall(from, dir, from.distance_to(target), dmg, own)
 			var mid := from + dir * clampf(from.distance_to(target), 26.0, 120.0)
 			if g >= 2: _tombak(mid, dir, dmg * 0.7)
-			if g == 3: _segel(mid + dir * 46.0, dmg * 1.2)
+			if g == 5: _gunung(mid + dir * 46.0, dmg * 2.6)
+			elif g >= 3: _segel(mid + dir * 46.0, dmg * 1.2)
+			if g == 4: _puncak(mid + dir * 46.0, dmg * 0.6)
 		_: push_warning("jurus tidak dikenal: " + id)
 
 ## mute = pemanggil sudah punya bunyi sendiri (semburan naga).
@@ -290,20 +306,26 @@ func _snap(at: Vector2, r: float) -> Vector2:
 
 # ---------------------------------------------------------------- jurus
 ## Tapak Es: gelombang bongkah es merambat ke depan, melebar.
-## Evolusi: 2 = tiga jalur, 3 = delapan jalur keliling lalu semua yang beku pecah.
+## Evolusi: 2 = tiga jalur, 3 = delapan jalur keliling lalu semua yang beku pecah, 4 = disusul naga es, 5 = disusul musim dingin.
 func _palm(from: Vector2, dir: Vector2, dmg: float, own: String, g := 1) -> void:
 	Sfx.play("ice_cast", from)
 	var hit := {}
 	var pl := _player()
 	var up := own == "player" and pl != null and airborne(pl)
-	if g >= 2: Bus.jurus.emit("teratai_es", from if g == 3 else from + dir * 70.0, Vector2(g, 0))
-	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][g - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * g, 1.6 if g == 3 else 1.0)
+	if g >= 2: Bus.jurus.emit("teratai_es", from if g >= 3 else from + dir * 70.0, Vector2(g, 0))
+	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][mini(g, 3) - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * mini(g, 3), 1.6 if g >= 3 else 1.0)
 	if g < 3: return
 	later(0.95, func() -> void:
 		for e in hit:
 			if not _alive(e): continue
 			Bus.explosion.emit(e.global_position, 20.0, "es")
 			_deal(e, dmg * 0.5, "es", Vector2.ZERO, from))
+	if g == 4: later(0.6, _naga_es.bind(from, dmg * 0.7))
+	if g == 5:
+		_bunyi("musim_dingin", "ice_cast", from)
+		Bus.jurus.emit("musim", from, Vector2(130.0, 4.0))
+		medan = medan.filter(func(m: Dictionary) -> bool: return m.jenis != "musim")
+		medan.append({"jenis": "musim", "p": from, "r": 130.0, "t": 4.0, "tick": 0.4, "dmg": dmg * 0.14})
 
 func _jalur_es(from: Vector2, dir: Vector2, dmg: float, own: String, up: bool, hit: Dictionary, beku: float, lebar: float) -> void:      # lebar: sela antar delapan jalur ikut kena
 	var stop := [false]      # gelombang merayap di tanah: tebing dan dinding bumi memutusnya
@@ -329,12 +351,14 @@ func _luka(at: Vector2, r: float, dmg: float, el: String, dorong: float, pusing 
 		if pusing > 0.0 and _alive(e): e.apply_status("stun", pusing)
 
 ## Teratai api, lalu (wujud 3) sembilan matahari yang mencari musuh terdekat.
-func _mekar(p: Vector2, dmg: float, g: int) -> void:
+func _mekar(p: Vector2, dmg: float, g: int, arah := Vector2.RIGHT) -> void:
 	Bus.jurus.emit("teratai_api", p, Vector2(g, 0))
 	later(0.16, func() -> void:
 		for i in 6: Bus.explosion.emit(p + Vector2.from_angle(i * TAU / 6.0) * 38.0, 20.0, "api")
 		_luka(p, 58.0, dmg * 0.45, "api", 90.0))
 	if g < 3: return
+	if g == 5: return _matahari_besar(p, dmg * 2.4)
+	if g == 4: later(0.35, _burung.bind(p, arah, dmg * 0.9))
 	for i in 9:
 		later(0.3 + i * 0.12, func() -> void:
 			var at := _snap(p + Vector2.from_angle(i * 2.4) * (18.0 + i * 7.0), 45.0)
@@ -366,7 +390,7 @@ func _naga(at: Vector2, dmg: float) -> void:
 	later(0.3, _luka.bind(at, 58.0, dmg, "petir", 120.0))
 
 ## Topan berjalan maju sampai tebing atau dinding, menyeret musuh ke tengahnya.
-func _topan(from: Vector2, dir: Vector2, dmg: float) -> void:
+func _topan(from: Vector2, dir: Vector2, dmg: float, r := 36.0) -> void:
 	var titik: Array[Vector2] = []
 	for k in 13:
 		var at := from + dir * (34.0 + k * 13.0)
@@ -375,11 +399,11 @@ func _topan(from: Vector2, dir: Vector2, dmg: float) -> void:
 		titik.append(at)
 	if titik.is_empty(): return
 	while titik.size() < 13: titik.append(titik[-1])      # tertahan: berputar di tempat
-	Bus.jurus.emit("topan", titik[0], titik[-1])
+	Bus.jurus.emit("topan" if r < 50.0 else "siklon", titik[0], titik[-1])
 	for k in 13:
 		later(0.1 + k * 0.13, func() -> void:
-			_gust(titik[k], dir, 30.0, 120.0)
-			_luka(titik[k], 36.0, dmg, "angin", -110.0))
+			_gust(titik[k], dir, r - 6.0, 120.0)
+			_luka(titik[k], r, dmg, "angin", -110.0))
 
 func _tombak(mid: Vector2, dir: Vector2, dmg: float) -> void:
 	var kena := {}
@@ -403,6 +427,221 @@ func _segel(at: Vector2, dmg: float) -> void:
 			Sfx.play("quake", at)
 			Bus.explosion.emit(at, 54.0, "tanah")
 			_luka(at, 56.0, dmg, "tanah", 160.0, 1.2)))
+
+## Bunyi babak dua; memakai pengganti selama berkasnya belum ada (daftar: kemajuan/kekuatan.md).
+func _bunyi(n: String, ganti: String, at: Vector2) -> void: Sfx.play(n if Sfx._streams.has(n) else ganti, at)
+
+## Burung api menyapu 230 px ke depan, tiap musuh kena sekali, jejaknya terbakar.
+func _burung(p: Vector2, dir: Vector2, dmg: float) -> void:
+	_bunyi("burung_api", "roar", p)
+	Bus.jurus.emit("burung", p, dir * 230.0)
+	var kena := {}
+	for k in 12:
+		var at := p + dir * (k * 21.0)
+		later(k * 0.066, func() -> void:
+			if World.depth_at(at) <= World.SHALLOW: _sim("ignite", [at, 13.0])
+			for e in _in_radius(at, 42.0, "player"):
+				if kena.has(e): continue
+				kena[e] = true
+				_deal(e, dmg, "api", dir * 190.0, at))
+
+func _matahari_besar(p: Vector2, dmg: float) -> void:
+	_bunyi("matahari_jatuh", "spirit_charge", p)
+	Bus.jurus.emit("matahari_besar", p, Vector2(92.0, 0))
+	later(0.85, func() -> void:
+		Bus.explosion.emit(p, 40.0, "api")
+		_sim("ignite", [p, 42.0])
+		_luka(p, 92.0, dmg, "api", 240.0, 0.8))
+
+func _naga_es(p: Vector2, dmg: float) -> void:
+	_bunyi("naga_es", "roar", p)
+	Bus.jurus.emit("naga_es", p, Vector2(92.0, 0))
+	_sim("freeze", [p, 92.0, 12.0])
+	var kena := {}
+	for k in 8:
+		later(0.12 + k * 0.13, func() -> void:
+			for e in _in_radius(p, 40.0 + k * 12.0, "player"):
+				if kena.has(e): continue
+				kena[e] = true
+				_deal(e, dmg, "es", p.direction_to(e.global_position) * 30.0, p)
+				if _alive(e): e.apply_status("freeze", 2.4))
+
+## Sembilan sambaran, masing-masing memilih musuh yang paling sedikit kena; tanpa musuh jatuh di sekitarnya.
+func _sembilan(p: Vector2, dmg: float) -> void:
+	var kali := {}
+	for i in 9:
+		later(0.55 + i * 0.11, func() -> void:
+			var dekat := _in_radius(p, 150.0, "player")
+			dekat.sort_custom(func(a: Node, b: Node) -> bool: return kali.get(a, 0) < kali.get(b, 0))
+			var at := p + Vector2.from_angle(i * 2.4) * (26.0 + i * 8.0)
+			if not dekat.is_empty():
+				at = dekat[0].global_position
+				kali[dekat[0]] = kali.get(dekat[0], 0) + 1
+			strike(at, 20.0, dmg, "player", 0.45))
+
+func _titah(at: Vector2, r: float, dmg: float) -> void:
+	_bunyi("titah_petir", "trib_charge", at)
+	Bus.jurus.emit("titah", at, Vector2.ZERO)
+	later(0.5, func() -> void:
+		var kena := {}
+		for e in _in_radius(at, r, "player"): kena[e] = true
+		strike(at, r, dmg * 3.8, "player", 1.0)
+		for e in _in_radius(at, 160.0, "player"):
+			if kena.has(e): continue
+			Bus.jurus.emit("loncat", at, e.global_position)
+			_deal(e, dmg * 1.4, "petir", at.direction_to(e.global_position) * 60.0, at))
+
+## Satu garis sepanjang layar: 0,2 detik hening, lalu semua di jalurnya terbelah, termasuk peluru lawan.
+func _sayat(from: Vector2, dir: Vector2, dmg: float) -> void:
+	var ujung := from + dir * 330.0
+	_bunyi("sayat_hampa", "swing_3", from)
+	Bus.jurus.emit("sayat", from, dir * 330.0)
+	later(0.22, func() -> void:
+		var dekat := func(q: Vector2) -> Vector2: return Geometry2D.get_closest_point_to_segment(q, from, ujung)
+		for e in _targets("player"):
+			if e.hit_dist(dekat.call(e.global_position)) <= 30.0: _deal(e, dmg, "angin", dir * 200.0, from)
+		for s in shots:
+			if s.own == "enemy" and s.p.distance_to(dekat.call(s.p)) < 34.0: _pop(s)
+		for k in 6: _gust(from + dir * (30.0 + k * 55.0), dir, 30.0, 220.0))
+
+## Sembilan puncak menyembul melingkar dan menjadi dinding empat detik; pemain tidak ikut terkurung.
+func _puncak(at: Vector2, dmg: float) -> void:
+	var kena := {}
+	for k in 9:
+		var q := at + Vector2.from_angle(k * TAU / 9.0) * 60.0
+		later(0.85 + k * 0.05, func() -> void:
+			var i := World.idx(q)
+			if World.solid[i] or World.cliff[i] == 1: return
+			Bus.jurus.emit("puncak", q, Vector2.ZERO)
+			if k % 3 == 0: Sfx.play("quake", q, -5.0)
+			if _player() == null or q.distance_to(_player().global_position) > 22.0: _sim("raise_wall", [World.tile(q), 4.0])
+			for e in _in_radius(q, 24.0, "player"):
+				if kena.has(e): continue
+				kena[e] = true
+				_deal(e, dmg, "tanah", q.direction_to(at) * 170.0, q)
+				if _alive(e): e.apply_status("stun", 1.0))
+
+func _gunung(at: Vector2, dmg: float) -> void:
+	Bus.jurus.emit("gunung", at, Vector2(96.0, 0.8))
+	later(0.8, func() -> void:
+		_bunyi("gunung_jatuh", "golem_slam", at)
+		Bus.explosion.emit(at, 60.0, "tanah")
+		_luka(at, 96.0, dmg, "tanah", 220.0, 1.6)
+		later(0.18, func() -> void:      # guncangannya merambat ke seluruh medan
+			for e in _in_radius(at, 210.0, "player"):
+				if _dist(e, at) > 96.0: _deal(e, dmg * 0.3, "tanah", Vector2.ZERO, at)))
+
+# ---------------------------------------------------------------- jurus agung (hanya pemain)
+## daya = GS.atk(). Syarat, ongkos, dan jeda diurus player.gd.
+func agung(id: String, from: Vector2, target: Vector2, daya: float) -> void:
+	var a: Dictionary = AGUNG[id]
+	var dmg: float = daya * a.dmg
+	match id:
+		"aura":
+			_bunyi("agung_aura", "trib_start", from)
+			Bus.jurus.emit("agung_aura", from, Vector2(a.r, a.lama))
+			later(a.kena, func() -> void:
+				if GS.hp <= 0.0 or _player() == null: return
+				var p := _player().global_position
+				medan.append({"jenis": "aura", "p": p, "r": a.r, "t": a.lama, "tick": 0.0, "dmg": 0.0})
+				for e in _in_radius(p, a.r, "player"): if lemah(e): _deal(e, dmg, "phys", Vector2.ZERO, p)
+				for s in shots: if s.own == "enemy" and s.p.distance_to(p) < a.r: _pop(s))
+		"pedang":
+			var at := from + (target - from).limit_length(RANGE)
+			_bunyi("agung_pedang", "bolt_charge", from)
+			Bus.jurus.emit("agung_pedang", at, Vector2(a.r, a.lama))
+			for i in PEDANG_N:
+				later(a.kena + i * a.lama / PEDANG_N, func() -> void:
+					var q: Vector2 = at + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * float(a.r)
+					if not World.miring: q.y = lerpf(at.y, q.y, 0.75)      # sesuai lonjong formasi di tanah
+					var ada := _in_radius(at, a.r, "player")
+					if i % 2 == 0 and not ada.is_empty(): q = (ada.pick_random() as Node2D).global_position      # separuhnya mencari sasaran
+					_pedang(q, 20.0, dmg, 28.0))
+			later(a.kena + a.lama + 0.1, func() -> void:
+				Bus.jurus.emit("pedang_agung", at, Vector2(68.0, 0.4))
+				later(0.4, func() -> void:
+					_bunyi("pedang_agung", "golem_slam", at)
+					_luka(at, 68.0, dmg * 6.0, "phys", 230.0, 1.2)))
+		"dharma":
+			_bunyi("agung_dharma", "gong", from)
+			Bus.jurus.emit("agung_dharma", from, Vector2(a.lama, 0))
+			medan = medan.filter(func(m: Dictionary) -> bool: return m.jenis != "dharma")
+			medan.append({"jenis": "dharma", "p": from, "r": 230.0, "t": a.kena + a.lama, "tick": a.kena - 0.4, "dmg": dmg})
+		"domain":
+			_bunyi("agung_domain", "breakthrough", from)
+			Bus.jurus.emit("agung_domain", from, Vector2(a.r, a.lama))
+			later(a.kena, func() -> void:
+				if GS.hp <= 0.0: return
+				_sim("extinguish", [from, a.r])
+				medan.append({"jenis": "domain", "p": from, "r": a.r, "t": a.lama, "tick": 0.0, "dmg": dmg}))
+		_: push_warning("jurus agung tidak dikenal: " + id)
+
+func _pedang(q: Vector2, r: float, dmg: float, panjang: float) -> void:
+	Bus.jurus.emit("pedang", q, Vector2(panjang, 0.2))
+	later(0.2, func() -> void:
+		_bunyi("pedang_jatuh", "hit_stone", q)
+		_luka(q, r, dmg, "phys", 30.0))
+
+## Yang ranahnya di bawah pemain tunduk; bos dan yang lebih kuat hanya melambat.
+static func lemah(e: Node) -> bool: return not e.is_boss and e.level <= GS.stage
+
+static func _hambat(e: Node2D, k: float) -> void:
+	if e.z <= 0.0 and e.state != 4: e.vel = (e.vel as Vector2).limit_length(maxf(12.0, float(e.d.spd) * k))      # 4 = ATTACK: terjangan yang sudah lepas tidak dipotong, supaya tandanya tidak bohong
+
+func _step_medan(dt: float) -> void:
+	var pl := _player()
+	for m in medan:
+		m.t -= dt
+		m.tick -= dt
+		if m.jenis != "domain" and pl: m.p = pl.global_position
+		var ada := _in_radius(m.p, m.r, "player")
+		match m.jenis:
+			"musim":
+				for e in ada: _hambat(e, 0.7 if e.is_boss else 0.4)
+				if m.tick > 0.0: continue
+				m.tick = 0.5
+				_sim("freeze", [m.p, 100.0, 5.0])
+				for e in ada:
+					var beku: bool = e.freeze_t > 0.0
+					if beku: Bus.jurus.emit("beku_pecah", e.global_position, Vector2.ZERO)
+					_deal(e, m.dmg * (2.0 if beku else 1.0), "es", Vector2.ZERO, m.p)
+					if _alive(e) and not beku: e.apply_status("freeze", 0.6)
+			"aura":
+				for e in ada: if not lemah(e): _hambat(e, 0.7)
+				if m.tick > 0.0: continue
+				m.tick = 0.3      # golem hanya pusing separuh waktu, jadi harus diperbarui sebelum 0,325
+				m.kali = m.get("kali", -1) + 1
+				for e in ada:
+					if not lemah(e): continue
+					e.apply_status("stun", 0.65)
+					if m.kali % 3 == 0: Bus.jurus.emit("tertekan", e.global_position, Vector2.ZERO)
+			"dharma":
+				if m.tick > 0.0 or m.t < 0.4: continue
+				m.tick = 0.15
+				if ada.is_empty(): continue
+				var bidik: Vector2 = pl.aim_pos() if pl else m.p
+				ada.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.hit_dist(bidik) < b.hit_dist(bidik))
+				var at: Vector2 = ada[0].global_position
+				m.tick = 1.5
+				Bus.jurus.emit("telapak", at, Vector2(AGUNG.dharma.r, 0.4))
+				later(0.4, func() -> void:
+					_bunyi("dharma_telapak", "king_slam", at)
+					_luka(at, AGUNG.dharma.r, m.dmg, GS.root_element, 210.0, 0.6))
+			"domain":
+				for e in ada: _hambat(e, 0.75 if e.is_boss else 0.45)
+				for s in shots: if s.own == "enemy" and s.p.distance_to(m.p) < m.r: _pop(s)
+				if pl and GS.hp > 0.0 and pl.global_position.distance_to(m.p) < m.r:      # hukum pemiliknya: pulih, dan jurus dasar kembali dua kali lebih cepat
+					GS.hp = minf(GS.max_hp(), GS.hp + GS.max_hp() * 0.02 * dt)
+					GS.qi = minf(GS.max_qi(), GS.qi + GS.max_qi() * 0.06 * dt)
+					for k: String in pl.cooldowns: if GS.D.SKILLS.has(k): pl.cooldowns[k] -= dt
+				if m.t <= 0.0:
+					_bunyi("domain_tutup", "meditate_end", m.p)
+					Bus.jurus.emit("domain_tutup", m.p, Vector2(m.r, 0))
+				if m.tick > 0.0: continue
+				m.tick = 0.4
+				ada.shuffle()
+				for e in ada.slice(0, 4): _pedang(e.global_position, 14.0, m.dmg, 24.0)
+	medan = medan.filter(func(m: Dictionary) -> bool: return m.t > 0.0)
 
 func _wall(from: Vector2, dir: Vector2, dist: float, dmg: float, own: String) -> void:
 	var mid := from + dir * clampf(dist, 26.0, 120.0)
@@ -451,6 +690,7 @@ func _physics_process(dt: float) -> void:
 	marks = marks.filter(func(m: Dictionary) -> bool: return m.t > 0.0)
 	for s in _slashes: s.t += dt
 	_slashes = _slashes.filter(func(s: Dictionary) -> bool: return s.t < 0.22)
+	if not medan.is_empty(): _step_medan(dt)
 	if not shots.is_empty(): _step_shots(dt)
 	_step_drops(dt)
 	_ground.queue_redraw()
@@ -537,7 +777,7 @@ func _land(s: Shot) -> void:
 				_deal(e, s.dmg * fall, "api", s.p.direction_to(e.global_position) * 130.0, s.p)
 			for o in drops:
 				if o.p.distance_to(s.p) < r: o.v += s.p.direction_to(o.p) * 120.0; o.vz = 90.0
-			if s.evo >= 2 and s.own == "player": _mekar(s.p, s.dmg, s.evo)
+			if s.evo >= 2 and s.own == "player": _mekar(s.p, s.dmg, s.evo, s.v.normalized())
 		"ice": Bus.explosion.emit(s.p, 9.0, "es")
 		"wind": if s.graze > 0: Bus.explosion.emit(s.p, 12.0, "angin")      # tampak pecah di tebing
 		"water":

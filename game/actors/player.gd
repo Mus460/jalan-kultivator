@@ -2,7 +2,9 @@ extends Node2D
 ## Pemain: fisika berinersia, renang, Langkah Awan, terbang pedang, combo, jurus, meditasi, kesengsaraan, kamera.
 const D := preload("res://logic/data.gd")
 const Gerak := preload("res://actors/gerak.gd")
+const Aura := preload("res://render/aura.gd")
 const SKILL_KEYS := ["api", "es", "petir", "angin", "tanah"]
+const AGUNG_KEYS := {"aura": KEY_Z, "pedang": KEY_X, "dharma": KEY_C, "domain": KEY_V}      # aksi "agung1".."agung4"
 const SPEED := 98.0
 const FLY_SPEED := 172.0
 const FLY_Z := 14.0
@@ -69,9 +71,17 @@ var _sash: Array[PackedVector2Array] = []
 var _sash_old: Array[PackedVector2Array] = []
 var _trib := {}                     # {total, n, t, lock, marks}
 var _tex: Texture2D
+var _undak := -1                     # undak aura yang sedang terpasang
 
 func _ready() -> void:
 	add_to_group("player")
+	for i in 4:      # bus.gd boleh mendaftarkannya lebih dulu dengan tombol lain
+		var aksi := "agung%d" % (i + 1)
+		if InputMap.has_action(aksi): continue
+		InputMap.add_action(aksi)
+		var ev := InputEventKey.new()
+		ev.physical_keycode = AGUNG_KEYS.values()[i]
+		InputMap.action_add_event(aksi, ev)
 	_tex = Art.tex("player", Vector2i(192, 96))
 	position = World.spawn
 	if GS.pos != Vector2.ZERO and not World.blocked(GS.pos): position = GS.pos
@@ -190,6 +200,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	else:
 		for i in SKILL_KEYS.size():
 			if e.is_action_pressed("skill%d" % (i + 1)): _press(SKILL_KEYS[i])
+		for i in 4:
+			if e.is_action_pressed("agung%d" % (i + 1)): _press(AGUNG_KEYS.keys()[i])
 
 ## Tombol yang ditekan saat pusing atau sesaat sebelum jeda habis tetap jadi, bukan hilang.
 func _press(what: String) -> void:
@@ -198,6 +210,7 @@ func _press(what: String) -> void:
 		_buf = what
 		_buf_t = 0.25
 	elif what == "dash": dash()
+	elif AGUNG_KEYS.has(what): agung(what)
 	else: cast(what)
 
 func _notification(what: int) -> void:
@@ -247,6 +260,31 @@ func cast(id: String) -> void:
 	_cast_t = 0.24
 	_atk_t = 0.0
 	_combat().cast(id, position, at, GS.atk() * GS.skill_mult(id), "player")
+
+## Jurus agung: kebal selama ancang-ancang, dan topeng apa pun pasti terbuka sesudahnya.
+func agung(id: String) -> void:
+	var cb := _combat()
+	if dead or _stun > 0.0 or cb == null or cooldowns.get(id, 0.0) > 0.0: return
+	var kurang := GS.agung_kurang(id)
+	if kurang != "": return _deny("%s terkunci. %s" % [D.AGUNG[id].name, kurang])
+	if not GS.spend_qi(GS.agung_qi(id)): return _deny("Qi tidak cukup")
+	_stop_meditation()
+	if not Sekte.samar.topeng().is_empty(): Sekte.samar.lepas(true)
+	cooldowns[id] = float(D.AGUNG[id].cd)
+	var at := aim_pos()
+	if at.distance_to(position) > 2.0: facing = position.direction_to(at)
+	var siap: float = cb.AGUNG[id].kena
+	_cast_t = siap
+	_atk_t = 0.0
+	_inv = maxf(_inv, siap + 0.15)
+	cb.agung(id, position, at, GS.atk())
+
+## Dicek tiap langkah karena tahap bisa berubah dari banyak jalan: terobosan, topeng, atau simpanan yang dimuat.
+func _pasang_aura() -> void:
+	var u: int = GS.Ranah.undak_aura(Sekte.samar.tahap_tampak())
+	if u == _undak: return
+	_undak = u
+	Aura.pasang(self, u, (SASH.get(GS.root_element, SASH.api) as Color).lightened(0.12))
 
 ## Langkah Awan: melesat kebal sesaat. Bayangannya digambar render/vfx.
 func dash() -> void:
@@ -370,6 +408,7 @@ func _physics_process(dt: float) -> void:
 	_trails(dt)
 	_step_sash(dt)
 	_camera(dt)
+	_pasang_aura()
 	queue_redraw()
 
 func _environment(dt: float) -> void:
@@ -705,7 +744,7 @@ func _draw() -> void:
 	elif _chill > 0.0: tint = Color(0.65, 0.9, 1.3)
 	elif _burn > 0.0: tint = Color(1.3, 0.85, 0.65)
 	elif meditating: tint = Color(1.0, 1.08, 1.06)
-	if _inv > 0.0 and _dash_t <= 0.0 and int(now * 24.0) % 2 == 0: tint.a = 0.45
+	if _inv > 0.0 and _dash_t <= 0.0 and _cast_t <= 0.0 and int(now * 24.0) % 2 == 0: tint.a = 0.45
 	var over := _row() == 1 and not meditating          # simpulnya di punggung: hanya di depan tubuh saat membelakangi
 	if not over: _draw_sash()
 	var bob := Vector2(0, roundf(sin(now * 3.0))) if z > 4.0 else Vector2.ZERO

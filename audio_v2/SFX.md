@@ -167,3 +167,27 @@ Ukuran di atas membuktikan waktu, kenyaringan, spektrum, sambungan, dan kebersih
 3. Pukulan: cukup berat dengan headphone?
 4. Loop hujan, sungai, dan malam selama 5 menit: apakah ada pola yang mulai terdengar?
 5. Imbangan dengan musik v2, yang belum ada saat berkas ini dibuat.
+
+## 7. Babak dua
+Pembuat: `audio_v2/src/sfx_benua.py` (argumen sama dengan sfx_make.py). 62 berkas, semua lulus `--check`. Belum pernah didengar manusia; yang paling berisiko suara orang: sorak, celoteh kota dan pasar, paduan suara, terompet.
+Kategori tambahan: siar -18 LUFS (kabar sekte dan perang), lirih -21 (sering terdengar atau batin), tancap -20.
+
+| Peristiwa | Berkas (variasi) | Titik |
+|---|---|---|
+| Undak aura naik | aura_1 .. aura_9 | S `stage_up`, 3,2 dtk sesudah terobosan |
+| Terobosan ranah 7-12, 13-17, 18-21, 22-26 | terobosan_abadi, _suci, _dao, _dewa | S `stage_up`; ranah di bawahnya tetap breakthrough |
+| Jurus agung | agung_aura, agung_pedang, pedang_jatuh (4), pedang_agung, agung_dharma, dharma_telapak, agung_domain, domain_tutup | B `combat.gd` |
+| Jurus wujud 4 dan 5 | burung_api, matahari_jatuh, naga_es, musim_dingin, titah_petir, sayat_hampa, gunung_jatuh | B `combat.gd` |
+| Mulai membangun, selesai | palu (3), bangun_selesai | S `sekte_berubah` |
+| Belanja di panel: di bawah 1000, 1000 ke atas | tawar (3), koin_banyak | S `sekte_berubah` saat dijeda |
+| Ancaman atau pertempuran, pasukan berangkat, menang, kalah | gong_perang, terompet (2), sorak (2), perang_kalah | S `sekte_berubah`, `pertempuran`, `pertempuran_usai` |
+| Langkah barisan (2 dtk) | pasukan (2) | B modul medan perang |
+| Murid gugur | papan_leluhur | S `murid_gugur`: musik dan suasana hening 3,4 dtk, lonceng di 1,1 |
+| Subuh di rumah atau permukiman | lonceng_subuh | S `World.tod` melewati 0,25; penuh bila ada Dawn Bell Tower |
+| Murid diterima, calon di gerbang, anak lahir | murid_baru, ketuk_gerbang, kelahiran | S `sekte_berubah` |
+| Topeng dipasang atau dilipat, dibuka dramatis | pakai_topeng, buka_topeng | S `topeng_berubah` |
+| Mukjizat, doa | mukjizat, doa | S `sekte_berubah`, `kabar` |
+| Panel sekte dibuka | panel_sekte | B `ui.gd`, menggantikan page |
+| Suasana | kota, pasar, sekte, perang, surga (`_loop`) | `_ramai()`: jarak ke `World.situs` dan lapak, malam 40%, hujan mengurangi |
+
+Kabar sekte tidak menumpuk: `_antrekan()` membunyikannya bergiliran menurut `URUT`, paling banyak tiga menunggu, papan leluhur selalu terakhir.

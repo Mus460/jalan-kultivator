@@ -2,10 +2,16 @@ extends Node
 ## Keadaan permainan: kultivasi, barang, jurus, quest, simpanan. Data di logic/data.gd.
 ## GS sendiri menangani Bus.enemy_killed (xp, hitungan), Bus.talk (on_talk), dan Bus.player_died (hukuman, gagal kesengsaraan).
 const D := preload("res://logic/data.gd")
-const MAX_STAGE := 24
-const REALMS := ["Qi Condensation", "Foundation Establishment", "Golden Core", "Nascent Soul", "Spirit Severing", "Void Refinement", "Earth Immortal"]
+const Ranah := D.Ranah
+const Wil := D.Wil
+const MAX_STAGE := Ranah.PUNCAK
 const PHASES := ["Early", "Middle", "Late"]
-const MAJOR := {9: ["p_fondasi", 3], 12: ["p_inti", 5], 15: ["p_jiwa", 7], 18: ["p_dewa", 9], 21: ["p_hampa", 9], 24: ["p_abadi", 9]} # tahap tujuan: [pil, jumlah petir]
+static var REALMS: Array = Ranah.R.map(func(r: Array) -> String: return r[0])
+static var MAJOR := _major()      # tahap tujuan: [pil, jumlah petir]
+static func _major() -> Dictionary:
+	var out := {}
+	for i in range(1, Ranah.R.size()): out[Ranah.awal(i)] = [Ranah.R[i][3], Ranah.R[i][4]]
+	return out
 const AUTOSAVE := 20.0
 
 var world_seed := 1
@@ -18,6 +24,7 @@ var stones := 0
 var inv := {}
 var skills := {}
 var sword := 0
+var alat := {"senjata": "", "jubah": "", "jimat": ""}      # perlengkapan yang sedang dipakai, tidak ikut dihitung di tas
 var quest := 0
 var counts := {}            # jenis musuh -> jumlah dibunuh; "craft_<id>" -> jumlah diracik; "base" -> hitungan saat quest mulai
 var tribulation := false
@@ -27,7 +34,7 @@ var play_time := 0.0
 # Cerita. Format di CERITA.md.
 var peta := "embun"
 var bendera := {}           # nama -> true
-var hati := {"laras": 0, "bayu": 0, "kirana": 0}
+var hati := {"laras": 0, "bayu": 0, "kirana": 0, "lian": 0, "shuo": 0}
 var pasangan := ""
 var teman := ""             # yang sedang ikut berjalan
 var sampingan := {}         # id kisah -> hitungan saat dimulai, -1 = selesai
@@ -51,6 +58,7 @@ func _ready() -> void:
 	Bus.talk.connect(on_talk)
 	Bus.quest_changed.connect(segarkan_warga)
 	Bus.player_died.connect(_on_died)
+	Bus.sekte_berubah.connect(_quest_touch.bind("sekte"))
 	Bus.player_respawned.connect(func(): if hp <= 0.0: hp = max_hp())
 
 func _process(dt: float) -> void:
@@ -74,7 +82,8 @@ func new_game(el: String, s: int) -> void:
 	inv = {"p_heal": 2}
 	skills = {root_element: 1}
 	counts = {"base": 0}
-	peta = "embun"; bendera = {}; hati = {"laras": 0, "bayu": 0, "kirana": 0}; pasangan = ""; teman = ""
+	alat = {"senjata": "", "jubah": "", "jimat": ""}
+	peta = "embun"; bendera = {}; hati = {"laras": 0, "bayu": 0, "kirana": 0, "lian": 0, "shuo": 0}; pasangan = ""; teman = ""
 	sampingan = {}; hadiah = {}; tunda = ""
 	tribulation = false
 	pos = Vector2.ZERO
@@ -104,7 +113,7 @@ func save_game() -> bool:
 		bag[pill] = bag.get(pill, 0) + 1
 	var data := {"v": 2, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
 		"teman": teman, "sampingan": sampingan, "hadiah": hadiah, "tunda": tunda, "seed": world_seed, "root": root_element, "stage": stage, "xp": xp, "hp": hp, "qi": qi,
-		"stones": stones, "inv": bag, "skills": skills, "sword": sword, "quest": quest, "counts": counts,
+		"stones": stones, "inv": bag, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
 		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan()}
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -150,6 +159,7 @@ func load_game() -> bool:
 	quest = clampi(int(d.quest), 0, D.QUESTS.size())
 	var id: Variant = d.get("misi", D.URUTAN_LAMA[quest] if quest < D.URUTAN_LAMA.size() else D.BAB[4].QUESTS[-1].id)      # misi boleh bertambah atau berpindah antar versi
 	if id is String and D.misi(id) >= 0: quest = D.misi(id)
+	if id is String and id == "" and not _kamus(d, "bendera").has("tamat2"): quest = D.awal_babak_dua()      # tamat babak satu: langsung ke bab 9
 	peta = d.get("peta", "embun") if D.PETA.has(d.get("peta", "embun")) else "embun"
 	bendera = {}
 	for k in _kamus(d, "bendera"): bendera[k] = true
@@ -169,6 +179,8 @@ func load_game() -> bool:
 	skills = _ints(d.skills, D.SKILLS, D.SKILL_MAX)
 	if not skills.has(root_element): skills[root_element] = 1
 	counts = _ints(d.counts, {}, 1 << 30)
+	h = _kamus(d, "alat")
+	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == k else ""
 	tribulation = false
 	xp = clampf(d.xp, 0.0, xp_need() * 2.0)
 	hp = clampf(d.hp, 0.0, max_hp())
@@ -194,18 +206,20 @@ func _ints(src: Dictionary, known: Dictionary, top: int) -> Dictionary:
 	return out
 
 # ---------- Angka ----------
-func max_hp() -> float: return 100.0 * pow(1.2, stage)
-func max_qi() -> float: return 60.0 + 12.0 * stage
-func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword)
-func xp_need() -> float: return 80.0 * pow(1.33, mini(stage, 18)) * pow(1.15, maxi(0, stage - 18))
-func realm() -> int: return 0 if stage < 9 else (stage - 9) / 3 + 1
+func max_hp() -> float: return 100.0 * pow(1.2, stage) * (1.0 + bonus_alat("jubah"))
+func max_qi() -> float: return (60.0 + 12.0 * stage) * (1.0 + bonus_alat("jimat"))
+func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword) * (1.0 + bonus_alat("senjata"))
+## Babak dua tumbuh 1,205: di antara meditasi (1,18) dan xp musuh setingkat (1,22), supaya tiap tahap tetap 6 sampai 12 menit (test_ranah.gd).
+func xp_need() -> float: return 80.0 * pow(1.33, mini(stage, 18)) * pow(1.15, clampi(stage - 18, 0, 6)) * pow(1.205, maxi(0, stage - 24))
+func realm() -> int: return Ranah.ranah(stage)
 func realm_name() -> String: return REALMS[realm()]
-func stage_name() -> String:
-	if stage < 9: return "%s Layer %d" % [realm_name(), stage + 1]
-	return realm_name() if stage >= MAX_STAGE else "%s %s" % [realm_name(), PHASES[stage % 3]]
+func stage_name() -> String: return Ranah.nama_tahap(stage)
 
-## Laju meditasi per detik pada kepadatan Qi tertentu (World.qi_density).
-func meditation_rate(density: float) -> float: return 1.5 * pow(1.18, stage) * density
+## Laju meditasi per detik pada kepadatan Qi tertentu (World.qi_density). Bangunan di rumah menambah kepadatan, sampai KEPADATAN_MAX.
+const KEPADATAN_MAX := 6.0
+func meditation_rate(density: float) -> float:
+	if peta == Wil.RUMAH and Sekte.berdiri: density += Sekte.bangunan.efek("qi")
+	return 1.5 * pow(1.18, stage) * minf(density, KEPADATAN_MAX)
 
 ## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah.
 const SEMEDI_DETIK := 240.0
@@ -220,10 +234,20 @@ func skill_mult(id: String) -> float:
 	if lv == 0: return 0.0
 	return D.SKILLS[id].power * (1.0 + 0.2 * (lv - 1)) * (1.5 if id == root_element else 1.0)
 
-## Wujud jurus: 1 dasar, 2 dan 3 sesudah berevolusi.
+## Wujud jurus: 1 dasar, 2 sampai 5 sesudah berevolusi.
 func evo(id: String) -> int: return 1 + D.EVO_LV.filter(func(lv: int) -> bool: return skills.get(id, 0) >= lv).size()
 func skill_name(id: String) -> String: return D.SKILLS[id].name if evo(id) == 1 else D.SKILLS[id].evo[evo(id) - 2][0]
 func skill_desc(id: String) -> String: return D.SKILLS[id].desc if evo(id) == 1 else D.SKILLS[id].evo[evo(id) - 2][1]
+
+## Jurus agung: "" bila terbuka, selain itu alasan masih terkunci.
+func agung_kurang(id: String) -> String:
+	if not D.AGUNG.has(id): return "Jurus tidak dikenal"
+	var a: Dictionary = D.AGUNG[id]
+	if realm() < a.ranah: return "Butuh ranah " + REALMS[a.ranah]
+	if not Sekte.berdiri or Sekte.bangunan.lv("pustaka") < a.pustaka: return "Butuh Scripture Pavilion tingkat %d" % a.pustaka
+	return ""
+func agung_terbuka(id: String) -> bool: return agung_kurang(id) == ""
+func agung_qi(id: String) -> float: return D.AGUNG[id].qi
 
 func spend_qi(n: float) -> bool:
 	if qi < n: return false
@@ -319,22 +343,68 @@ func use_pill(id: String) -> bool:
 			if qi >= max_qi(): return _deny("Qi-mu masih penuh")
 			if not take_item(id, 1): return _deny("Qi Pill habis")
 			qi = minf(max_qi(), qi + max_qi() * 0.6)
+		"p_heal2":
+			if hp >= max_hp(): return _deny("Darahmu masih penuh")
+			if not take_item(id, 1): return _deny("Great Healing Pill habis")
+			hp = max_hp()
+		"p_qi2":
+			if qi >= max_qi(): return _deny("Qi-mu masih penuh")
+			if not take_item(id, 1): return _deny("Great Qi Pill habis")
+			qi = max_qi()
+		"p_latih", "p_latih2":
+			if stage >= MAX_STAGE: return _deny("Kamu sudah di puncak")
+			if xp >= xp_need(): return _deny("Qi-mu sudah penuh. Menerobos dulu")
+			if counts.get("hari_latih", 0) == World.day: return _deny("Meridianmu masih panas. Besok lagi")
+			if not take_item(id, 1): return _deny("%s habis" % D.ITEMS[id].name)
+			counts["hari_latih"] = World.day      # satu butir sehari, supaya ranah tidak bisa dibeli
+			gain_xp(1.5 * pow(1.18, stage) * SEMEDI_DETIK * (1.0 if id == "p_latih" else 2.0))
 		_:
-			return _deny("Pil ini ditelan saat menerobos (B)" if D.RECIPES.has(id) else "Tidak bisa ditelan")
+			var jenis: String = D.ITEMS.get(id, {}).get("kind", "")
+			return _deny("Pil ini ditelan saat menerobos (B)" if jenis == "terobosan" else "Pil ini untuk muridmu" if jenis == "pil" else "Tidak bisa ditelan")
 	Sfx.play("heal")
 	return true
 
-func recipe_open(id: String) -> bool: return D.RECIPES.has(id) and quest >= D.RECIPES[id].quest
+func _jenis(id: String) -> String: return D.ITEMS.get(id, {}).get("kind", "")
+
+## Bonus perlengkapan (0,04 = 4%): tingkat barang = angka terakhir id-nya.
+func bonus_alat(slot: String) -> float: return D.ALAT[slot].bonus * int(alat[slot].right(1)) if alat[slot] != "" else 0.0
+
+## Pakai senjata, jubah, atau jimat dari tas; yang lama kembali ke tas.
+func pakai_alat(id: String) -> bool:
+	var slot := _jenis(id)
+	if not alat.has(slot): return _deny("Tidak bisa dipakai")
+	if not take_item(id, 1): return _deny("Barangnya tidak ada")
+	_ganti_alat(slot, id)
+	Bus.toast.emit("%s dipakai" % D.ITEMS[id].name)
+	return true
+
+func lepas_alat(slot: String) -> bool:
+	if alat.get(slot, "") == "": return false
+	_ganti_alat(slot, "")
+	return true
+
+func _ganti_alat(slot: String, id: String) -> void:
+	var lama: String = alat[slot]
+	if lama != "": inv[lama] = inv.get(lama, 0) + 1      # langsung ke tas: bukan barang baru
+	alat[slot] = id
+	hp = minf(hp, max_hp())
+	qi = minf(qi, max_qi())
+
+func recipe_open(id: String) -> bool: return D.RECIPES.has(id) and quest >= D.RECIPES[id].quest and stage >= D.RECIPES[id].get("tahap", 0)
+func resep_kurang(id: String) -> String:
+	if not D.RECIPES.has(id) or recipe_open(id): return ""
+	if not D.RECIPES[id].has("tahap"): return "Madam Su belum mau membagi resep ini"
+	return "Resep ini dari benua seberang. Lanjutkan cerita dulu" if quest < D.RECIPES[id].quest else "Baru bisa dibuat di " + Ranah.nama_tahap(D.RECIPES[id].tahap)
 
 func craft(id: String) -> bool:
 	if not D.RECIPES.has(id): return false
-	if not recipe_open(id): return _deny("Madam Su belum mau membagi resep ini")
+	if not recipe_open(id): return _deny(resep_kurang(id))
 	var need: Dictionary = D.RECIPES[id].need
 	for k in need:
 		if item_count(k) < need[k]: return _deny("Kurang %d %s" % [need[k] - item_count(k), D.ITEMS[k].name])
 	for k in need: take_item(k, need[k])
 	counts["craft_" + id] = counts.get("craft_" + id, 0) + 1
-	Sfx.play("craft")
+	Sfx.play("forge" if alat.has(_jenis(id)) else "craft")
 	add_item(id, 1)
 	return true
 
@@ -351,16 +421,19 @@ func sell(id: String, n := 1) -> bool:
 	add_item("stone", D.ITEMS[id].sell * n)
 	return true
 
-## Biaya tempa berikutnya {stone, ore}; kosong bila sudah puncak.
+## Biaya tempa berikutnya {stone, ore, lalu bahan benua mulai +11}; kosong bila sudah puncak.
 func sword_price() -> Dictionary:
-	return {} if sword >= D.SWORD_MAX else {"stone": 40 * (sword + 1) * (sword + 1), "ore": 3 + 2 * sword}
+	if sword >= D.SWORD_MAX: return {}
+	var c := {"stone": 40 * (sword + 1) * (sword + 1), "ore": 3 + 2 * sword}
+	if sword >= 10: for b: String in D.BAHAN_PEDANG[(sword - 10) / 5]: c[b] = 1 + (sword - 10) % 5 / 2
+	return c
 
 func upgrade_sword() -> bool:
 	var c := sword_price()
 	if c.is_empty(): return _deny("Pedangmu sudah sempurna")
-	if item_count("ore") < c.ore: return _deny("Butuh %d Spirit Iron Ore" % c.ore)
+	for k: String in c: if k != "stone" and item_count(k) < c[k]: return _deny("Butuh %d %s" % [c[k], D.ITEMS[k].name])
 	if not take_item("stone", c.stone): return _deny("Butuh %d spirit stone" % c.stone)
-	take_item("ore", c.ore)
+	for k: String in c: if k != "stone": take_item(k, c[k])
 	sword += 1
 	Sfx.play("forge")
 	Bus.toast.emit("Pedang ditempa: tingkat %d" % sword)
@@ -371,7 +444,7 @@ func upgrade_sword() -> bool:
 func skill_price(id: String) -> Dictionary:
 	var lv: int = skills.get(id, 0)
 	if lv >= D.SKILL_MAX: return {}
-	return {"stone": D.SKILLS[id].cost * (lv + 1) * (lv + 1), "stage": mini(MAX_STAGE - 1, D.SKILLS[id].stage + lv * 3 / 2)}
+	return {"stone": D.SKILLS[id].cost * (lv + 1) * (lv + 1), "stage": D.SKILLS[id].stage + lv * 3 / 2 if lv < 8 else 24 + 4 * (lv - 7)}      # tingkat 9 di tahap 28, tingkat 20 di tahap 72
 
 ## Pelajari jurus baru, atau naikkan tingkatnya bila sudah dikuasai.
 func learn(id: String) -> bool:
@@ -419,8 +492,8 @@ func _satu(s: String) -> bool:
 		"pasangan": return pasangan != "" if b.size() == 1 else pasangan == b[1]
 		"teman": return teman != "" if b.size() == 1 else teman == b[1]
 		"peta": return peta == b[1]
-		"misi": return quest >= D.misi(b[1])
-		"sesudah": return quest > D.misi(b[1])
+		"misi": return D.misi(b[1]) >= 0 and quest >= D.misi(b[1])
+		"sesudah": return D.misi(b[1]) >= 0 and quest > D.misi(b[1])
 		"sebelum": return quest <= D.misi(b[1])
 		"sampingan": return sampingan.get(b[1], 0) == -1
 		"sekte": return Sekte.hitung(":".join(b.slice(1, -1))) >= int(b[-1])      # sekte:murid:10, sekte:bangunan:aula:3
@@ -532,19 +605,54 @@ func quest_info() -> Dictionary:
 		return {"title": "Jalan Tanpa Ujung", "desc": "Kisah ini telah selesai. Sembilan nadi tetap terbuka.", "progress": 1, "goal": 1, "target": null, "ready": false}
 	var ready := quest_ready()
 	var desc: String = q.desc
-	var di: String = q.lapor if ready and q.type != "talk" else q.peta
 	if ready and q.type != "talk" and q.npc != "": desc = "Selesai. Temui %s." % D.NPCS[q.npc].name
-	var jauh: bool = di != World.peta and (q.type != "stage" or ready)
-	if jauh and q.type != "go": desc += " Naik Cloud Boat ke %s." % D.PETA[di].nama
-	return {"title": q.title, "desc": desc, "progress": quest_progress(), "goal": q.goal, "target": _gerbang() if jauh else _target(q, ready), "ready": ready}
+	var di := _tempat_misi(q, ready)
+	var jauh := di != "" and di != World.peta
+	if jauh and q.type != "go": desc += _petunjuk(di)
+	return {"title": q.title, "desc": desc, "progress": quest_progress(), "goal": q.goal, "target": _arah_ke(di) if jauh else _target(q, ready), "ready": ready}
 
 ## Peta tempat misi utama menunggu; "" bila bisa dikerjakan di mana saja.
 func tujuan_peta() -> String:
 	var q := _q()
-	if q.is_empty(): return ""
-	if q.type == "go": return q.what
-	if quest_ready(): return q.lapor
-	return "" if q.type == "stage" else q.peta
+	return "" if q.is_empty() else _tempat_misi(q, quest_ready())
+
+func _tempat_misi(q: Dictionary, ready: bool) -> String:
+	if ready: return q.lapor
+	match q.type:
+		"go": return q.what
+		"stage": return ""
+		"sekte": return q.peta if q.what.get_slice(":", 0) in ["bangunan", "jumlah", "bangunan_total", "murid", "murid_inti"] else ""
+		"collect": return _daerah_khas(q.what) if q.what in KHAS else q.peta
+	return q.peta
+
+static var KHAS: Array = Wil.PROVINSI.values().map(func(p: Dictionary) -> String: return p.khas)
+## Daerah terdekat di provinsi penghasil bahan khas ini; daerah sekarang bila memang di sana.
+func _daerah_khas(id: String) -> String:
+	var dari: String = World.peta if Wil.ada(World.peta) else Wil.RUMAH
+	var best := ""
+	for w: String in Wil.W:
+		if Wil.PROVINSI[Wil.provinsi(w)].khas == id and (best == "" or Wil.jarak(dari, w) < Wil.jarak(dari, best)): best = w
+	return best
+
+## Sisi peta yang mengantar ke daerah lain, sepanjang sumbu yang masih lebih jauh.
+func _sisi(di: String) -> String:
+	var d := Wil.sel(di) - Wil.sel(World.peta)
+	if absi(d.x) >= absi(d.y): return "timur" if d.x > 0 else "barat"
+	return "selatan" if d.y > 0 else "utara"
+
+func _petunjuk(di: String) -> String:
+	var nama_: String = D.PETA[di].nama
+	if not Wil.ada(di): return " Naik Cloud Boat%s ke %s." % [" dari " + Wil.nama(Wil.PELABUHAN) if Wil.ada(World.peta) and World.gerbang == Vector2.ZERO else "", nama_]
+	if not Wil.ada(World.peta): return " Naik Cloud Boat ke %s%s." % [Wil.nama(Wil.PELABUHAN), "" if di == Wil.PELABUHAN else ", lalu jalan ke " + nama_]
+	return " Tempatnya di %s, %d daerah dari sini. Jalan ke %s." % [nama_, Wil.jarak(World.peta, di), _sisi(di)]
+
+## Titik di peta ini yang mengantar ke peta lain: tepi menuju daerah itu, atau tempat Cloud Boat.
+func _arah_ke(di: String) -> Variant:
+	if not Wil.ada(World.peta): return _gerbang()
+	if not Wil.ada(di):
+		if World.gerbang != Vector2.ZERO or World.peta == Wil.PELABUHAN: return _gerbang()
+		di = Wil.PELABUHAN
+	return World.masuk.get(_sisi(di))
 
 func bab_sekarang() -> String:
 	for i in D.BAB.size():
@@ -558,13 +666,21 @@ func _target(q: Dictionary, ready: bool) -> Variant:
 	if q.type == "tempat": return World.tempat.get(q.what)
 	if ready or q.type in ["sword", "learn"]: return _npc_pos(q.npc)
 	if q.type == "stage":
-		if MAJOR.has(stage + 1) and item_count(MAJOR[stage + 1][0]) == 0: return _npc_pos("alkemis") if World.peta == "embun" else _gerbang()
+		if MAJOR.has(stage + 1) and item_count(MAJOR[stage + 1][0]) == 0: return _tempat_racik()
 		return _nearest(World.crystals)
 	if q.type == "collect":
 		var dari := ""
-		for k in D.TEMPUR: if D.TEMPUR[k].get("jatuh", {}).has(q.what): dari = k
+		for k in D.TEMPUR: if D.TEMPUR[k].get("jatuh", {}).has(q.what) and (dari == "" or _hidup_di_sini(k)): dari = k
 		return null if dari == "" else _buruan_di(dari)
 	return _buruan_di(q.what) if q.type == "kill" else null
+
+func _hidup_di_sini(kind: String) -> bool: return World.bos.has(kind) or D.spawn_di(World.peta).values().any(func(w: Dictionary) -> bool: return w.has(kind))
+
+## Tempat meracik terdekat: kuali Madam Su, Alchemy Pavilion di rumah, atau jalan ke sana.
+func _tempat_racik() -> Variant:
+	for n in World.npcs: if D.NPCS.get(n.id, {}).get("role", "") == "racik": return n.pos
+	for b in World.buildings: if b.art == "b_s_alkimia": return b.pos
+	return _arah_ke(Wil.RUMAH) if Wil.ada(World.peta) and World.peta != Wil.RUMAH else _gerbang()
 
 func _buruan_di(kind: String) -> Variant:
 	if World.bos.has(kind): return World.bos[kind]
@@ -573,7 +689,7 @@ func _buruan_di(kind: String) -> Variant:
 		if e.get("kind") == kind: at.append(e.position)
 	return _nearest(at) if not at.is_empty() else _habitat(kind)
 
-var _hab := {}      # kind -> {from, at}; beberapa buruan bisa dicari sekaligus
+var _hab := {}      # kind -> {from, at}; beberapa buruan bisa dicari sekaligus.
 ## Wilayah terdekat tempat buruan quest muncul; null bila pemain sudah berdiri di sana.
 func _habitat(kind: String) -> Variant:
 	if not World.ready_data(): return null
@@ -594,6 +710,7 @@ func _habitat(kind: String) -> Variant:
 			if g is String: air = true
 			else: tanah.append(g)
 		if not tanah.is_empty(): air = false
+		elif not air: return null      # tidak hidup di alam peta ini
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	var from: Vector2 = p.position if p else World.spawn
 	if not _hab.has(kind) or from.distance_to(_hab[kind].from) > 160.0:
@@ -743,11 +860,12 @@ func kisah_berjalan() -> Array[Dictionary]:
 		if sampingan[id] < 0: continue
 		var s: Dictionary = D.SIDE[id]
 		var siap := sampingan_status(id) == "siap"
-		var di: String = s.lapor if siap else s.peta
+		var di := _tempat_misi(s, siap)
+		if di == "": di = World.peta
 		var desc: String = "Selesai. Temui %s." % D.NPCS[s.npc].name if siap else s.desc
 		if di != World.peta: desc += " (%s)" % D.PETA[di].nama
 		out.append({"id": id, "title": s.title, "desc": desc, "goal": s.goal, "ready": siap, "progress": s.goal if siap else clampi(_hitung(s, sampingan[id]), 0, s.goal),
-			"target": null if di != World.peta else _npc_pos(s.npc) if siap else _target(s, false)})
+			"target": (_arah_ke(di) if Wil.ada(di) and Wil.ada(World.peta) else null) if di != World.peta else _npc_pos(s.npc) if siap else _target(s, false)})
 	return out
 
 ## Ucapan NPC dari percakapan terakhir; bila belum pernah disapa, ucapan sesuai kemajuan quest. Tanpa efek samping.

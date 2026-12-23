@@ -10,12 +10,16 @@ const L := V.L
 const AKAR := {"api": P.API, "es": P.ES, "petir": P.PETIR, "angin": P.ANGIN, "tanah": P.TANAH, "phys": P.BAJA, "air": P.AIR, "water": P.AIR}
 const EVO2 := {"api": P.API3, "es": P.ES3, "petir": P.UNGU, "angin": P.ANGIN3, "tanah": P.TANAH3}      # warna wujud kedua
 const PUNCAK := {"api": P.EMAS, "es": P.QI, "petir": P.PETIR3, "angin": P.JIWA, "tanah": P.EMAS}
-const RANAH := [P.QI, P.JIWA, P.EMAS, P.UNGU, P.EMAS, P.ES, P.QI]       # warna aura per ranah
+const EVO4 := {"api": P.API, "es": P.ES3, "petir": P.PETIR3, "angin": P.QI, "tanah": P.TANAH3}
+const EVO5 := {"api": P.EMAS, "es": P.QI, "petir": P.EMAS, "angin": P.BAJA, "tanah": P.EMAS}
+const RANAH := [P.QI, P.JIWA, P.EMAS, P.UNGU, P.EMAS, P.ES, P.QI, P.JIWA, P.ANGIN3, P.EMAS, P.ES3, P.UNGU, P.EMAS, P.JIWA, P.QI, P.PETIR3, P.UNGU, P.EMAS,
+	P.QI, P.ES3, P.PETIR3, P.EMAS, P.JIWA, P.QI, P.PETIR3, P.ES3, P.EMAS]       # warna aura per ranah
 const TUBUH := {"wolf": P.ASAP, "icewolf": P.ES, "boar": P.DEBU, "fox": P.UNGU, "snake": P.AIR, "golem": P.TANAH, "firespirit": P.API, "rogue": P.DARAH, "wolfking": P.UNGU, "naga": P.AIR}
 
 var v: V
 var lepas_at := {}          # id jurus -> waktu terakhir pemain merapal
 var nyala := -1             # aura rapal, ikut pemain
+var ikut := {}              # slot -> geseran: bentuk yang menempel pada pemain (dharma, musim dingin, tekanan)
 
 func _init(mesin: V) -> void:
 	v = mesin
@@ -28,11 +32,12 @@ func _init(mesin: V) -> void:
 	Bus.tribulation_ended.connect(gagal)
 	Bus.item_gained.connect(pungut)
 	Bus.player_respawned.connect(bangkit)
+	Bus.player_died.connect(_lepas_ikut)      # bukan lambda: lambda menahan resep lama tetap hidup sesudah dunia diganti
 
 func tingkat(id: String) -> int: return GS.evo(id)
 ## Tingkat untuk ledakan jurus: hanya bila pemain baru saja merapalnya.
 func _g(id: String, sec: float) -> int: return tingkat(id) if v.now - float(lepas_at.get(id, -99.0)) < sec else 1
-func pal(id: String, g: int) -> int: return AKAR.get(id, P.BAJA) if g == 1 or not PUNCAK.has(id) else (EVO2 if g == 2 else PUNCAK)[id]
+func pal(id: String, g: int) -> int: return AKAR.get(id, P.BAJA) if g == 1 or not PUNCAK.has(id) else [EVO2, PUNCAK, EVO4, EVO5][g - 2][id]
 ## Sudut untuk petir dari atas layar; muat() memutar sudut dunia, jadi di 2,5D -PI/2 biasa jatuh miring dari kanan.
 func langit(geser := 0.0) -> float: return World.naik(Vector2.from_angle(-PI / 2 + geser)).angle()
 func basah(p: Vector2) -> bool: return World.depth_at(p) > World.SHALLOW
@@ -206,7 +211,7 @@ func _es(p: Vector2, r: float) -> void:
 	if g >= 2: v.pancar(g, B.KEDIP, p + World.naik(Vector2(0, -r * 0.7)), 8.0, c, 0.0, PI, 25.0, 12.0, 0.7, 3.0, 0.0, 1.0, 0.12)
 	if r > 26.0:                            # bongkah terakhir = puncak rangkaian
 		v.muat(L.ATAS, J.GELOMBANG, p, r * 1.6, 0.3, c, 0.0, 0.6, 4.0)
-		if g == 3: v.muat(L.ATAS, J.KRISTAL, p + Vector2(0, 1), r * 1.65, 0.8, c, 0.0, 3.0, 0.0, 0.05)
+		if g >= 3: v.muat(L.ATAS, J.KRISTAL, p + Vector2(0, 1), r * 1.65, 0.8, c, 0.0, 3.0, 0.0, 0.05)
 		v.kejut(p, r * 2.0, 1.8, 0.28)
 		v.guncang(2.2)
 
@@ -233,7 +238,7 @@ func _tanah(p: Vector2, r: float) -> void:
 		if r > 10.0:
 			v.muat(L.TANAH, J.RETAK, p + Vector2(0, 5), 15.0 + 3.0 * g, 2.6, c, 0.0, 6.0)
 			if g >= 2: v.muat(L.ATAS, J.AURA, p + Vector2(0, 7), 26.0 + 6.0 * g, 0.34, c, 0.0, 9.0, 0.8)
-			if g == 3: v.pancar(3, B.BARA, p, 18.0, c, 0.0, PI, 15.0, 30.0, 1.2, 2.0, 0.0, 1.0, 0.1)
+			if g >= 3: v.pancar(3, B.BARA, p, 18.0, c, 0.0, PI, 15.0, 30.0, 1.2, 2.0, 0.0, 1.0, 0.1)
 			v.nanti(9.9, runtuh.bind(p))
 		else: v.muat(L.ATAS, J.BINTANG, p + World.naik(Vector2(0, -6)), 11.0, 0.18, P.BAJA, 0.0, 0.2, 7.0)
 		return
@@ -261,7 +266,7 @@ func percik(p: Vector2, k: float) -> void:
 
 func petir(p: Vector2, daya: float) -> void:
 	var trib := GS.tribulation and daya >= 1.0
-	var g := 3 if trib else _g("petir", 0.45)
+	var g := 3 if trib else _g("petir", 0.45 if tingkat("petir") < 4 else 1.8)
 	var c := P.PETIR3 if trib else pal("petir", g)
 	v.kilat(daya * (0.55 if trib else 0.3) * clampf(1.3 - p.distance_to(v.view.get_center()) / 500.0, 0.2, 1.0))
 	v.cahaya(p, 190.0, Color(0.7, 0.65, 1), 1.5, 0.4)
@@ -269,7 +274,7 @@ func petir(p: Vector2, daya: float) -> void:
 	if not v.view.grow(120.0).has_point(p): return
 	var miring := randf_range(-0.16, 0.16)
 	v.muat(L.ATAS, J.PETIR, p, 300.0, 0.46 if trib else 0.38, c, langit(miring), 3.4 if trib else 1.4 + 0.5 * g, 9.0 if trib else 3.0 + g)
-	for i in (2 if trib else g - 1):        # tiap tingkat menambah satu lidah petir dari langit
+	for i in (2 if trib else mini(g - 1, 2)):        # tiap tingkat menambah satu lidah petir dari langit
 		v.muat(L.ATAS, J.PETIR, p + Vector2([-9, 10][i], [2, -3][i]), 270.0, 0.24, c, langit([-0.2, 0.22][i] - miring), 0.9, 2.0, 0.05 + 0.05 * i)
 	v.muat(L.ATAS, J.BINTANG, p + World.naik(Vector2(0, -3)), 38.0 if trib else 22.0 + 3.0 * g, 0.26, c, 0.0, 0.7, 13.0)
 	v.muat(L.ATAS, J.GELOMBANG, p, 48.0 if trib else 30.0 + 4.0 * g, 0.28, c, 0.0, 0.6, 5.0)
@@ -315,9 +320,10 @@ func rapal(id: String) -> void:
 
 ## Gambar milik wujud kedua dan ketiga; dipanggil combat.gd. q.x pada teratai = wujudnya.
 func evolusi(efek: String, p: Vector2, q: Vector2) -> void:
+	agung(efek, p, q)
 	match efek:
 		"teratai_api":
-			v.muat(L.ATAS, J.TERATAI, p, 42.0 + 10.0 * q.x, 0.55 + 0.35 * q.x, pal("api", int(q.x)), 0.0, 0.0, 0.0, 0.06)
+			v.muat(L.ATAS, J.TERATAI, p, 42.0 + 10.0 * minf(q.x, 3.0), 0.55 + 0.35 * minf(q.x, 3.0), pal("api", int(q.x)), 0.0, 0.0, 0.0, 0.06)
 			v.muat(L.TANDA, J.FORMASI, p, 58.0, 0.9, pal("api", int(q.x)), 0.0, 0.55, 1.0)
 		"matahari":
 			v.muat(L.ATAS, J.SURYA, p, 11.0, 0.37, P.EMAS, 0.0, 150.0)
@@ -363,8 +369,134 @@ func evolusi(efek: String, p: Vector2, q: Vector2) -> void:
 			v.muat(L.ATAS, J.SEGEL, p, 25.0, 1.7, P.TANAH, 0.0, 190.0, 0.42)
 			v.muat(L.TANDA, J.FORMASI, p, 66.0, 1.6, P.EMAS, 0.0, 0.55, 1.0, 0.42)
 			v.muat(L.ATAS, J.GELOMBANG, p, 95.0, 0.5, P.EMAS, 0.0, 0.6, 8.0, 0.42)
+		"burung":      # q = lintasan
+			var a := q.angle()
+			var id := v.muat(L.ATAS, J.BURUNG, p, 62.0, 1.0, P.API, a)
+			v.muat(L.ATAS, J.GELOMBANG, p, 70.0, 0.4, P.EMAS, 0.0, 0.6, 7.0)
+			v.kejut(p, 110.0, 3.0, 0.4)
+			v.guncang(4.0)
+			for i in 26:
+				var at := p + q * (i / 25.0)
+				v.nanti(i * 0.03, func() -> void:
+					v.geser(id, at + World.naik(Vector2(0, -12)))
+					v.pancar(2, B.BARA, at, 12.0, P.API, a + PI, 0.9, 60.0, 30.0, 0.9, 2.0, 0.0)
+					if i % 4 == 0:
+						v.muat(L.ATAS, J.LEDAK, at, 15.0, 0.45, P.API)
+						if not basah(at): v.muat(L.TANAH, J.NODA, at, 20.0, 4.0, P.HANGUS)
+						v.cahaya(at, 110.0, Color(1, 0.6, 0.25), 1.2, 0.35))
+		"matahari_besar":      # ancang 0,85 detik; q.x = jangkauan ledakan
+			v.redup(0.42, 0.8)
+			v.muat(L.TANDA, J.FORMASI, p, q.x, 1.0, P.EMAS, 0.0, 0.55, 1.0)
+			v.muat(L.ATAS, J.KUMPUL, p, q.x * 1.3, 0.8, P.EMAS, 0.0, 6.0, 22.0)
+			v.muat(L.LATAR, J.SURYA, p, 30.0, 0.87, P.EMAS, 0.0, 230.0)
+			v.cahaya(p, 170.0, Color(1, 0.75, 0.35), 1.2, 1.0)
+			v.nanti(0.85, func() -> void:
+				v.kilat(0.6)
+				v.henti(0.07)
+				v.guncang(9.0)
+				v.muat(L.ATAS, J.LEDAK, p + World.naik(Vector2(0, -12)), q.x, 0.9, P.EMAS, 0.0, 1.0)
+				v.muat(L.LATAR, J.PILAR, p, 24.0, 1.0, P.EMAS)
+				for i in 3:
+					v.muat(L.ATAS, J.GELOMBANG, p, q.x * (1.1 + 0.4 * i), 0.55, P.API3 if i == 1 else P.EMAS, 0.0, 0.6, 9.0 - i, 0.09 * i)
+					v.kejut(p, q.x * (1.4 + 0.4 * i), 3.5, 0.5, 0.09 * i)
+				v.muat(L.TANAH, J.RETAK, p, q.x * 1.1, 7.0, P.API3, 0.0, 13.0)
+				v.muat(L.TANAH, J.NODA, p, q.x, 8.0, P.HANGUS)
+				asap(p, q.x * 0.8, P.ASAP, 7, 1.6, 0.25)
+				v.pancar(40, B.PIJAR, p, 8.0, P.EMAS, 0.0, PI, 300.0, 200.0, 0.8)
+				_hujan_naik(p, 34, P.API3))
+		"naga_es":
+			v.muat(L.ATAS, J.LILIT, p, q.x, 1.6, P.ES3)
+			v.muat(L.TANDA, J.FORMASI, p, q.x * 1.15, 1.6, P.QI, 0.0, 0.55, 1.0)
+			v.muat(L.TANAH, J.NODA, p, q.x * 1.1, 4.0, P.ES, 0.0, 1.0)
+			for i in 2: v.muat(L.ATAS, J.GELOMBANG, p, q.x * 1.3, 0.6, P.ES3, 0.0, 0.6, 7.0, 0.45 * i)
+			v.kejut(p, q.x * 1.5, 3.0, 0.5)
+			v.pancar(26, B.SERPIH, p, 14.0, P.ES3, 0.0, PI, 170.0, 150.0, 1.1, 3.0)
+			v.guncang(4.5)
+		"musim":      # q = jangkauan, lama
+			v.redup(0.18, q.y)
+			_tempel(v.muat(L.TANAH, J.MEDAN, p, q.x, q.y, P.ES))
+			_tempel(v.muat(L.TANDA, J.FORMASI, p, q.x, q.y, P.ES3, 0.0, 0.62, 0.4))
+			v.muat(L.ATAS, J.TERATAI, p, 74.0, 1.3, P.QI)
+			v.muat(L.ATAS, J.GELOMBANG, p, q.x * 1.2, 0.7, P.QI, 0.0, 0.6, 9.0)
+			v.kejut(p, q.x * 1.3, 3.0, 0.6)
+			for i in int(q.y * 6.0):
+				v.nanti(i / 6.0, func() -> void:
+					if v.pl == null: return
+					var at: Vector2 = v.pl.global_position + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * q.x
+					for k in 3: v.butir(B.KEDIP if k else B.SERPIH, at + v.fx._disc(24.0), randf_range(60, 100), v.fx._disc(24.0), -42.0, 1.6, P.ES if k else P.QI, 3.0, 0.0, 0.3)
+					if i % 2 == 0: v.muat(L.BAWAH, J.KRISTAL, at, randf_range(12.0, 19.0), 0.9, P.ES if i % 4 else P.QI)
+					if i % 4 == 0: v.muat(L.ATAS, J.PUSAR, v.pl.global_position, q.x * 0.9, 1.0, P.ES, 0.0, 0.5, 1.0))
+		"beku_pecah":
+			v.muat(L.ATAS, J.KRISTAL, p + Vector2(0, 3), 20.0, 0.5, P.QI, 0.0, 1.0)
+			v.pancar(8, B.SERPIH, p, 8.0, P.QI, 0.0, PI, 130.0, 120.0, 0.8, 3.0)
+		"titah":      # formasi di langit, hening 0,5 detik, lalu satu sambaran yang menelan semuanya
+			var langit_p := p + World.naik(Vector2(0, -112))
+			v.redup(0.5, 0.75)
+			v.muat(L.LATAR, J.FORMASI, langit_p, 74.0, 1.3, P.EMAS, 0.0, 0.42, 1.0)
+			v.muat(L.LATAR, J.PUSAR, langit_p, 96.0, 1.2, P.PETIR3, 0.0, 0.42, 1.0)
+			v.muat(L.ATAS, J.KUMPUL, langit_p, 90.0, 0.5, P.EMAS, 0.0, 10.0, 22.0)
+			v.nanti(0.5, func() -> void:
+				v.kilat(0.75)
+				v.henti(0.09)
+				v.guncang(9.5)
+				v.muat(L.ATAS, J.PETIR, p, 300.0, 0.6, P.EMAS, langit(), 9.0, 12.0)
+				for i in 2: v.muat(L.ATAS, J.PETIR, p + Vector2([-16, 18][i], 0), 290.0, 0.4, P.PETIR3, langit([-0.12, 0.13][i]), 2.6, 7.0, 0.07 + 0.06 * i)
+				v.muat(L.LATAR, J.PILAR, p, 26.0, 0.8, P.PETIR3)
+				v.muat(L.ATAS, J.BINTANG, p, 78.0, 0.4, P.EMAS, 0.0, 0.5, 20.0)
+				for i in 3:
+					v.muat(L.ATAS, J.GELOMBANG, p, 80.0 + 46.0 * i, 0.5, [P.EMAS, P.PETIR3, P.EMAS][i], 0.0, 0.6, 9.0 - i, 0.08 * i)
+					v.muat(L.ATAS, J.PETIR, p, 95.0, 0.4, P.PETIR3, i * 2.1 + randf(), 1.2, 3.0, 0.06 + 0.05 * i)
+				v.kejut(p, 190.0, 4.0, 0.6)
+				v.muat(L.TANAH, J.RETAK, p, 92.0, 7.0, P.EMAS, 0.0, 15.0, 0.0, 1.0)
+				v.pancar(36, B.PIJAR, p, 6.0, P.EMAS, 0.0, PI, 320.0, 210.0, 0.7))
+		"siklon":      # tiga topan mengitari titik yang berjalan dari p ke q
+			var ids := range(3).map(func(_i: int) -> int: return v.muat(L.ATAS, J.TOPAN, p, 84.0, 1.95, [P.QI, P.JIWA, P.ANGIN3][_i], 0.0, 25.0))
+			for i in 58:
+				var at := p.lerp(q, minf(i / 54.0, 1.0))
+				v.nanti(i * 0.033, func() -> void:
+					for k in 3: v.geser(ids[k], at + Vector2.from_angle(i * 0.17 + k * TAU / 3.0) * 34.0 * v.pipih(0.7))
+					if i % 5 == 0:
+						v.pancar(5, B.KELOPAK, at, 10.0, P.DAUN, 0.0, PI, 170.0, 130.0, 1.0, 2.0, 60.0, 1.4)
+						v.muat(L.BAWAH, J.PUSAR, at, 66.0, 0.5, P.DEBU, 0.0, 0.55, 1.0)
+						v.guncang(1.6))
+		"sayat":      # q = lintasan; garisnya tampak 0,2 detik sebelum ruang terbuka
+			v.redup(0.45, 0.3)
+			v.muat(L.ATAS, J.SAYAT, p + q * 0.5 + World.naik(Vector2(0, -10)), World.layar(q).length() * 0.5, 0.95, P.BAJA, q.angle(), 15.0)
+			v.nanti(0.22, func() -> void:
+				v.kilat(0.45)
+				v.henti(0.07)
+				v.tendang(q.normalized(), 4.0)
+				v.guncang(5.0)
+				for i in 4:
+					var at := p + q * (0.18 + 0.22 * i)
+					v.muat(L.BAWAH, J.GELOMBANG, at, 46.0, 0.4, P.DEBU, 0.0, 0.6, 5.0, 0.02 * i)
+					v.pancar(7, B.KELOPAK, at, 5.0, P.DAUN, q.angle() + PI * 0.5 * (1 if i % 2 else -1), 0.5, 170.0, 110.0, 1.0, 2.0, 120.0, 1.6)
+					if not basah(at): v.muat(L.TANAH, J.NODA, at, 34.0, 3.0, P.BAJA, q.angle(), 3.0))
+		"puncak":
+			v.muat(L.ATAS, J.GUNUNG, p, 21.0, 2.0, P.TANAH3, 0.0, -34.0, 0.24)
+			v.muat(L.TANAH, J.RETAK, p, 24.0, 3.0, P.EMAS, 0.0, 6.0)
+			v.pancar(4, B.KEPING, p, 3.0, P.DEBU, 0.0, PI, 70.0, 160.0, 1.1, 3.0)
+			asap(p, 14.0, P.DEBU, 2, 0.7)
+			v.guncang(2.2)
+		"gunung":      # q = jangkauan, detik jatuh
+			v.redup(0.4, q.y)
+			v.muat(L.TANDA, J.FORMASI, p, q.x, q.y + 0.1, P.EMAS, 0.0, 0.8, 1.0)
+			v.muat(L.LATAR, J.GUNUNG, p + World.naik(Vector2(0, 14)), 82.0, q.y + 1.9, P.TANAH, 0.0, 280.0, q.y)
+			v.pancar(24, B.KEPING, p, 0.0, P.DEBU, 0.0, PI, 40.0, 40.0, q.y + 0.2, 2.0, 0.0, 0.8)
+			v.nanti(q.y, func() -> void:
+				v.kilat(0.5)
+				v.henti(0.12)
+				v.guncang(10.0)
+				v.trauma = 1.0
+				v.muat(L.ATAS, J.BINTANG, p, 90.0, 0.35, P.EMAS, 0.0, 0.9, 18.0)
+				for i in 4:
+					v.muat(L.ATAS, J.GELOMBANG, p, q.x * (1.0 + 0.42 * i), 0.6, P.EMAS if i % 2 == 0 else P.DEBU, 0.0, 0.6, 10.0 - i, 0.1 * i)
+					v.kejut(p, q.x * (1.3 + 0.45 * i), 4.0, 0.55, 0.1 * i)
+				v.muat(L.TANAH, J.RETAK, p, 125.0, 8.0, P.TANAH3, 0.0, 15.0)
+				asap(p, q.x, P.DEBU, 11, 1.7)
+				v.pancar(44, B.KEPING, p, 6.0, P.DEBU, 0.0, PI, 260.0, 260.0, 1.9, 4.0))
 		_:      # "evolusi:<id>": baru saja berubah wujud di Rak Kitab
-			if v.pl == null: return
+			if v.pl == null or not efek.begins_with("evolusi:"): return
 			var id := efek.get_slice(":", 1)
 			var c := pal(id, tingkat(id))
 			var at: Vector2 = v.pl.global_position
@@ -373,6 +505,148 @@ func evolusi(efek: String, p: Vector2, q: Vector2) -> void:
 			v.muat(L.ATAS, J.TERATAI, at, 46.0, 1.5, c)
 			for i in 2: v.muat(L.ATAS, J.GELOMBANG, at, 70.0 + 40.0 * i, 0.6, c, 0.0, 0.6, 6.0, 0.15 * i)
 			_hujan_naik(at, 30, c)
+
+# ---------------------------------------------------------------- jurus agung (Z X C V)
+## Menempel pada pemain sampai habis.
+func _tempel(id: int, geser := Vector2.ZERO) -> int:
+	if id >= 0: ikut[id] = geser
+	return id
+
+func _lepas_ikut() -> void:
+	for id: int in ikut: v.usai(id, 0.3)
+	ikut.clear()
+
+func langkah_ikut() -> void:
+	for id: int in ikut.keys():
+		if v.hidup(id): v.geser(id, v.pl.global_position + ikut[id])
+		else: ikut.erase(id)
+
+## Tubuh sendiri ikut menyala; aura undak rendah pun ikut membesar sesaat.
+func _kobar(sec: float) -> void:
+	var a := v.pl.get_node_or_null("AuraTubuh")
+	if a: a.dorong(sec)
+
+## Empat jurus agung memakai irama sama: ancang (dunia meredup, Qi tersedot), hening, hantaman, sisa. Angka detik = combat.gd AGUNG.
+func agung(efek: String, p: Vector2, q: Vector2) -> void:
+	var c: int = AKAR[GS.root_element]
+	match efek:
+		"agung_aura":      # q = jangkauan, lama; hantaman 0,6
+			_kobar(q.y + 0.8)
+			v.redup(0.5, 0.65)
+			v.muat(L.TANDA, J.FORMASI, p, 58.0, 1.1, P.EMAS, 0.0, 0.55, 1.0)
+			_tempel(v.muat(L.ATAS, J.KUMPUL, p + World.naik(Vector2(0, -14)), 130.0, 0.46, c, 0.0, 9.0, 26.0), World.naik(Vector2(0, -14)))
+			v.nanti(0.46, v.lambat.bind(0.3, 0.3))
+			v.nanti(0.6, func() -> void:
+				if v.pl == null: return
+				var at: Vector2 = v.pl.global_position
+				v.redup(0.26, 1.2)
+				v.kilat(0.35)
+				v.henti(0.08)
+				v.guncang(9.0)
+				v.muat(L.LATAR, J.PILAR, at, 22.0, 1.1, P.EMAS)
+				v.muat(L.LATAR, J.PILAR, at, 44.0, 0.8, c)
+				_tempel(v.muat(L.TANAH, J.MEDAN, at, q.x, q.y, c, 0.0, 2.0))
+				for i in 4:
+					v.muat(L.ATAS, J.GELOMBANG, at, q.x * (0.7 + 0.2 * i), 0.7, P.EMAS if i % 2 else c, 0.0, 0.6, 11.0 - 2.0 * i, 0.09 * i)
+					v.kejut(at, q.x * (0.8 + 0.2 * i), 4.0, 0.6, 0.09 * i)
+				v.muat(L.TANAH, J.RETAK, at, 90.0, 6.0, c, 0.0, 14.0)
+				asap(at, 46.0, P.DEBU, 8, 1.1)
+				v.pancar(30, B.KEPING, at, 1.0, P.DEBU, 0.0, PI, 60.0, 70.0, 1.6, 2.0, 0.0, 1.0)      # kerikil terangkat dan menggantung
+				v.cahaya(at, 230.0, Color(1, 0.88, 0.6), 1.5, 1.0))
+		"tertekan":
+			v.muat(L.ATAS, J.GARIS, p + World.naik(Vector2(0, -4)), 34.0, 0.4, c, World.naik(Vector2.DOWN).angle(), 9.0)
+			v.muat(L.TANAH, J.RETAK, p, 17.0, 1.4, c, 0.0, 6.0)
+		"agung_pedang":      # q = jangkauan, lama hujan; hujan mulai 0,9
+			_kobar(1.4)
+			v.redup(0.5, 0.95)
+			var atas := p + World.naik(Vector2(0, -124))
+			v.muat(L.LATAR, J.FORMASI, atas, q.x, 1.0 + q.y, P.EMAS, 0.0, 0.40, 1.0)
+			v.muat(L.TANDA, J.FORMASI, p, q.x, 1.2 + q.y, P.QI, 0.0, 0.75, 0.8)
+			for i in 14:      # pedang keluar satu per satu dan menggantung berbaris
+				var d := Vector2.from_angle(i * TAU / 14.0) * q.x * 0.82
+				v.muat(L.LATAR, J.PEDANG, p + World.naik(Vector2(d.x, d.y * 0.4 - 86.0)), 30.0, 0.95 - 0.045 * i, P.QI, 0.0, 0.0, 999.0, 0.045 * i)
+				v.muat(L.ATAS, J.KILAP, p + World.naik(Vector2(d.x, d.y * 0.4 - 100.0)), 9.0, 0.2, P.EMAS, 0.0, 0.0, 0.0, 0.045 * i)
+			v.muat(L.ATAS, J.KUMPUL, badan(), 60.0, 0.7, P.QI, 0.0, 6.0, 18.0)
+			v.nanti(0.7, v.lambat.bind(0.3, 0.45))
+			v.nanti(0.9, func() -> void:
+				v.redup(0.28, q.y)
+				v.kilat(0.3)
+				v.muat(L.LATAR, J.GELOMBANG, atas, q.x * 1.5, 0.6, P.EMAS, 0.0, 0.4, 8.0))
+		"pedang":      # q = panjang, detik jatuh
+			v.muat(L.LATAR, J.PEDANG, p, q.x, 1.5, P.QI if randf() < 0.75 else P.EMAS, 0.0, 190.0, q.y)
+			v.nanti(q.y, func() -> void:
+				v.muat(L.ATAS, J.BINTANG, p, 13.0, 0.16, P.QI, 0.0, 0.2, 6.0)
+				v.pancar(4, B.PIJAR, p, 2.0, P.QI, 0.0, PI, 130.0, 110.0, 0.35)
+				v.guncang(1.8))
+		"pedang_agung":      # q = jangkauan, detik jatuh
+			v.redup(0.5, q.y)
+			v.muat(L.LATAR, J.PEDANG, p, 165.0, q.y + 2.0, P.QI, 0.0, 250.0, q.y)
+			v.muat(L.TANDA, J.FORMASI, p, q.x, q.y + 0.1, P.EMAS, 0.0, 0.8, 1.0)
+			v.nanti(q.y, func() -> void:
+				v.kilat(0.6)
+				v.henti(0.12)
+				v.trauma = 1.0
+				v.muat(L.ATAS, J.BINTANG, p, 84.0, 0.36, P.EMAS, 0.0, 0.3, 20.0)
+				for i in 3:
+					v.muat(L.ATAS, J.GELOMBANG, p, q.x * (1.1 + 0.5 * i), 0.55, P.QI if i != 1 else P.EMAS, 0.0, 0.6, 9.0 - i, 0.1 * i)
+					v.kejut(p, q.x * (1.4 + 0.5 * i), 4.0, 0.55, 0.1 * i)
+				v.muat(L.TANAH, J.RETAK, p, q.x * 1.4, 8.0, P.QI, 0.0, 14.0)
+				asap(p, q.x * 0.8, P.DEBU, 8, 1.3)
+				v.pancar(36, B.PIJAR, p, 6.0, P.EMAS, 0.0, PI, 300.0, 200.0, 0.8))
+		"agung_dharma":      # q.x = lama; tapak pertama 1,2
+			_kobar(1.8)
+			v.redup(0.5, 1.15)
+			v.muat(L.TANDA, J.FORMASI, p, 80.0, 2.2, c, 0.0, 0.55, 1.0)
+			v.muat(L.ATAS, J.KUMPUL, p + World.naik(Vector2(0, -40)), 140.0, 0.8, c, 0.0, 8.0, 26.0)
+			v.muat(L.LATAR, J.PILAR, p, 34.0, 1.3, c, 0.0, 0.0, 0.0, 0.1)
+			raksasa = _tempel(v.muat(L.LATAR, J.DHARMA, p, 128.0, q.x + 1.2, c, 0.0, 0.0), World.naik(Vector2(0, -8)))
+			v.nanti(0.8, func() -> void:
+				v.lambat(0.35, 0.35)
+				v.kejut(p, 240.0, 4.0, 0.8)
+				v.guncang(6.0)
+				for i in 3: v.muat(L.ATAS, J.GELOMBANG, p, 90.0 + 50.0 * i, 0.7, P.EMAS if i == 1 else c, 0.0, 0.6, 8.0, 0.12 * i))
+			_hujan_naik(p, 50, c)
+		"telapak":      # q = jangkauan, detik jatuh
+			var id := raksasa
+			for i in 12: v.nanti(i * 0.05, func() -> void: v.bentuk(id, 128.0, sin(minf(i / 7.0, 1.0) * PI)))
+			v.muat(L.TANDA, J.FORMASI, p, q.x, q.y + 0.1, c, 0.0, 0.8, 1.0)
+			v.muat(L.LATAR, J.TELAPAK, p, q.x * 0.92, q.y + 0.65, c, 0.0, 150.0, q.y)
+			v.nanti(q.y, func() -> void:
+				v.henti(0.06)
+				v.guncang(7.0)
+				for i in 2: v.muat(L.ATAS, J.GELOMBANG, p, q.x * (1.2 + 0.5 * i), 0.45, P.EMAS if i else c, 0.0, 0.6, 8.0, 0.07 * i)
+				v.kejut(p, q.x * 2.0, 3.6, 0.45)
+				v.muat(L.TANAH, J.RETAK, p, q.x * 1.2, 4.0, c, 0.0, 10.0)
+				asap(p, q.x * 0.9, P.DEBU, 5, 0.9)
+				v.pancar(16, B.KEPING, p, 4.0, P.DEBU, 0.0, PI, 190.0, 180.0, 1.4, 3.0)
+				v.cahaya(p, 150.0, Color(1, 0.85, 0.6), 1.3, 0.4))
+		"agung_domain":      # q = jangkauan, lama; mekar 1,1
+			_kobar(q.y + 1.5)
+			v.redup(0.6, 1.1)
+			v.muat(L.TANDA, J.FORMASI, p, 40.0, 1.2, P.EMAS, 0.0, 0.55, 1.0)
+			v.muat(L.TANDA, J.FORMASI, p, 92.0, 1.2, P.QI, 0.0, 0.55, 1.0, 0.2)
+			v.muat(L.ATAS, J.KUMPUL, p + World.naik(Vector2(0, -14)), 170.0, 0.9, P.EMAS, 0.0, 12.0, 30.0)
+			v.nanti(0.9, v.lambat.bind(0.22, 0.5))
+			v.nanti(1.1, func() -> void:
+				v.kilat(0.7)
+				v.henti(0.1)
+				v.guncang(9.0)
+				v.redup(0.34, q.y)
+				v.muat(L.TANAH, J.MEDAN, p, q.x, q.y, P.UNGU, 0.0, 1.0)
+				for i in 3:
+					var d: Vector2 = [Vector2(-0.72, -0.50), Vector2(0.02, -0.78), Vector2(0.74, -0.46)][i] * q.x
+					v.muat(L.LATAR, J.PAGODA, p + World.naik(d * Vector2(1.0, 0.75)), [66.0, 88.0, 60.0][i], q.y - 0.3, P.QI, 0.0, 0.0, 0.0, 0.25 + 0.15 * i)
+				v.muat(L.LATAR, J.PILAR, p, 40.0, 1.2, P.EMAS)
+				v.muat(L.ATAS, J.TERATAI, p, 84.0, 1.6, P.QI)
+				for i in 4:
+					v.muat(L.ATAS, J.GELOMBANG, p, q.x * (0.7 + 0.2 * i), 0.8, P.EMAS if i % 2 == 0 else P.QI, 0.0, 0.6, 11.0 - 2.0 * i, 0.1 * i)
+					v.kejut(p, q.x * (0.8 + 0.25 * i), 4.0, 0.7, 0.1 * i)
+				_hujan_naik(p, 90, P.QI)
+				for i in int(q.y * 5.0): v.nanti(i * 0.2, func() -> void: v.butir(B.KEDIP, p + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * q.x, 4.0, Vector2.ZERO, 26.0, 1.8, P.EMAS if i % 3 == 0 else P.QI, 3.0, 0.0, 0.4)))
+		"domain_tutup":
+			v.muat(L.ATAS, J.GELOMBANG, p, q.x, 0.6, P.QI, 0.0, 0.6, 5.0)
+			v.muat(L.ATAS, J.KUMPUL, p + World.naik(Vector2(0, -14)), q.x, 0.6, P.EMAS, 0.0, 6.0, 26.0)
+var raksasa := -1
 
 # ---------------------------------------------------------------- gerak pemain
 func melesat(dir: Vector2) -> void:
@@ -434,33 +708,51 @@ func naik(_tahap: int, besar: bool) -> void:
 	var p: Vector2 = v.pl.global_position
 	var c: int = RANAH[GS.realm()]
 	if not besar:
-		v.muat(L.ATAS, J.PILAR, p, 9.0, 0.95, c)
-		v.muat(L.ATAS, J.GELOMBANG, p, 52.0, 0.5, c, 0.0, 0.6, 5.0)
+		_kobar(1.6)
+		v.muat(L.ATAS, J.PILAR, p, 9.0 + 0.6 * GS.D.Ranah.undak_aura(GS.stage), 0.95, c)
+		v.muat(L.ATAS, J.GELOMBANG, p, 52.0 + 6.0 * GS.D.Ranah.undak_aura(GS.stage), 0.5, c, 0.0, 0.6, 5.0)
 		v.muat(L.ATAS, J.GELOMBANG, p, 34.0, 0.4, c, 0.0, 0.6, 3.0, 0.46)      # nada kedua levelup.wav
 		v.muat(L.ATAS, J.AURA, p, 46.0, 1.2, c, 0.0, 10.0, 0.9)
 		_hujan_naik(p, 20, c)
 		v.kejut(p, 80.0, 1.8, 0.4)
 		v.cahaya(p, 120.0, Color(1, 0.85, 0.5), 1.4, 1.4)
 		return
-	# Terobosan ranah: momen terbesar. Hening sekejap, lalu tiang, tiga cincin di 0/140/280 md, formasi, dan hujan cahaya.
+	# Terobosan ranah: momen terbesar. Hening sekejap, lalu tiang, cincin tiap 140 md, formasi, dan hujan cahaya.
+	# k = undak aura 1..9: makin tinggi makin luas, dan tiap beberapa undak menambah satu peristiwa di langit.
+	var k := GS.D.Ranah.undak_aura(GS.stage)
+	var b := 1.0 + 0.09 * (k - 1)
 	v.henti(0.1)
-	v.lambat(0.35, 0.55)
+	v.lambat(0.35, 0.55 + 0.05 * k)
 	v.kilat(0.75)
 	v.trauma = 0.9
-	v.muat(L.ATAS, J.BINTANG, p + World.naik(Vector2(0, -14)), 60.0, 0.4, c, 0.0, 0.2, 20.0)
-	v.muat(L.ATAS, J.PILAR, p, 26.0, 2.6, c)
-	v.muat(L.ATAS, J.PILAR, p, 9.0, 3.0, P.EMAS, 0.0, 0.0, 0.0, 0.1)
-	v.muat(L.TANDA, J.FORMASI, p, 78.0, 4.2, c, 0.0, 0.55, 1.0)
-	v.muat(L.TANAH, J.RETAK, p, 70.0, 7.0, c, 0.0, 12.0)
-	for i in 3:
-		v.muat(L.ATAS, J.GELOMBANG, p, 90.0 + 60.0 * i, 0.6, [c, P.EMAS, c][i], 0.0, 0.6, 9.0 - i, 0.14 * i)
+	if k >= 3: v.redup(0.12 + 0.045 * k, 1.6 + 0.2 * k)
+	_kobar(5.0)
+	v.muat(L.ATAS, J.BINTANG, p + World.naik(Vector2(0, -14)), 60.0 * b, 0.4, c, 0.0, 0.2, 20.0)
+	v.muat(L.LATAR, J.PILAR, p, 26.0 * b, 2.6 + 0.12 * k, c)
+	v.muat(L.ATAS, J.PILAR, p, 9.0, 3.0 + 0.12 * k, P.EMAS, 0.0, 0.0, 0.0, 0.1)
+	v.muat(L.TANDA, J.FORMASI, p, 78.0 * b, 4.2, c, 0.0, 0.55, 1.0)
+	v.muat(L.TANAH, J.RETAK, p, 70.0 * b, 7.0, c, 0.0, 12.0)
+	for i in 3 + k / 3:
+		v.muat(L.ATAS, J.GELOMBANG, p, (90.0 + 60.0 * i) * (1.0 + 0.04 * k), 0.6 + 0.03 * k, c if i % 2 == 0 else P.EMAS, 0.0, 0.6, maxf(4.0, 9.0 - i), 0.14 * i)
 		v.kejut(p, 150.0 + 60.0 * i, 4.0, 0.55, 0.14 * i)
-	v.muat(L.ATAS, J.PUSAR, p, 70.0, 1.1, c, 0.0, 0.55, 1.0, 0.2)
-	v.muat(L.ATAS, J.PUSAR, p, 100.0, 1.3, P.EMAS, 0.0, 0.55, -1.0, 0.35)
+	v.muat(L.ATAS, J.PUSAR, p, 70.0 * b, 1.1, c, 0.0, 0.55, 1.0, 0.2)
+	v.muat(L.ATAS, J.PUSAR, p, 100.0 * b, 1.3, P.EMAS, 0.0, 0.55, -1.0, 0.35)
 	v.muat(L.ATAS, J.AURA, p, 62.0, 3.4, c, 0.0, 13.0, 1.0, 0.2)
-	_hujan_naik(p, 70, c)
-	asap(p, 60.0, P.DEBU, 8, 1.2, 0.04)
-	v.cahaya(p + World.naik(Vector2(0, -14)), 240.0, Color(1, 0.88, 0.6), 1.6, 2.4)
+	var atas := p + World.naik(Vector2(0, -108))
+	if k >= 3: v.muat(L.LATAR, J.FORMASI, atas, 46.0 + 6.0 * k, 3.2, P.EMAS, 0.0, 0.42, 1.0, 0.35)      # langit menjawab
+	if k >= 4: v.muat(L.ATAS, J.TERATAI, p, 50.0 + 6.0 * k, 2.4, c, 0.0, 0.0, 0.0, 0.45)
+	if k >= 5: for i in 6: v.muat(L.ATAS, J.PETIR, atas + World.naik(Vector2.from_angle(i * TAU / 6.0) * Vector2(70, 26)), 66.0, 0.3, P.PETIR3, langit(randf_range(-0.6, 0.6)), 0.9, 3.0, 0.5 + 0.13 * i)
+	if k >= 6: v.muat(L.LATAR, J.NAGA, p + World.naik(Vector2(-58, 0)), 170.0, 2.2, P.EMAS, 0.0, 0.0, 0.0, 0.6)
+	if k >= 7: v.muat(L.LATAR, J.NAGA, p + World.naik(Vector2(58, 0)), 170.0, 2.2, c, 0.0, 0.0, 0.0, 0.8)
+	if k >= 8:
+		for i in 12:      # bintang jatuh
+			var at := p + Vector2.from_angle(i * 2.4) * (60.0 + 11.0 * i)
+			v.muat(L.ATAS, J.SURYA, at, 5.0, 0.6, P.QI if i % 2 else P.EMAS, 0.0, 190.0, 0.0, 0.7 + 0.1 * i)
+			v.muat(L.ATAS, J.BINTANG, at, 17.0, 0.25, P.EMAS, 0.0, 0.2, 9.0, 1.3 + 0.1 * i)
+	if k >= 9: v.muat(L.LATAR, J.DHARMA, p + World.naik(Vector2(0, -8)), 134.0, 3.4, P.EMAS, 0.0, 0.0, 0.0, 0.5)
+	_hujan_naik(p, mini(70 + 12 * k, 170), c)
+	asap(p, 60.0 * b, P.DEBU, 8, 1.2, 0.04)
+	v.cahaya(p + World.naik(Vector2(0, -14)), 240.0 + 14.0 * k, Color(1, 0.88, 0.6), 1.6, 2.4)
 
 func _hujan_naik(p: Vector2, n: int, c: int) -> void:
 	for i in n:

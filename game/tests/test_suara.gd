@@ -1,5 +1,6 @@
 extends SceneTree
-## ./run.sh headless -s res://tests/test_suara.gd [-- --rec=C:/abs/awalan]   (campuran Master direkam lalu diukur)
+## ./run.sh headless -s res://tests/test_suara.gd [-- --rec=C:/abs/awalan] [--bagian=1|2|3]   (campuran Master direkam lalu diukur)
+## Bagian 1 = mesin, 2 = suasana dan musik, 3 = babak dua; tanpa pilihan ketiganya (sekitar 2 menit).
 var W: Node
 var S: Node
 var B: Node
@@ -64,12 +65,12 @@ func _seam(s: AudioStreamWAV) -> float:
 ## Nama di Sfx.play("...") pada seluruh kode yang tidak punya berkas.
 func _names() -> Array:
 	var bad_ := []
-	var re := RegEx.create_from_string("(?:Sfx\\.play|_hold)\\(\"([a-z_0-9%]+)\"(?! [%+])")
+	var re := RegEx.create_from_string("(?:Sfx\\.play|_hold|_antrekan)\\(\"([a-z_0-9%]+)\"(?! [%+])")
 	for d in ["actors", "logic", "ui", "render", "world", "audio"]:
 		for f in DirAccess.get_files_at("res://" + d):
 			if f.ends_with(".gd"):
 				for m in re.search_all(FileAccess.get_file_as_string("res://%s/%s" % [d, f])): if m.get_string(1) != "nama" and not S._streams.has(m.get_string(1)): bad_.append(m.get_string(1))
-	for n: String in S.MAX_SAME.keys() + S.BOSS_CUE + S.FOE_CUE + S.LOUD_CUE + S.FIXED + S.MASK.keys() + S.ELEM.values() + S.JITTER.keys() + S.FAR_BY.keys() + load("res://actors/enemy_base.gd").CUE.values(): if not S._streams.has(n): bad_.append(n)
+	for n: String in S.MAX_SAME.keys() + S.BOSS_CUE + S.FOE_CUE + S.LOUD_CUE + S.FIXED + S.MASK.keys() + S.ELEM.values() + S.JITTER.keys() + S.FAR_BY.keys() + S.GAP.keys() + S.URUT + range(1, 10).map(func(k: int) -> String: return "aura_%d" % k) + load("res://actors/enemy_base.gd").CUE.values(): if not S._streams.has(n): bad_.append(n)
 	for k: String in load("res://actors/enemy_base.gd").K:
 		var v: String = load("res://actors/enemy_base.gd").VOICE.get(k, k)
 		for x in ["_hurt", "_die"]: if not (k == "golem" and x == "_hurt") and not S._streams.has(v + x): bad_.append(v + x)
@@ -116,11 +117,105 @@ func _duck(bus: String, n: String) -> float:
 	return low
 
 func _run() -> void:
-	create_timer(120.0, true).timeout.connect(func() -> void: print("GAGAL waktu habis"); quit(1))
+	create_timer(170.0, true).timeout.connect(func() -> void: print("GAGAL waktu habis"); quit(1))
 	await process_frame
 	W = root.get_node("World"); S = root.get_node("Sfx"); B = root.get_node("Bus")
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--rec="): pre = a.substr(6)
 	AudioServer.add_bus_effect(0, rec)
+	var pilih := ""
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--bagian="): pilih = a.substr(9)
+	if pilih in ["", "1"]: await _mesin()
+	if pilih in ["", "2"]: await _suasana()
+	if pilih in ["", "3"]: await _benua()
+	print("SEMUA LULUS" if bad == 0 else "%d GAGAL" % bad)
+	S.set_process(false); clear(); S._sting.stop()
+	for p in S._mus_p.values() + S._amb_p.values(): p.stop()
+	hero.free(); await wait(0.2)
+	quit(1 if bad else 0)
+
+func dunia() -> void:
+	W.reset()
+	W.ground.fill(W.G.GRASS); W.wind = Vector2(5, 0); W.tod = 0.5
+
+## Ganti daerah tanpa membangun medannya.
+func ke(peta: String, jenis := "") -> void:
+	clear(); dunia(); W.peta = peta
+	root.get_node("GS").peta = peta
+	if jenis != "": W.situs.append({"jenis": jenis, "faksi": "", "kotak": Rect2(1700, 1700, 700, 700), "pusat": Vector2(2048, 2048), "gerbang": []})
+	B.game_started.emit()
+
+func _pahlawan() -> void:
+	dunia()
+	if is_instance_valid(hero): return
+	hero = Hero.new(); hero.position = Vector2(2048, 2048); hero.add_to_group("player"); root.add_child(hero)
+
+func _benua() -> void:
+	var GS_: Node = root.get_node("GS"); var K: Node = root.get_node("Sekte")
+	GS_.save_path = "user://uji_suara.json"
+	var D: GDScript = GS_.D
+	for p: String in D.PETA:   # tiap peta punya lagu jelajah yang benar-benar ada, siang dan malam
+		W.peta = p
+		for jam in [0.5, 0.9]:
+			for k in ["", "kota", "ibukota"]:
+				W.tod = jam; S._kota = k
+				if not S._mus_p.has(S._lagu()): ok("lagu " + p, false, S._lagu())
+	for prov: String in S.Wil.PROVINSI: if not S.LAGU.has(prov): ok("lagu provinsi " + prov, false)
+	var lagu_ada := true
+	for l: String in S.LAGU_BOS.values() + S.LAGU_KOTA + S.LAGU_IBUKOTA + [S.LAGU_PERANG]: lagu_ada = lagu_ada and S._mus_p.has(l)
+	ok("lagu %d peta" % D.PETA.size(), lagu_ada and D.PETA.size() > 63)
+	_pahlawan()
+	S.set_process(true); K.set_process(false)
+	for bus in ["Master", "Musik", "Efek"]: S.set_volume(bus, 1.0)
+	GS_.playing = true; GS_.stones = 90000; GS_.bendera["benua"] = true
+	K.baru(); K.berdiri = true; K.hari = 1
+
+	S._peta = ""; W.peta = "w63"; S._batas(); ok("rumah di pedalaman: tepi peta bukan laut", S._laut == [false, false, false, false], S._laut)
+	W.peta = "w83"; S._batas(); ok("pelabuhan: laut di timur saja", S._laut == [false, false, true, false], S._laut)
+	W.peta = "embun"; S._batas(); ok("pulau lama dikelilingi laut", S._laut == [true, true, true, true])
+
+	ke("w33", "ibukota"); W.buildings.append({"art": "b_k_lapak", "pos": hero.position}); await wait(2.2)
+	ok("ibu kota: ramai, pasar dekat, lagu sendiri", S.amb.kota > 0.3 and S.amb.pasar > 0.6 and S.music == "title", [S.amb.kota, S.amb.pasar, S.music])
+	W.tod = 0.9; S._scan(hero); ok("malam hari lebih sepi", S._want.pasar < 0.4 and S._want.kota < 0.45, [S._want.pasar, S._want.kota])
+	hero.position = Vector2(2500, 2048); S._scan(hero); ok("baru di luar gerbang: masih lagu kota", S._kota == "ibukota")
+	hero.position = Vector2(3300, 2048); S._scan(hero); ok("jauh dari kota: lagu provinsi, tidak ramai", S._kota == "" and S._want.kota == 0.0 and S._lagu() == "night"); hero.position = Vector2(2048, 2048)
+	ke("surga"); W.water.fill(0.5); await wait(1.2); ok("surga: suasana sendiri, laut awan diam", S.amb.surga > 0.5 and S.amb.sea < 0.05 and S.amb.river < 0.05 and S.music == "langit", S.amb.surga)
+
+	ke("w63", "rumah"); await wait(0.3); ok("memuat dunia tidak membunyikan kabar sekte", S._antre.is_empty() and not S._lama.is_empty() and playing() == 0, playing())
+	W.tod = 0.249; await wait(0.1); W.tod = 0.2505; await wait(0.1); ok("lonceng subuh sekali", count("lonceng_subuh") == 1); clear()
+	await wait(0.2); ok("lonceng subuh tidak berulang", count("lonceng_subuh") == 0); W.tod = 0.5
+	K.murid.masukkan({}); await wait(0.1); ok("murid baru", count("murid_baru") == 1); clear(); S._antre_t = 0.0
+	K.bangunan.s.antre.append(1); B.sekte_berubah.emit(); await wait(0.1); ok("palu saat mulai membangun", count("palu") == 1); clear(); S._antre_t = 0.0; K.bangunan.s.antre.clear()
+	B.sekte_berubah.emit(); await wait(0.1); ok("perubahan lain diam", playing() == 0, playing())
+	paused = true; GS_.stones -= 40; B.sekte_berubah.emit(); await wait(0.1); ok("belanja kecil: sempoa", count("tawar") == 1); clear()
+	GS_.stones -= 4000; B.sekte_berubah.emit(); await wait(0.1); ok("belanja besar: koin dituang", count("koin_banyak") == 1); clear(); paused = false
+	GS_.stones -= 500; B.sekte_berubah.emit(); await wait(0.1); ok("uang berubah saat dunia berjalan: diam", playing() == 0); clear()
+	K.samar.s.topeng = K.samar.TOPENG.keys()[0]; B.topeng_berubah.emit(); ok("topeng dipakai", count("pakai_topeng") == 1); clear(); await wait(0.1)
+	S._lihat = true; await wait(0.05); K.samar.s.nama["awan"] = K.samar.s.nama.get("awan", 0) + 9; K.samar.s.topeng = ""; B.topeng_berubah.emit(); await wait(0.1); ok("topeng dibuka dramatis", count("buka_topeng") == 1); clear(); S._antre_t = 0.0; S._antre.clear()
+	B.kabar.emit(K.dewa.DOA[0], "dunia"); await wait(0.1); ok("doa", count("doa") == 1); clear(); S._antre.clear(); S._antre_t = 9.0
+	for n in ["palu", "doa", "murid_baru", "kelahiran", "papan_leluhur", "gong_perang", "palu"]: S._antrekan(n)
+	ok("antrean dibatasi, yang genting lebih dulu, papan leluhur terakhir", S._antre == ["gong_perang", "kelahiran", "papan_leluhur"], S._antre); S._antre.clear(); S._antre_t = 0.0
+
+	S._mood_t = 0.0; await wait(4.0)
+	B.murid_gugur.emit(1); B.murid_gugur.emit(2); await wait(1.0)
+	ok("papan leluhur: hening dulu", S._duck <= -50.0 and playing() == 0 and S.amb.sekte < 0.05, [S._duck, S.amb.sekte])
+	await wait(0.4); ok("lalu satu lonceng", count("papan_leluhur") == 1 and playing() == 1); await wait(2.6); ok("musik kembali perlahan", S._hening == 0.0 and S._duck > -60.0); clear()
+
+	B.pertempuran.emit({"no": 1, "wilayah": "w63"}); await wait(0.1); ok("gong perang", count("gong_perang") == 1)
+	await wait(3.0); ok("perang: lagu, suasana, terompet", S.music == "boss" and S.amb.perang > 0.9 and count("terompet") == 1 and S._want.sekte < 0.2, [S.music, S.amb.perang])
+	rec.set_recording_active(true)
+	for k in 14:
+		for n in ["pedang_jatuh", "hit", "slash", "pasukan", "sorak"]: S.play(n, hero.position)
+		if k % 5 == 0: for n in ["gunung_jatuh", "dharma_telapak", "agung_dharma"]: S.play(n, hero.position)
+		await wait(0.1)
+	var m := take("perang"); ok("perang paling ramai tidak pecah", m.puncak > 0.3 and m.puncak < 0.96, m); clear()
+	B.pertempuran_usai.emit({"no": 1, "menang": true}); S._antre_t = 0.0; S._at.clear(); await wait(0.1); ok("menang: sorak", count("sorak") == 1 and S._perang == ""); clear(); S._sting_id += 1
+
+	for q: Array in [[24, "breakthrough"], [27, "terobosan_abadi"], [45, "terobosan_suci"], [60, "terobosan_dao"], [72, "terobosan_dewa"]]:
+		B.stage_up.emit(q[0], true); ok("terobosan tahap %d" % q[0], count(q[1]) == 1 and playing() == 1); clear()
+	S._sting_id += 1; S.stop_stinger(0.0); await wait(3.5); ok("aura undak baru", range(1, 10).any(func(k: int) -> bool: return count("aura_%d" % k) == 1))
+	K.baru(); GS_.playing = false; K.set_process(true)
+
+func _mesin() -> void:
 	for n: String in S._streams:
 		for s: AudioStreamWAV in S._streams[n]: if s == null or s.get_length() < 0.04 or s.format != AudioStreamWAV.FORMAT_QOA: ok("muat " + n, false)
 	var files := Array(DirAccess.get_files_at("res://audio")).filter(func(f: String) -> bool: return f.ends_with(".res"))
@@ -128,7 +223,7 @@ func _run() -> void:
 	var loaded: int = S._amb_p.size() + S._mus_p.size() + S.STING_DB.size()
 	for n: String in S._streams: loaded += S._streams[n].size()
 	for f: String in files: byte += FileAccess.open("res://audio/" + f, FileAccess.READ).get_length()
-	ok("semua berkas terpakai", loaded == files.size() and files.size() == 347, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
+	ok("semua berkas terpakai", loaded == files.size() and files.size() == 409, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
 	ok("variasi", S._streams.swing_1.size() == 4 and S._streams.step_ice.size() == 5 and S._streams.has("swing_3") and not S._streams.has("swing"))
 	ok("semua nama di kode ada", _names().is_empty(), _names())
 	for p: AudioStreamPlayer in S._amb_p.values() + S._mus_p.values():
@@ -144,9 +239,7 @@ func _run() -> void:
 	await wait(0.7)
 	ok("judul: musik judul, tanpa suasana", S.music == "title" and S._mus_p.title.playing and S.amb.wind == 0.0)
 
-	W.reset()
-	W.ground.fill(W.G.GRASS); W.wind = Vector2(5, 0); W.tod = 0.5
-	hero = Hero.new(); hero.position = Vector2(2048, 2048); hero.add_to_group("player"); root.add_child(hero)
+	_pahlawan()
 	await wait(0.6)
 	S.set_process(false)   # efek diuji tanpa musik/burung
 	for p in S._mus_p.values() + S._amb_p.values(): p.stop()
@@ -169,7 +262,7 @@ func _run() -> void:
 	S.play("naga_storm"); ok("penuh: isyarat bos masuk", count("naga_storm") == 1)
 	for k in 40: S.play(["hurt", "hit", "parry", "gong"][k % 4]); await wait(0.02)
 	ok("isyarat bos tidak direbut", count("naga_storm") == 1)
-	await wait(0.2); S.play("hurt"); ok("penuh: suara keras tetap masuk", playing() <= S.VOICES and count("hurt") == 1, playing()); clear(); await wait(0.1)
+	await wait(0.2); S.play("hurt"); ok("penuh: suara keras tetap masuk", playing() <= S.VOICES and range(S.VOICES).filter(func(q: int) -> bool: return S._voices[q].playing and S._meta[q].n == "hurt" and S._meta[q].tw == null).size() == 1, playing()); clear(); await wait(0.1)
 	for g in [[W.G.SNOW, "step_snow"], [W.G.PATH, "step_stone"], [W.G.BRIDGE, "step_wood"], [W.G.SAND, "step_sand"], [W.G.ASH, "step_sand"], [W.G.GRASS, "step"], [W.G.GRASS, "step_mud"], [W.G.GRASS, "step_water"], [W.G.GRASS, "step_ice"]]:
 		W.ground.fill(g[0]); hero.mud = g[1] == "step_mud"; W.water.fill(0.3 if g[1] in ["step_water", "step_ice"] else 0.0); W.ice.fill(9.0 if g[1] == "step_ice" else 0.0)
 		S.play("step", hero.position); ok("langkah %s di jenis %d" % [g[1], g[0]], count(g[1]) == 1); clear(); await wait(0.07)
@@ -217,6 +310,9 @@ func _run() -> void:
 		await wait(0.1)
 	m = take("ramai"); ok("ramai: ada bunyi, tidak clipping", m.puncak > 0.3 and m.puncak < 0.96, m); clear()
 
+func _suasana() -> void:
+	var m: Dictionary
+	_pahlawan()
 	S._hush = 0.0; S.set_process(true)
 	for y in 256: for x in range(131, 134): W.water[y * 256 + x] = 0.5; W.flow_y[y * 256 + x] = 40.0
 	W.rain = 1.0; W.wind = Vector2(60, 0); W.storm = 1.0
@@ -251,8 +347,4 @@ func _run() -> void:
 	var us := (Time.get_ticks_usec() - t) / 50.0; ok("pindai < 1 ms (4x per detik)", us < 1000.0, "%d us" % us)
 	t = Time.get_ticks_usec(); for k in 1000: S.play("hit", hero.position)
 	us = (Time.get_ticks_usec() - t) / 1000.0; ok("play < 60 us", us < 60.0, "%.1f us" % us)
-	print("SEMUA LULUS" if bad == 0 else "%d GAGAL" % bad)
-	S.set_process(false); clear(); S._sting.stop()
-	for p in S._mus_p.values() + S._amb_p.values(): p.stop()
-	hero.free(); await wait(0.2)
-	quit(1 if bad else 0)
+	clear()

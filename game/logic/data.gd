@@ -13,6 +13,7 @@ const BAB_DUA := ["bab9", "bab10", "bab11", "bab12", "bab13", "bab14", "bab15", 
 const BENUA := ["res://logic/peta/benua_satwa.gd", "res://logic/peta/benua_tokoh.gd", "res://logic/peta/benua_kisah.gd", "res://logic/peta/benua_kisah2.gd", "res://logic/peta/surga.gd"]
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
+const Ranah := preload("res://logic/sekte/data/ranah.gd")
 const URUTAN_LAMA := ["pagi", "napas", "sumur", "serigala", "tempa", "jurus", "pasang", "fondasi", "jubah", "raja", "teratai", "inti", "bara", "salju", "jiwa", "golem", "naga", "surat", "dewa"]   # indeks misi di simpanan v1
 
 static var PETA := {}            # id -> INFO
@@ -36,7 +37,7 @@ static func _gabung(nama: String, dasar: Dictionary) -> Dictionary:
 		for k in c.get(nama, {}):
 			var v: Dictionary = c[nama][k].duplicate()
 			if nama == "SIDE":
-				v.merge({"id": k, "peta": p, "npc": v.get("dari", ""), "goal": 1, "what": "", "buka": "", "say": [], "reward": {}, "hati": {}})
+				v.merge({"id": k, "peta": Wil.RUMAH if p in BENUA else p, "npc": v.get("dari", ""), "goal": 1, "what": "", "buka": "", "say": [], "reward": {}, "hati": {}})
 				v.merge({"lapor": v.peta})
 			out[k] = v
 	PETA.merge(Wil.info())
@@ -58,7 +59,7 @@ static func _misi() -> Array:
 	for i in BAB.size():
 		for q: Dictionary in BAB[i].QUESTS:
 			var v := q.duplicate()
-			v.merge({"peta": "embun", "what": "", "goal": 1, "say": {}, "reward": {}, "bab": i + 1})
+			v.merge({"peta": "embun" if i < BAB_SATU.size() else Wil.RUMAH, "what": "", "goal": 1, "say": {}, "reward": {}, "bab": i + 1})
 			v.merge({"lapor": v.peta})
 			out.append(v)
 	return out
@@ -67,10 +68,20 @@ static func misi(id: String) -> int:
 	for i in QUESTS.size(): if QUESTS[i].id == id: return i
 	return -1
 
-## Resep terbuka sejak misi "buka" dimulai; disimpan sebagai indeks di "quest".
+## Indeks misi pertama babak dua (= jumlah misi babak satu).
+static func awal_babak_dua() -> int:
+	for i in QUESTS.size(): if QUESTS[i].bab > BAB_SATU.size(): return i
+	return QUESTS.size()
+
+## Resep terbuka sejak misi "buka" dimulai; disimpan sebagai indeks di "quest". Resep benua juga menunggu "tahap":
+## pil terobosan sejak ranah sebelumnya, barang lain menurut kelangkaannya.
 static func _resep() -> Dictionary:
 	var out := RESEP_DASAR.duplicate(true)
 	for id in out: out[id].quest = maxi(0, misi(out[id].buka)) if out[id].buka != "" else 0
+	var seberang := misi("seberang")
+	for id: String in RESEP_BENUA:
+		var tahap := Ranah.awal(int(id.substr(3))) - 3 if id.begins_with("p_r") else 24 + 8 * maxi(0, Barang.tk(id) - 3)
+		out[id] = {"need": RESEP_BENUA[id], "buka": "seberang", "quest": seberang if seberang >= 0 else QUESTS.size(), "tahap": tahap}
 	return out
 
 
@@ -105,22 +116,70 @@ const RESEP_DASAR := {
 	"p_abadi": {"need": {"herb": 40, "lotus": 34, "flame": 34, "core": 40, "scale": 24}, "buka": "abadi"},
 }
 
+## Resep babak dua. Pil ranah: bahan khas dari dua provinsi atau lebih mulai p_r10, inti siluman setingkat daerahnya, dan tanaman.
+## Barang dagang: nilai dasar bahannya 80 sampai 100% harga jadinya, jadi membeli bahan lalu menjual hasilnya di kota yang sama-sama berharga wajar tidak untung (test_ranah.gd).
+const RESEP_BENUA := {
+	"p_r7": {"embun_awan": 3, "core2": 1, "herb": 30, "lotus": 15},
+	"p_r8": {"akar_giok": 4, "core2": 2, "lotus": 30, "teh": 6},
+	"p_r9": {"debu_bintang": 5, "core2": 2, "flame": 30, "herb": 30},
+	"p_r10": {"akar_giok": 3, "debu_bintang": 3, "core2": 3, "lotus": 35},
+	"p_r11": {"tinta_naga": 4, "embun_awan": 3, "core2": 3, "flame": 35},
+	"p_r12": {"tinta_naga": 4, "inti_besi": 4, "core2": 4, "herb": 40},
+	"p_r13": {"sumsum_es": 5, "akar_giok": 4, "core3": 2, "lotus": 40},
+	"p_r14": {"inti_besi": 4, "sumsum_es": 4, "debu_bintang": 3, "core3": 3, "herb": 45},
+	"p_r15": {"bara_matahari": 5, "tinta_naga": 6, "core3": 3, "flame": 45},
+	"p_r16": {"bara_matahari": 5, "inti_besi": 5, "embun_awan": 4, "core3": 4, "lotus": 45},
+	"p_r17": {"bara_matahari": 8, "tulang_gurun": 7, "core3": 5, "flame": 60},
+	"p_r18": {"taring_purba": 5, "tulang_gurun": 5, "akar_giok": 6, "core4": 2, "herb": 50},
+	"p_r19": {"taring_purba": 6, "sumsum_es": 6, "tinta_naga": 5, "core4": 3, "lotus": 50},
+	"p_r20": {"akar_giok": 5, "bara_matahari": 5, "embun_awan": 5, "sumsum_es": 5, "core4": 3, "teh": 20},
+	"p_r21": {"tulang_gurun": 8, "taring_purba": 7, "tinta_naga": 7, "core4": 4, "flame": 55},
+	"p_r22": {"embun_awan": 8, "debu_bintang": 8, "taring_purba": 8, "core4": 5, "beras": 100},
+	"p_r23": {"debu_bintang": 9, "inti_besi": 9, "bara_matahari": 9, "core5": 1, "lotus": 60},
+	"p_r24": {"debu_bintang": 14, "sumsum_es": 8, "tulang_gurun": 8, "core5": 2, "herb": 70},
+	"p_r25": {"inti_besi": 4, "sumsum_es": 4, "debu_bintang": 4, "tulang_gurun": 4, "tinta_naga": 4, "embun_awan": 4, "taring_purba": 4, "bara_matahari": 4, "akar_giok": 4, "core5": 3},
+	"p_r26": {"inti_besi": 6, "sumsum_es": 6, "debu_bintang": 6, "tulang_gurun": 6, "tinta_naga": 6, "embun_awan": 6, "taring_purba": 6, "bara_matahari": 6, "akar_giok": 6, "core5": 4, "herb": 99},
+	"p_heal2": {"herb": 16, "lotus": 4, "core": 1}, "p_qi2": {"lotus": 9, "core": 2}, "p_luka": {"herb": 10, "kulit": 5},
+	"p_latih": {"core2": 1, "herb": 10, "lotus": 5}, "p_latih2": {"core3": 2, "embun_awan": 1, "lotus": 10}, "p_akar": {"core3": 3, "akar_giok": 3, "embun_awan": 1},
+	"ped1": {"ore": 7}, "ped2": {"ore": 12, "core": 3, "kayu": 2}, "ped3": {"inti_besi": 2, "core2": 2, "ore": 20},
+	"ped4": {"inti_besi": 6, "core3": 4, "giok": 7}, "ped5": {"inti_besi": 10, "bara_matahari": 10, "core5": 3},
+	"jub1": {"kulit": 5}, "jub2": {"kulit": 18}, "jub3": {"sutra": 10, "core2": 1, "tinta": 1},
+	"jub4": {"sutra": 20, "sumsum_es": 4, "core3": 2, "mutiara": 1}, "jub5": {"sutra": 40, "debu_bintang": 8, "sumsum_es": 5, "core5": 2},
+	"jim1": {"kertas": 3, "tinta": 2}, "jim2": {"giok": 4, "kertas": 3, "tinta": 2}, "jim3": {"debu_bintang": 2, "giok": 6, "core3": 1, "tinta": 5},
+	"jim4": {"debu_bintang": 8, "giok": 10, "core4": 2},
+	"formasi": {"giok": 2, "kertas": 6, "tinta": 5}, "panji": {"sutra": 4, "kulit": 8, "tinta": 4, "kayu": 2},
+}
+
+## Perlengkapan yang dipakai pemain (GS.alat): bonus per tingkat barang (ped1..5, jub1..5, jim1..4).
+const ALAT := {
+	"senjata": {"bonus": 0.04, "arti": "Serangan"}, "jubah": {"bonus": 0.04, "arti": "Darah"}, "jimat": {"bonus": 0.10, "arti": "Qi"},
+}
+
+## Jurus agung: ranah minimum, tingkat Scripture Pavilion minimum, ongkos Qi, jeda detik. Tombol Z X C V berurutan.
+const AGUNG := {
+	"aura": {"name": "Aura Pressure", "ranah": 7, "pustaka": 1, "qi": 90, "cd": 12.0, "desc": "Lepaskan auramu. Semua musuh yang lebih lemah tertekan sampai sulit bergerak."},
+	"pedang": {"name": "Ten Thousand Swords", "ranah": 10, "pustaka": 2, "qi": 160, "cd": 20.0, "desc": "Hujan pedang turun dari langit di tempat yang kamu tunjuk."},
+	"dharma": {"name": "Dharma Colossus", "ranah": 14, "pustaka": 3, "qi": 260, "cd": 45.0, "desc": "Raksasa bayangan dari unsurmu berdiri di belakangmu dan ikut memukul."},
+	"domain": {"name": "Domain: Cloudrest", "ranah": 19, "pustaka": 5, "qi": 400, "cd": 90.0, "desc": "Wilayah pribadimu. Di dalamnya, aturannya kamu yang buat."},
+}
+
 ## power = pengali atk() pada tingkat 1 (sudah termasuk di GS.skill_mult), qi = biaya, cd = detik, cost = batu roh tingkat 1.
 const SKILLS := {
 	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin.",
-		"evo": [["Blazing Lotus", "Ledakannya mekar jadi teratai api yang membakar sekelilingnya."], ["Nine Suns Inferno", "Teratai api, lalu sembilan matahari jatuh memburu musuh di sekitarnya."]]},
+		"evo": [["Blazing Lotus", "Ledakannya mekar jadi teratai api yang membakar sekelilingnya."], ["Nine Suns Inferno", "Teratai api, lalu sembilan matahari jatuh memburu musuh di sekitarnya."], ["Vermilion Phoenix", "Sembilan matahari, lalu burung api menyapu lurus ke depan dan membakar jejaknya."], ["Heaven-Burning Sun", "Satu matahari kecil turun dan meledak. Tanah di bawahnya ikut menyala."]]},
 	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin.",
-		"evo": [["Glacial Bloom", "Tiga jalur es melebar seperti kipas dan membekukan lebih lama."], ["Absolute Zero Domain", "Es meledak ke segala arah. Musuh yang beku pecah dan terluka lagi."]]},
+		"evo": [["Glacial Bloom", "Tiga jalur es melebar seperti kipas dan membekukan lebih lama."], ["Absolute Zero Domain", "Es meledak ke segala arah. Musuh yang beku pecah dan terluka lagi."], ["Frozen River Dragon", "Es meledak, lalu naga es melingkar dan membekukan lagi yang sempat lolos."], ["Eternal Winter", "Musim dingin turun di sekitarmu. Yang bergerak melambat, yang beku pecah."]]},
 	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu.",
-		"evo": [["Chain Lightning", "Petirnya meloncat ke tiga musuh terdekat."], ["Tribulation Dragon", "Naga petir bangkit dari titik sambaran, dan petirnya meloncat ke enam musuh."]]},
+		"evo": [["Chain Lightning", "Petirnya meloncat ke tiga musuh terdekat."], ["Tribulation Dragon", "Naga petir bangkit dari titik sambaran, dan petirnya meloncat ke enam musuh."], ["Nine Heavens Judgment", "Naga petir, disusul sembilan sambaran yang mencari musuh satu per satu."], ["Thunder Emperor's Decree", "Langit sendiri yang memukul. Petirnya meloncat ke semua musuh di dekat sambaran."]]},
 	"angin": {"name": "Gale Slash", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api.",
-		"evo": [["Triple Gale Fangs", "Tiga bilah angin sekaligus, menyebar ke depan."], ["Heaven-Splitting Typhoon", "Tiga bilah angin, disusul topan yang menyeret musuh ke pusarannya."]]},
+		"evo": [["Triple Gale Fangs", "Tiga bilah angin sekaligus, menyebar ke depan."], ["Heaven-Splitting Typhoon", "Tiga bilah angin, disusul topan yang menyeret musuh ke pusarannya."], ["Three Sky Cyclones", "Tiga topan berputar bersama dan menarik musuh ke tengahnya."], ["Void Wind Severance", "Satu tebasan angin selebar layar yang memotong semua di jalurnya."]]},
 	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir.",
-		"evo": [["Stone Spear Array", "Tombak batu menyembul di balik dinding dan membuat musuh pusing."], ["Mountain Emperor Seal", "Dinding, tombak batu, lalu segel gunung jatuh dari langit."]]},
+		"evo": [["Stone Spear Array", "Tombak batu menyembul di balik dinding dan membuat musuh pusing."], ["Mountain Emperor Seal", "Dinding, tombak batu, lalu segel gunung jatuh dari langit."], ["Nine Peaks Array", "Segel gunung, lalu sembilan puncak menyembul mengurung musuh."], ["World-Bearing Mountain", "Gunung utuh jatuh dari langit dan mengguncang seluruh medan."]]},
 }
-const SKILL_MAX := 8
-const EVO_LV := [3, 6]             # tingkat saat jurus berevolusi; nama dan artinya di SKILLS[id].evo
-const SWORD_MAX := 10
+const SKILL_MAX := 20
+const EVO_LV := [3, 6, 10, 15]     # tingkat saat jurus berevolusi; nama dan artinya di SKILLS[id].evo
+const SWORD_MAX := 30
+const BAHAN_PEDANG := [["inti_besi", "core2"], ["inti_besi", "core3"], ["inti_besi", "core4"], ["inti_besi", "core5"]]      # tempaan 11-15, 16-20, 21-25, 26-30
 
 ## Angka tempur & jatuhan ada di actors/enemy_base.gd (K). xp = pengali GS.kill_xp.
 const ENEMIES_DASAR := {

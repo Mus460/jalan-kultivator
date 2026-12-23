@@ -489,13 +489,17 @@ func _roads() -> void:
 	var sites: Array[Vector2i] = []
 	for q: Vector2 in [Vector2(122, 60), Vector2(182, 62), Vector2(202, 122), Vector2(volcano.x + 2, volcano.y - 27), Vector2(74, 172), Vector2(60, 118)]:
 		sites.append(_dry_near(q + Vector2(rng.randf_range(-9, 9), rng.randf_range(-5, 5)), 3))
+	_buka_jalan(146 * N + 128, sites, true)
+
+var jejak: Array[PackedInt32Array] = []      # sel tiap jalan, dari tujuan ke start
+## Jalan dari sel start ke tiap tujuan. altar = tiap tujuan diberi urat roh, dan minimal satu jalan menyeberang sungai.
+func _buka_jalan(start: int, sites: Array[Vector2i], altar: bool) -> void:
 	# Dijkstra tunggal dari alun-alun, antrean cincin; semua jalan bercabang dari pohon yang sama
 	var wob := _noise(12, 0.08, 2)
 	var dist := PackedInt32Array(); dist.resize(NN); dist.fill(1 << 30)
 	var from := PackedInt32Array(); from.resize(NN); from.fill(-1)
 	var ring: Array[PackedInt32Array] = []
 	for k in 256: ring.append(PackedInt32Array())
-	var start := 146 * N + 128
 	dist[start] = 0
 	ring[0].append(start)
 	var c := 0
@@ -533,7 +537,7 @@ func _roads() -> void:
 			if river[i]: return true
 			i = from[i]
 		return false
-	if not sites.any(func(q: Vector2i) -> bool: return over.call(q.y * N + q.x)):
+	if altar and not sites.any(func(q: Vector2i) -> bool: return over.call(q.y * N + q.x)):
 		var best := 1 << 30
 		var far_site := Vector2i.ZERO
 		for y in range(12, N - 12, 3):
@@ -549,7 +553,10 @@ func _roads() -> void:
 	for t in sites:
 		var i := t.y * N + t.x
 		var n := 0
+		var sel := PackedInt32Array()
+		jejak.append(sel)
 		while i != start and from[i] >= 0:
+			sel.append(i)
 			var st := i - from[i]
 			var side := N if absi(st) == 1 else 1
 			if water[i] > 0.0:
@@ -569,7 +576,8 @@ func _roads() -> void:
 					if ground[l] != W.G.PATH and ground[l] != W.G.LAVA: _lantern(l)
 			n += 1
 			i = from[i]
-	for t in sites: _shrine(t, road)
+		jejak[-1] = sel
+	if altar: for t in sites: _shrine(t, road)
 	# landaikan jalan yang menembus tebing
 	for pass_n in 4:
 		for i in road:
@@ -810,8 +818,9 @@ func _shuffled() -> PackedInt32Array:
 	return a
 
 # ---------- tanaman & bijih ----------
+var kuota := { W.O.HERB: 190, W.O.LOTUS: 60, W.O.FLAMEFLOWER: 60, W.O.ORE: 110 }
 func _plants() -> void:
-	var left := { W.O.HERB: 190, W.O.LOTUS: 60, W.O.FLAMEFLOWER: 60, W.O.ORE: 110 }
+	var left := kuota
 	for i in _shuffled():
 		if not reach[i] or obj[i] or keep[i]: continue
 		var o: int = W.O.NONE

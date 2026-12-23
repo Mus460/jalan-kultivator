@@ -111,12 +111,15 @@ static func stat(k: String) -> Dictionary:
 	v.merge(K[v.get("laku", "wolf")] if K.has(v.get("laku", "wolf")) else K.wolf)
 	return v
 
+## Darah tumbuh sedikit lebih cepat dari serangan pemain (1,2 per tahap) sampai tingkat 24, lalu sejajar supaya tingkat 85 tidak jadi karung pasir.
+static func tumbuh(lv: int) -> float: return pow(1.22, mini(lv, 24)) * pow(1.2, maxi(0, lv - 24))
+
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	mgr = m; kind = k; level = lv; transform = World.tegak(p); home = p
 	d = stat(k)
 	laku = d.get("laku", k)
 	elemen = d.get("elemen", "")
-	max_hp = HP0 * pow(1.22, lv) * d.hp
+	max_hp = HP0 * tumbuh(lv) * d.hp
 	hp = max_hp
 	dmg = DMG0 * pow(1.2, lv) * d.dmg
 	radius = d.r

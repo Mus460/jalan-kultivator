@@ -30,7 +30,8 @@ func _ready() -> void:
 	put("atlas", Art.tex("ground", Vector2i(768, 64)))
 	put("paving", Art.tex("paving", Vector2i(256, 256)))
 	put("emblem", Art.tex("emblem", Vector2i(176, 132)))
-	put("emblem_at", World.spawn.floor())
+	var polos: bool = World.situs.size() > 0 and World.situs[0].jenis in ["desa", "benteng", "tambang", "reruntuhan"]      # tanpa pelataran, tanpa lambang
+	put("emblem_at", Vector2(-9999, -9999) if polos else World.spawn.floor())
 	put("miring", World.miring)
 	m.set_shader_parameter("cliff_tex", Art.tex("cliff", Vector2i(128, 96)))
 	m.set_shader_parameter("cliff_map", _bake_cliff())
@@ -42,13 +43,20 @@ func _ready() -> void:
 
 ## Peta kontur tebing 1024x1024. Petak bermuka selatan dihitung rendah supaya muka batunya jatuh tepat di petak yang menghalangi.
 func _bake_cliff() -> ImageTexture:
+	var b: Array = World.tebing if World.tebing else panggang(World)
+	cliff_drawn = b[1]
+	return ImageTexture.create_from_image(b[0])
+
+## [gambar kontur, petak yang muka batunya digambar]; tidak menyentuh pohon adegan, jadi boleh di thread lain.
+static func panggang(w: Node) -> Array:
 	const N := World.N
-	var h := World.height
-	var cl := World.cliff
+	var h: PackedFloat32Array = w.height
+	var cl: PackedByteArray = w.cliff
+	var gambar := PackedByteArray()
 	var near := [-N, N, -1, 1, -N - 1, -N + 1, N - 1, N + 1]
 	var v := PackedByteArray()   # 0 belum tahu, 1 rendah, 2 tinggi
 	v.resize(N * N)
-	cliff_drawn.resize(N * N)
+	gambar.resize(N * N)
 	var front := PackedInt32Array()
 	for i in range(N * 2, N * (N - 2)):
 		if not cl[i]: continue
@@ -77,10 +85,10 @@ func _bake_cliff() -> ImageTexture:
 		px[i * 3] = 255 if v[i] == 2 else 0
 		px[i * 3 + 1] = 255 if cl[i] else 0
 		px[i * 3 + 2] = 255
-		if cl[i]: cliff_drawn[i] = int(v[i - N] == 2 if v[i] == 1 else [1, -1, N, -N].any(func(st: int) -> bool: return v[i + st] == 1))
+		if cl[i]: gambar[i] = int(v[i - N] == 2 if v[i] == 1 else [1, -1, N, -N].any(func(st: int) -> bool: return v[i + st] == 1))
 	var im := Image.create_from_data(N, N, false, Image.FORMAT_RGB8, px)
 	im.resize(N * 4, N * 4, Image.INTERPOLATE_CUBIC)
-	return ImageTexture.create_from_image(im)
+	return [im, gambar]
 
 func share(m: ShaderMaterial) -> void:
 	_mats.append(m)

@@ -52,6 +52,7 @@ func test_data() -> void:
 		for i in ["core", "scale"]:
 			if not D.ENEMIES[k].get("boss", false) and FOES[k][i] > 0.0: sources[i] = true
 	for id in D.RECIPES:
+		if D.RECIPES[id].has("tahap"): continue      # resep benua dijaga test_ranah.gd
 		var cost := 0
 		for k in D.RECIPES[id].need:
 			ok(sources.has(k), "%s terbarukan" % k)
@@ -63,7 +64,7 @@ func test_data() -> void:
 		var q: Dictionary = D.QUESTS[i]
 		ok(not q.done.is_empty() and D.misi(q.id) == i, "quest %s adegan/id" % q.id)
 		ok(D.PETA.has(q.peta) and D.PETA.has(q.lapor), "quest %s peta" % q.id)
-		if q.npc == "": ok(q.type in ["go", "tempat", "kill"], "quest %s tanpa pelapor" % q.id)
+		if q.npc == "": ok(q.type in ["go", "tempat", "kill", "sekte", "stage"], "quest %s tanpa pelapor" % q.id)
 		else:
 			ok(D.NPCS.has(q.npc), "quest %s npc" % q.id)
 			ok(D.NPCS[q.npc].get("ada", {}).is_empty() or D.NPCS[q.npc].ada.has(q.lapor), "%s ada di %s" % [q.npc, q.lapor])
@@ -90,7 +91,7 @@ func test_numbers() -> void:
 	ok(is_equal_approx(gs.skill_mult("es"), D.SKILLS.es.power * 1.5) and gs.skill_mult("api") == 0.0, "bonus akar roh")
 	gs.skills.api = 1
 	ok(is_equal_approx(gs.skill_mult("api"), D.SKILLS.api.power), "tanpa bonus bukan akar")
-	var names := {0: "Qi Condensation Layer 1", 8: "Qi Condensation Layer 9", 9: "Foundation Establishment Early", 14: "Golden Core Late", 16: "Nascent Soul Middle", 18: "Spirit Severing Early", 23: "Void Refinement Late", 24: "Earth Immortal"}
+	var names := {0: "Qi Condensation Layer 1", 8: "Qi Condensation Layer 9", 9: "Foundation Establishment Early", 14: "Golden Core Late", 16: "Nascent Soul Middle", 18: "Spirit Severing Early", 23: "Void Refinement Late", 24: "Earth Immortal Early", 84: "Primordial Origin"}
 	for s in names:
 		gs.stage = s
 		ok(gs.stage_name() == names[s], "nama tahap %d: %s" % [s, gs.stage_name()])
@@ -339,7 +340,7 @@ func simulate(el: String) -> void:
 	stuck = false
 	failed = false
 	var log := ""
-	while gs.quest < D.QUESTS.size() and not stuck:
+	while gs.quest < D.awal_babak_dua() and not stuck:      # babak dua punya simulasi sendiri
 		var q: Dictionary = D.QUESTS[gs.quest]
 		var guard := 0
 		while not gs.quest_ready() and not stuck:
@@ -453,7 +454,7 @@ func spend() -> void:
 	if gs.quest < 6: return
 	while true:
 		var c: Dictionary = gs.sword_price()
-		if c.is_empty() or gs.stones < c.stone or gs.stage < gs.sword: break
+		if c.is_empty() or c.size() > 2 or gs.stones < c.stone or gs.stage < gs.sword: break      # +11 ke atas butuh bahan benua
 		gather("ore", c.ore)
 		gs.upgrade_sword()
 	for id in gs.skills.keys():

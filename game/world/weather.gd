@@ -24,12 +24,18 @@ var _t := 0.0
 var _bolt := 4.0
 var _biome := 0.0
 var _noise := FastNoiseLite.new()
+static var _lalu := {}      # cuaca terakhir, dipakai lagi saat menyeberang batas daerah
 
 func _ready() -> void:
 	add_to_group("weather")
 	_noise.seed = randi()
 	_noise.frequency = 1.0
 	_angle = randf() * TAU
+	if World.sambung and not _lalu.is_empty():
+		for k: String in _lalu: set(k, _lalu[k])
+		var k: String = GS.D.PETA[World.peta].get("cuaca", {}).get(kind, kind)
+		if k != kind: _enter(k)
+		return
 	World.rain = 0.0; World.storm = 0.0; World.fog = 0.0; World.cloud = 0.1
 	_enter("cerah")
 
@@ -57,6 +63,7 @@ func _enter(k: String) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	for k: String in ["kind", "snow", "left", "_forced", "_speed", "_speed_to", "_angle", "_t", "_bolt"]: _lalu[k] = get(k)
 	if World.peta == "langit": World.tod = clampf(World.tod + dt / DAY_SEC * 0.1, 0.26, 0.42)      # pagi yang tidak pernah selesai
 	else: World.tod += dt / DAY_SEC
 	if World.tod >= 1.0:

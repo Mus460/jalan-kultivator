@@ -2,8 +2,11 @@
 Bentuk dihitung di ruang (x timur, y selatan, z atas), diproyeksikan sama dengan World.MIRING, lalu disimpan sebagai gambar piksel.
 Titik (0,0,0) = tengah sisi selatan tapak = World.buildings[].pos. Keluaran: game/art/iso_b_*.png + game/logic/iso.gd."""
 import numpy as np
+import re
 from PIL import Image
 from palette import RAMP, ART
+
+TUJUAN = ART.parent / "logic" / "iso.gd"
 
 R = {k: np.array(v, float) for k, v in RAMP.items()}
 hx = lambda s: np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in s.split()], float)
@@ -20,7 +23,8 @@ acak = lambda a, b: BAYU[np.asarray(a).astype(int) % 64, np.asarray(b).astype(in
 
 
 class Iso:
-    def __init__(s): s.p = []; s.lampu = []
+    busur = 3 * np.pi / 4 + .2      # sisi tabung yang terlihat dari tenggara
+    def __init__(s): s.p = []; s.lampu = []; s.sisi = set(); s.ky = 0; s.lebar = 0; s.lampu_depan = []      # ky > 0: gambar depannya dibuat dari model ini juga
 
     def add(s, x, y, z, c, m=None):
         x, y, z = np.broadcast_arrays(np.asarray(x, float), y, z)
@@ -37,7 +41,7 @@ class Iso:
     def timur(s, x, y0, y1, z0, z1, mat, g=1.0):      # a dihitung dari sudut selatan ke utara
         a, b = np.meshgrid(np.arange(y0 + .25, y1, .5), np.arange(z0 + .25, z1, .5))
         c, m = mat(np.floor(y1 - a), np.floor(b - z0), y1 - y0, z1 - z0)
-        s.add(x, a, b, c * TEDUH * g, m)
+        s.sisi.add(len(s.p)); s.add(x, a, b, c * TEDUH * g, m)
 
     def atas(s, x0, x1, y0, y1, z, mat):
         a, b = np.meshgrid(np.arange(x0, x1, .4), np.arange(y0, y1, .4))
@@ -49,7 +53,7 @@ class Iso:
 
     def tabung(s, cx, cy, r, z0, z1, ramp, r1=None, hias=None):
         r1 = r if r1 is None else r1
-        t, z = np.meshgrid(np.linspace(-np.pi / 4 - .2, 3 * np.pi / 4 + .2, max(12, int(r * 9))), np.arange(z0, z1, .4))
+        t, z = np.meshgrid(np.linspace(-np.pi / 4 - .2, s.busur, max(12, int(r * 9))), np.arange(z0, z1, .4))
         q = r + (r1 - r) * (z - z0) / max(z1 - z0, .1)
         k = np.clip(np.round(2.6 + 1.9 * np.cos(t - 2.0)), 0, 5).astype(int)
         c = R[ramp][k]
@@ -116,16 +120,34 @@ class Iso:
         if ujung and naik:
             for ex, ey in ((x0, y1), (x1, y1), (x1, y0), (x0, y0)): s.bola(ex, ey, z0 + naik + 1, 1.5, ujung)
 
-    def gambar(s, nama):
+    def teduh(s, P):
+        """Bayangan jatuh: titik yang tertutup titik lain di arah matahari (barat daya, atas). Sisi timur sudah diredupkan sendiri."""
+        l = np.array([-.42, .52, .74]); u = np.cross(l, (0, 0, 1)); u /= np.hypot(*u[:2]); v = np.cross(l, u)
+        a, b = (np.floor(P[:, :3] @ q / 1.3).astype(int) for q in (u, v)); d = P[:, :3] @ l
+        i = (a - a.min()) * (b.max() - b.min() + 1) + b - b.min(); M = np.full(i.max() + 1, -1e9); np.maximum.at(M, i, d)
+        sisi = np.concatenate([np.full(len(q), k in s.sisi) for k, q in enumerate(s.p)])
+        return (M[i] - d > 5) & ~sisi
+
+    def gambar(s, nama, bayang=False):
         P = np.concatenate(s.p)
-        sx, sy = np.floor(P[:, 0] - P[:, 1]).astype(int), np.floor((P[:, 0] + P[:, 1]) / 2 - P[:, 2]).astype(int)
+        return s._lukis(nama, P, np.floor(P[:, 0] - P[:, 1]).astype(int), np.floor((P[:, 0] + P[:, 1]) / 2 - P[:, 2]).astype(int), P[:, 0] + P[:, 1] + P[:, 2], bayang)
+
+    def depan(s, nama, lebar, ky=.6, bayang=False):
+        """Gambar tampak depan (gaya klasik) dari model yang sama: lebar tetap, (0,0,0) di tengah bawah."""
+        P = np.concatenate(s.p)
+        return s._lukis(nama, P, np.floor(P[:, 0]).astype(int), np.floor(P[:, 1] * ky - P[:, 2]).astype(int), P[:, 1] + P[:, 2] * ky, bayang, lebar)
+
+    def _lukis(s, nama, P, sx, sy, D2, bayang, lebar=0):
         x0, y0 = sx.min() - 2, sy.min() - 2
         W, H = sx.max() - x0 + 3, sy.max() - y0 + 3
         D = np.full(W * H, -1e9)
-        D2 = P[:, 0] + P[:, 1] + P[:, 2]
         i = (sy - y0) * W + sx - x0
         o = np.argsort(D2, kind="stable")
         C = np.zeros((W * H, 3)); C[i[o]] = P[o, 3:]; D[i[o]] = D2[o]
+        if bayang:
+            T = np.zeros(W * H); T[i[o]] = s.teduh(P)[o]; T = T.reshape(H, W)
+            T = sum(np.roll(T, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1)) >= 5
+            C[T.ravel()] *= (.70, .68, .84)
         D = D.reshape(H, W); C = C.reshape(H, W, 3); A = D > -1e8
         # lubang satu piksel ditambal
         for _ in range(2):
@@ -141,6 +163,10 @@ class Iso:
         tepi = ~A & (np.roll(A, (0, 1), (0, 1)) | np.roll(A, (0, -1), (0, 1)) | np.roll(A, (1, 0), (0, 1)) | np.roll(A, (-1, 0), (0, 1)))
         C[tepi] = (24, 20, 38)
         im = np.dstack([np.clip(C, 0, 255), np.where(A | tepi, 255, 0)]).astype("uint8")
+        if lebar:
+            q = Image.new("RGBA", (lebar, 1 - y0)); q.paste(Image.fromarray(im, "RGBA"), (lebar // 2 + x0, 0)); q.save(ART / f"{nama}.png")
+            if -x0 - 1 > lebar // 2 or x0 + W - 1 > lebar // 2 or y0 + H - 2 > 1: print("terpotong:", nama, x0 + 1, x0 + W - 1, "lebar", lebar, "bawah", y0 + H - 2)
+            return q.size
         Image.fromarray(im, "RGBA").save(ART / f"iso_{nama}.png")
         return (W, H, -x0, -y0)
 
@@ -365,10 +391,23 @@ SEMUA = {      # nama: (pembuat, lebar, dalam)
 }
 
 if __name__ == "__main__":
+    import importlib.util, sys
+    for q in ("benua_sekte", "benua_kota"):      # daftar titipan: ISO = {nama: (pembuat, lebar, dalam)}
+        if importlib.util.find_spec(q): SEMUA.update(__import__(q).ISO)
+    lama = [dict(re.findall(r'^\t"(\w+)": (.*),$', q, re.M)) for q in (TUJUAN.read_text(encoding="utf-8") + "\nconst DEPAN").split("const DEPAN")[:2]]
+    pilih = tuple(sys.argv[1:])      # tanpa argumen: semua; dengan awalan nama: hanya itu, sisanya tetap
     L = ["extends RefCounted", "## Dibuat tools/make_iso.py. nama: [ukuran gambar, titik (0,0) tapak di gambar, lebar x dalam tapak px, lampu [dx, dy layar, jari-jari]]", "const B := {"]
+    F = ["## Tampak depan (gaya klasik) dari model yang sama. nama: [ukuran gambar, lampu]", "const DEPAN := {"]
+    tl = lambda q: "[" + ", ".join(f"[{round(a)}, {round(b)}, {c}]" for a, b, c in q) + "]"
     for n, (f, w, d) in SEMUA.items():
-        s = f(); W, H, ox, oy = s.gambar(n)
-        lp = ", ".join(f"[{round(a)}, {round(b)}, {c}]" for a, b, c in s.lampu)
-        L.append(f'\t"{n}": [Vector2i({W}, {H}), Vector2({ox}, {oy}), Vector2({w * 16}, {d * 16}), [{lp}]],')
-        print(n, W, H)
-    (ART.parent / "logic" / "iso.gd").write_text("\n".join(L + ["}", ""]), encoding="utf-8", newline="\n")
+        if pilih and n in lama[0] and not n.startswith(pilih):
+            L.append(f'\t"{n}": {lama[0][n]},')
+            if n in lama[1]: F.append(f'\t"{n}": {lama[1][n]},')
+            continue
+        s = f(); W, H, ox, oy = s.gambar(n, s.ky > 0)
+        L.append(f'\t"{n}": [Vector2i({W}, {H}), Vector2({ox}, {oy}), Vector2({w * 16}, {d * 16}), {tl(s.lampu)}],')
+        print(n, W, H, end=" ")
+        if s.ky: 
+            W, H = s.depan(n, s.lebar or w * 16 + 8, s.ky, True); F.append(f'\t"{n}": [Vector2i({W}, {H}), {tl(s.lampu_depan)}],'); print("depan", W, H, end="")
+        print()
+    TUJUAN.write_text("\n".join(L + ["}"] + F + ["}", ""]), encoding="utf-8", newline="\n")

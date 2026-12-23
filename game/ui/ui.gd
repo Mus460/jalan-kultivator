@@ -60,8 +60,11 @@ func _exit_tree() -> void:
 	Bus.tile_changed.disconnect(MapView.patch)   # fungsi statis: tidak lepas sendiri
 
 # ---------- buka & tutup ----------
+## Layar babak dua: ui/sekte/<nama>.gd, turunan panels.gd dengan fungsi _<nama>().
+func _sekte(k: String) -> bool: return ResourceLoader.exists("res://ui/sekte/%s.gd" % k)
+
 func open(k: String, arg: Variant = null, back_to := "") -> void:
-	if not (k in PANEL_KINDS or k in SCREEN_KINDS):
+	if not (k in PANEL_KINDS or k in SCREEN_KINDS or _sekte(k)):
 		push_warning("panel tidak dikenal: " + k)
 		return
 	_drop()
@@ -69,13 +72,14 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	back = back_to
 	_resume += 1
 	get_tree().paused = playing and k != "dead"   # pemain perlu waktu berjalan untuk bangkit
-	panel = (Adegan if k == "talk" else Panels if k in PANEL_KINDS else Screens).new()
+	panel = (Adegan if k == "talk" else load("res://ui/sekte/%s.gd" % k) if _sekte(k) else Panels if k in PANEL_KINDS else Screens).new()
 	panel.ui = self
 	panel.kind = k
 	panel.arg = arg
 	root.add_child(panel)
 	hud.for_panel(k)
-	if k in PANEL_KINDS and k != "talk": Sfx.play("page")
+	if _sekte(k): Sfx.play("panel_sekte")
+	elif k in PANEL_KINDS and k != "talk": Sfx.play("page")
 
 func close() -> void:
 	if back != "": open(back); return

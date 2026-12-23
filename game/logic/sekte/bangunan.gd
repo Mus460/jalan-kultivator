@@ -1,1 +1,423 @@
 extends "res://logic/sekte/modul.gd"
+## Bangunan sekte di peta rumah: letak, antrean tukang, perawatan, kerusakan, hasil harian, dan pesanan bengkel.
+## s.b = [{no, id, x, y, lv, sisa, rusak, pindah}]; lv 0 = belum pernah jadi. sisa > 0 = sedang dikerjakan (baru, naik, atau pindah).
+const D := preload("res://logic/sekte/data/bangunan.gd")
+const Wil := preload("res://logic/sekte/data/wilayah.gd")
+const Barang := preload("res://logic/sekte/data/barang.gd")
+const KEMBALI := 0.4          # bagian biaya yang kembali saat dibongkar
+const LUPA_MAKS := 0.5        # kerusakan paling parah karena tidak dirawat; produksi tidak pernah mati total
+const PESANAN_MAKS := 12
+const JALUR := {"racik": "alkimia", "tempa": "tempa", "tenun": "tenun"}
+## barang -> [jalur, bahan]. Harga jual paling banyak 1,8 x harga bahan (RANCANGAN bagian 4), dijaga test_wilayah.gd.
+const RESEP := {
+	"p_heal": ["racik", {"herb": 3}], "p_qi": ["racik", {"herb": 1, "lotus": 1}], "p_luka": ["racik", {"herb": 10, "lotus": 3}],
+	"p_heal2": ["racik", {"core": 1, "lotus": 4, "herb": 6}], "p_qi2": ["racik", {"core": 2, "lotus": 5}], "p_latih": ["racik", {"core2": 1, "herb": 8}],
+	"p_latih2": ["racik", {"core3": 2, "lotus": 10}], "p_akar": ["racik", {"core4": 1, "akar_giok": 2, "lotus": 10}], "p_umur": ["racik", {"core4": 1, "core3": 2, "embun_awan": 1}],
+	"ped1": ["tempa", {"ore": 4, "kayu": 1}], "ped2": ["tempa", {"ore": 10, "core": 2}], "ped3": ["tempa", {"ore": 20, "core2": 3}],
+	"ped4": ["tempa", {"ore": 10, "core4": 2, "inti_besi": 2}], "ped5": ["tempa", {"core5": 3, "inti_besi": 3}],
+	"jim1": ["tempa", {"kertas": 3, "tinta": 1}], "jim2": ["tempa", {"giok": 3, "tinta": 2}], "jim3": ["tempa", {"giok": 4, "core3": 2}], "jim4": ["tempa", {"giok": 5, "debu_bintang": 3, "core4": 2}],
+	"formasi": ["tempa", {"kertas": 8, "tinta": 4, "giok": 1}],
+	"jub1": ["tenun", {"kulit": 4}], "jub2": ["tenun", {"kulit": 13}], "jub3": ["tenun", {"sutra": 10}], "jub4": ["tenun", {"sutra": 20, "core4": 1}],
+	"jub5": ["tenun", {"sutra": 30, "core4": 1, "core5": 2}], "panji": ["tenun", {"sutra": 5, "kayu": 4}],
+}
+var _ingat := {}              # hitungan efek; dibuang tiap ada yang berubah karena murid menanyakannya ratusan kali sehari
+
+func _init() -> void: Bus.sekte_berubah.connect(_lupa)
+func _lupa() -> void: _ingat.clear()
+
+func baru() -> void:
+	s = {"no": 1, "b": [], "antre": [], "spawn": [], "sisa": {}, "pesan": []}
+	_lupa()
+
+func muat(d: Dictionary) -> void:
+	super(d)
+	s.b = s.b.filter(func(b: Dictionary) -> bool: return D.B.has(b.id))
+	var hidup: Array = s.b.map(func(b: Dictionary) -> int: return b.no)
+	s.antre = s.antre.filter(func(n: int) -> bool: return n in hidup)
+	s.pesan = s.pesan.filter(func(p: Dictionary) -> bool: return RESEP.has(p.id))
+	_lupa()
+
+# ---------- membaca ----------
+func daftar() -> Array: return s.b
+func satu(no: int) -> Dictionary:
+	for b: Dictionary in s.b: if b.no == no: return b
+	return {}
+func lv(id: String) -> int:
+	var n := 0
+	for b: Dictionary in s.b: if b.id == id: n = maxi(n, b.lv)
+	return n
+func jumlah(id: String) -> int: return s.b.filter(func(b: Dictionary) -> bool: return b.id == id and b.lv > 0).size()
+func jari() -> int: return 22 + 7 * lv("aula")
+## Berapa bangunan yang bisa dikerjakan sekaligus; sisanya menunggu di antrean.
+func tukang() -> int: return 2 + lv("aula") / 2
+func di_rumah() -> bool: return World.peta == Wil.RUMAH and World.ready_data()
+func nama(b: Dictionary) -> String: return D.B[b.id][0]
+
+func butuh_petugas(no: int) -> int:
+	var b := satu(no)
+	return 0 if b.is_empty() else D.B[b.id][8] * b.lv
+func petugas(no: int) -> int: return _petugas().get(str(no), 0)
+func _petugas() -> Dictionary:
+	if not _ingat.has("petugas"):
+		var out := {}
+		for m: Dictionary in Sekte.murid.semua():
+			if m.tugas.begins_with("b:") and m.luka <= 0: out[m.tugas.substr(2)] = out.get(m.tugas.substr(2), 0) + 1
+		_ingat.petugas = out
+	return _ingat.petugas
+
+## Bagian kemampuan yang jalan: 0 saat belum jadi atau dipindah, berkurang oleh kerusakan dan petugas yang kurang.
+func daya_kerja(b: Dictionary) -> float:
+	if b.lv < 1 or b.pindah: return 0.0
+	var perlu: int = D.B[b.id][8] * b.lv
+	return (1.0 - b.rusak) * (1.0 if perlu == 0 else minf(1.0, float(_petugas().get(str(b.no), 0)) / perlu))
+
+func efek(apa: String) -> float: return _efek().get(apa, 0.0)
+func _efek() -> Dictionary:
+	if not _ingat.has("efek"):
+		var out := {}
+		for b: Dictionary in s.b:
+			var k := daya_kerja(b)
+			for e: String in D.B[b.id][10]: out[e] = out.get(e, 0.0) + D.B[b.id][10][e] * b.lv * k
+		_ingat.efek = out
+	return _ingat.efek
+
+# ---------- letak ----------
+func _tolak(why: String) -> Dictionary: return {"ok": false, "why": why}
+func _tapak(id: String, p: Vector2i) -> Rect2i: return Rect2i(p, Vector2i(D.B[id][2][0], D.B[id][2][1]))
+
+func boleh(id: String, petak: Vector2i) -> Dictionary:
+	if not D.B.has(id): return _tolak("Bangunan itu tidak ada")
+	if not Sekte.berdiri: return _tolak("Sektemu belum berdiri")
+	if lv("aula") < D.B[id][4]: return _tolak("Butuh Main Hall tingkat %d dulu" % D.B[id][4])
+	if s.b.filter(func(b: Dictionary) -> bool: return b.id == id).size() >= D.B[id][5]: return _tolak("%s sudah sebanyak yang boleh" % D.B[id][0])
+	var c := _cukup(D.biaya(id, 1))
+	return boleh_tempat(id, petak) if c.ok else c
+
+## Hanya soal tempat. kecuali = nomor bangunan yang sedang dipindah.
+func boleh_tempat(id: String, petak: Vector2i, kecuali := -1) -> Dictionary:
+	if s.spawn.is_empty(): return _tolak("Lahannya belum pernah kamu lihat. Datang dulu ke Cloudrest Peak")
+	var r := _tapak(id, petak)
+	var halaman := r.grow(1)
+	var sp := Vector2i(s.spawn[0], s.spawn[1])
+	for v: Vector2i in [r.position, r.end - Vector2i.ONE, Vector2i(r.position.x, r.end.y - 1), Vector2i(r.end.x - 1, r.position.y)]:
+		if v.distance_to(sp) > jari(): return _tolak("Di luar lahan sekte. Naikkan Main Hall supaya lahannya meluas")
+	var lama := Rect2i()
+	for b: Dictionary in s.b:
+		var t := _tapak(b.id, Vector2i(b.x, b.y))
+		if b.no == kecuali: lama = t
+		elif halaman.intersects(t): return _tolak("Terlalu rapat dengan %s. Sisakan satu petak buat jalan" % nama(b))
+	if r.grow(3).has_point(sp): return _tolak("Ini tempat orang datang dan pergi, jangan ditutup")
+	if not di_rumah(): return _tolak("Pulang dulu ke Cloudrest Peak, lahannya harus dilihat langsung")
+	if not World.inside(halaman.position) or not World.inside(halaman.end - Vector2i.ONE): return _tolak("Terlalu dekat ke tepi gunung")
+	return _periksa_tanah(r, lama)
+
+func _periksa_tanah(r: Rect2i, lama: Rect2i) -> Dictionary:
+	var halaman := r.grow(1)
+	var titik: Array = [World.gerbang] + World.tempat.values() + World.bos.values() + World.crystals + (World.warga + World.npcs).map(func(w: Dictionary) -> Vector2: return w.pos)
+	for p: Vector2 in titik: if p != Vector2.ZERO and halaman.has_point(World.tile(p)): return _tolak("Tempat itu sudah dipakai orang")
+	for p: Node2D in Sekte.get_tree().get_nodes_in_group("player"): if r.has_point(World.tile(p.position)): return _tolak("Kamu sendiri berdiri di situ. Geser dulu")
+	var rendah := INF
+	var tinggi := -INF
+	for y in range(halaman.position.y, halaman.end.y):
+		for x in range(halaman.position.x, halaman.end.x):
+			var i := y * World.N + x
+			if World.obj[i] == World.O.CRYSTAL: return _tolak("Ada urat roh di situ, sayang kalau ditimbun")
+			if not r.has_point(Vector2i(x, y)): continue
+			if World.solid[i] and not lama.has_point(Vector2i(x, y)): return _tolak("Sudah ada bangunan lain di situ")
+			if World.base_water[i] > 0.05 or World.ground[i] == World.G.BRIDGE: return _tolak("Tidak bisa membangun di atas air")
+			if World.cliff[i] or World.ground[i] == World.G.LAVA: return _tolak("Tanahnya tidak rata")
+			rendah = minf(rendah, World.height[i])
+			tinggi = maxf(tinggi, World.height[i])
+	if tinggi - rendah > 2.5: return _tolak("Tanahnya terlalu miring")
+	return _tolak("Itu akan menutup jalan") if _memutus(r, lama) else {"ok": true, "why": ""}
+
+func _terbuka(t: Vector2i, lama: Rect2i, halaman: Rect2i) -> bool:
+	var i := t.y * World.N + t.x
+	if World.cliff[i] or World.ground[i] == World.G.LAVA or (World.solid[i] and not lama.has_point(t)): return false
+	return halaman.has_point(t) or World.obj[i] in [World.O.NONE, World.O.HERB, World.O.LOTUS, World.O.FLAMEFLOWER]
+
+## Halaman satu petak di sekeliling tapak dibersihkan, jadi jalan hanya bisa terputus bila halaman itu sendiri terpotong tebing
+## dan potongan-potongannya tidak bertemu lewat jalan lain.
+func _memutus(r: Rect2i, lama: Rect2i) -> bool:
+	var h := r.grow(1)
+	var pintu := Vector2i(r.position.x + r.size.x / 2, r.end.y)
+	if not _terbuka(pintu, lama, h): return true
+	var cari := {}
+	for y in range(h.position.y, h.end.y):
+		for x in range(h.position.x, h.end.x):
+			var t := Vector2i(x, y)
+			if not r.has_point(t) and _terbuka(t, lama, h): cari[t] = true
+	var lihat := {pintu: true}
+	var q: Array[Vector2i] = [pintu]
+	cari.erase(pintu)
+	var k := 0
+	while k < q.size() and not cari.is_empty():
+		if k > 1500: return true      # shortcut: jalan memutar lebih dari 1500 petak dianggap tertutup, ganti A* bila lahannya jadi labirin
+		for d: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			var t := q[k] + d
+			if lihat.has(t) or r.has_point(t) or not World.inside(t) or not _terbuka(t, lama, h): continue
+			lihat[t] = true
+			cari.erase(t)
+			q.append(t)
+		k += 1
+	return not cari.is_empty()
+
+## Dipanggil gen_benua sesudah World.solid, obj, dan spawn terisi, dan di sini tiap susunan berubah. Aman dipanggil berulang.
+func pasang() -> void:
+	if not di_rumah(): return
+	var sp := World.tile(World.spawn)
+	s.spawn = [sp.x, sp.y]
+	var solid := World.solid
+	var obj := World.obj
+	var bersih: Array[Vector2i] = []
+	for i in range(World.buildings.size() - 1, -1, -1):
+		if not World.buildings[i].has("no"): continue
+		_isi(solid, World.buildings[i].tapak, 0, false)
+		World.buildings.remove_at(i)
+	for b: Dictionary in s.b:
+		var r := _tapak(b.id, Vector2i(b.x, b.y))
+		var jadi: bool = b.lv > 0 and not b.pindah
+		World.buildings.append({"art": D.B[b.id][9] if jadi else "b_s_lahan", "pos": Vector2((r.position.x + r.size.x / 2.0) * World.T, r.end.y * World.T), "no": b.no, "tapak": r})
+		_isi(solid, r, 1, b.id == "tembok")
+		var h := r.grow(1)
+		for y in range(h.position.y, h.end.y):
+			for x in range(h.position.x, h.end.x):
+				var i := y * World.N + x
+				if obj[i] == World.O.NONE or obj[i] == World.O.CRYSTAL: continue
+				obj[i] = World.O.NONE
+				bersih.append(Vector2i(x, y))
+	World.solid = solid
+	World.obj = obj
+	for t in bersih: Bus.tile_changed.emit(t)
+
+func _isi(solid: PackedByteArray, r: Rect2i, n: int, gerbang: bool) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if gerbang and x >= r.position.x + 2 and x < r.end.x - 2: continue      # orang lewat di tengah gerbang
+			solid[y * World.N + x] = n
+
+# ---------- membangun ----------
+func _cukup(biaya: Dictionary) -> Dictionary:
+	var c: Dictionary = Sekte.kas.cukup(biaya)
+	return {"ok": true, "why": ""} if c.ok else _tolak("Bahannya belum cukup. Kurang " + ", ".join(c.kurang.keys().map(func(k: String) -> String: return "%d %s" % [c.kurang[k], _barang(k)])))
+func _barang(id: String) -> String: return "spirit stone" if id == "stone" else GS.D.ITEMS[id].name
+func _gagal(why: String) -> bool:
+	Bus.toast.emit(why)
+	return false
+func _ubah() -> bool:
+	_lupa()
+	pasang()
+	Bus.bangunan_berubah.emit()
+	Bus.sekte_berubah.emit()
+	return true
+func _kerjakan(b: Dictionary, hari: int) -> void:
+	b.sisa = hari
+	s.antre.append(b.no)
+
+func bangun(id: String, petak: Vector2i) -> bool:
+	var c := boleh(id, petak)
+	if not c.ok: return _gagal(c.why)
+	if not Sekte.kas.bayar_bahan(D.biaya(id, 1), "bangun"): return _gagal("Bahannya belum cukup")
+	var b := {"no": s.no, "id": id, "x": petak.x, "y": petak.y, "lv": 0, "sisa": 0, "rusak": 0.0, "pindah": false}
+	s.no += 1
+	s.b.append(b)
+	_kerjakan(b, D.hari(id, 1))
+	return _ubah()
+
+func boleh_naik(no: int) -> Dictionary:
+	var b := satu(no)
+	if b.is_empty(): return {"ok": false, "why": "Bangunannya tidak ada", "biaya": {}, "hari": 0}
+	var ke: int = b.lv + 1
+	var out := {"ok": false, "why": "", "biaya": D.biaya(b.id, ke), "hari": D.hari(b.id, ke)}
+	if b.sisa > 0: out.why = "Masih dikerjakan tukang"
+	elif b.lv >= D.B[b.id][3]: out.why = "Sudah tingkat tertinggi"
+	elif b.id != "aula" and ke > lv("aula"): out.why = "Naikkan Main Hall ke tingkat %d dulu" % ke
+	elif b.rusak > 0.3: out.why = "Perbaiki dulu kerusakannya"
+	else: out.merge(_cukup(out.biaya), true)
+	return out
+
+func naik(no: int) -> bool:
+	var c := boleh_naik(no)
+	if not c.ok: return _gagal(c.why)
+	if not Sekte.kas.bayar_bahan(c.biaya, "bangun"): return _gagal("Bahannya belum cukup")
+	_kerjakan(satu(no), c.hari)
+	return _ubah()
+
+func bongkar(no: int) -> bool:
+	var b := satu(no)
+	if b.is_empty(): return false
+	if b.id == "aula" and b.lv > 0: return _gagal("Main Hall itu jantung sekte, tidak bisa dibongkar")
+	var kembali := {}
+	for t in range(1, b.lv + (2 if b.sisa > 0 and not b.pindah else 1)):
+		var c := D.biaya(b.id, t)
+		for k: String in c: kembali[k] = kembali.get(k, 0) + c[k]
+	s.b.erase(b)
+	s.antre.erase(no)
+	for m: Dictionary in Sekte.murid.semua().filter(func(m: Dictionary) -> bool: return m.tugas == "b:%d" % no): Sekte.murid.beri_tugas(m.no, "")
+	for k: String in kembali:
+		var n := int(kembali[k] * KEMBALI * (1.0 - b.rusak))
+		if n < 1: continue
+		if k == "stone": Sekte.kas.masuk(n, "bangun")
+		else: Sekte.kas.simpan_barang(k, n)
+	return _ubah()
+
+func pindah(no: int, petak: Vector2i) -> bool:
+	var b := satu(no)
+	if b.is_empty(): return false
+	if b.sisa > 0: return _gagal("Masih dikerjakan tukang")
+	var c := boleh_tempat(b.id, petak, no)
+	if not c.ok: return _gagal(c.why)
+	b.x = petak.x
+	b.y = petak.y
+	b.pindah = true
+	_kerjakan(b, 1)
+	return _ubah()
+
+## Serangan atau bencana: tiap bangunan rusak setengah sampai penuh dari bagian itu.
+func rusakkan(bagian: float) -> void:
+	for b: Dictionary in s.b: if b.lv > 0: b.rusak = clampf(b.rusak + bagian * Sekte.rng.randf_range(0.5, 1.0), 0.0, 0.9)
+	_lupa()
+	Bus.sekte_berubah.emit()
+
+# ---------- hari ----------
+func harian(_hari: int) -> void:
+	_lupa()
+	if s.b.is_empty(): return
+	_tukang_bekerja()
+	_rawat()
+	_lupa()
+	_panen()
+	for j: String in JALUR: _bengkel(j)
+
+func _tukang_bekerja() -> void:
+	var selesai := false
+	for no: int in s.antre.slice(0, tukang()):
+		var b := satu(no)
+		b.sisa -= 1
+		if b.sisa > 0: continue
+		selesai = true
+		s.antre.erase(no)
+		if b.pindah: b.pindah = false
+		else:
+			b.lv += 1
+			Sekte.kabar("%s tingkat %d selesai dibangun." % [nama(b), b.lv] if b.lv > 1 else "%s selesai dibangun." % nama(b), "baik", true)
+	if selesai: _ubah()
+
+func perawatan() -> int:
+	var n := 0.0
+	for b: Dictionary in s.b: if b.lv > 0: n += _batu(b) * 0.01
+	return ceili(n)
+func _batu(b: Dictionary) -> int: return D.biaya(b.id, b.lv).stone
+
+func _rawat() -> void:
+	var perlu := perawatan()
+	if perlu < 1: return
+	var bayar := mini(perlu, Sekte.kas.isi())
+	if bayar > 0 and not Sekte.kas.bayar(bayar, "rawat"): bayar = 0
+	if bayar < perlu:
+		var aus := 0.03 * (1.0 - float(bayar) / perlu)
+		for b: Dictionary in s.b: if b.lv > 0: b.rusak = maxf(b.rusak, minf(LUPA_MAKS, b.rusak + aus))
+		return
+	# perbaikan pelan-pelan, paling banyak sepertiga kas supaya gaji murid tetap terbayar
+	var sisa: int = Sekte.kas.isi() / 3
+	var ongkos := 0
+	for b: Dictionary in s.b:
+		if b.rusak <= 0.0 or b.lv < 1: continue
+		var bagian := minf(0.1, b.rusak)
+		var c := ceili(_batu(b) * 0.25 * bagian)
+		if ongkos + c > sisa: continue
+		ongkos += c
+		b.rusak = maxf(0.0, b.rusak - bagian)
+	if ongkos > 0: Sekte.kas.bayar(ongkos, "rawat")
+
+func _panen() -> void:
+	var hasil := {}
+	for e: String in _efek(): if e.begins_with("hasil:"): hasil[e.substr(6)] = _efek()[e]
+	simpan_hasil(hasil, s.sisa, "sawah dan bengkel")
+
+## Hasil harian (boleh pecahan) ke gudang; juga dipakai modul wilayah. Pecahan ditabung di sisa supaya hasil kecil tidak hilang.
+func simpan_hasil(hasil: Dictionary, sisa: Dictionary, dari: String) -> void:
+	var ruang: int = Sekte.kas.ruang()
+	var buang := 0
+	for id: String in hasil:
+		var total: float = sisa.get(id, 0.0) + hasil[id]
+		sisa[id] = total - floorf(total)
+		var n := mini(int(total), ruang)
+		buang += int(total) - n
+		ruang -= n
+		if n > 0: Sekte.kas.simpan_barang(id, n)
+	if buang > 0: Sekte.kabar("Gudang penuh. %d barang dari %s terpaksa dibuang." % [buang, dari], "buruk")
+
+# ---------- pesanan bengkel ----------
+## Tingkat bangunan yang dibutuhkan mengikuti kelangkaan barang.
+func butuh_lv(id: String) -> int:
+	return ceili(Barang.tk(id) * D.B[JALUR[RESEP[id][0]]][3] / 9.0)
+## Tenaga untuk satu buah; satu tenaga = satu tingkat bengkel berpetugas penuh selama sehari.
+func tenaga(id: String) -> int: return ceili(Barang.harga(id) / (60.0 * (Barang.tk(id) + 1)))
+
+func pesanan() -> Array: return s.pesan
+func boleh_pesan(id: String, n := 1) -> Dictionary:
+	if not RESEP.has(id) or n < 1 or n > 999: return _tolak("Pesanan itu tidak bisa dibuat")
+	var tempat: String = JALUR[RESEP[id][0]]
+	if lv(tempat) < butuh_lv(id): return _tolak("Butuh %s tingkat %d" % [D.B[tempat][0], butuh_lv(id)])
+	if s.pesan.size() >= PESANAN_MAKS: return _tolak("Daftar pesanan sudah penuh")
+	return {"ok": true, "why": ""}
+func pesan(id: String, n := 1) -> Dictionary:
+	var c := boleh_pesan(id, n)
+	if c.ok:
+		s.pesan.append({"id": id, "n": n, "maju": 0.0, "tunggu": ""})
+		Bus.sekte_berubah.emit()
+	return c
+func batal(ke: int) -> bool:
+	if ke < 0 or ke >= s.pesan.size(): return false
+	var p: Dictionary = s.pesan.pop_at(ke)
+	if p.maju > 0.0: for k: String in RESEP[p.id][1]: Sekte.kas.simpan_barang(k, RESEP[p.id][1][k])
+	Bus.sekte_berubah.emit()
+	return true
+
+func _bengkel(jalur: String) -> void:
+	var ada := efek(jalur)
+	for p: Dictionary in s.pesan.filter(func(p: Dictionary) -> bool: return RESEP[p.id][0] == jalur):
+		if lv(JALUR[jalur]) < butuh_lv(p.id):
+			p.tunggu = "Bengkelnya belum cukup tinggi"
+			continue
+		while ada > 0.0001 and p.n > 0:
+			if p.maju <= 0.0:
+				p.tunggu = _ambil_bahan(RESEP[p.id][1])
+				if p.tunggu != "": break
+			var kerja := minf(ada, tenaga(p.id) - p.maju)
+			ada -= kerja
+			p.maju += kerja
+			if p.maju < tenaga(p.id) - 0.0001: break
+			p.maju = 0.0
+			p.n -= 1
+			Sekte.kas.simpan_barang(p.id, 1)
+			if p.n == 0: Sekte.kabar("Pesanan %s sudah selesai semua." % _barang(p.id), "baik")
+	s.pesan = s.pesan.filter(func(p: Dictionary) -> bool: return p.n > 0)
+
+func _ambil_bahan(bahan: Dictionary) -> String:
+	for k: String in bahan: if Sekte.kas.gudang(k) < bahan[k]: return "Menunggu %s di gudang" % _barang(k)
+	for k: String in bahan: Sekte.kas.ambil_barang(k, bahan[k])
+	return ""
+
+# ---------- syarat dan pemeriksaan ----------
+func hitung(apa: String) -> int:
+	if apa == "bangunan_total": return s.b.filter(func(b: Dictionary) -> bool: return b.lv > 0).size()
+	if apa.begins_with("bangunan:"): return lv(apa.get_slice(":", 1))
+	if apa.begins_with("jumlah:"): return jumlah(apa.get_slice(":", 1))
+	return -1
+
+func periksa() -> Array[String]:
+	var out: Array[String] = []
+	var nomor := {}
+	for b: Dictionary in s.b:
+		var siapa := "%s no %d" % [b.id, b.no]
+		if nomor.has(b.no) or b.no >= s.no: out.append(siapa + " nomornya ganda atau liar")
+		nomor[b.no] = true
+		if b.lv < 0 or b.lv > D.B[b.id][3] or (b.id != "aula" and b.lv > lv("aula")): out.append(siapa + " tingkatnya %d" % b.lv)
+		if not is_finite(b.rusak) or b.rusak < 0.0 or b.rusak > 0.9: out.append(siapa + " rusaknya " + str(b.rusak))
+		if b.sisa < 0 or (b.sisa > 0) != (b.no in s.antre) or (b.lv == 0 and b.sisa == 0): out.append(siapa + " antreannya kacau")
+		for c: Dictionary in s.b: if c.no > b.no and _tapak(b.id, Vector2i(b.x, b.y)).intersects(_tapak(c.id, Vector2i(c.x, c.y))): out.append(siapa + " menimpa " + nama(c))
+	for k: String in s.sisa: if s.sisa[k] < 0.0 or s.sisa[k] >= 1.0: out.append("pecahan %s %f" % [k, s.sisa[k]])
+	for p: Dictionary in s.pesan: if p.n < 1 or p.maju < 0.0 or p.maju > tenaga(p.id): out.append("pesanan kacau " + p.id)
+	return out
