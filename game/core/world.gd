@@ -1,0 +1,102 @@
+extends Node
+## Data dunia bersama. Generator mengisi, simulasi mengubah, render membaca.
+const N := 256
+const T := 16
+enum G { SAND, GRASS, FOREST, SNOW, STONE, ASH, PATH, SEABED, BURNT, BRIDGE, LAVA, BAMBOO }
+enum O { NONE, OAK, PINE, BAMBOO, SNOWPINE, DEADTREE, ROCK, HERB, LOTUS, FLAMEFLOWER, ORE, LANTERN, CRYSTAL, PEACH }
+const TREES := [O.OAK, O.PINE, O.BAMBOO, O.SNOWPINE, O.DEADTREE, O.PEACH]
+const HARVEST := { O.HERB: "herb", O.LOTUS: "lotus", O.FLAMEFLOWER: "flame", O.ORE: "ore" }
+const SHALLOW := 0.10   # di atas ini terlihat sebagai air
+const DEEP := 0.70      # di atas ini berenang
+
+var seed_value := 1
+var height := PackedFloat32Array()      # meter
+var water := PackedFloat32Array()       # kedalaman sekarang, meter
+var base_water := PackedFloat32Array()  # kedalaman normal (laut, sungai, danau)
+var flow_x := PackedFloat32Array()      # arus, piksel/detik
+var flow_y := PackedFloat32Array()
+var ground := PackedByteArray()         # G
+var ground0 := PackedByteArray()        # tanah asli, untuk pulih setelah terbakar
+var cliff := PackedByteArray()          # 1 = tebing tak bisa dilewati
+var obj := PackedByteArray()            # O
+var solid := PackedByteArray()          # 1 = tapak bangunan
+var burn := PackedFloat32Array()        # sisa detik api, 0 = tidak terbakar
+var ice := PackedFloat32Array()         # sisa detik es
+var wall := PackedFloat32Array()        # sisa detik dinding bumi
+var buildings: Array[Dictionary] = []   # {art:String, pos:Vector2 (tengah bawah, px)}
+var npcs: Array[Dictionary] = []        # {id:String, pos:Vector2}
+var crystals: Array[Vector2] = []       # urat roh, px
+var spawn := Vector2(N * T / 2.0, N * T / 2.0)
+var boss_wolf := Vector2.ZERO
+var boss_naga := Vector2.ZERO
+
+# Cuaca & waktu (ditulis world/weather.gd)
+var wind := Vector2(12, 0)   # piksel/detik
+var rain := 0.0              # 0..1
+var storm := 0.0             # 0..1
+var fog := 0.0               # 0..1
+var cloud := 0.0             # 0..1
+var tod := 0.35              # 0..1, 0.25 fajar, 0.5 siang, 0.75 senja
+var day := 1
+
+func reset() -> void:
+	for a in ["height", "water", "base_water", "flow_x", "flow_y", "burn", "ice", "wall"]:
+		var f := PackedFloat32Array(); f.resize(N * N); set(a, f)
+	for a in ["ground", "ground0", "cliff", "obj", "solid"]:
+		var b := PackedByteArray(); b.resize(N * N); set(a, b)
+	buildings.clear(); npcs.clear(); crystals.clear()
+
+func ready_data() -> bool: return height.size() == N * N
+func tile(p: Vector2) -> Vector2i: return Vector2i(clampi(int(p.x) / T, 0, N - 1), clampi(int(p.y) / T, 0, N - 1))
+func idx(p: Vector2) -> int:
+	var t := tile(p)
+	return t.y * N + t.x
+func center(t: Vector2i) -> Vector2: return Vector2(t.x * T + 8, t.y * T + 8)
+func inside(t: Vector2i) -> bool: return t.x > 1 and t.y > 1 and t.x < N - 2 and t.y < N - 2
+
+func depth_at(p: Vector2) -> float:
+	var i := idx(p)
+	return 0.0 if ground[i] == G.BRIDGE or ice[i] > 0.0 else water[i]
+func flow_at(p: Vector2) -> Vector2:
+	var i := idx(p)
+	return Vector2(flow_x[i], flow_y[i]) if depth_at(p) > SHALLOW else Vector2.ZERO
+func on_ice(p: Vector2) -> bool:
+	var i := idx(p)
+	return ice[i] > 0.0 and water[i] > SHALLOW
+func is_night() -> bool: return tod < 0.22 or tod > 0.80
+func wind_at(p: Vector2) -> Vector2:
+	var t := Time.get_ticks_msec() * 0.001
+	return wind * (0.65 + 0.45 * sin(p.x * 0.017 + p.y * 0.011 - t * 1.7) + 0.15 * sin(t * 5.3 + p.x * 0.05))
+
+## Tabrakan titik. flying = abaikan pohon & air, tetap tertahan tepi peta dan bangunan.
+func blocked(p: Vector2, flying := false) -> bool:
+	if p.x < 40 or p.y < 40 or p.x > N * T - 40 or p.y > N * T - 40: return true
+	var t := tile(p)
+	var i := t.y * N + t.x
+	if solid[i]: return true
+	if flying: return false
+	if cliff[i] or wall[i] > 0.0: return true
+	var o := obj[i]
+	if o == O.NONE or o == O.HERB or o == O.LOTUS or o == O.FLAMEFLOWER: return false
+	return p.distance_squared_to(center(t)) < 30.0
+
+## Gerak kotak kecil dengan geser di dinding. Kembalikan posisi baru.
+func move(p: Vector2, delta: Vector2, half := 4.0, flying := false) -> Vector2:
+	var steps := maxi(1, ceili(delta.length() / 4.0))
+	var d := delta / steps
+	for s in steps:
+		var a := p + Vector2(d.x, 0)
+		if not _box(a, half, flying) or _box(p, half, flying): p = a
+		a = p + Vector2(0, d.y)
+		if not _box(a, half, flying) or _box(p, half, flying): p = a
+	return Vector2(clampf(p.x, 41, N * T - 41), clampf(p.y, 41, N * T - 41))
+func _box(p: Vector2, h: float, fl: bool) -> bool:
+	return blocked(p + Vector2(-h, -2), fl) or blocked(p + Vector2(h, -2), fl) or blocked(p + Vector2(-h, 2), fl) or blocked(p + Vector2(h, 2), fl)
+
+## Kepadatan Qi untuk meditasi, 1.0 .. ~5.0
+func qi_density(p: Vector2) -> float:
+	var q := 1.0
+	for c in crystals:
+		var d := p.distance_to(c)
+		if d < 80.0: q += (1.0 - d / 80.0) * (1.5 + c.distance_to(spawn) / 900.0)
+	return q + (0.3 if is_night() else 0.0)

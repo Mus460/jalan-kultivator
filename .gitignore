@@ -1,0 +1,14 @@
+# Dibuat ulang oleh Godot
+.godot/
+__pycache__/
+# Terlalu besar untuk git: .exe ada di halaman Releases, template diambil tools/get_template.py
+*.exe
+rilis/
+tools/tpl/
+# WAV mentah (212 MB), dibuat ulang dari audio_v2/src; versi terkompresnya di game/audio
+audio_v2/sfx/
+audio_v2/music/
+# Cadangan dan salinan uji
+cadangan/
+vfx_v2/*
+!vfx_v2/VFX.md
