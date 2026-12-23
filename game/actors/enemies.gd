@@ -173,7 +173,8 @@ func summon(kind: String, at: Vector2, n: int, level: int) -> void:
 			Bus.explosion.emit(p, 14.0, "angin")
 			break
 
-static func pick_kind(p: Vector2) -> String:
+## cari = buruan misi yang sedang langka: didahulukan di mana pun ia bisa hidup.
+static func pick_kind(p: Vector2, cari: Array = []) -> String:
 	var i := World.idx(p)
 	var w := {}
 	var night := World.is_night()
@@ -199,6 +200,7 @@ static func pick_kind(p: Vector2) -> String:
 			if w.has(k): w[k] *= 2
 		w.erase("boar")
 	if World.rain > 0.2: w.erase("firespirit")
+	for b: String in cari: if w.has(b): return b
 	for b: String in GS.buruan(): if w.has(b): w[b] *= 3       # buruan misi lebih sering muncul di wilayahnya
 	var total := 0
 	for k in w: total += w[k]
@@ -218,20 +220,21 @@ func _spawner(dt: float, pp: Vector2) -> void:
 	var far := clampf(pp.distance_to(World.spawn) / 1500.0, 0.0, 1.0)
 	var goal := mini(CAP, int(lerpf(7.0, 14.0, far) * (1.6 if night else 1.0) * float(D.PETA[World.peta].get("padat", 1.0))))
 	var free := goal - alive()
-	if free <= 0: return
+	var cari := GS.buruan().filter(func(b: String) -> bool: return list.filter(func(e: Base) -> bool: return e.kind == b and not e.dead).size() < 3)
+	if alive() >= CAP + 4 or free <= 0 and cari.is_empty(): return
 	if list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.state >= Base.S.CHASE and e.state != Base.S.RETURN): return   # duel bos tidak diganggu
-	for tries in 6:
+	for tries in 6 if cari.is_empty() else 30:
 		var p := pp + Vector2.from_angle(randf() * TAU) * randf_range(310.0, 430.0)    # di luar layar 480x270
 		if not World.inside(World.tile(p)) or p.distance_to(World.spawn) < SAFE or World.blocked(p): continue
 		if World.burn[World.idx(p)] > 0.0: continue
-		var k := pick_kind(p)
-		if k == "": continue
+		var k := pick_kind(p, cari)
+		if k == "" or not cari.is_empty() and not k in cari and (tries < 24 or free <= 0): continue
 		var n := 1
 		var laku: String = D.TEMPUR.get(k, {}).get("laku", k)
 		if laku == "wolf" or laku == "icewolf": n = randi_range(2, 5 if night else 4)
 		elif laku == "firespirit" or laku == "snake": n = randi_range(1, 2)
 		if p.distance_to(World.spawn) < 28 * 16.0: n = mini(n, 2)
-		for j in mini(n, free):
+		for j in mini(n, maxi(free, 1)):
 			var q := p + Vector2(randf_range(-26, 26), randf_range(-26, 26)) * float(j > 0)
 			if World.blocked(q) or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
 			spawn(k, q, level_at(q) + int(night))

@@ -37,8 +37,18 @@ func _initialize() -> void:
 				if not W.inside(W.tile(p)) or W.blocked(p) or p.distance_to(W.spawn) < E.SAFE: continue
 				n += 1
 				m += int(E.pick_kind(p) == kind)
+			# permainan sungguhan: dalam ±25 detik buruan harus hidup di dekat pemain, walau peta sudah penuh musuh lain
+			var mgr: Node = E.new()
+			root.add_child(mgr)
+			mgr.set_physics_process(false)
+			var lain: String = "kalajengking" if kind == "mumi" else ""
+			if lain != "": for k in 14: mgr.spawn(lain, at + Vector2(200, k * 9), 5)
+			for k in 10: mgr._spawner(3.5, at)
+			var hidup: int = mgr.list.filter(func(e: Node) -> bool: return e.kind == kind).size()
+			mgr.free()
+			if hidup == 0: gagal += 1
 			var x := 100 * m / maxi(n, 1)
 			if x < 10: gagal += 1
-			print("  %s %s %s %s: %d%%" % ["ok   " if x >= 10 else "GAGAL", lalu, q.id, kind, x])
+			print("  %s %s %s %s: %d%%, muncul %d" % ["ok   " if x >= 10 and hidup > 0 else "GAGAL", lalu, q.id, kind, x, hidup])
 	print("selesai, gagal = ", gagal)
 	quit(gagal)
