@@ -58,7 +58,7 @@ void fragment() {
 	vec2 rp = p + floor(clamp(n * 3.0 * min(d * 2.0, 1.0), -4.0, 4.0) + 0.5);
 	vec3 bed = ground_color(rp, 1.0);
 	// kaustik: jaring cahaya di air dangkal
-	float ca = abs(ns(p + mv * t * 0.3 + vec2(t * 4.0, 0.0), 15.0) - 0.5) + abs(ns(p.yx * 1.1 - vec2(t * 3.0, 40.0), 15.0) - 0.5);
+	float ca = abs(drift(p + vec2(t * 4.0, 0.0), mv * 0.3, 15.0) - 0.5) + abs(ns(p.yx * 1.1 - vec2(t * 3.0, 40.0), 15.0) - 0.5);
 	if (ca < 0.075 && d < 1.3 && night < 0.6) bed += vec3(0.16, 0.18, 0.12) * (1.0 - night) * (1.0 - sh) * (1.0 - cloud * 0.6);
 
 	// gradasi kedalaman berpita, batasnya dithering

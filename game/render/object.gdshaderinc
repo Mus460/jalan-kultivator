@@ -3,6 +3,7 @@
 const int RIGID=0; const int LEAF=1; const int GRASS=2; const int GLINT=3; const int CRYSTAL=4; const int FLOAT=6; const int LAMP=7;
 uniform float t;
 uniform vec2 wind = vec2(12.0, 0.0);
+uniform float hembus;       // jumlah kuat angin x waktu. Jangan pakai t * wind: angin berubah sedikit, gerak meloncat makin jauh seiring lama bermain
 uniform vec4 push[20];      // xy dunia, z jari-jari, w kekuatan px
 uniform int n_push;
 
@@ -12,7 +13,7 @@ vec2 sway(vec2 base, float up, float amp, int kind) {
 	float ws = length(wind);
 	float ph = base.x * 0.71 + base.y * 1.37;
 	float lean = clamp(wind.x * gust / 30.0, -1.6, 1.6);
-	float osc = sin(t * (1.6 + ws * 0.03) + ph) * clamp(0.22 + ws / 70.0, 0.0, 1.0);
+	float osc = sin(t * 1.6 + hembus * 0.03 + ph) * clamp(0.22 + ws / 70.0, 0.0, 1.0);
 	vec2 o = vec2((lean + osc) * amp, 0.0);
 	for (int i = 0; i < n_push; i++) {
 		vec2 d = base - push[i].xy; float l = length(d);

@@ -10,6 +10,7 @@ const GLINT := 3
 const CRYSTAL := 4
 const FLOAT := 6
 const LAMP := 7
+var _hembus := 0.0
 var SIZE := { # ukuran frame; kolom = varian
 	"tree_oak": Vector2i(48, 56), "tree_pine": Vector2i(40, 60), "tree_bamboo": Vector2i(32, 56), "tree_snowpine": Vector2i(40, 60),
 	"tree_dead": Vector2i(40, 48), "tree_peach": Vector2i(48, 56), "rock": Vector2i(24, 20), "herb": Vector2i(16, 16),
@@ -488,9 +489,11 @@ func _uniforms(dt: float, view: Rect2) -> void:
 	var n_push := push.size()
 	push.resize(20)
 	var arr := PackedVector4Array(push)
+	_hembus = fmod(_hembus + World.wind.length() * dt, TAU * 100.0)      # kelipatan yang pas untuk 0,03 dan 0,05
 	for m: ShaderMaterial in [_mat, _mat_s, _mat_m]:
 		m.set_shader_parameter("t", _ter.time)
 		m.set_shader_parameter("wind", World.wind)
+		m.set_shader_parameter("hembus", _hembus)
 		m.set_shader_parameter("push", arr)
 		m.set_shader_parameter("n_push", n_push)
 	_mat_s.set_shader_parameter("sun", _ter.sun_dir())

@@ -38,7 +38,7 @@ void fragment() {
 	vec2 uv = UV;
 	if (k == LEAF && -lp.y > 14.0) {   // gumpalan daun bergeser 1 px saat angin lewat
 		vec2 cl = floor((q + base) / 5.0);
-		float n = sin(t * (2.2 + length(wind) * 0.05) + hash(cl) * 6.28 + cl.x * 0.4);
+		float n = sin(t * 2.2 + hembus * 0.05 + hash(cl) * 6.28 + cl.x * 0.4);
 		if (n > 0.92 - length(wind) * 0.006) uv.x += TEXTURE_PIXEL_SIZE.x * sign(wind.x + 0.01);
 	}
 	vec4 c = texture(TEXTURE, uv);
