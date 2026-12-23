@@ -18,7 +18,7 @@ var panel: Control
 var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
 var playing := false
-var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "kurangi": false, "petunjuk": true}
+var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true}
 var pembuka := true     # layar judul bab; uji otomatis lain tidak boleh terjeda olehnya
 var _spanduk := false   # nama peta belum disebut sejak tiba
 var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkannya
@@ -206,6 +206,7 @@ func set_cfg(k: String, v: Variant) -> void:
 	for x in cfg: f.set_value("ui", x, cfg[x])
 	f.save(cfg_path)
 	_apply(k)
+	if k == "gaya" and playing: get_parent().ganti_gaya()
 
 func _load_cfg() -> void:
 	var f := ConfigFile.new()
@@ -227,6 +228,7 @@ func _apply(k: String) -> void:
 			var now := DisplayServer.window_get_mode()
 			if cfg.full: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			elif now == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
 		"quality":
 			Engine.max_fps = [30, 60, maxi(60, ceili(DisplayServer.screen_get_refresh_rate()))][clampi(cfg.quality, 0, 2)]

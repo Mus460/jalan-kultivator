@@ -113,7 +113,7 @@ func _attack_step(dt: float, _to_: Vector2) -> void:
 func _attack_end() -> void:
 	if atk == "kembar":
 		var v := _vfx()
-		if v: for q in _kembar: v.muat(v.L.ATAS, v.J.ASAP, q[0] + Vector2(0, -12), 18.0, 0.6, v.Pal.UNGU, 0.0, 9.0, 0.0, 0.0, 1.0, 0.9)
+		if v: for q in _kembar: v.muat(v.L.ATAS, v.J.ASAP, q[0] + World.naik(Vector2(0, -12)), 18.0, 0.6, v.Pal.UNGU, 0.0, 9.0, 0.0, 0.0, 1.0, 0.9)
 		_kembar.clear()
 	if atk == "terkam" and _sisa > 0:
 		_sisa -= 1
@@ -140,15 +140,15 @@ func _draw_shadow() -> void: if _samar <= 0.0: super()
 
 func _draw_body() -> void:
 	if vel.length() > 200.0:
-		for k in 3: _draw_sprite(-vel * 0.03 * (k + 1), _frame(), 0, Color(1.2, 0.75, 0.45, 0.35 - k * 0.1))
+		for k in 3: _draw_sprite(-World.layar(vel) * 0.03 * (k + 1), _frame(), 0, Color(1.2, 0.75, 0.45, 0.35 - k * 0.1))
 	for q in _kembar:      # bayangan: rupa sama, tetapi daun beterbangan di kakinya
-		var di: Vector2 = q[0] - position + Vector2(0, z)
-		_draw_sprite(di, _frame(), 0, Color(0.95, 0.88, 1.05, 0.92), q[1].x < 0.0)
+		var di: Vector2 = World.layar(q[0] - position) + Vector2(0, z)
+		_draw_sprite(di, _frame(), 0, Color(0.95, 0.88, 1.05, 0.92), World.layar(q[1]).x < 0.0)
 		for k in 3: draw_rect(Rect2((di + Vector2(sin(_anim * 3.0 + k * 2.1 + Time.get_ticks_msec() * 0.006) * 15.0, -2.0 - k * 3.0 - z)).round(), Vector2(2, 1)), Color("95c176"))
 	_draw_sprite(Vector2.ZERO, _frame(), 0, _tint())
 	if state == S.WINDUP and atk in ["orb", "apirubah", "kabut"]:      # api rubah menyala di ujung-ujung ekor
 		var k := 1.0 - t / t0
-		var hadap := -1.0 if face.x < 0.0 else 1.0
+		var hadap := -1.0 if muka().x < 0.0 else 1.0
 		for n in 9:
 			if n > k * 10.0: break
 			var p := (Vector2(-12.0 * hadap, -26) + Vector2.from_angle(PI + 0.27 + n * 0.21).rotated(0.0) * Vector2(hadap, 1) * 30.0).round()

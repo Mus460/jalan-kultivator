@@ -39,6 +39,7 @@ func _ready() -> void:
 	Bus.continue_game.connect(func(): start("", true))
 	Bus.pergi.connect(pergi)
 	var args := OS.get_cmdline_user_args()
+	if "--miring" in args or "--klasik" in args: World.miring = "--miring" in args
 	if "--auto" in args:
 		Bus.game_started.connect(_debug.bind(args), CONNECT_ONE_SHOT)
 		start.call_deferred(_arg(args, "root", "api"), false)
@@ -64,6 +65,14 @@ func pergi(id: String) -> void:
 	_bangun()
 	GS.save_game()
 
+## Dunia digambar ulang dengan sudut pandang lain, di tempat yang sama.
+func ganti_gaya() -> void:
+	GS.pos = root.get_node("Entities/Player").position
+	GS.save_game()
+	root.free()
+	root = null
+	_bangun()
+
 func _bangun() -> void:
 	get_tree().paused = false
 	World.reset()
@@ -85,8 +94,20 @@ func _bangun() -> void:
 		_mod(l[0], l[1], ents if l[2] == "entities" else root)
 	# medan tetap digambar ulang saat dijeda: jendela bisa berubah ukuran di layar pengaturan
 	for p in ["Terrain", "WaterView", "Lighting", "Entities/Objects"]: root.get_node(p).process_mode = Node.PROCESS_MODE_ALWAYS
+	if World.miring: _miringkan(ents)
 	_hangatkan()
 	Bus.game_started.emit()
+
+## Urutan depan-belakang ikut proyeksi: di server gambar, Entities dititipkan ke induk pengurut yang basisnya saling meniadakan.
+func _miringkan(ents: Node2D) -> void:
+	var urut := Node2D.new()
+	urut.name = "Urut"
+	urut.y_sort_enabled = true
+	urut.transform = World.MIRING.affine_inverse()
+	root.add_child(urut)
+	root.move_child(urut, ents.get_index())
+	RenderingServer.canvas_item_set_parent(ents.get_canvas_item(), urut.get_canvas_item())
+	RenderingServer.canvas_item_set_transform(ents.get_canvas_item(), World.MIRING)
 
 ## Gambar tak kasatmata dari tiap jenis bentuk dan bahan yang baru muncul saat bertarung, supaya pipeline GPU
 ## disusun di balik layar muat. Tanpa ini pukulan pertama tersendat sampai 99 ms di Intel UHD.

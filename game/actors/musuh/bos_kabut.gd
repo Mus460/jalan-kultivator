@@ -47,5 +47,5 @@ func _menyerah() -> void: pass
 func _vfx() -> Node: return get_tree().get_first_node_in_group("vfx")
 func _asap() -> void:
 	var v := _vfx()
-	if v: for k in 7: v.muat(v.L.ATAS, v.J.ASAP, global_position + Vector2.from_angle(k * TAU / 7.0) * Vector2(12, 7) + Vector2(0, -10), 15.0, 0.9, v.Pal.ASAP, 0.0, 9.0, 0.0, k * 0.03, 1.0, 0.9)
+	if v: for k in 7: v.muat(v.L.ATAS, v.J.ASAP, global_position + Vector2.from_angle(k * TAU / 7.0) * Vector2(12, 7) + World.naik(Vector2(0, -10)), 15.0, 0.9, v.Pal.ASAP, 0.0, 9.0, 0.0, k * 0.03, 1.0, 0.9)
 	Sfx.play("dash", global_position)

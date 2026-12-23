@@ -97,13 +97,13 @@ func _chain_step(dt: float) -> void:
 		var p2 := pts[i]
 		var hump := sin(_wave - i * 0.7)
 		var wetseg := World.depth_at(p2) > World.SHALLOW
-		s.position = (p2 - position)
+		s.position = World.layar(p2 - position)
 		s.offset = Vector2(0, roundf(-10.0 - (4.0 * hump if wetseg else 1.5 * hump))) / s.scale
 		s.rotation = 0.0
 		if i == SEGS - 1:
-			s.rotation = (prv - p2).angle()
+			s.rotation = World.layar(prv - p2).angle()
 			s.offset = Vector2(0, -6).rotated(-s.rotation) / s.scale
-		else: s.flip_h = prv.x < p2.x
+		else: s.flip_h = World.layar(prv - p2).x < 0.0
 		# ruas di bawah permukaan tampak biru samar
 		var c := tint
 		if wetseg and hump < -0.1: c = c * Color(0.45, 0.7, 0.95, lerpf(0.75, 0.42, clampf(-hump, 0.0, 1.0)))
@@ -225,7 +225,7 @@ func _attack_end() -> void:
 	if randf() < 0.4: _side = -_side
 	_to(S.CHASE)
 
-func _mouth() -> Vector2: return global_position + face * 22.0 + Vector2(0, -16)
+func _mouth() -> Vector2: return global_position + face * 22.0 + World.naik(Vector2(0, -16))
 
 func _on_death() -> void:
 	_dying = 2.4
@@ -246,8 +246,8 @@ func _top() -> float: return -44.0
 
 func _draw_body() -> void:
 	var open := state == S.WINDUP or state == S.ATTACK
-	var flip := face.x < 0.0
-	var ang := clampf((Vector2(absf(face.x), face.y)).angle(), -0.75, 0.75)
+	var flip := muka().x < 0.0
+	var ang := clampf((Vector2(absf(muka().x), muka().y)).angle(), -0.75, 0.75)
 	var tint := _tint()
 	if dead: tint.a = clampf(_dying, 0.0, 1.0)
 	if phase == 3 and tint == Color.WHITE: tint = Color(1.25, 0.9, 1.0)
@@ -259,6 +259,6 @@ func _draw_body() -> void:
 	if state == S.WINDUP:
 		var c: Color = {"badai": ELEM_COL.petir, "terjang": TELE}.get(atk, Color("7fc8ff"))
 		var k := 1.0 - t / t0
-		var m := _mouth() - position
+		var m := World.layar(_mouth() - position)
 		draw_circle(m, 3.0 + 9.0 * k, Color(c, 0.25))
 		draw_circle(m, 1.0 + 4.0 * k, Color(c, 0.8))

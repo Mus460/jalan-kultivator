@@ -134,13 +134,13 @@ func _tint() -> Color:
 
 func _draw_body() -> void:
 	if phase >= 2 and not dead:
-		if vel.length() > 150.0: _trail_pts.push_front(position + Vector2(0, -z))
+		if vel.length() > 150.0: _trail_pts.push_front(position + World.naik(Vector2(0, -z)))
 		elif not _trail_pts.is_empty(): _trail_pts.pop_back()
 		if _trail_pts.size() > 9: _trail_pts.resize(9)
 		for k in range(2, _trail_pts.size(), 3):
-			_draw_sprite(_trail_pts[k] - position + Vector2(0, z), _frame(), 0, Color(0.7, 0.35, 0.9, 0.32 - k * 0.03))
+			_draw_sprite(World.layar(_trail_pts[k] - position) + Vector2(0, z), _frame(), 0, Color(0.7, 0.35, 0.9, 0.32 - k * 0.03))
 	_draw_sprite(Vector2.ZERO, _frame(), 0, _tint())
 	if state == S.WINDUP and atk == "auman":
 		for k in 3:
 			var f := fposmod((t0 - t) * 1.5 + k / 3.0, 1.0)
-			draw_arc(Vector2(face.x * 18.0, -28), 8.0 + 60.0 * f, 0, TAU, 28, Color(0.8, 0.85, 1.0, 0.6 * (1.0 - f)), 1.0)
+			draw_arc(Vector2(muka().x * 18.0, -28), 8.0 + 60.0 * f, 0, TAU, 28, Color(0.8, 0.85, 1.0, 0.6 * (1.0 - f)), 1.0)

@@ -50,6 +50,25 @@ var cloud := 0.0             # 0..1
 var tod := 0.35              # 0..1, 0.25 fajar, 0.5 siang, 0.75 senja
 var day := 1
 
+## Sudut pandang. Aturan main selalu memakai px dunia yang sama; hanya proyeksinya yang berganti.
+const MIRING := Transform2D(Vector2(1.0, 0.5), Vector2(-1.0, 0.5), Vector2.ZERO)      # petak 16x16 jadi belah ketupat 32x16
+var miring := false
+
+## Transform untuk gambar yang harus berdiri tegak di layar dengan kaki di p.
+func tegak(p: Vector2) -> Transform2D:
+	if not miring: return Transform2D(0.0, p)
+	var t := MIRING.affine_inverse()
+	t.origin = p
+	return t
+
+## Vektor atau titik dunia -> px layar (tanpa geseran kamera).
+func layar(v: Vector2) -> Vector2: return MIRING * v if miring else v
+## Geseran di layar (mis. ke atas) -> geseran dunia yang tampak sama.
+func naik(v: Vector2) -> Vector2: return MIRING.affine_inverse() * v if miring else v
+
+## Ukuran kotak dunia yang melingkupi satu layar.
+func luas(r: Rect2) -> Vector2: return (MIRING.affine_inverse() * r).size if miring else r.size
+
 func reset() -> void:
 	for a in ["height", "water", "base_water", "flow_x", "flow_y", "burn", "ice", "wall"]:
 		var f := PackedFloat32Array(); f.resize(N * N); set(a, f)

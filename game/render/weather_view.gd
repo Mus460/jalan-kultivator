@@ -34,9 +34,10 @@ func _ready() -> void:
 	if World.peta == "pasir": _mat.set_shader_parameter("kabut", Vector3(0.90, 0.74, 0.50))      # kabut gurun = debu
 	_mat.set_shader_parameter("noise", ImageTexture.create_from_image(fn.get_seamless_image(256, 256)))
 	_sky.material = _mat
-	_sky.draw.connect(func(): _sky.draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size + Vector2(16, 16)), Color.WHITE))
+	_sky.draw.connect(func(): _sky.draw_rect(Rect2(Vector2.ZERO, World.luas(get_viewport_rect()) + Vector2(16, 16)), Color.WHITE))
 	add_child(_sky)
 	_drops.draw.connect(_paint)
+	_drops.transform = World.tegak(Vector2.ZERO)
 	add_child(_drops)
 	get_viewport().size_changed.connect(_sky.queue_redraw)
 	_g.resize(RAIN_MAX); _tau.resize(RAIN_MAX)
@@ -93,6 +94,7 @@ func _rain(dt: float) -> void:
 				_g[i] = Vector2(-1, 0)
 				continue
 			g = area.position + Vector2(randf(), randf()) * area.size
+			if World.miring: g = get_canvas_transform().affine_inverse() * (Vector2(randf(), randf() * 1.2) * get_viewport_rect().size)
 			if g.x < 0.0 or g.y < 0.0 or ground[World.idx(g)] == World.G.SNOW: g.x = -1.0 # jadi salju di sana
 			_g[i] = g
 			left = randf_range(0.25, 0.62)
@@ -150,7 +152,7 @@ func _paint() -> void:
 	var far := PackedVector2Array()
 	for i in RAIN_MAX:
 		if _g[i].x <= 0.0 or _tau[i] <= 0.0: continue
-		var tip := _g[i] - _slant * _tau[i]
+		var tip := World.layar(_g[i]) - _slant * _tau[i]
 		if i % 3 == 0:
 			near.append(tip - _slant * 0.034); near.append(tip)
 		else:
@@ -159,7 +161,7 @@ func _paint() -> void:
 	if near.size(): _drops.draw_multiline(near, Color(0.80, 0.89, 1.0, 0.62))
 	var land := PackedVector2Array()
 	for i in _st.size():
-		var p := _sp[i] + Vector2(0, 0.5)
+		var p := World.layar(_sp[i]) + Vector2(0, 0.5)
 		if _sw[i]: # riaknya sudah digambar ripple.gdshader; di sini cukup percik kecil
 			land.append_array([p + Vector2(0, -1.0 - floorf(_st[i] * 20.0)), p + Vector2(1, -1.0 - floorf(_st[i] * 20.0))])
 		else:
@@ -171,7 +173,7 @@ func _paint() -> void:
 		var k := _fk[i]
 		if k == HIDDEN: continue
 		var z := _fz[i]
-		var at := (_fp[i] - Vector2(0, z)).floor()
+		var at := (World.layar(_fp[i]) - Vector2(0, z)).floor()
 		var a := 0.9 if z > 0.0 else clampf(_fs[i], 0.0, 0.9)
 		var big := i % 4 == 0
 		if k == SNOW: _drops.draw_rect(Rect2(at, Vector2(2, 2) if big else Vector2.ONE), Color(0.95, 0.98, 1.0, a))

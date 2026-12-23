@@ -267,7 +267,7 @@ func _draw_body() -> void:
 		draw_rect(Rect2(q.x - w, q.y - 3, w * 2.0, 3), Color(0.66, 0.40, 0.24, 0.45 - k * 0.04))
 		draw_rect(Rect2(q.x - w + 2.0, q.y - 5, w * 1.5, 2), Color(1.0, 0.89, 0.66, 0.6 - k * 0.05))
 	if _naik < 0.05:
-		if freeze_t <= 0.0: _petak("cacing_gunduk", Vector2i(48, 28), 4, int(now * 9.0) % 4, Vector2(0, 5), tint, face.x < 0.0)
+		if freeze_t <= 0.0: _petak("cacing_gunduk", Vector2i(48, 28), 4, int(now * 9.0) % 4, Vector2(0, 5), tint, muka().x < 0.0)
 		return
 	var f := int(now * 2.2) % 2
 	if dead or lunglai: f = 5
@@ -275,7 +275,7 @@ func _draw_body() -> void:
 	elif state == S.ATTACK and t0 - t < 0.7: f = 3
 	elif int(now * 1.3) % 3 == 0: f = 2          # terengah
 	var tg := roundf(80.0 * _naik)
-	draw_set_transform(Vector2(0, 4), 0.0, Vector2(-1.0 if face.x < 0.0 else 1.0, 1.0))
+	draw_set_transform(Vector2(0, 4), 0.0, Vector2(-1.0 if muka().x < 0.0 else 1.0, 1.0))
 	draw_texture_rect_region(_tex, Rect2(-32, -tg, 64, tg), Rect2(f * 64, 0, 64, tg), tint)
 	draw_set_transform(Vector2.ZERO)
 	# bibir pasir di sekeliling lubang
@@ -283,7 +283,7 @@ func _draw_body() -> void:
 	if atk == "lempar" and state == S.ATTACK and _batu_t > 0.2:
 		for p in _batu:
 			var u := clampf((_batu_t - 0.2) / 0.65, 0.0, 1.0)
-			var q := (Vector2(face.x * 8.0, -62).lerp(p - position, u) + Vector2(0, -70.0 * 4.0 * u * (1.0 - u))).round()
+			var q := (Vector2(muka().x * 8.0, -62).lerp(World.layar(p - position), u) + Vector2(0, -70.0 * 4.0 * u * (1.0 - u))).round()
 			draw_rect(Rect2(q + Vector2(-6, -5), Vector2(12, 10)), Color("5a2f24"))
 			draw_rect(Rect2(q + Vector2(-5, -6), Vector2(10, 12)), Color("5a2f24"))
 			draw_rect(Rect2(q + Vector2(-5, -5), Vector2(10, 10)), Color("a96a3c"))
@@ -293,7 +293,7 @@ func _draw_body() -> void:
 func _draw_lompat(tint: Color) -> void:
 	var u := 1.0 - t / TERBANG
 	var tinggi := 62.0 + _dari.distance_to(_titik) * 0.18
-	var at := func(v: float) -> Vector2: return _dari.lerp(_titik, v) - position + Vector2(0, -tinggi * 4.0 * v * (1.0 - v))
+	var at := func(v: float) -> Vector2: return World.layar(_dari.lerp(_titik, v) - position) + Vector2(0, -tinggi * 4.0 * v * (1.0 - v))
 	draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-24, -9, 48, 18), false, Color(1, 1, 1, 0.7))
 	for k in range(9, 0, -1):
 		var v := u - k * 0.075

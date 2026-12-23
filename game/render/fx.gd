@@ -76,6 +76,7 @@ func _ready() -> void:
 		add_child(n)
 	_glow.draw.connect(_paint_glow)
 	_top.draw.connect(_paint_top)
+	transform = World.tegak(Vector2.ZERO)      # menggambar di ruang layar: titik dunia lewat World.layar()
 	_font = _make_font()
 	_leaf_tex = _gray(Art.tex("leaf", Vector2i(24, 6)))
 	for i in FLIES: flies.append(Fly.new())
@@ -84,7 +85,7 @@ func _ready() -> void:
 	Bus.damage_popup.connect(_on_popup)
 	# Baris api ikut y-sort supaya pemain bisa berdiri di depan maupun di belakangnya.
 	var ents := get_node_or_null("../Entities")
-	for i in 24:
+	for i in 24 if not World.miring else 48:
 		var r := Node2D.new()
 		r.draw.connect(_paint_fire_row.bind(i))
 		_rows.append(r)
@@ -132,7 +133,7 @@ func _on_popup(p: Vector2, amount: int, el: String, on_player: bool) -> void:
 	if amount < 0: txt = "+" + txt; col = Color(0.5, 1, 0.55)
 	elif on_player: txt = "-" + txt; col = Color(1, 0.36, 0.33)
 	if _pops.size() >= 40: _pops.pop_front()
-	_pops.append({p = p + Vector2(randf_range(-4, 4), -20), v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = txt, c = col})
+	_pops.append({p = World.layar(p) + Vector2(randf_range(-4, 4), -20), v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = txt, c = col})
 
 func _disc(r: float) -> Vector2:
 	var d := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * r
@@ -178,7 +179,7 @@ func _scan_fire() -> void:
 			var key := Vector2i(x >> 1, y >> 1)
 			fire_cells[key] = fire_cells.get(key, Vector3.ZERO) + Vector3(foot.x, foot.y - 6.0, 1)
 		if y - a.y < _rows.size() and (had or row.size()):
-			_rows[y - a.y].global_position = Vector2(0, y * 16 + 14)
+			_rows[y - a.y].transform = World.tegak(Vector2(0, y * 16 + 14))
 			_rows[y - a.y].queue_redraw()
 	for i in mini(_fires.size(), 7): # bara & asap dari tile acak yang menyala
 		var f: Vector3 = _fires[randi() % _fires.size()]
@@ -189,16 +190,17 @@ func _scan_fire() -> void:
 func _paint_fire_row(i: int) -> void:
 	var row: Node2D = _rows[i]
 	var tex := Art.tex("flame_loop", Vector2i(96, 24))
-	var oy := row.global_position.y
+	var kaki := World.layar(row.position)
 	for f: Vector4 in _row_fires[i]:
+		var at := World.layar(Vector2(f.x, f.y)) - kaki
 		var h := absi(hash(Vector2i(int(f.x), int(f.y)))) >> 3
 		var fr := (int(_t * 11.0) + h) % 6
 		var weak := clampf(f.z / 1.5, 0.35, 1.0)
 		var lean := clampf(World.wind.x * 0.06, -5.0, 5.0)
 		var size := Vector2(16, roundf(24.0 * weak))
 		if f.w > 0.0: # pohon terbakar: api naik ke tajuk
-			for j in 2: row.draw_texture_rect_region(tex, Rect2(Vector2(f.x - 8 + [-7, 6][j], f.y - oy - 24 - [14, 24][j]), Vector2(16, 24)), Rect2(((fr + j * 2) % 6) * 16, 0, 16, 24))
-		row.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-lean / 24.0, 1), Vector2(f.x + h % 9 - 4, f.y - oy + (h >> 4) % 7 - 4)))
+			for j in 2: row.draw_texture_rect_region(tex, Rect2(Vector2(at.x - 8 + [-7, 6][j], at.y - 24 - [14, 24][j]), Vector2(16, 24)), Rect2(((fr + j * 2) % 6) * 16, 0, 16, 24))
+		row.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-lean / 24.0, 1), Vector2(at.x + h % 9 - 4, at.y + (h >> 4) % 7 - 4)))
 		row.draw_texture_rect_region(tex, Rect2(Vector2(-8, -size.y), size), Rect2(fr * 16, 0, 16, 24))
 		row.draw_texture_rect_region(tex, Rect2(Vector2(1 - (h >> 7) % 13, -size.y * 0.5 + 2), (size * 0.6).round()), Rect2(((fr + 3) % 6) * 16, 0, 16, 24))
 		row.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -320,7 +322,7 @@ func _update_lists(dt: float) -> void:
 		b.tick -= dt
 		if b.tick <= 0.0:
 			b.tick = 0.07
-			b.main = _jag(b.a, b.b)
+			b.main = _jag(World.layar(b.a), World.layar(b.b))
 	_bolts = _bolts.filter(func(b): return b.t > 0.0)
 	_zap_tick -= dt
 	for z in _zaps:
@@ -350,7 +352,7 @@ func _jag(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return pts
 
 func _apply_shake(dt: float) -> void:
-	var cam := get_viewport().get_camera_2d()
+	var cam: Camera2D = get_tree().get_first_node_in_group("player").cam if World.miring and get_tree().get_first_node_in_group("player") else get_viewport().get_camera_2d()
 	if cam == null: return
 	var base := cam.offset - _cam_off if cam.offset == _cam_set else cam.offset # hormati offset milik pemain
 	_shake = maxf(0.0, _shake - dt * (3.0 + _shake * 5.0))
@@ -363,12 +365,12 @@ func _apply_shake(dt: float) -> void:
 func _draw() -> void: # terkena cahaya dunia
 	var smoke := Art.tex("smoke", Vector2i(64, 16))
 	for q in _ps:
-		var at := (q.p - Vector2(0, q.z)).floor()
+		var at := (World.layar(q.p) - Vector2(0, q.z)).floor()
 		match q.k:
 			K.DEBRIS:
 				var c := q.col
 				c.a = minf(1.0, (q.life - q.t) * 3.0)
-				if q.z > 2.0: draw_rect(Rect2(q.p.floor(), Vector2(q.s, 1)), Color(0, 0, 0, 0.22))
+				if q.z > 2.0: draw_rect(Rect2(World.layar(q.p).floor(), Vector2(q.s, 1)), Color(0, 0, 0, 0.22))
 				draw_rect(Rect2(at, Vector2(q.s, q.s)), c)
 				if q.s > 1.0: draw_rect(Rect2(at + Vector2(0, q.s - 1), Vector2(q.s, 1)), c.darkened(0.4))
 			K.DROP: draw_rect(Rect2(at, Vector2(q.s, 1.0 if q.rest else q.s + (1.0 if absf(q.vz) > 70.0 else 0.0))), q.col)
@@ -380,7 +382,7 @@ func _draw() -> void: # terkena cahaya dunia
 			K.LEAF:
 				var c := q.col
 				c.a = minf(1.0, (q.life - q.t) * 1.5)
-				if q.z > 1.0: draw_rect(Rect2(q.p.floor(), Vector2(2, 1)), Color(0, 0, 0, 0.18 * c.a))
+				if q.z > 1.0: draw_rect(Rect2(World.layar(q.p).floor(), Vector2(2, 1)), Color(0, 0, 0, 0.18 * c.a))
 				var fr := q.f if q.rest else (int(_t * 7.0 + q.life * 10.0) + q.f) % 4
 				if q.rest and World.depth_at(q.p) > World.SHALLOW: at.y += roundf(sin(_t * 2.5 + q.life * 5.0) * 0.6)
 				draw_texture_rect_region(_leaf_tex, Rect2(at - Vector2(3, 3), Vector2(6, 6)), Rect2(fr * 6, 0, 6, 6), c)
@@ -388,12 +390,12 @@ func _draw() -> void: # terkena cahaya dunia
 func _paint_glow() -> void: # aditif, menyala sendiri
 	var g := _glow
 	for q in _ps:
-		var at := (q.p - Vector2(0, q.z)).floor()
+		var at := (World.layar(q.p) - Vector2(0, q.z)).floor()
 		var left := 1.0 - q.t / q.life
 		match q.k:
 			K.SPARK:
 				var c := q.col.lerp(Color(q.col.r * 0.8, q.col.g * 0.35, q.col.b * 0.4), 1.0 - left)
-				var tail := (Vector2(q.v.x, q.v.y - q.vz) * 0.022).limit_length(5.0)
+				var tail := ((World.layar(q.v) - Vector2(0, q.vz)) * 0.022).limit_length(5.0)
 				if tail.length_squared() > 2.0: g.draw_line(at - tail, at, Color(c, 0.5 * left), 1.0)
 				g.draw_rect(Rect2(at, Vector2.ONE), Color(c, minf(1.0, left * 2.0)))
 			K.EMBER:
@@ -402,7 +404,7 @@ func _paint_glow() -> void: # aditif, menyala sendiri
 				g.draw_rect(Rect2(at - Vector2.ONE, Vector2(q.s + 2, q.s + 2)), Color(c, c.a * 0.18))
 			K.MOTE:
 				var c := Color(q.col, minf(1.0, left * 2.0))
-				var tail := (q.v * 0.045).limit_length(9.0)
+				var tail := (World.layar(q.v) * 0.045).limit_length(9.0)
 				if tail.length_squared() > 2.0: g.draw_line(at - tail, at, Color(c, c.a * 0.4), 1.0)
 				g.draw_rect(Rect2(at, Vector2.ONE), c)
 	for b in _bolts:
@@ -414,7 +416,7 @@ func _paint_glow() -> void: # aditif, menyala sendiri
 		g.draw_polyline(b.main, Color(1, 1, 1, a), 1.0)
 	for f in flies:
 		if f.a <= 0.02: continue
-		var at := f.p.floor() - Vector2(0, 8)
+		var at := World.layar(f.p).floor() - Vector2(0, 8)
 		g.draw_rect(Rect2(at, Vector2.ONE), Color(0.95, 1, 0.55, f.a))
 		g.draw_rect(Rect2(at - Vector2.ONE, Vector2(3, 3)), Color(0.55, 0.9, 0.2, f.a * 0.35))
 

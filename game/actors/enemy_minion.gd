@@ -221,21 +221,21 @@ func _on_death() -> void:
 func _draw_body() -> void:
 	if laku == "rogue":
 		var row := 2
-		if absf(face.y) > absf(face.x): row = 0 if face.y > 0.0 else 1
+		if absf(muka().y) > absf(muka().x): row = 0 if muka().y > 0.0 else 1
 		var col := int(_anim) % 4 if vel.length_squared() > 60.0 else 0
 		if state == S.WINDUP: col = 6 if atk == "pil" else 4
 		elif state == S.ATTACK: col = 5
 		elif stun_t > 0.0: col = 7
 		if vel.length() > 200.0:       # bayangan dash
-			for k in 3: _draw_sprite(-vel * 0.025 * (k + 1), col, row, Color(0.8, 0.4, 0.6, 0.35 - k * 0.1), row == 2 and face.x < 0.0)
-		_draw_sprite(Vector2.ZERO, col, row, _tint(), row == 2 and face.x < 0.0)
-		if state == S.WINDUP and atk == "jurus": _glow(ELEM_COL[_skill], aim * 8.0 + Vector2(0, -14))
+			for k in 3: _draw_sprite(-World.layar(vel) * 0.025 * (k + 1), col, row, Color(0.8, 0.4, 0.6, 0.35 - k * 0.1), row == 2 and muka().x < 0.0)
+		_draw_sprite(Vector2.ZERO, col, row, _tint(), row == 2 and muka().x < 0.0)
+		if state == S.WINDUP and atk == "jurus": _glow(ELEM_COL[_skill], World.layar(aim) * 8.0 + Vector2(0, -14))
 		return
 	var off := Vector2.ZERO
 	if laku == "firespirit": off.y = -4.0 + sin(Time.get_ticks_msec() * 0.005 + home.x) * 2.0
 	_draw_sprite(off, _frame(), 0, _tint())
 	if state == S.WINDUP and atk in ["orb", "bola", "semprot"]:
-		_glow({"orb": Color("c79bff"), "bola": ELEM_COL.api, "semprot": Color("7fc8ff")}[atk], aim * 12.0 + Vector2(0, -11))
+		_glow({"orb": Color("c79bff"), "bola": ELEM_COL.api, "semprot": Color("7fc8ff")}[atk], World.layar(aim) * 12.0 + Vector2(0, -11))
 
 func _glow(c: Color, at: Vector2) -> void:
 	var k := 1.0 - t / t0

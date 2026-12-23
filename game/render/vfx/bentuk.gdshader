@@ -8,6 +8,8 @@ render_mode unshaded, skip_vertex_transform;
 uniform sampler2D ramp : filter_nearest, repeat_disable;
 uniform float now;
 uniform sampler2D pl_tex : filter_nearest, repeat_disable;
+uniform mat2 proyeksi = mat2(1.0);   // dunia -> layar untuk bentuk yang berdiri tegak
+uniform mat2 lubang = mat2(1.0);      // w -> layar, untuk lubang siluet pemain
 uniform vec4 pl_at;                 // pojok kiri atas sprite pemain (dunia), kolom px, baris px
 uniform vec2 pl_cut = vec2(0.0);    // tinggi terlihat (0 = mati), 1 = dicerminkan
 varying vec2 w;
@@ -21,7 +23,7 @@ const int BUSUR = 1, BINTANG = 2, GELOMBANG = 3, LEDAK = 4, KRISTAL = 5, PETIR =
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.x;
-	o = MODEL_MATRIX[3].xy;
+	o = proyeksi * MODEL_MATRIX[3].xy;
 	P = vec4(MODEL_MATRIX[0].xy, MODEL_MATRIX[1].xy);
 	K = vec4(age, age / max(INSTANCE_CUSTOM.y, 0.001), INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w);
 	S = COLOR;
@@ -40,7 +42,7 @@ void vertex() {
 	else if (k == PILAR) { h = vec2(P.x * 1.9 + 4.0, 170.0); c.y = -160.0; }
 	if (age < 0.0 || age >= INSTANCE_CUSTOM.y || k == 0) h = vec2(0.0);
 	w = o + c + VERTEX * h;
-	VERTEX = w;
+	VERTEX = inverse(proyeksi) * w;
 }
 
 float serong(vec2 q) { return (-q.x - q.y) * 0.7; }    // > 0 = sisi kiri atas, arah cahaya dunia
@@ -48,7 +50,7 @@ float serong(vec2 q) { return (-q.x - q.y) * 0.7; }    // > 0 = sisi kiri atas, 
 void fragment() {
 	vec2 pp = floor(w);
 	if (pl_cut.x > 0.0 && S.w < 0.5) {      // pemain selalu terlihat: siluetnya dilubangi dari semua efek
-		vec2 m = pp - pl_at.xy;
+		vec2 m = floor(lubang * pp) - pl_at.xy;
 		if (m.x >= 0.0 && m.x < 24.0 && m.y >= 0.0 && m.y < pl_cut.x) {
 			float mx = pl_cut.y > 0.5 ? 23.0 - m.x : m.x;
 			if (texelFetch(pl_tex, ivec2(int(pl_at.z + mx), int(pl_at.w + m.y)), 0).a > 0.5) discard;

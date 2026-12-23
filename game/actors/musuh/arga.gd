@@ -200,7 +200,7 @@ func _on_death() -> void:
 	_dying = 1.8
 	Bus.shake.emit(4.0)
 
-func _baris() -> int: return 2 if absf(face.x) >= absf(face.y) else (0 if face.y > 0.0 else 1)
+func _baris() -> int: return 2 if absf(muka().x) >= absf(muka().y) else (0 if muka().y > 0.0 else 1)
 func _kolom() -> int:
 	if dead or stun_t > 0.0 or atk == "ragu" and state in [S.WINDUP, S.ATTACK]: return 7
 	if state in [S.WINDUP, S.ATTACK]:
@@ -210,11 +210,11 @@ func _kolom() -> int:
 
 func _draw_body() -> void:
 	var row := _baris()
-	var balik := row == 2 and face.x < 0.0
+	var balik := row == 2 and muka().x < 0.0
 	if not dead and vel.length() > 220.0:
-		for k in 4: _draw_sprite(-vel * 0.02 * (k + 1), 5, row, Color(0.62, 0.42, 1.0, 0.4 - k * 0.08), balik)
+		for k in 4: _draw_sprite(-World.layar(vel) * 0.02 * (k + 1), 5, row, Color(0.62, 0.42, 1.0, 0.4 - k * 0.08), balik)
 	if state == S.ATTACK and atk == "benang" and _tarik > 0.0 and is_instance_valid(mgr.player):
-		var ke: Vector2 = mgr.player_pos() - position + Vector2(0, -10)
+		var ke: Vector2 = World.layar(mgr.player_pos() - position) + Vector2(0, -10)
 		if ke.length() < 175.0:
 			for n in 3:
 				var titik := PackedVector2Array()

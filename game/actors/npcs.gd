@@ -3,6 +3,7 @@ extends Node2D
 const D := preload("res://logic/data.gd")
 
 class Npc extends Node2D:
+	var bayang := []
 	var id := ""
 	var tex: Texture2D
 	var flip := false
@@ -11,9 +12,10 @@ class Npc extends Node2D:
 	var ph := randf() * 10.0
 	func _draw() -> void:
 		var t := Time.get_ticks_msec() * 0.001 + ph
-		draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-11, -4, 22, 9), false, Color(1, 1, 1, 0.85))
+		if not World.miring: draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-11, -4, 22, 9), false, Color(1, 1, 1, 0.85))
 		var f := 1 if fposmod(t, 1.8) > 0.9 else 0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+		bayang = [tex, Rect2(f * 24, 0, 24, 32), flip, 0.0]
 		draw_texture_rect_region(tex, Rect2(-12, -32, 24, 32), Rect2(f * 24, 0, 24, 32))
 		draw_set_transform(Vector2.ZERO)
 		if mark == "" or near: return         # saat dekat, petunjuk HUD menempati ruang yang sama
@@ -39,8 +41,9 @@ func _isi() -> void:
 	for n in World.npcs:
 		if n.get("ikut", false): continue      # digambar actors/pendamping.gd
 		var a := Npc.new()
+		a.add_to_group("bayang")
 		a.id = n.id
-		a.position = n.pos
+		a.transform = World.tegak(n.pos)
 		a.tex = Art.tex("npc_" + str(n.id), Vector2i(48, 32))
 		add_child(a)
 		_list.append(a)

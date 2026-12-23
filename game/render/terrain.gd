@@ -100,6 +100,10 @@ func _process(dt: float) -> void:
 	time = fmod(time + dt, 7200.0)
 	var o := (-get_viewport().get_canvas_transform().origin).floor() - Vector2(MARGIN, MARGIN)
 	var s := Vector2i(get_viewport().get_visible_rect().size) + Vector2i(MARGIN, MARGIN) * 2
+	if World.miring:      # kotak dunia yang melingkupi layar miring
+		var r := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+		o = r.position.floor() - Vector2(MARGIN, MARGIN)
+		s = Vector2i(r.size.ceil()) + Vector2i(MARGIN, MARGIN) * 2
 	if o != win_origin or s != win_size:
 		win_origin = o
 		win_size = s

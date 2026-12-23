@@ -78,6 +78,10 @@ func _ready() -> void:
 	_mat.shader = load("res://ui/map.gdshader")
 	_mat.set_shader_parameter("circle", round_view)
 	_mat.set_shader_parameter("span", SPAN if round_view else 1.0)
+	if round_view and World.miring:
+		var b := World.MIRING.affine_inverse()
+		b.origin = Vector2.ZERO
+		_mat.set_shader_parameter("putar", b)
 	_base.material = _mat
 	add_child(_base)
 	_over = Control.new()
@@ -104,6 +108,7 @@ func _center() -> Vector2:
 ## px dunia -> px kendali; di minimap ikon jauh dijepit ke tepi bila clamp.
 func _at(p: Vector2, clamp_edge: bool) -> Vector2:
 	var d := (p - _center()) / (World.N * World.T) / (SPAN if round_view else 1.0) * size
+	if round_view: d = World.layar(d)
 	var lim := size.x * 0.5 - 14.0
 	if round_view and d.length() > lim:
 		if not clamp_edge: return Vector2.INF
@@ -153,6 +158,7 @@ func _draw_over() -> void:
 	var pl := get_tree().get_first_node_in_group("player") as Node2D
 	if pl:
 		var f: Vector2 = pl.get("facing") if pl.get("facing") is Vector2 else Vector2.DOWN
+		if round_view: f = World.layar(f)
 		_arrow(o, _at(pl.position, true), f.angle(), 10.0 * k)
 	if round_view:
 		var c := size * 0.5
@@ -163,9 +169,10 @@ func _draw_over() -> void:
 			var a := TAU * i / 8.0 - PI * 0.5
 			if i == 0: continue
 			o.draw_line(c + Vector2.from_angle(a) * (r - 5), c + Vector2.from_angle(a) * (r + 6), K.GOLD, 3.0)
-		o.draw_circle(c + Vector2(0, -r), 16, K.INK)
-		o.draw_arc(c + Vector2(0, -r), 16, 0, TAU, 32, K.GOLD, 2.0, true)
-		K.text_mid(o, "isi", "U", c + Vector2(0, -r), 20, K.PAPER)
+		var u := c + World.layar(Vector2.UP).normalized() * r
+		o.draw_circle(u, 16, K.INK)
+		o.draw_arc(u, 16, 0, TAU, 32, K.GOLD, 2.0, true)
+		K.text_mid(o, "isi", "U", u, 20, K.PAPER)
 
 func _diamond(o: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 	for s in [[r + 2.5, K.INK], [r, col]]:

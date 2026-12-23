@@ -12,6 +12,7 @@ uniform float haze = 0.05;    // lingkar cahaya, menebal saat kabut/hujan
 uniform float saturation = 1.0;
 uniform float flash = 0.0;
 uniform float vignette = 0.3;
+uniform float gaya = 0.0;      // 1 = 2,5D: teduh kebiruan, terang hangat, jauh berkabut
 varying vec2 w;
 
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
@@ -45,6 +46,12 @@ void fragment() {
 	c += sum * haze * strength;
 	float hot = max(max(c.r, max(c.g, c.b)) - raw, 0.0) * (1.0 - min(flash * 4.0, 1.0));   // lampu di atas salju melandai, tidak jadi putih rata
 	c *= (raw + hot / (1.0 + 4.0 * hot)) / (raw + hot);
+	if (gaya > 0.5) {
+		float g = dot(c, vec3(0.3, 0.59, 0.11));
+		c = mix(c, c * mix(vec3(0.72, 0.92, 1.12), vec3(1.08, 1.02, 0.90), smoothstep(0.08, 0.62, g)), 0.85);
+		c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), 0.12);
+		c = mix(c, ambient * vec3(0.62, 0.74, 0.84), pita(smoothstep(0.42, 0.0, SCREEN_UV.y), 8.0, b) * 0.16);
+	}
 	vec2 q = SCREEN_UV - 0.5;
 	float v = smoothstep(0.2, 0.62, dot(q, q) * 1.35);
 	c *= 1.0 - vignette * pita(v, 8.0, b);

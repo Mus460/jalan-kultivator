@@ -178,7 +178,7 @@ func _draw_body() -> void:
 	if dead: return
 	if state == S.WINDUP:      # hawa dingin berkumpul di ujung tongkat
 		var k := 1.0 - t / t0
-		var u := Vector2((14.0 if _frame() == 4 else 15.0) * (-1.0 if face.x < 0.0 else 1.0), -55.0)
+		var u := Vector2((14.0 if _frame() == 4 else 15.0) * (-1.0 if muka().x < 0.0 else 1.0), -55.0)
 		for q in 6:
 			var a := q * TAU / 6.0 + k * 3.0
 			draw_line((u + Vector2.from_angle(a) * (2.0 + 5.0 * k)).round(), (u + Vector2.from_angle(a) * (4.0 + 12.0 * k)).round(), Color(0.72, 0.95, 1.0, 0.85), 1.0)

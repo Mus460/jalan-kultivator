@@ -136,7 +136,7 @@ func _take(pool: Array[RID], parent: RID, mat: ShaderMaterial, pos: Vector2) -> 
 	else:
 		r = pool.pop_back()
 		RenderingServer.canvas_item_set_visible(r, true)
-	RenderingServer.canvas_item_set_transform(r, Transform2D(0.0, pos))
+	RenderingServer.canvas_item_set_transform(r, World.tegak(pos))
 	return r
 
 func _give(pool: Array[RID], r: RID) -> void:
@@ -348,7 +348,34 @@ func _covering(p: Vector2, half: Vector2, want: Dictionary) -> void:
 	for b in _bld:
 		if b.on and b.cell.base_y > p.y and b.cell.cover.intersects(body): want[b.cell.tree] = true
 
+## Gaya 2,5D: siluet bingkai yang sedang tampil, direbahkan shader yang sama dengan bayangan pohon.
+var _makhluk: Array[RID] = []
+func _bayangan(view: Rect2) -> void:
+	var n := 0
+	for g in ["player", "enemies", "bayang", "pendamping"]:
+		for e: Node in get_tree().get_nodes_in_group(g):
+			var b: Variant = e.get("bayang")
+			if not b is Array or b.is_empty() or not e.visible or not view.grow(40.0).has_point(e.position): continue
+			if n >= _makhluk.size(): _makhluk.append(_take(_pool_s, _root_s.get_canvas_item(), _mat_s, e.position))
+			var r := _makhluk[n]
+			n += 1
+			var s: Vector2 = b[1].size
+			RenderingServer.canvas_item_clear(r)
+			RenderingServer.canvas_item_set_visible(r, true)
+			RenderingServer.canvas_item_set_transform(r, World.tegak(e.position.round()))
+			RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(-s.x * 0.5, -s.y - b[3], s.x * (-1.0 if b[2] else 1.0), s.y), b[0].get_rid(), b[1], Color(0, 0, 0))
+	for i in range(n, _makhluk.size()): RenderingServer.canvas_item_set_visible(_makhluk[i], false)
+
 func _uniforms(dt: float, view: Rect2) -> void:
+	if World.miring:
+		_bayangan(view)
+		var l: Node = get_tree().get_first_node_in_group("lighting")
+		if l:
+			_mat.set_shader_parameter("lampu_p", l._lp)
+			_mat.set_shader_parameter("lampu_c", l._lc)
+			_mat.set_shader_parameter("n_lp", mini(l._n, 24))
+			_mat.set_shader_parameter("relief", l.daylight() * (1.0 - 0.7 * maxf(World.cloud, World.rain)))
+			_mat.set_shader_parameter("senja", clampf(1.0 - absf(World.tod - 0.27) / 0.08, 0.0, 1.0) + clampf(1.0 - absf(World.tod - 0.74) / 0.08, 0.0, 1.0))
 	var push: Array[Vector4] = []
 	for n: Node2D in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies"):
 		if push.size() >= 14: break

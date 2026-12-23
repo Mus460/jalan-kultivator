@@ -125,7 +125,7 @@ func shoot(kind: String, from: Vector2, dir: Vector2, dmg: float, own: String, m
 ## Tebasan busur di depan. Mengembalikan jumlah musuh yang kena. heavy = pukulan penutup: memantulkan peluru.
 func melee(from: Vector2, dir: Vector2, dmg: float, reach: float, heavy := false, flip := false) -> int:
 	dir = dir.normalized() if dir != Vector2.ZERO else Vector2.RIGHT
-	_slashes.append({"p": from + Vector2(0, -9) + dir * (reach * 0.3), "a": dir.angle(), "t": 0.0, "k": reach / 30.0, "f": flip, "h": heavy})
+	_slashes.append({"p": from + World.naik(Vector2(0, -9)) + dir * (reach * 0.3), "a": dir.angle(), "t": 0.0, "k": reach / 30.0, "f": flip, "h": heavy})
 	var n := 0
 	for e in _targets("player"):
 		var near: float = e.hit_dist(from)
@@ -183,7 +183,7 @@ func drop(id: String, n: int, at: Vector2, magnet := false) -> void:
 		o.node.scale = Vector2(0.67, 0.67)
 	elif k < 0: o.node.texture = Art.tex("drop_item", Vector2i(12, 12))
 	else: o.node.texture = _icon(k)
-	o.node.position = at
+	o.node.transform = World.tegak(at) * Transform2D(0.0, o.node.scale, 0.0, Vector2.ZERO)
 	_items.add_child(o.node)
 	drops.append(o)
 
@@ -200,7 +200,7 @@ func _icon(k: int) -> Texture2D:
 func lights() -> Array:
 	var out := []
 	for s in shots:
-		if s.d.light > 0.0: out.append([s.p + Vector2(0, -s.z), s.d.light, s.d.glow, 0.9])
+		if s.d.light > 0.0: out.append([s.p + World.naik(Vector2(0, -s.z)), s.d.light, s.d.glow, 0.9])
 	for m in marks: out.append([m.p, float(m.r) * 1.7, m.c, 0.9 * (1.0 - float(m.t) / float(m.m)) + 0.25])
 	return out
 

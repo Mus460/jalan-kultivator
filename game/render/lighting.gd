@@ -102,6 +102,7 @@ func _process(dt: float) -> void:
 		if _near.size() > 44: _near.sort_custom(func(a, b): return mid.distance_squared_to(a[0]) < mid.distance_squared_to(b[0]))
 		_spirits = get_tree().get_nodes_in_group("enemies").filter(func(e): return e is Node2D and e.get("laku") == "firespirit")
 		_foes = get_tree().get_nodes_in_group("enemies").filter(func(e): return e is Node2D and view.grow(30).has_point(e.global_position)).slice(0, 10)
+	_mat.set_shader_parameter("gaya", float(World.miring))
 	_n = 0
 	var day := daylight()
 	var gloom := clampf(World.cloud * 0.18 + World.rain * 0.18 + World.storm * 0.22, 0.0, 0.5)
@@ -161,6 +162,6 @@ func _gather(view: Rect2, dark: float) -> void:
 			S.FORGE: _put(s[0], s[1], s[2], s[3] * (0.95 + 0.12 * sin(tick * 1.7 + ph)))
 			_: _put(s[0], s[1], s[2], s[3])
 
-func _draw() -> void: draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size + Vector2(16, 16)), Color.WHITE)
+func _draw() -> void: draw_rect(Rect2(Vector2.ZERO, World.luas(get_viewport_rect()) + Vector2(16, 16)), Color.WHITE)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE: get_viewport().size_changed.connect(queue_redraw)

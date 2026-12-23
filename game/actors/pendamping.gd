@@ -93,6 +93,7 @@ static var _sudah := {}          # ucapan yang sudah terdengar, supaya habis dul
 var id := ""
 var vel := Vector2.ZERO
 var z := 0.0
+var bayang := []       # lihat player.gd
 var facing := Vector2.DOWN
 var ucap := ""
 var _ucap_t := 0.0
@@ -148,7 +149,7 @@ func _sinkron() -> void:
 func _muncul() -> void:
 	if _pemain() == null: return
 	var f: Vector2 = _pl.facing
-	position = _pl.position
+	transform = World.tegak(_pl.position)
 	for r: float in [30.0, 22.0, 44.0, 14.0]:
 		var ketemu := false
 		for k in 8:
@@ -259,7 +260,7 @@ func _serang() -> void:
 	match id:
 		"bayu":
 			Sfx.play("swing_1", position, -7.0)
-			cb.melee(position + Vector2(0, -z), arah, dmg, 34.0, false, randf() < 0.5)
+			cb.melee(position + World.naik(Vector2(0, -z)), arah, dmg, 34.0, false, randf() < 0.5)
 		"kirana":
 			cb.shoot("ice", position + arah * 8.0, arah, dmg, "player")
 			_lepaskan(cb, arah)
@@ -319,21 +320,23 @@ func _ucapkan(suasana: Array) -> void:
 # ---------------------------------------------------------------- gambar
 func _draw() -> void:
 	if _tex == null: return
+	var m := World.layar(facing)
 	var now := Time.get_ticks_msec() * 0.001
 	var dalam := 0.0 if z > 4.0 else World.depth_at(position)
 	var sink := roundf(minf(dalam * 17.0, 14.0)) if dalam > World.SHALLOW else 0.0
-	if sink == 0.0:
+	bayang = [_tex, Rect2(0, 0, 24, 32), m.x < 0.0, z] if sink == 0.0 else []
+	if sink == 0.0 and not World.miring:
 		var w := 22.0 - z * 0.5
 		draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(roundf(-w * 0.5), roundf(-w * 0.2), w, roundf(w * 0.4)), false, Color(1, 1, 1, 0.85 - z * 0.025))
 	if z > 0.5:
-		draw_set_transform(Vector2(0, roundf(1.0 - z + sin(now * 3.0))), facing.angle(), Vector2(1.15, -1.0 if facing.x < 0.0 else 1.0))
+		draw_set_transform(Vector2(0, roundf(1.0 - z + sin(now * 3.0))), World.layar(facing).angle(), Vector2(1.15, -1.0 if World.layar(facing).x < 0.0 else 1.0))
 		draw_texture_rect(Art.tex("sword_fly", Vector2i(32, 12)), Rect2(-16, -6, 32, 12), false, Color(1.15, 1.2, 1.3))
-	var row := 2 if absf(facing.x) >= absf(facing.y) * 0.9 else 0 if facing.y > 0.0 else 1
+	var row := 2 if absf(m.x) >= absf(m.y) * 0.9 else 0 if m.y > 0.0 else 1
 	var col := int(_walk) % 4 if vel.length() > 12.0 else 0
 	if _duduk: row = 0; col = 6
 	elif _atk_t > 0.0: col = 5 if _atk_t < 0.2 else 4
 	elif z > 4.0: col = 7
-	var flip := facing.x < 0.0
+	var flip := m.x < 0.0
 	if _tex.get_height() < 96:
 		row = 0
 		col = 1 if fposmod(now, 1.8) > 0.9 else 0

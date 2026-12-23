@@ -118,8 +118,8 @@ func _terbang_dan_duduk(dt: float, p: Vector2) -> void:
 			_formasi = v.muat(L.TANDA, J.FORMASI, kaki, 38.0 + 5.0 * ranah, 9999.0, r.AKAR[GS.root_element], 0.0, 0.5, 0.95)
 			_aura = v.muat(L.ATAS, J.AURA, kaki, 42.0 + 6.0 * ranah, 9999.0, c, 0.0, 12.0 + ranah, 0.55 + 0.1 * ranah)
 			for k: Vector2 in World.crystals:
-				var ke := k + Vector2(0, -14) - (p + Vector2(0, -14))
-				if ke.length() < 96.0: _urat[k] = v.muat(L.ATAS, J.URAT, p + Vector2(0, -14), ke.length(), 9999.0, P.QI, ke.angle())
+				var ke := k + World.naik(Vector2(0, -14)) - (p + World.naik(Vector2(0, -14)))
+				if ke.length() < 96.0: _urat[k] = v.muat(L.ATAS, J.URAT, p + World.naik(Vector2(0, -14)), ke.length(), 9999.0, P.QI, ke.angle())
 		else:
 			v.usai(_formasi, 0.4)
 			v.usai(_aura, 0.4)
@@ -186,7 +186,7 @@ func _peluru_baru(s: Object) -> Array:
 	var el: String = {"fireball": "api", "ice": "es", "wind": "angin", "orb": "phys", "water": "air"}[s.kind]
 	var g: int = r.tingkat(el) if s.own == "player" and GS.skills.has(el) else 1
 	var c: int = P.UNGU if s.kind == "orb" else r.pal(el, g)
-	var at: Vector2 = s.p + Vector2(0, -s.z)
+	var at: Vector2 = s.p + World.naik(Vector2(0, -s.z))
 	var a: float = s.v.angle()
 	var id := v.muat(L.ATAS, J.BILAH, at, 15.0, 9.0, c, a) if s.kind == "wind" else v.muat(L.ATAS, J.KOMET, at, 6.0, 9.0, c, a, 16.0, GAYA[s.kind])
 	var gema := v.muat(L.ATAS, J.BILAH, at, 10.0, 9.0, c, a) if s.kind == "wind" and g >= 2 else -1
@@ -194,7 +194,7 @@ func _peluru_baru(s: Object) -> Array:
 	return [id, gema, 0.0, g, c]
 
 func _peluru(s: Object, d: Array) -> void:
-	var at: Vector2 = s.p + Vector2(0, -s.z)
+	var at: Vector2 = s.p + World.naik(Vector2(0, -s.z))
 	var a: float = s.v.angle()
 	var g: int = d[3]
 	if d[0] < 0: return
@@ -307,18 +307,18 @@ func _ancang(e: Node2D, m: Musuh) -> void:
 	var p := e.global_position
 	var t: float = e.t
 	var tinggi := float(e.d.tex.y)
-	var depan: Vector2 = p + e.face * (float(e.radius) + 3.0) + Vector2(0, -11)
+	var depan: Vector2 = p + e.face * (float(e.radius) + 3.0) + World.naik(Vector2(0, -11))
 	# kilau merah = arah terkunci (sisa 45%), isyarat kedua yang sama untuk semua musuh
 	v.muat(L.ATAS, J.KILAP, p + Vector2(e.face.x * tinggi * 0.32, -tinggi * 0.72), 11.0 if not e.is_boss else 20.0, 0.2, P.BAHAYA, 0.0, 0.0, 0.0, t * 0.55)
 	match e.atk:
 		"orb", "bola", "semprot": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, depan, 21.0, t, SERANG[e.atk], 0.0, 5.0, 9.0))
-		"jurus": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + e.face * 8.0 + Vector2(0, -14), 25.0, t, r.AKAR[e._skill], 0.0, 6.0, 11.0))
+		"jurus": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + e.face * 8.0 + World.naik(Vector2(0, -14)), 25.0, t, r.AKAR[e._skill], 0.0, 6.0, 11.0))
 		"pil": m.kumpul.append(v.muat(L.ATAS, J.AURA, p, 40.0, t + 0.2, P.JIWA, 0.0, 9.0, 0.8))
 		"seruduk":                          # dua garukan kaki di 120 dan 400 md
 			for w: float in [0.12, 0.4]: v.muat(L.BAWAH, J.ASAP, p - e.face * 11.0, 9.0, 0.4, P.DEBU, 0.0, 7.0, 0.0, w, 1.0, 0.9)
 			v.pancar(4, B.KEPING, p - e.face * 9.0, 1.0, P.DEBU, (-e.face).angle(), 0.5, 80.0, 80.0, 0.7, 2.0, 330.0, 1.2, 0.4)
 		"hantam":                           # kerikil terangkat, tenaga terkumpul di kedua tinju
-			m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + Vector2(0, -34), 34.0, t, P.TANAH, 0.0, 7.0, 13.0))
+			m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + World.naik(Vector2(0, -34)), 34.0, t, P.TANAH, 0.0, 7.0, 13.0))
 			v.pancar(9, B.BARA, p, 0.0, P.DEBU, 0.0, PI, 26.0, 34.0, t, 2.0, 0.0, 0.8)
 		"terjang":
 			if e.laku == "naga": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, e._mouth(), 44.0, t, P.BAHAYA, 0.0, 9.0, 16.0))
@@ -326,7 +326,7 @@ func _ancang(e: Node2D, m: Musuh) -> void:
 		"auman":
 			m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, p + Vector2(e.face.x * 22.0, -28), 52.0, t - 0.18, P.UNGU, 0.0, 9.0, 18.0))
 			for i in 3: v.muat(L.ATAS, J.GELOMBANG, p + Vector2(e.face.x * 22.0, -28), 90.0 + 30.0 * i, 0.6, P.UNGU, 0.0, 0.8, 4.0, t - 0.2 + 0.13 * i)
-			v.kejut(p + Vector2(0, -20), 180.0, 3.4, 0.6, t - 0.15)
+			v.kejut(p + World.naik(Vector2(0, -20)), 180.0, 3.4, 0.6, t - 0.15)
 		"lompat": v.muat(L.BAWAH, J.GELOMBANG, p, 40.0, 0.3, P.DEBU, 0.0, 0.55, 5.0, t)
 		"cakar": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, depan, 32.0, t, P.UNGU, 0.0, 5.0, 10.0))
 		"semburan": m.kumpul.append(v.muat(L.ATAS, J.KUMPUL, e._mouth(), 52.0, t, P.AIR, 0.0, 10.0, 20.0))
@@ -345,10 +345,10 @@ func _mulai(e: Node2D, m: Musuh) -> void:
 			var c: int = {"icewolf": P.ES, "firespirit": P.API, "wolfking": P.UNGU, "naga": P.AIR, "snake": P.AIR}.get(e.laku, P.DEBU)
 			m.ikut = v.muat(L.ATAS if c != P.DEBU else L.BAWAH, J.KOMET, p, e.radius * 0.9, 3.0, c, a, 30.0, 4.0)
 			r.asap(p - e.aim * 6.0, e.radius, P.DEBU, 2, 0.5)
-		"tebas": v.muat(L.ATAS, J.BUSUR, p + Vector2(0, -10), 34.0, 0.2, P.DARAH, a, 0.0, 1.0 if e._combo % 2 == 0 else -1.0)
-		"tanduk": v.muat(L.ATAS, J.BUSUR, p + Vector2(0, -6), 30.0, 0.2, P.DEBU, a, 0.0, -1.0)
+		"tebas": v.muat(L.ATAS, J.BUSUR, p + World.naik(Vector2(0, -10)), 34.0, 0.2, P.DARAH, a, 0.0, 1.0 if e._combo % 2 == 0 else -1.0)
+		"tanduk": v.muat(L.ATAS, J.BUSUR, p + World.naik(Vector2(0, -6)), 30.0, 0.2, P.DEBU, a, 0.0, -1.0)
 		"cakar":                            # tiga goresan sejajar, luar lebih dulu
-			for i in 3: v.muat(L.ATAS, J.BUSUR, p + Vector2(0, -12), 60.0 - 11.0 * i, 0.24, P.UNGU, a, 0.0, 1.0, 0.018 * i)
+			for i in 3: v.muat(L.ATAS, J.BUSUR, p + World.naik(Vector2(0, -12)), 60.0 - 11.0 * i, 0.24, P.UNGU, a, 0.0, 1.0, 0.018 * i)
 			v.tendang(e.aim, 2.0)
 		"semburan": m.ikut = v.muat(L.ATAS, J.SEMBUR, e._mouth(), 168.0, 1.6, P.AIR, a, 0.16)
 		"lompat": r.asap(p, 30.0, P.DEBU, 5, 0.7)
@@ -361,7 +361,7 @@ func _serang(e: Node2D, m: Musuh, dt: float) -> void:
 	var p := e.global_position
 	if m.ikut >= 0:
 		if e.atk == "semburan": v.pindah(m.ikut, e._mouth(), 168.0, e.face.angle(), 0.16)
-		else: v.pindah(m.ikut, p + Vector2(0, -float(e.radius) * 0.8 - e.z) - e.aim * float(e.radius), e.radius, e.aim.angle(), clampf(e.vel.length() * 0.13, 4.0, 52.0), 4.0)
+		else: v.pindah(m.ikut, p + World.naik(Vector2(0, -float(e.radius) * 0.8 - e.z)) - e.aim * float(e.radius), e.radius, e.aim.angle(), clampf(e.vel.length() * 0.13, 4.0, 52.0), 4.0)
 	m.jejak -= dt
 	if m.jejak > 0.0: return
 	m.jejak = 0.125

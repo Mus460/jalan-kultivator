@@ -238,6 +238,7 @@ func _settings() -> void:
 		h.add_child(s); h.add_child(n)
 		v.add_child(h)
 		if first == null: first = s
+	_choice(v, "Gaya gambar", "gaya", [[1, "2,5D"], [0, "Klasik (ringan)"]])
 	_choice(v, "Tampilan", "full", [[false, "Jendela"], [true, "Layar penuh"]])
 	_choice(v, "Kilat & guncangan", "kurangi", [[false, "Penuh"], [true, "Dikurangi"]])
 	_choice(v, "Petunjuk pemula", "petunjuk", [[true, "Tampil"], [false, "Sembunyi"]])

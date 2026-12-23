@@ -82,7 +82,10 @@ func _ready() -> void:
 	cam.limit_right = World.N * World.T
 	cam.limit_bottom = World.N * World.T
 	add_child(cam)
-	cam.make_current()
+	if World.miring:
+		cam.enabled = false
+		transform = World.tegak(position)
+	else: cam.make_current()
 	_reset_view()
 	Bus.tribulation_started.connect(_on_tribulation)
 
@@ -135,7 +138,7 @@ func is_wet() -> bool: return _wet > 0.0
 func _lose(n: float, element: String) -> void:
 	GS.hp = maxf(0.0, GS.hp - n)
 	_flash = 0.1
-	Bus.damage_popup.emit(global_position + Vector2(0, -28 - z), maxi(1, roundi(n)), element, true)
+	Bus.damage_popup.emit(global_position + World.naik(Vector2(0, -28 - z)), maxi(1, roundi(n)), element, true)
 	if GS.hp <= 0.0: _die()
 
 func _die() -> void:
@@ -201,7 +204,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT: _hold_attack = false
 
 func _move_input() -> Vector2:
-	return move_override if move_override != Vector2.INF else Input.get_vector("left", "right", "up", "down")
+	if move_override != Vector2.INF: return move_override
+	var v := Input.get_vector("left", "right", "up", "down")
+	return (World.MIRING.affine_inverse() * v).normalized() * v.length() if World.miring else v
 
 # ---------------------------------------------------------------- tindakan
 func _combat() -> Node: return get_tree().get_first_node_in_group("combat")
@@ -431,7 +436,7 @@ func _step_attack(dt: float) -> void:
 	if not _atk_hit and float(c[0]) - _atk_t >= float(c[1]):
 		_atk_hit = true
 		var cb := _combat()
-		if cb: cb.melee(position + Vector2(0, -z), _atk_dir, GS.atk() * float(c[2]), c[3], _atk_i == 2, _atk_i == 1)
+		if cb: cb.melee(position + World.naik(Vector2(0, -z)), _atk_dir, GS.atk() * float(c[2]), c[3], _atk_i == 2, _atk_i == 1)
 	if _atk_t <= 0.0:
 		_combo_t = 0.4 if _atk_i < 2 else 0.0
 		if _atk_queue: attack()
@@ -587,29 +592,34 @@ func _tribulation(dt: float) -> void:
 
 # ---------------------------------------------------------------- kamera, kain, jejak
 func _camera(dt: float) -> void:
-	var look := (aim_pos() - position).limit_length(150.0) * 0.17 if not meditating and not dead else Vector2.ZERO
-	var want := vel.limit_length(190.0) * 0.26 + look + Vector2(0, -10.0 - z * 0.5)
+	var look := World.layar(aim_pos() - position).limit_length(150.0) * 0.17 if not meditating and not dead else Vector2.ZERO
+	var want := World.layar(vel).limit_length(190.0) * 0.26 + look + Vector2(0, -10.0 - z * 0.5)
 	_lead = _lead.lerp(want, 1.0 - exp(-3.2 * dt))
 	# dibulatkan terpisah supaya pemain tidak bergetar satu piksel; guncangan (Bus.shake) ditambahkan fx.gd lewat cam.offset
 	cam.global_position = position.round() + _lead.round()
+	if World.miring:
+		var v := get_viewport()
+		var t := World.MIRING
+		t.origin = (v.get_visible_rect().size * 0.5 - World.MIRING * position - _lead - cam.offset).round()
+		v.canvas_transform = t
 
 func _anchor(k: int) -> Vector2:
-	if meditating: return position + Vector2(8.0 - 16.0 * k, -9.0)
+	if meditating: return World.layar(position) + Vector2(8.0 - 16.0 * k, -9.0)
 	var y := -12.0
 	var side := 3.0 if k == 0 else -2.0
 	match _row():
-		0: return position + Vector2(3.0 - 6.0 * k, y + 1.0 - z + _sink())      # di balik tubuh; hanya tampak saat berkibar
-		1: return position + Vector2(side - 1.0, y - 1.0 - z + _sink())
-	return position + Vector2((-4.0 - k) * signf(facing.x), y - z + _sink())
+		0: return World.layar(position) + Vector2(3.0 - 6.0 * k, y + 1.0 - z + _sink())      # di balik tubuh; hanya tampak saat berkibar
+		1: return World.layar(position) + Vector2(side - 1.0, y - 1.0 - z + _sink())
+	return World.layar(position) + Vector2((-4.0 - k) * signf(_muka().x), y - z + _sink())
 
 func _step_sash(dt: float) -> void:
 	var w := World.wind_at(position) * (5.0 + (3.0 if z > 4.0 else 0.0))
-	var pull := Vector2(0, 150.0) + w - vel * 0.8
+	var pull := Vector2(0, 150.0) + w - World.layar(vel) * 0.8
 	if _in_water: pull = World.flow_at(position) * 4.0 + Vector2(0, 20)
 	if meditating: pull = Vector2(0, -50.0) + w * 0.5       # terangkat aliran Qi
 	var t := Time.get_ticks_msec() * 0.001
 	var wave := (pull - Vector2(0, 150)).limit_length(700.0).orthogonal() * 0.75
-	var floor_y := position.y + 1.0 - z + (0.0 if z < 1.0 else 30.0)
+	var floor_y := World.layar(position).y + 1.0 - z + (0.0 if z < 1.0 else 30.0)
 	if _row() == 0 and z < 1.0: floor_y -= 5.0       # berhenti di tepi jubah, supaya ujungnya tidak terbaca sebagai sepatu merah
 	for k in 2:
 		var p := _sash[k]
@@ -645,9 +655,12 @@ func _trails(dt: float) -> void:
 	_aura = move_toward(_aura, 1.0 if meditating else 0.0, dt * 1.6)
 
 # ---------------------------------------------------------------- gambar
+func _muka() -> Vector2: return World.layar(facing)      # arah hadap di layar
+
 func _row() -> int:
-	if absf(facing.x) >= absf(facing.y) * 0.9: return 2
-	return 0 if facing.y > 0.0 else 1
+	var m := _muka()
+	if absf(m.x) >= absf(m.y) * 0.9: return 2
+	return 0 if m.y > 0.0 else 1
 
 func _frame() -> int:
 	if meditating: return 6
@@ -663,7 +676,9 @@ func _sink() -> float:
 	var d := World.depth_at(position)
 	return roundf(minf(d * 17.0, 14.0) + (sin(_walk * 0.9) * 1.2 if swimming else 0.0))
 
+var bayang := []       # [tekstur, sumber, balik, tinggi]: bingkai terakhir, dibaca render/objects.gd
 func _sprite(at: Vector2, col: int, row: int, flip: bool, tint: Color, sink := 0.0) -> void:
+	bayang = [_tex, Rect2(col * 24, row * 32, 24, 32), flip and row == 2, z] if sink <= 0.0 else []
 	draw_set_transform(at.round(), 0.0, Vector2(-1.0 if flip and row == 2 else 1.0, 1.0))
 	draw_texture_rect_region(_tex, Rect2(-12, -32 + sink, 24, 32 - sink), Rect2(col * 24, row * 32, 24, 32 - sink), tint)
 	draw_set_transform(Vector2.ZERO)
@@ -672,12 +687,12 @@ func _draw() -> void:
 	var now := Time.get_ticks_msec() * 0.001
 	var sink := _sink()
 	var lift := Vector2(0, -z)
-	if not _in_water:
+	if not _in_water and not World.miring:
 		var w := 22.0 - z * 0.5
 		draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(roundf(-w * 0.5), roundf(-w * 0.2), w, roundf(w * 0.4)), false, Color(1, 1, 1, 0.85 - z * 0.025))
 	var smoke := Art.tex("smoke", Vector2i(64, 16))
 	for q in _puffs:
-		if q.t >= 0.0: draw_texture_rect_region(smoke, Rect2(((q.p as Vector2) - position - Vector2(8, 10)).round(), Vector2(16, 16)), Rect2(clampi(int(q.t * 10.0), 0, 3) * 16, 0, 16, 16), Color(0.92, 0.97, 1.0, 0.8 - q.t * 1.6))
+		if q.t >= 0.0: draw_texture_rect_region(smoke, Rect2((World.layar((q.p as Vector2) - position) - Vector2(8, 10)).round(), Vector2(16, 16)), Rect2(clampi(int(q.t * 10.0), 0, 3) * 16, 0, 16, 16), Color(0.92, 0.97, 1.0, 0.8 - q.t * 1.6))
 	if dead:
 		draw_set_transform(Vector2(0, -4), -PI / 2.0)
 		draw_texture_rect_region(_tex, Rect2(-12, -20, 24, 32), Rect2(7 * 24, 0, 24, 32), Color(0.75, 0.75, 0.85))
@@ -694,7 +709,7 @@ func _draw() -> void:
 	var over := _row() == 1 and not meditating          # simpulnya di punggung: hanya di depan tubuh saat membelakangi
 	if not over: _draw_sash()
 	var bob := Vector2(0, roundf(sin(now * 3.0))) if z > 4.0 else Vector2.ZERO
-	_sprite(lift + hover + bob, _frame(), _row(), facing.x < 0.0, tint, sink)
+	_sprite(lift + hover + bob, _frame(), _row(), _muka().x < 0.0, tint, sink)
 	if over: _draw_sash()
 	if sink > 0.0:       # garis air memotong tubuh
 		var w := 9.0 + sin(_walk) * 1.0
@@ -709,22 +724,22 @@ func _draw() -> void:
 
 func _draw_sash() -> void:
 	var c: Color = SASH.get(GS.root_element, SASH.api)
-	var origin := position.round()
+	var origin := World.layar(position).round()
 	for k in [1, 0]:
 		var p := _sash[k]
 		var col := c.darkened(0.22) if k == 1 else c
 		var last := SASH_N - 1
 		if _in_water:                              # bagian di bawah permukaan tidak tampak
-			while last > 0 and p[last].y > position.y + 2.0: last -= 1
+			while last > 0 and p[last].y > World.layar(position).y + 2.0: last -= 1
 		for i in last: draw_line((p[i] - origin).round(), (p[i + 1] - origin).round(), c.darkened(0.62), 4.0 if i < SASH_N - 4 else 3.0)
 		for i in last: draw_line((p[i] - origin).round(), (p[i + 1] - origin).round(), col.lightened(0.12) if i % 3 == 0 else col, 2.0 if i < SASH_N - 4 else 1.0)
 
 func _draw_sword(now: float) -> void:
-	var a := facing.angle()
+	var a := _muka().angle()
 	var flip := absf(a) > PI / 2.0
 	draw_set_transform(Vector2(0, roundf(-z + 1.0 + sin(now * 3.0))), a, Vector2(1.15, -1.0 if flip else 1.0))
 	draw_texture_rect(Art.tex("sword_fly", Vector2i(32, 12)), Rect2(-16, -6, 32, 12), false, Color(1.15, 1.2, 1.3))
 	draw_set_transform(Vector2.ZERO)
-	var back := -facing * 16.0 + Vector2(0, -z)
+	var back := -_muka() * 16.0 + Vector2(0, -z)
 	for k in 4:       # ekor cahaya
-		draw_line(back + facing.orthogonal() * (k - 1.5) * 2.0, back - vel * (0.05 + 0.03 * ((k * 7) % 3)) + facing.orthogonal() * (k - 1.5) * 2.0, Color(0.7, 0.92, 1.0, 0.45), 1.0)
+		draw_line(back + _muka().orthogonal() * (k - 1.5) * 2.0, back - World.layar(vel) * (0.05 + 0.03 * ((k * 7) % 3)) + _muka().orthogonal() * (k - 1.5) * 2.0, Color(0.7, 0.92, 1.0, 0.45), 1.0)

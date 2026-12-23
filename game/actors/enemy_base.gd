@@ -112,7 +112,7 @@ static func stat(k: String) -> Dictionary:
 	return v
 
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
-	mgr = m; kind = k; level = lv; position = p; home = p
+	mgr = m; kind = k; level = lv; transform = World.tegak(p); home = p
 	d = stat(k)
 	laku = d.get("laku", k)
 	elemen = d.get("elemen", "")
@@ -295,7 +295,7 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 func _damage(real: float, element: String) -> void:
 	hp -= real
 	_bar = 4.0
-	Bus.damage_popup.emit(global_position + Vector2(0, -float(d.tex.y) * 0.8 - z), roundi(real), element, false)
+	Bus.damage_popup.emit(global_position + World.naik(Vector2(0, -float(d.tex.y) * 0.8 - z)), roundi(real), element, false)
 	if hp <= 0.0: die()
 
 func provoke() -> void:
@@ -342,7 +342,7 @@ func _strike(reach: float, mult := 1.0, element := "phys", from := Vector2.INF) 
 
 func _shoot(what: String, dir: Vector2, mult: float, from := Vector2.INF, mute := false) -> void:
 	var c := get_tree().get_first_node_in_group("combat")
-	if c: c.shoot(what, (global_position + Vector2(0, -8) if from == Vector2.INF else from), dir.normalized(), dmg * mult, "enemy", mute)
+	if c: c.shoot(what, (global_position + World.naik(Vector2(0, -8)) if from == Vector2.INF else from), dir.normalized(), dmg * mult, "enemy", mute)
 
 func _cast(skill: String, target: Vector2, mult: float) -> void:
 	var c := get_tree().get_first_node_in_group("combat")
@@ -537,7 +537,7 @@ func _draw() -> void:
 	_draw_mark()
 
 func _draw_shadow() -> void:
-	if in_water: return
+	if in_water or World.miring: return
 	var w := radius * 2.6 * (1.0 - clampf(z / 90.0, 0.0, 0.6))
 	draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-w * 0.5, -w * 0.2, w, w * 0.4), false, Color(1, 1, 1, 0.8 if not dead else 0.3))
 
@@ -553,17 +553,20 @@ func _tint() -> Color:
 	if wet: return Color(0.8, 0.88, 1.0)
 	return Color.WHITE
 
+func muka() -> Vector2: return World.layar(face)      # arah hadap di layar
 func _draw_body() -> void: _draw_sprite(Vector2.ZERO, _frame(), 0, _tint())
 
-func _draw_sprite(off: Vector2, col: int, row: int, tint: Color, flip := face.x < 0.0) -> void:
+var bayang := []       # lihat player.gd
+func _draw_sprite(off: Vector2, col: int, row: int, tint: Color, flip := muka().x < 0.0) -> void:
 	var sz := Vector2(d.tex)
 	if dead: tint.a = clampf(_dying / 0.45, 0.0, 1.0)
 	var sink := 0.0
 	if in_water and z <= 0.0:
 		sink = clampf(World.depth_at(position) * 11.0, 2.0, sz.y * 0.42) + sin(_anim * 0.8 + position.x * 0.05) * 0.8
 		sink = roundf(sink)
+	bayang = [_tex, Rect2(col * sz.x, row * sz.y, sz.x, sz.y), flip, z] if sink <= 0.0 and not dead else []
 	off += Vector2(0, -z)
-	if state == S.WINDUP: off += Vector2(-aim.x * 2.0 + (1.0 if t < 0.2 and int(t * 60.0) % 4 < 2 else 0.0), 0)
+	if state == S.WINDUP: off += Vector2(-World.layar(aim).x * 2.0 + (1.0 if t < 0.2 and int(t * 60.0) % 4 < 2 else 0.0), 0)
 	if state == S.WINDUP and tint == Color.WHITE and t < 0.16: tint = Color(1.7, 1.25, 1.1)
 	off = off.round()
 	draw_set_transform(off, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))

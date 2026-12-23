@@ -5,7 +5,8 @@ render_mode unshaded, skip_vertex_transform;
 #include "res://render/vfx/derau.gdshaderinc"
 uniform sampler2D ramp : filter_nearest, repeat_disable;
 uniform float now;
-uniform vec2 pemain;
+uniform mat2 proyeksi = mat2(1.0);
+uniform vec2 pemain;     // sudah di layar
 uniform vec2 angin;
 varying vec2 w;
 varying flat vec4 A;     // titik layar, arah ekor
@@ -15,7 +16,7 @@ const int PIJAR = 0, KEPING = 1, BARA = 2, SERPIH = 3, JIWA = 4, KELOPAK = 5, TE
 
 void vertex() {
 	float t = now - INSTANCE_CUSTOM.x, life = INSTANCE_CUSTOM.y, u = t / max(life, 0.001);
-	vec2 p = MODEL_MATRIX[3].xy, v = MODEL_MATRIX[0].xy;
+	vec2 p = proyeksi * MODEL_MATRIX[3].xy, v = proyeksi * MODEL_MATRIX[0].xy;
 	float vz = MODEL_MATRIX[1].x, s = MODEL_MATRIX[1].y, z = COLOR.x, drag = max(COLOR.y, 0.01), g = COLOR.z, sd = COLOR.w;
 	int k = int(INSTANCE_CUSTOM.z + 0.5);
 	float tt = t, vzn = vz - g * t;
@@ -44,7 +45,7 @@ void vertex() {
 	B = vec2(sd, t);
 	float h = (t < 0.0 || u >= 1.0 || life <= 0.0) ? 0.0 : s + (k == PIJAR || k == JIWA ? 9.0 : 4.0);
 	w = A.xy + VERTEX * h;
-	VERTEX = w;
+	VERTEX = inverse(proyeksi) * w;
 }
 
 void fragment() {

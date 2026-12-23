@@ -269,7 +269,7 @@ func _build_bottom() -> void:
 	heal = _pill("p_heal", "H", row)
 	qipill = _pill("p_qi", "R", row)
 	var menu := K.hbox(8)
-	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-430, -86), Vector2(410, 56))
+	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-560, -86), Vector2(540, 56))
 	menu.alignment = BoxContainer.ALIGNMENT_END
 	teman_box = Control.new()
 	teman_box.mouse_filter = MOUSE_FILTER_IGNORE
@@ -455,7 +455,7 @@ func _slow(pl: Node2D) -> void:
 	quest_dist.visible = quest_arrow.visible
 	if quest_arrow.visible:
 		var to: Vector2 = tg - pl.position
-		_dir = to.angle()
+		_dir = World.layar(to).angle()
 		quest_dist.text = "%d langkah" % int(to.length() / World.T) if to.length() > 40 else "Sudah dekat"
 		quest_arrow.queue_redraw()
 	quest_box.reset_size()

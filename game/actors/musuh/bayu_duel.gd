@@ -11,7 +11,7 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if state == S.ATTACK and atk == "tangkis" and element == "phys" and _kalah < 0.0:
 		Sfx.play("parry", global_position)
 		var v := _vfx()
-		if v: v.muat(v.L.ATAS, v.J.BINTANG, global_position + Vector2(0, -14) + face * 8.0, 20.0, 0.22, v.Pal.BAJA, 0.0, 0.3, 8.0)
+		if v: v.muat(v.L.ATAS, v.J.BINTANG, global_position + World.naik(Vector2(0, -14)) + face * 8.0, 20.0, 0.22, v.Pal.BAJA, 0.0, 0.3, 8.0)
 		_sisa = 0
 		_windup("kilat", 0.42, mgr.player_pos() - position)
 		return
@@ -99,18 +99,18 @@ func _menyerah() -> void:
 
 # ---------------------------------------------------------------- gambar
 func _draw_body() -> void:
-	var row := 2 if absf(face.x) >= absf(face.y) else (0 if face.y > 0.0 else 1)
-	var balik := row == 2 and face.x < 0.0
+	var row := 2 if absf(muka().x) >= absf(muka().y) else (0 if muka().y > 0.0 else 1)
+	var balik := row == 2 and muka().x < 0.0
 	var col := int(_anim) % 4 if vel.length_squared() > 60.0 else 0
 	if _kalah >= 0.0 or dead: col = 6
 	elif state == S.WINDUP or state == S.ATTACK and atk == "tangkis": col = 4
 	elif state == S.ATTACK: col = 5
 	elif stun_t > 0.0: col = 7
 	if vel.length() > 220.0 and col != 6:
-		for k in 4: _draw_sprite(-vel * 0.018 * (k + 1), col, row, Color(0.6, 0.78, 1.3, 0.42 - k * 0.09), balik)
+		for k in 4: _draw_sprite(-World.layar(vel) * 0.018 * (k + 1), col, row, Color(0.6, 0.78, 1.3, 0.42 - k * 0.09), balik)
 	_draw_sprite(Vector2.ZERO, col, row, _tint(), balik)
 	if atk == "tangkis" and state in [S.WINDUP, S.ATTACK]:      # busur perak: jangan dipukul pedang sekarang
-		var a := face.angle()
+		var a := muka().angle()
 		var kuat := 1.0 if state == S.ATTACK else 0.45
 		draw_arc(Vector2(0, -13), 17.0, a - 1.0, a + 1.0, 14, Color(0.92, 0.97, 1.0, 0.95 * kuat), 2.0)
 		draw_arc(Vector2(0, -13), 20.0, a - 0.7, a + 0.7, 12, Color(0.55, 0.72, 1.0, 0.7 * kuat), 1.0)

@@ -36,6 +36,7 @@ var _seq := 0
 var _bm: Array[MultiMesh] = []
 var _bn := [0, 0]
 var _mat := ShaderMaterial.new()
+var _tmat := ShaderMaterial.new()           # sama dengan _mat, untuk lapisan yang berdiri tegak
 var _bmat := ShaderMaterial.new()
 var _smat := ShaderMaterial.new()
 var _sil: Array[Sprite2D] = []
@@ -59,15 +60,19 @@ func _ready() -> void:
 	process_priority = 50                   # setelah fx & lighting, supaya kilat dan kamera ditentukan di sini
 	var ramp := Art.tex("vfx_ramp", Vector2i(6, 23))
 	_mat.shader = preload("res://render/vfx/bentuk.gdshader")
+	_tmat.shader = _mat.shader
 	_bmat.shader = preload("res://render/vfx/butir.gdshader")
 	_smat.shader = preload("res://render/vfx/siluet.gdshader")
-	for m: ShaderMaterial in [_mat, _bmat, _smat]: m.set_shader_parameter("ramp", ramp)
-	_mat.set_shader_parameter("pl_tex", Art.tex("player", Vector2i(192, 96)))
+	for m: ShaderMaterial in [_mat, _tmat, _bmat, _smat]: m.set_shader_parameter("ramp", ramp)
+	for m: ShaderMaterial in [_mat, _tmat]: m.set_shader_parameter("pl_tex", Art.tex("player", Vector2i(192, 96)))
+	if World.miring:
+		for m: ShaderMaterial in [_tmat, _bmat]: m.set_shader_parameter("proyeksi", World.MIRING)
+		_mat.set_shader_parameter("lubang", World.MIRING)
 	_gv.resize(GEL)
 	_gen.resize(512)
 	_noise.frequency = 1.0
 	for i in 4:
-		_mm.append(_lapis(CAP[i], Z[i], _mat, i == L.TANAH))
+		_mm.append(_lapis(CAP[i], Z[i], _tmat if i in [L.BAWAH, L.ATAS] else _mat, i == L.TANAH))
 		var d := PackedVector4Array()
 		d.resize(CAP[i])
 		_data.append(d)
@@ -140,6 +145,7 @@ func muat(lap: int, j: int, p: Vector2, r: float, sec: float, pal: int, ang := 0
 	var c := Vector4(now + tunda, sec, j, pal)
 	_data[lap][i] = c
 	var m := _mm[lap]
+	if World.miring and lap in [L.BAWAH, L.ATAS]: ang = World.layar(Vector2.from_angle(ang)).angle()
 	m.set_instance_transform_2d(i, Transform2D(Vector2(r, ang), Vector2(p1, p2), p.round()))
 	m.set_instance_color(i, Color(randf(), a, b, 1.0 if tembus else 0.0))
 	m.set_instance_custom_data(i, Color(c.x, c.y, c.z, c.w))
@@ -153,6 +159,7 @@ func _slot(id: int) -> int: return id % 512 if id >= 0 and _gen[id % 512] == id 
 ## Untuk bentuk yang mengikuti sesuatu.
 func pindah(id: int, p: Vector2, r: float, ang := 0.0, p1 := 0.0, p2 := 0.0) -> void:
 	var s := _slot(id)
+	if World.miring and s / 128 in [L.BAWAH, L.ATAS]: ang = World.layar(Vector2.from_angle(ang)).angle()
 	if s >= 0: _mm[s / 128].set_instance_transform_2d(s % 128, Transform2D(Vector2(r, ang), Vector2(p1, p2), p.round()))
 
 ## Geser letaknya saja.
@@ -203,7 +210,7 @@ func siluet(tex: Texture2D, reg: Rect2, kaki: Vector2, naik: float, flip: bool, 
 	var s := _sil[pick]
 	s.texture = tex
 	s.region_rect = reg
-	s.position = kaki.round()
+	s.transform = World.tegak(kaki.round())
 	s.offset = Vector2(-reg.size.x * 0.5, -reg.size.y - roundf(naik))
 	s.flip_h = flip
 	s.z_as_relative = not atas
@@ -263,9 +270,9 @@ func _process(dt: float) -> void:
 		_sil_t[i].x -= dt
 		_sil[i].visible = _sil_t[i].x > 0.0
 		_sil[i].self_modulate.r = 1.0 - _sil_t[i].x / _sil_t[i].y
-	for m: ShaderMaterial in [_mat, _bmat]: m.set_shader_parameter("now", now)
-	_bmat.set_shader_parameter("pemain", pl.global_position - Vector2(0, float(pl.z)))
-	_bmat.set_shader_parameter("angin", World.wind)
+	for m: ShaderMaterial in [_mat, _tmat, _bmat]: m.set_shader_parameter("now", now)
+	_bmat.set_shader_parameter("pemain", World.layar(pl.global_position) - Vector2(0, float(pl.z)))
+	_bmat.set_shader_parameter("angin", World.layar(World.wind))
 	_lubang()
 	_waktu(rdt)
 	_kamera(rdt)
@@ -277,8 +284,9 @@ func _lubang() -> void:
 	var sink: float = pl._sink()
 	var naik := float(pl.z)
 	if pl.meditating: naik += roundf(3.0 + 1.5 * sin(pl._med_t * 1.8)) * pl._aura
-	_mat.set_shader_parameter("pl_at", Vector4(roundf(pl.global_position.x) - 12.0, roundf(pl.global_position.y) + roundf(-naik) - 32.0 + sink, pl._frame() * 24, row * 32))
-	_mat.set_shader_parameter("pl_cut", Vector2(0.0 if pl.dead else 32.0 - sink, 1.0 if row == 2 and pl.facing.x < 0.0 else 0.0))
+	var kaki := World.layar(pl.global_position)
+	for m: ShaderMaterial in [_mat, _tmat]: m.set_shader_parameter("pl_at", Vector4(roundf(kaki.x) - 12.0, roundf(kaki.y) + roundf(-naik) - 32.0 + sink, pl._frame() * 24, row * 32))
+	for m: ShaderMaterial in [_mat, _tmat]: m.set_shader_parameter("pl_cut", Vector2(0.0 if pl.dead else 32.0 - sink, 1.0 if row == 2 and pl._muka().x < 0.0 else 0.0))
 
 func _waktu(rdt: float) -> void:
 	_jatah = minf(HENTI_PER_DETIK, _jatah + HENTI_PER_DETIK * rdt)
@@ -296,6 +304,7 @@ func _kamera(rdt: float) -> void:
 		if fx._shake > 0.0: guncang(fx._shake)
 		fx._shake = 0.0
 	var cam := get_viewport().get_camera_2d()
+	if World.miring and pl: cam = pl.cam
 	if cam == null or fx == null: return
 	trauma = maxf(0.0, trauma - TRAUMA_TURUN * rdt)
 	_tendang = _tendang.move_toward(Vector2.ZERO, rdt * (18.0 + _tendang.length() * 14.0))

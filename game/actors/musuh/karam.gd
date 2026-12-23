@@ -113,7 +113,7 @@ func _attack_step(dt: float, to: Vector2) -> void:
 			_tembak -= dt
 			if _tembak <= 0.0:
 				_tembak = 0.09
-				_shoot("water", aim.rotated(randf_range(-0.55, 0.55)), 0.45, global_position + aim * 14.0 + Vector2(0, -16), true)
+				_shoot("water", aim.rotated(randf_range(-0.55, 0.55)), 0.45, global_position + aim * 14.0 + World.naik(Vector2(0, -16)), true)
 				_sim("add_water", [position + aim.rotated(randf_range(-0.5, 0.5)) * randf_range(40.0, 125.0), 16.0, 0.12])
 
 func _attack_end() -> void:
