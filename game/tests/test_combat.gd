@@ -298,7 +298,7 @@ func _t_ground_wave() -> void:
 		_reset(); fill(what, W.spawn + Vector2(48, -48), W.spawn + Vector2(48, 48), 1)
 		var e := dummy(Vector2(100, 0)); var hp: float = e.hp
 		pl.cast("es"); run(0.6)
-		ok(e.hp == hp and e.freeze_t == 0.0, "Tapak Es berhenti di " + what)
+		ok(e.hp == hp and e.freeze_t == 0.0, "Frost Palm berhenti di " + what)
 	# Tebasan Angin menyerempet satu sudut tebing tetap sampai; tebing utuh menahannya
 	_reset(); var c: Vector2 = W.center(W.tile(W.spawn + Vector2(48, 0)))
 	W.cliff[W.idx(c)] = 1

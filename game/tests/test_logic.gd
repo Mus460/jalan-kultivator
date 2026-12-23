@@ -90,7 +90,7 @@ func test_numbers() -> void:
 	ok(is_equal_approx(gs.skill_mult("es"), D.SKILLS.es.power * 1.5) and gs.skill_mult("api") == 0.0, "bonus akar roh")
 	gs.skills.api = 1
 	ok(is_equal_approx(gs.skill_mult("api"), D.SKILLS.api.power), "tanpa bonus bukan akar")
-	var names := {0: "Pemurnian Qi Lapis 1", 8: "Pemurnian Qi Lapis 9", 9: "Pembangunan Fondasi Awal", 14: "Inti Emas Akhir", 16: "Jiwa Baru Lahir Tengah", 18: "Transformasi Dewa Awal", 23: "Penyatuan Hampa Akhir", 24: "Abadi Bumi"}
+	var names := {0: "Qi Condensation Layer 1", 8: "Qi Condensation Layer 9", 9: "Foundation Establishment Early", 14: "Golden Core Late", 16: "Nascent Soul Middle", 18: "Spirit Severing Early", 23: "Void Refinement Late", 24: "Earth Immortal"}
 	for s in names:
 		gs.stage = s
 		ok(gs.stage_name() == names[s], "nama tahap %d: %s" % [s, gs.stage_name()])
@@ -207,9 +207,9 @@ func test_efek() -> void:
 	gs.terap({"pasangan": "laras"})
 	ok(gs.pasangan == "laras" and gs.teman == "laras" and gs.boleh_ajak("laras") and not gs.boleh_ajak("bayu"), "pasangan ikut berjalan")
 	gs.terap({"set": "laras_khianat"})
-	ok(gs.teman == "" and not gs.boleh_ajak("laras"), "Laras pergi malam itu")
+	ok(gs.teman == "" and not gs.boleh_ajak("laras"), "Hong Ling pergi malam itu")
 	gs.terap({"set": "laras_pulang"})
-	ok(gs.boleh_ajak("laras"), "Laras bisa diajak lagi")
+	ok(gs.boleh_ajak("laras"), "Hong Ling bisa diajak lagi")
 	# hadiah
 	gs.hati.laras = 0
 	var suka: Dictionary = D.NPCS.laras.suka
@@ -406,7 +406,7 @@ func cultivate() -> void:
 	while gs.xp < gs.xp_need():
 		t += 5.0
 		gs.gain_xp(gs.meditation_rate(1.8) * 5.0)
-	ok(gs.try_breakthrough(), "mulai kesengsaraan")
+	ok(gs.try_breakthrough(), "mulai tribulation")
 	t += 90.0
 	var fail: bool = gs.stage == 11 and not failed # sekali gagal di Inti Emas: harus bisa meracik ulang
 	failed = failed or fail

@@ -3,8 +3,8 @@ extends Node
 ## GS sendiri menangani Bus.enemy_killed (xp, hitungan), Bus.talk (on_talk), dan Bus.player_died (hukuman, gagal kesengsaraan).
 const D := preload("res://logic/data.gd")
 const MAX_STAGE := 24
-const REALMS := ["Pemurnian Qi", "Pembangunan Fondasi", "Inti Emas", "Jiwa Baru Lahir", "Transformasi Dewa", "Penyatuan Hampa", "Abadi Bumi"]
-const PHASES := ["Awal", "Tengah", "Akhir"]
+const REALMS := ["Qi Condensation", "Foundation Establishment", "Golden Core", "Nascent Soul", "Spirit Severing", "Void Refinement", "Earth Immortal"]
+const PHASES := ["Early", "Middle", "Late"]
 const MAJOR := {9: ["p_fondasi", 3], 12: ["p_inti", 5], 15: ["p_jiwa", 7], 18: ["p_dewa", 9], 21: ["p_hampa", 9], 24: ["p_abadi", 9]} # tahap tujuan: [pil, jumlah petir]
 const AUTOSAVE := 20.0
 
@@ -199,7 +199,7 @@ func xp_need() -> float: return 80.0 * pow(1.33, mini(stage, 18)) * pow(1.15, ma
 func realm() -> int: return 0 if stage < 9 else (stage - 9) / 3 + 1
 func realm_name() -> String: return REALMS[realm()]
 func stage_name() -> String:
-	if stage < 9: return "%s Lapis %d" % [realm_name(), stage + 1]
+	if stage < 9: return "%s Layer %d" % [realm_name(), stage + 1]
 	return realm_name() if stage >= MAX_STAGE else "%s %s" % [realm_name(), PHASES[stage % 3]]
 
 ## Laju meditasi per detik pada kepadatan Qi tertentu (World.qi_density).
@@ -228,7 +228,7 @@ func can_breakthrough() -> Dictionary:
 	var r := {"ok": false, "major": MAJOR.has(stage + 1), "need_item": "", "why": ""}
 	if r.major: r.need_item = MAJOR[stage + 1][0]
 	if stage >= MAX_STAGE: r.why = "Kau sudah di puncak"
-	elif tribulation: r.why = "Petir kesengsaraan sedang turun"
+	elif tribulation: r.why = "Heavenly Tribulation sedang turun"
 	elif hp <= 0.0: r.why = "Kau sedang tumbang"
 	elif xp < xp_need(): r.why = "Qi belum penuh"
 	elif r.major and item_count(r.need_item) < 1: r.why = "Butuh " + D.ITEMS[r.need_item].name
@@ -299,11 +299,11 @@ func use_pill(id: String) -> bool:
 	match id:
 		"p_heal":
 			if hp >= max_hp(): return _deny("Darahmu masih penuh")
-			if not take_item(id, 1): return _deny("Pil Pemulih habis")
+			if not take_item(id, 1): return _deny("Healing Pill habis")
 			hp = minf(max_hp(), hp + max_hp() * 0.5)
 		"p_qi":
 			if qi >= max_qi(): return _deny("Qi-mu masih penuh")
-			if not take_item(id, 1): return _deny("Pil Qi habis")
+			if not take_item(id, 1): return _deny("Qi Pill habis")
 			qi = minf(max_qi(), qi + max_qi() * 0.6)
 		_:
 			return _deny("Pil ini ditelan saat menerobos (B)" if D.RECIPES.has(id) else "Tidak bisa ditelan")
@@ -314,7 +314,7 @@ func recipe_open(id: String) -> bool: return D.RECIPES.has(id) and quest >= D.RE
 
 func craft(id: String) -> bool:
 	if not D.RECIPES.has(id): return false
-	if not recipe_open(id): return _deny("Nyai Sekar belum mau membagi resep ini")
+	if not recipe_open(id): return _deny("Madam Su belum mau membagi resep ini")
 	var need: Dictionary = D.RECIPES[id].need
 	for k in need:
 		if item_count(k) < need[k]: return _deny("Kurang %d %s" % [need[k] - item_count(k), D.ITEMS[k].name])
@@ -326,7 +326,7 @@ func craft(id: String) -> bool:
 
 func buy(id: String, n := 1) -> bool:
 	if n < 1 or not D.ITEMS.has(id) or D.ITEMS[id].buy <= 0: return false
-	if not take_item("stone", D.ITEMS[id].buy * n): return _deny("Batu roh tidak cukup")
+	if not take_item("stone", D.ITEMS[id].buy * n): return _deny("Spirit stone tidak cukup")
 	Sfx.play("coin")
 	add_item(id, n)
 	return true
@@ -344,8 +344,8 @@ func sword_price() -> Dictionary:
 func upgrade_sword() -> bool:
 	var c := sword_price()
 	if c.is_empty(): return _deny("Pedangmu sudah sempurna")
-	if item_count("ore") < c.ore: return _deny("Butuh %d Bijih Besi Roh" % c.ore)
-	if not take_item("stone", c.stone): return _deny("Butuh %d batu roh" % c.stone)
+	if item_count("ore") < c.ore: return _deny("Butuh %d Spirit Iron Ore" % c.ore)
+	if not take_item("stone", c.stone): return _deny("Butuh %d spirit stone" % c.stone)
 	take_item("ore", c.ore)
 	sword += 1
 	Sfx.play("forge")
@@ -365,7 +365,7 @@ func learn(id: String) -> bool:
 	var c := skill_price(id)
 	if c.is_empty(): return _deny("Jurus ini sudah sempurna")
 	if stage < c.stage: return _deny("Ranahmu belum cukup untuk jurus ini")
-	if not take_item("stone", c.stone): return _deny("Butuh %d batu roh" % c.stone)
+	if not take_item("stone", c.stone): return _deny("Butuh %d spirit stone" % c.stone)
 	skills[id] = skills.get(id, 0) + 1
 	Sfx.play("learn")
 	Bus.toast.emit("%s tingkat %d" % [D.SKILLS[id].name, skills[id]])
@@ -511,7 +511,7 @@ func quest_info() -> Dictionary:
 	var di: String = q.lapor if ready and q.type != "talk" else q.peta
 	if ready and q.type != "talk" and q.npc != "": desc = "Selesai. Temui %s." % D.NPCS[q.npc].name
 	var jauh: bool = di != World.peta and (q.type != "stage" or ready)
-	if jauh and q.type != "go": desc += " Naik Perahu Awan ke %s." % D.PETA[di].nama
+	if jauh and q.type != "go": desc += " Naik Cloud Boat ke %s." % D.PETA[di].nama
 	return {"title": q.title, "desc": desc, "progress": quest_progress(), "goal": q.goal, "target": _gerbang() if jauh else _target(q, ready), "ready": ready}
 
 ## Peta tempat misi utama menunggu; "" bila bisa dikerjakan di mana saja.

@@ -77,4 +77,5 @@ Baca `CERITA.md` dulu: dunia, tokoh, nada, format adegan. Naskah misi utama ada 
 - Benda berdiri: `transform = World.tegak(posisi)`. Vektor atau titik dunia yang digambar di dalam node tegak lewat `World.layar(v)`. Geseran "ke atas" yang dihitung di ruang dunia lewat `World.naik(Vector2(0, -h))`. Ketiganya tidak mengubah apa pun di gaya klasik.
 - Arah hadap untuk memilih gambar: `muka()` musuh, `_muka()` pemain. `bayang` = bingkai terakhir, dipakai render/objects.gd untuk bayangan siluet.
 - Bangunan bersisi dua: tambah di `SEMUA` pada `tools/make_iso.py`, jalankan; hasilnya `iso_<nama>.png` dan `logic/iso.gd`. Bangunan tanpa versi iso tetap memakai gambar depannya.
+- Lingkaran di lantai: pakai `v.pipih(k)` (GDScript) atau `pipih(k)` (shader). Kanvas 2,5D sudah memipihkan; dipipihkan dua kali jadi oval serong.
 - Uji: `./run.sh headless --fixed-fps 60 -s res://tests/uji_gaya.gd`.

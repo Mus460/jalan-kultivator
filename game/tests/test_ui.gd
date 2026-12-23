@@ -205,7 +205,7 @@ func _run() -> void:
 	var n0: int = gs.item_count("p_heal")
 	await key(KEY_ENTER)
 	await key(KEY_ENTER)
-	ok(gs.item_count("p_heal") == n0 + 1, "Enter, Enter meracik Pil Pemulih")
+	ok(gs.item_count("p_heal") == n0 + 1, "Enter, Enter meracik Healing Pill")
 	await key(KEY_ENTER)
 	ok(gs.item_count("p_heal") == n0 + 2, "Enter lagi meracik lagi")
 	await key(KEY_A)
@@ -228,7 +228,7 @@ func _run() -> void:
 	ui.open("learn")
 	await shot("11_jurus")
 	await key(KEY_ENTER); await key(KEY_ENTER)
-	ok(gs.skills.has("api"), "belajar Bola Api lewat keyboard")
+	ok(gs.skills.has("api"), "belajar Fireball lewat keyboard")
 	await key(KEY_ESCAPE)
 	await wait()
 	# dialog

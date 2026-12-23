@@ -10,24 +10,24 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 |---|---|
 | W A S D / panah | Bergerak |
 | Klik kiri / J | Menebas ke arah kursor; tebasan ketiga paling keras. Boleh ditahan |
-| 1 2 3 4 5 | Bola Api, Tapak Es, Petir Langit, Tebasan Angin, Dinding Bumi |
-| Spasi | Langkah Awan: melesat dan kebal sesaat |
+| 1 2 3 4 5 | Fireball, Frost Palm, Heavenly Thunder, Gale Slash, Earth Wall |
+| Spasi | Cloud Step: melesat dan kebal sesaat |
 | Q | Duduk bermeditasi, tekan lagi untuk berdiri |
-| B | Terobos ke lapis berikutnya saat Kultivasi penuh |
+| B | Terobos ke lapis berikutnya saat Cultivation penuh |
 | E | Bicara, petik, tambang |
-| H / R | Telan Pil Pemulih / Pil Qi |
-| F | Terbang di atas pedang, mulai ranah Pembangunan Fondasi |
+| H / R | Telan Healing Pill / Qi Pill |
+| F | Terbang di atas pedang, mulai ranah Foundation Establishment |
 | I / M / L / Esc | Tas / peta / jurnal / jeda, simpan, dan pengaturan |
 | 1 sampai 4 (saat dialog) | Memilih jawaban |
 
 ## Tujuan awal
 
 1. Pilih satu akar roh. Itu jurus pertamamu, dan jurus searah akar lebih kuat.
-2. Temui Tetua Ranu di pelataran. Tanda emas menunjuk arahnya.
-3. Tekan Q di tanah kering sampai Kultivasi penuh, lalu B. Di dekat kristal biru jauh lebih cepat.
-4. Petik 5 Rumput Embun untuk Nyai Sekar, lalu kalahkan 5 Serigala Abu.
-5. Tempa pedang pada Bang Jala dan pelajari jurus kedua pada Wira.
-6. Racik Pil Fondasi, lalu bertahan dari petir kesengsaraan: terus bergerak keluar dari lingkaran.
+2. Temui Elder Ruan di pelataran. Tanda emas menunjuk arahnya.
+3. Tekan Q di tanah kering sampai Cultivation penuh, lalu B. Di dekat kristal biru jauh lebih cepat.
+4. Petik 5 Spirit Dew Grass untuk Madam Su, lalu kalahkan 5 Ash Wolf.
+5. Tempa pedang pada Boss Qian dan pelajari jurus kedua pada Wen Yu.
+6. Racik Foundation Pill, lalu bertahan dari heavenly tribulation: terus bergerak keluar dari lingkaran.
 
 Petunjuk pemula bisa disembunyikan di Pengaturan.
 
@@ -35,11 +35,11 @@ Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut ata
 
 ## Cerita dan perjalanan
 
-Ceritanya delapan bab (54 misi) di enam wilayah: Pulau Embun, Bandar Seribu Lentera, Lembah Kabut, Gurun Tulang Naga, Puncak Sembilan Salju, dan Langit. Wilayah baru terbuka mengikuti cerita.
+Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lantern Harbor, Misty Valley, Dragonbone Desert, Nine Snows Peak, dan Langit. Wilayah baru terbuka mengikuti cerita.
 
-- **Perahu Awan**: datangi perahu di tiap wilayah lalu tekan E untuk berlayar. Kamu bebas kembali ke wilayah lama.
+- **Cloud Boat**: datangi perahu di tiap wilayah lalu tekan E untuk berlayar. Kamu bebas kembali ke wilayah lama.
 - **Pilihan**: jawabanmu diingat, mengubah perasaan tokoh, dan menentukan akhir cerita.
-- **Laras, Bayu, Kirana**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
+- **Hong Ling, Lin Feng, Bai Xue**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
 - **Kisah sampingan**: 24 kisah, ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal.
 
 Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara.

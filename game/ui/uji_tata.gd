@@ -135,7 +135,7 @@ func newbie(pl: Node2D) -> void:
 	await check("05b_tanda", 0.2, false)
 	pl.position = world.npcs.filter(func(n): return n.id == "tetua")[0].pos + Vector2(10, 14)
 	await wait(0.3)
-	ok(ui.hud.prompt.visible, "petunjuk E di dekat Tetua")
+	ok(ui.hud.prompt.visible, "petunjuk E di dekat Elder")
 	await key(KEY_E)
 	for i in 60:
 		if ui.kind != "talk": break
@@ -318,14 +318,14 @@ func _run() -> void:
 		if ui.hud.quest_box.get_global_rect().end.y > 940.0: bad("kotak misi terlalu tinggi %s" % ui.hud.quest_box.get_global_rect())
 	gs.quest = 7; gs.stage = 10; gs.xp = gs.xp_need(); gs.hp = 20.0
 	ui.open("bag"); ui.close(); await wait(0.3)
-	for t in ["Terbang di atas pedang butuh ranah Pembangunan Fondasi", "Selesai: Yang Datang Bersama Pasang", "Terobosan gagal. Pil hancur, tetapi jalannya masih ada"]: bus.toast.emit(t)
+	for t in ["Terbang di atas pedang butuh ranah Foundation Establishment", "Selesai: Yang Datang Bersama Pasang", "Terobosan gagal. Pil hancur, tetapi jalannya masih ada"]: bus.toast.emit(t)
 	for id in ["p_heal", "scale", "stone"]: bus.item_gained.emit(id, 120)
 	var b := Node2D.new()
 	var bs := GDScript.new()
 	bs.source_code = "extends Node2D\nvar kind := 'wolfking'\nvar level := 15\nvar hp := 7200.0\nvar max_hp := 11000.0\nvar is_boss := true\nvar radius := 18.0\n"
 	bs.reload(); b.set_script(bs); b.add_to_group("enemies"); b.position = pl.position + Vector2(90, 0)
 	main.root.add_child(b)
-	ui.hud.banner("Pembangunan Fondasi Tengah", "9 sambaran. Hindari lingkaran cahaya, jauhi air.")
+	ui.hud.banner("Foundation Establishment Middle", "9 sambaran. Hindari lingkaran cahaya, jauhi air.")
 	pl.meditate()
 	await check("07_hud_penuh", 0.5, false)
 	b.free()

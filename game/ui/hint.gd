@@ -78,12 +78,12 @@ func _show(id: String, pl: Node2D) -> void:
 		"serang": keys = ["Klik kiri", "J"]; text = "Menebas ke arah kursor"
 		"jurus": keys = [str(hud.SKILL_ORDER.find(GS.root_element) + 1)]; text = "%s ke arah kursor" % D.SKILLS[GS.root_element].name
 		"hindar": keys = ["Spasi"]; text = "Menghindar, kebal sesaat"
-		"sembuh": keys = ["H"]; text = "Telan Pil Pemulih"
+		"sembuh": keys = ["H"]; text = "Telan Healing Pill"
 		"duduk": keys = ["Q"]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"
-		"diam": text = "Tetap duduk sampai Kultivasi penuh, sekitar %d detik" % hud.full_in(pl)
-		"berdiri": keys = ["Q"]; text = "Berdiri, lalu temui Tetua Ranu"
-		"terobos": keys = ["B"]; text = "Kultivasi penuh. Terobos ke lapis berikutnya"
-		"petik": keys = ["E"]; text = "Petik Rumput Embun di padang sekitar sekte"
+		"diam": text = "Tetap duduk sampai Cultivation penuh, sekitar %d detik" % hud.full_in(pl)
+		"berdiri": keys = ["Q"]; text = "Berdiri, lalu temui Elder Ruan"
+		"terobos": keys = ["B"]; text = "Cultivation penuh. Terobos ke lapis berikutnya"
+		"petik": keys = ["E"]; text = "Petik Spirit Dew Grass di padang sekitar sekte"
 	cur = id
 	var sig := "%s%s" % [keys, text]
 	if sig == _shown: return

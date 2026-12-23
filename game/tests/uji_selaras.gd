@@ -162,8 +162,8 @@ func _cek() -> void:
 	await tunggu(2.45); pl._inv = 99.0; mulai()
 	while c.ev.filter(func(x: Dictionary) -> bool: return x.k == "petir").is_empty(): await process_frame
 	await tunggu(0.4)
-	lapor("kesengsaraan, hitungan", "trib_charge", "petir", "PETIR", 0.0, 34.0, 1050.0)
-	lapor("kesengsaraan, sambaran", "trib_bolt", "petir", "PETIR")
+	lapor("tribulation, hitungan", "trib_charge", "petir", "PETIR", 0.0, 34.0, 1050.0)
+	lapor("tribulation, sambaran", "trib_bolt", "petir", "PETIR")
 	await _siap(4)
 	mulai(); c.tulis("aksi"); GS._advance(false); await tunggu(0.8); lapor("naik lapis", "levelup", "aksi", "PILAR", 0.0, 60.0)
 	await _siap(11)

@@ -2,7 +2,7 @@ extends RefCounted
 ## Gurun Tulang Naga. Format: CERITA.md dan KONTRAK.md bagian "Banyak peta".
 const INFO := {
 	"padat": 0.6,      # pengali jumlah musuh; padangnya terbuka, semua melihat pemain dari jauh
-	"nama": "Gurun Tulang Naga", "judul": "Laut yang lupa dirinya", "buka": "misi:gurun", "di_peta": Vector2(70, 92), "gen": "res://world/gen_pasir.gd",
+	"nama": "Dragonbone Desert", "judul": "Laut yang lupa dirinya", "buka": "misi:gurun", "di_peta": Vector2(70, 92), "gen": "res://world/gen_pasir.gd",
 	"lv": [["", 14.0, 2.2], ["misi:naik", 20.0, 2.2]], "musik": "pasir", "bangun": "Kau akan terbangun di tepi oasis",
 	"cuaca": {"hujan": "debu", "badai": "debu", "salju": "debu", "kabut": "cerah"},
 	"air": [Vector3(0.62, 0.90, 0.78), Vector3(0.36, 0.80, 0.74), Vector3(0.20, 0.66, 0.68), Vector3(0.13, 0.51, 0.60), Vector3(0.11, 0.38, 0.51), Vector3(0.10, 0.27, 0.41)],
@@ -11,17 +11,17 @@ const INFO := {
 		"b_kapal": Vector2i(176, 120), "b_gapura": Vector2i(128, 120), "b_puing": Vector2i(104, 84), "b_pilar": Vector2i(72, 64)},
 }
 const ITEMS := {
-	"air_mata": {"name": "Air Mata Laut", "kind": "bahan", "buy": 0, "sell": 20, "desc": "Sebutir garam yang selalu basah. Tempelkan ke telinga: ombak."},
-	"sengat_kaca": {"name": "Sengat Kaca", "kind": "bahan", "buy": 0, "sell": 14, "desc": "Ujung ekor kalajengking. Berdenting kalau ditiup, menusuk kalau dilupakan di saku."},
+	"air_mata": {"name": "Sea Tear", "kind": "bahan", "buy": 0, "sell": 20, "desc": "Sebutir garam yang selalu basah. Tempelkan ke telinga: ombak."},
+	"sengat_kaca": {"name": "Glass Stinger", "kind": "bahan", "buy": 0, "sell": 14, "desc": "Ujung ekor kalajengking. Berdenting kalau ditiup, menusuk kalau dilupakan di saku."},
 }
 const NPCS := {
-	"nadira": {"name": "Nadira", "title": "Kepala Kafilah", "art": "npc_nadira", "role": "toko", "suka": {"air_mata": 1, "lotus": 1}, "obrol": [
+	"nadira": {"name": "Duan Yan", "title": "Caravan Leader", "art": "npc_nadira", "role": "toko", "suka": {"air_mata": 1, "lotus": 1}, "obrol": [
 		["", ["Air dulu. Bicara kemudian.",
 			"Tiga aturan. Jangan jalan siang bolong, jangan percaya pasir yang rapi, dan jangan beri nama pada unta. Kau akan menangis waktu ia menggigitmu.",
 			"Selop kirimu longgar. Betulkan. Gurun tidak membunuh orang dengan pedang, ia pakai lecet."]],
 		["sesudah:sengat", ["Kota itu dulu punya pelabuhan. Kami pernah menggali dermaga. Di ujungnya ada orang yang masih memegang tali.",
 			"Aku mencatat semua yang kami gali. Sendok, sendok, pintu, sendok. Orang mati ternyata sibuk makan.",
-			"Kakek Genta bilang ia dengar ombak. Aku dengar pasir. Kami sepakat untuk tidak membahasnya waktu sarapan."]],
+			"Old Man Zhong bilang ia dengar ombak. Aku dengar pasir. Kami sepakat untuk tidak membahasnya waktu sarapan."]],
 		["sesudah:cacing", ["Genangannya sudah sebesar dua tikar. Untanya tidak percaya. Ia mengelilinginya sejak pagi.",
 			"Hari Rabu kemarin aku tidur. Bangun-bangun sudah Kamis. Aneh rasanya, ada hari yang hilang dan tidak ada yang mati.",
 			"Kafilahku belajar berenang. Hasilnya buruk. Aku tidak pernah sebangga ini."]],
@@ -29,7 +29,7 @@ const NPCS := {
 			"Kalau di atas sana ada yang menjual garam, jangan dibeli. Sentimental itu mahal."]],
 		["tamat", ["Perahuku jadi. Bocornya cuma satu, dan kami sudah menamainya.",
 			"Aku lewat jalur baru sekarang. Pemandangannya biasa saja. Itu yang kusuka."]]]},
-	"genta": {"name": "Kakek Genta", "title": "Tukang Air", "art": "npc_genta", "role": "cerita", "suka": {"lotus": 2, "herb": 1}, "obrol": [
+	"genta": {"name": "Old Man Zhong", "title": "Water Keeper", "art": "npc_genta", "role": "cerita", "suka": {"lotus": 2, "herb": 1}, "obrol": [
 		["", ["Dengar? Ombak. ...Belum? Coba lebih dekat.",
 			"Dua guci ini satu untuk minum, satu untuk disiramkan ke pasir. Orang bilang mubazir. Kusebut mencicil.",
 			"Umurku delapan puluh. Atau delapan. Yang satu itu waktu lautnya pergi, dan rasanya aku belum bangun dari sana."]],
@@ -45,8 +45,8 @@ const NPCS := {
 			"Ternyata bunyinya lebih pelan dari yang kuingat. Lebih baik, malah."]]]},
 }
 const ENEMIES := {
-	"kalajengking": {"name": "Kalajengking Kaca", "xp": 1.7}, "mumi": {"name": "Penjaga Kubur", "xp": 2.6}, "elang": {"name": "Elang Pasir", "xp": 1.7},
-	"cacing": {"name": "Cacing Purba", "xp": 22.0, "boss": true, "syarat": "misi:cacing", "sekali": true, "lv": 17},
+	"kalajengking": {"name": "Glass Scorpion", "xp": 1.7}, "mumi": {"name": "Tomb Guardian", "xp": 2.6}, "elang": {"name": "Sand Eagle", "xp": 1.7},
+	"cacing": {"name": "Primordial Worm", "xp": 22.0, "boss": true, "syarat": "misi:cacing", "sekali": true, "lv": 17},
 }
 const K := {
 	"kalajengking": {"laku": "boar", "tex": Vector2i(32, 24), "hp": 1.7, "dmg": 1.25, "spd": 68.0, "sight": 145.0, "r": 9.0, "mass": 1.3, "poise": 0.22, "elemen": "phys",
@@ -64,7 +64,7 @@ const SPAWN := {
 	5: {"mumi": 6.0, "elang": 1.0}, 6: {"kalajengking": 1.0, "mumi": 1.0}, "air": {},
 }
 const SIDE := {
-	"suar": {"title": "Mercusuar Tanpa Laut", "desc": "Nyalakan lampu mercusuar tua di barat laut untuk Kakek Genta.", "type": "tempat", "what": "suar", "dari": "genta", "peta": "pasir", "buka": "sesudah:sengat",
+	"suar": {"title": "Mercusuar Tanpa Laut", "desc": "Nyalakan lampu mercusuar tua di barat laut untuk Old Man Zhong.", "type": "tempat", "what": "suar", "dari": "genta", "peta": "pasir", "buka": "sesudah:sengat",
 		"reward": {"stone": 1100, "p_qi": 3, "xp": 5200},
 		"tawar": ["Nak, matamu bagus. Lihat ke barat laut. Ada yang merah putih, berdiri sendirian?",
 			{"w": "kau", "t": "Mercusuar. Di tengah gurun."},
@@ -81,7 +81,7 @@ const SIDE := {
 				{"t": "Ibumu tahu kau menunggu.", "hati": {"genta": 1}, "set": "lampu_genta", "isi": ["Tahu. Dia berteriak dari jauh. Kukira dia bilang 'tunggu'. Bertahun-tahun kemudian baru kupikir, mungkin 'lari'."]},
 				{"t": "Simpan saja bukunya, jangan ceritakan isinya.", "isi": [{"w": "kau", "t": "Di atas cuma ada debu."}, "Debu. Ya. Debunya tulisannya jelek, ya? Aku baru delapan tahun waktu itu."]}]},
 			{"jika": "teman_laras | maaf_laras", "isi": [{"pilih": [
-				{"t": "Minta sedikit minyaknya untuk lentera Laras.", "hati": {"laras": 1}, "isi": ["Yang suka berhitung itu? Ambil sekaleng. Bilang ini minyak yang sudah pandai menunggu, jadi tidak perlu diajari."]},
+				{"t": "Minta sedikit minyaknya untuk lentera Hong Ling.", "hati": {"laras": 1}, "isi": ["Yang suka berhitung itu? Ambil sekaleng. Bilang ini minyak yang sudah pandai menunggu, jadi tidak perlu diajari."]},
 				{"t": "Biarkan semuanya untuk mercusuar.", "isi": ["Bagus. Lampu yang dibagi-bagi jadi lilin. Lilin cuma berguna untuk ulang tahun."]}]}]},
 			"Malam ini aku tidur menghadap ke sana. Kalau ada kapal masuk, bangunkan aku. Kalau tidak ada, bangunkan juga, untuk sarapan."]},
 	"kapal": {"title": "Muatan yang Tidak Sampai", "desc": "Cari daftar muatan di bangkai kapal niaga, di dataran garam sebelah barat.", "type": "tempat", "what": "kapal", "dari": "nadira", "peta": "pasir", "buka": "sesudah:airmata",
@@ -94,15 +94,15 @@ const SIDE := {
 		"say": ["Kapal itu di barat, di garam. Kepala ikan emas di haluannya. Tukang kayunya jelas belum pernah melihat ikan."],
 		"done": [{"w": "", "t": "Daftar itu dilapis lilin, jadi masih terbaca. Bukan emas. Bukan kain. Empat puluh satu nama, dan di samping tiap nama, umur."},
 			"Penumpang.",
-			{"w": "", "t": "Nadira membacanya berdiri. Telunjuknya berhenti di setiap angka yang kecil, dan angkanya banyak yang kecil."},
+			{"w": "", "t": "Duan Yan membacanya berdiri. Telunjuknya berhenti di setiap angka yang kecil, dan angkanya banyak yang kecil."},
 			"Kota itu tahu lautnya akan pergi. Mereka menaikkan anak-anaknya lebih dulu. Kapalnya tidak sempat keluar teluk.",
 			{"w": "", "t": "Angin menggeser pasir di atas meja. Tidak ada yang mengetuk."},
 			{"pilih": [
 				{"t": "Di lambungnya ada lubang. Dari dalam, dibuka dengan kapak.", "hati": {"nadira": 2}, "set": "kapal_selamat", "isi": [{"w": "kau", "t": "Tidak ada tulang di sana. Satu pun tidak."}, "...Mereka jalan kaki.", {"w": "", "t": "Ia membaca lagi dari atas, kali ini mencari nama yang sama dengan nama nenek-nenek di kafilahnya. Ia menemukan tiga."}, "Ha. Pantas kami keras kepala."]},
-				{"t": "Kirim daftar ini pada Nakhoda Sumi. Orang pelabuhan mungkin mengenali.", "hati": {"nadira": 1}, "set": "daftar_sumi", "isi": ["Kota lentera. Mereka menyalakan lampu untuk orang yang tidak pulang, kan? Empat puluh satu. Suruh mereka beli minyak lebih banyak."]},
+				{"t": "Kirim daftar ini pada Captain Meng. Orang pelabuhan mungkin mengenali.", "hati": {"nadira": 1}, "set": "daftar_sumi", "isi": ["Kota lentera. Mereka menyalakan lampu untuk orang yang tidak pulang, kan? Empat puluh satu. Suruh mereka beli minyak lebih banyak."]},
 				{"t": "Kembalikan ke kapalnya. Itu bukan milik kita.", "isi": ["Hm. Penggali yang menaruh kembali. Kau akan bangkrut dalam sebulan.", "Akan kutaruh sendiri. Sudah waktunya aku mengetuk balik."]}]},
 			"Mulai besok jalur kafilah lewat dekat kapal itu. Kalau ada yang protes, kubacakan nama-namanya sampai mereka diam."]},
-	"genta_angin": {"title": "Ombak untuk Hari Rabu", "desc": "Kumpulkan 8 Sengat Kaca untuk genta angin buatan Kakek Genta.", "type": "collect", "what": "sengat_kaca", "goal": 8, "dari": "genta", "peta": "pasir", "buka": "sesudah:sengat",
+	"genta_angin": {"title": "Ombak untuk Hari Rabu", "desc": "Kumpulkan 8 Glass Stinger untuk genta angin buatan Old Man Zhong.", "type": "collect", "what": "sengat_kaca", "goal": 8, "dari": "genta", "peta": "pasir", "buka": "sesudah:sengat",
 		"reward": {"stone": 1300, "p_heal": 3, "xp": 5600},
 		"tawar": ["Sst. Sini. Jangan menoleh ke tenda merah.",
 			"Kepala kafilah itu, dia tidak tidur hari Rabu. Dia duduk, membetulkan barang yang tidak rusak. Sudah sepuluh tahun. Pelana unta itu sudah dijahit empat ratus kali.",
@@ -110,15 +110,15 @@ const SIDE := {
 			{"w": "kau", "t": "Kau yakin itu membuat orang tidur?"},
 			"Aku tidur delapan tahun pertama hidupku dengan bunyi itu, Nak. Sesudahnya tidak pernah benar-benar tidur lagi. Delapan batang. Yang tidak retak."],
 		"say": ["Pukul badannya, jangan ekornya. Kalau ekornya retak, bunyinya jadi sendok jatuh."],
-		"done": [{"w": "", "t": "Genta mengikat kedelapan batang itu dengan rambut unta, meniupnya, menggeser satu, meniup lagi. Lalu wajahnya berubah, dan kau tahu ia sudah selesai."},
+		"done": [{"w": "", "t": "Old Zhong mengikat kedelapan batang itu dengan rambut unta, meniupnya, menggeser satu, meniup lagi. Lalu wajahnya berubah, dan kau tahu ia sudah selesai."},
 			"Nah. Itu. Itu pantai sebelah rumahku, sore, waktu surut.",
 			{"w": "", "t": "Hari Rabu malam angin datang dari barat. Di tenda merah, jarum berhenti di tengah jahitan."},
 			{"pilih": [
-				{"t": "Katakan pada Nadira siapa yang membuatnya.", "hati": {"nadira": 1, "genta": 1}, "set": "genta_jujur", "isi": [{"w": "nadira", "t": "Orang tua itu? Dia bilang itu alat pengusir elang."}, {"w": "nadira", "t": "...Alat pengusir elang yang bagus. Bilang padanya jatah kurmanya naik. Jangan bilang kenapa."}]},
+				{"t": "Katakan pada Duan Yan siapa yang membuatnya.", "hati": {"nadira": 1, "genta": 1}, "set": "genta_jujur", "isi": [{"w": "nadira", "t": "Orang tua itu? Dia bilang itu alat pengusir elang."}, {"w": "nadira", "t": "...Alat pengusir elang yang bagus. Bilang padanya jatah kurmanya naik. Jangan bilang kenapa."}]},
 				{"t": "Bilang gentanya sudah tergantung di sana sejak dulu.", "hati": {"nadira": 2}, "isi": [{"w": "nadira", "t": "Bohong. Aku membongkar tenda ini dua ratus kali."}, {"w": "", "t": "Ia tidak menurunkannya. Ia menggesernya sedikit, supaya lebih kena angin."}]},
-				{"t": "Jangan bilang apa-apa.", "hati": {"genta": 2}, "isi": [{"w": "", "t": "Paginya sudah Kamis. Nadira terlambat bangun, membentak tiga unta, dan tidak menjelaskan apa-apa pada siapa pun."}, "Lihat pipinya? Ada bekas bantal. Bekas bantal, Nak!"]}]},
+				{"t": "Jangan bilang apa-apa.", "hati": {"genta": 2}, "isi": [{"w": "", "t": "Paginya sudah Kamis. Duan Yan terlambat bangun, membentak tiga unta, dan tidak menjelaskan apa-apa pada siapa pun."}, "Lihat pipinya? Ada bekas bantal. Bekas bantal, Nak!"]}]},
 			"Satu batang sisa. Untukmu. Gantung di tempat kau paling susah tidur."]},
-	"penjaga": {"title": "Giliran Jaga yang Terakhir", "desc": "Istirahatkan 10 Penjaga Kubur di ngarai atau kota terkubur.", "type": "kill", "what": "mumi", "goal": 10, "dari": "nadira", "peta": "pasir", "buka": "sesudah:airmata",
+	"penjaga": {"title": "Giliran Jaga yang Terakhir", "desc": "Istirahatkan 10 Tomb Guardian di ngarai atau kota terkubur.", "type": "kill", "what": "mumi", "goal": 10, "dari": "nadira", "peta": "pasir", "buka": "sesudah:airmata",
 		"reward": {"stone": 1800, "core": 3, "xp": 7200},
 		"tawar": ["Kami menemukan papan di pos jaga kota. Kukira doa. Ternyata jadwal piket.",
 			{"w": "", "t": "Ia menunjukkan salinannya. Dua kolom nama, bergantian, rapi. Baris terakhir hanya terisi sebelah."},
@@ -128,13 +128,13 @@ const SIDE := {
 		"say": ["Mereka lemah pada api. Kain tua. Tapi sebut pangkatnya dulu, kalau sempat."],
 		"done": [{"w": "", "t": "Kau meletakkan sepuluh lencana tanah liat di meja. Di belakang tiap lencana tergores nama, dan satu kata kecil: 'berjaga'."},
 			"Sepuluh. Lengkap satu regu.",
-			{"w": "", "t": "Nadira mengambil kuas dan mengisi separuh baris yang kosong di papan itu. Ia berhenti pada kolom keterangan."},
+			{"w": "", "t": "Duan Yan mengambil kuas dan mengisi separuh baris yang kosong di papan itu. Ia berhenti pada kolom keterangan."},
 			"Apa yang ditulis orang di sini biasanya? 'Diganti'? 'Gugur'?",
 			{"pilih": [
 				{"t": "'Giliran selesai.'", "hati": {"nadira": 1}, "set": "giliran_selesai", "isi": [{"w": "", "t": "Ia menulisnya sepuluh kali. Tulisannya makin lama makin pelan."}, "Suamiku mestinya punya baris seperti ini juga. ...Sudah. Jangan lihat aku, lihat kuasnya."]},
 				{"t": "'Terima kasih. Pulanglah.'", "hati": {"nadira": 2}, "set": "giliran_selesai", "isi": ["Itu bukan laporan. Itu surat.", {"w": "", "t": "Tapi ia menulisnya juga, sepuluh kali, dan tidak mengeluh tentang tintanya."}]}]},
 			{"jika": "teman_bayu | sesudah:ambar", "isi": [{"pilih": [
-				{"t": "Simpan satu lencana untuk Bayu.", "hati": {"bayu": 1}, "isi": [{"w": "", "t": "Bayu juga pernah berdiri di pos yang tidak ada penggantinya. Kau tahu ia akan menerima lencana itu dengan dua tangan, dan tidak bertanya apa-apa sampai malam."}]},
+				{"t": "Simpan satu lencana untuk Lin Feng.", "hati": {"bayu": 1}, "isi": [{"w": "", "t": "Lin Feng juga pernah berdiri di pos yang tidak ada penggantinya. Kau tahu ia akan menerima lencana itu dengan dua tangan, dan tidak bertanya apa-apa sampai malam."}]},
 				{"t": "Kubur semuanya bersama.", "isi": ["Satu regu, satu lubang. Mereka pasti sudah bosan satu sama lain. Tapi ya, bersama."]}]}]},
-			"Malam ini aku yang jaga. Bergantian dengan Genta. Lihat? Tidak sulit. Tinggal ada orang yang datang."]},
+			"Malam ini aku yang jaga. Bergantian dengan Old Zhong. Lihat? Tidak sulit. Tinggal ada orang yang datang."]},
 }

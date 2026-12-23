@@ -31,7 +31,7 @@ void vertex() {
 	vec2 h = vec2(P.x + 3.0), c = vec2(0.0);
 	if (k == BUSUR) { h *= 1.05; }
 	else if (k == BINTANG) h = vec2(P.x * (1.3 + P.z) + 3.0);
-	else if (k == GELOMBANG || k == FORMASI || k == RETAK || k == NODA) h.y = P.x * 0.75 + 3.0;
+	else if (k == GELOMBANG || k == FORMASI || k == RETAK || k == NODA) h.y = P.x * (lubang[0][1] == 0.0 ? 0.75 : 1.0) + 3.0;
 	else if (k == LEDAK || k == ASAP) { h = vec2(P.x * 1.35 + 3.0); c.y = -P.x * 0.2; }
 	else if (k == KRISTAL || k == MAHKOTA) { h = vec2(P.x * 1.3 + 4.0, P.x * 1.1 + 4.0); c.y = -P.x * 0.6; }
 	else if (k == PETIR) { vec2 d = vec2(cos(P.y), sin(P.y)) * P.x; h = abs(d) * 0.5 + vec2(26.0 + P.x * 0.12); c = d * 0.5; }
@@ -44,6 +44,9 @@ void vertex() {
 	w = o + c + VERTEX * h;
 	VERTEX = inverse(proyeksi) * w;
 }
+
+// lingkaran di lapisan tanah sudah dipipihkan oleh kanvas gaya 2,5D; jangan dua kali
+float pipih(float k) { return lubang[0][1] == 0.0 ? k : 1.0; }
 
 float serong(vec2 q) { return (-q.x - q.y) * 0.7; }    // > 0 = sisi kiri atas, arah cahaya dunia
 
@@ -233,7 +236,7 @@ void fragment() {
 		}
 	}
 	else if (k == RETAK) {      // retakan tanah menyala lalu padam; p1 = cabang, p2 = 1 bekas petir (lebih rapat)
-		vec2 q = vec2(d.x, d.y / 0.62);
+		vec2 q = vec2(d.x, d.y / pipih(0.62));
 		float r = length(q), N = p1, c = PUTAR / N;
 		float a = atan(q.y, q.x) + PUTAR + (vn(vec2(r * 0.17, sd * 30.0)) - 0.5) * (p2 > 0.5 ? 1.0 : 0.75) + (vn(vec2(r * 0.6, sd * 80.0)) - 0.5) * 3.0 / (r + 4.0);
 		float id = floor(a / c), ca = (id + 0.25 + 0.5 * h1(mod(id, N) + sd * 23.0)) * c, len = R * (0.55 + 0.45 * h1(mod(id, N) * 5.0 + sd * 41.0));
@@ -247,7 +250,7 @@ void fragment() {
 		else if (f < 1.0 && e < hw + 1.2 && e > hw && serong(vec2(cos(ca), sin(ca)).yx * vec2(1.0, -1.0)) > 0.0 && u < 0.8 && p2 < 0.5) { ix = 4.0; al = 0.6; }
 	}
 	else if (k == NODA) {       // sisa di tanah. p1: 0 hangus, 1 beku, 2 basah, 3 tersapu angin
-		vec2 q = vec2(d.x, d.y / 0.62);
+		vec2 q = vec2(d.x, d.y / pipih(0.62));
 		float r = length(q) / R, n = vn(d / 5.0 + sd * 70.0) * 0.65 + vn(d / 2.2 + sd * 30.0) * 0.35;
 		float v = (1.0 - r + (n - 0.5) * 0.8) * min(1.0, 0.4 + K.x * 12.0) - smoothstep(0.55, 1.0, u) * 1.1;
 		int m = int(p1 + 0.5);
@@ -358,8 +361,8 @@ void fragment() {
 		if (v > 0.0) ix = 3.0 + v * 7.0;
 	}
 	else if (k == FORMASI) {    // lingkaran formasi: dua cincin + delapan trigram berputar; p1 = pipih, p2 = kuat 0..1
-		vec2 q = vec2(d.x, d.y / p1);
-		float r = length(q), gr = length(vec2(q.x, q.y / p1)) / max(r, 0.01), a = atan(q.y, q.x);
+		vec2 q = vec2(d.x, d.y / pipih(p1));
+		float r = length(q), gr = length(vec2(q.x, q.y / pipih(p1))) / max(r, 0.01), a = atan(q.y, q.x);
 		float tulis = cepat(K.x * 2.4) * PUTAR, aa = mod(a + 1.5708, PUTAR);
 		float c1 = abs(r - R) / gr, c2 = abs(r - R * 0.70) / gr, kuat = p2 * min(1.0, (1.0 - u) * 5.0);
 		if (aa < tulis) {

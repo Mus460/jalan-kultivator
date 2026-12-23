@@ -2,7 +2,7 @@ extends "res://actors/enemy_base.gd"
 ## Arga, Penahan Langit. Tiga fase: tebasan beruntun dan bayangan; benang yang menarik dan ruang yang terlipat; lalu ia melambat dan ragu.
 const V := preload("res://render/vfx/vfx.gd")
 const ARENA := 200.0
-const KALIMAT := {2: "Arga: Aku tidak akan melepasnya.", 3: "Arga: ...Kau juga lelah, ya."}
+const KALIMAT := {2: "Mo Chen: Aku tidak akan melepasnya.", 3: "Mo Chen: ...Kau juga lelah, ya."}
 const UNGU := Color("b48cff")
 var phase := 1
 var _chain := 0

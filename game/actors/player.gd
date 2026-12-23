@@ -236,7 +236,7 @@ func attack() -> void:
 
 func cast(id: String) -> void:
 	if dead or _stun > 0.0 or _combat() == null: return
-	if not GS.skills.has(id): return _deny("%s belum kaupelajari. Temui Wira" % D.SKILLS[id].name)
+	if not GS.skills.has(id): return _deny("%s belum kaupelajari. Temui Wen Yu" % D.SKILLS[id].name)
 	if cooldowns.get(id, 0.0) > 0.0: return
 	if not GS.spend_qi(D.SKILLS[id].qi): return _deny("Qi tidak cukup")
 	_stop_meditation()
@@ -288,7 +288,7 @@ func toggle_fly() -> void:
 		flying = false
 		Sfx.play("fly_end", position)
 		return
-	if GS.realm() < 1: return _deny("Terbang di atas pedang butuh ranah Pembangunan Fondasi")
+	if GS.realm() < 1: return _deny("Terbang di atas pedang butuh ranah Foundation Establishment")
 	if GS.qi < 8.0: return _deny("Qi tidak cukup")
 	_stop_meditation()
 	flying = true

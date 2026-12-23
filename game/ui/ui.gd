@@ -46,7 +46,7 @@ func _ready() -> void:
 		if not playing: return
 		if p == "layar" and not GS.peta_terbuka("lentera"):
 			Sfx.play("denied")
-			Bus.toast.emit("Perahu Bang Jala masih rusak")
+			Bus.toast.emit("Perahu Boss Qian masih rusak")
 		else: open(p))
 	Bus.adegan.connect(func(id: String, lines: Array): if playing: open("talk", {"id": id, "lines": lines}))
 	Bus.player_died.connect(_on_died)

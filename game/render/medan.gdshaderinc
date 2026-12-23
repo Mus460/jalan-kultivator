@@ -10,6 +10,7 @@ uniform sampler2D shadow_tex : filter_nearest, repeat_disable;
 uniform sampler2D paving : filter_nearest, repeat_enable;     // batu hampar 256 px
 uniform sampler2D emblem : filter_nearest, repeat_disable;    // tatahan pelataran sekte
 uniform vec2 emblem_at = vec2(-999.0);
+uniform bool miring;          // gaya 2,5D: tatahan dibulatkan dan dihadapkan ke layar, karena gambarnya sudah pipih
 uniform float w_mix = 1.0;
 uniform vec2 win_origin;
 uniform vec2 win_size = vec2(512.0, 302.0);
@@ -107,7 +108,9 @@ vec3 ground_color(vec2 p, float shore) {
 	vec2 off = (b != PATH && ns(p + 300.0, 26.0) > 0.52) ? vec2(29.0, 43.0) : vec2(0.0);
 	vec3 c = atlas_px(b, p + off);
 	if (b == PATH) {
-		vec2 em = p - emblem_at + vec2(textureSize(emblem, 0)) * 0.5;
+		vec2 em = p - emblem_at;
+		if (miring) em = vec2(em.x - em.y, (em.x + em.y) * 0.75) * 0.7071;
+		em += vec2(textureSize(emblem, 0)) * 0.5;
 		vec4 ec = texelFetch(emblem, ivec2(clamp(em, vec2(0.0), vec2(textureSize(emblem, 0) - 1))), 0);
 		if (ec.a > 0.5) c = ec.rgb * (dot(c, vec3(0.33)) < 0.50 ? 0.86 : 1.0);   // nat batu di bawahnya masih terbaca
 	}

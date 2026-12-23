@@ -31,6 +31,7 @@ func _ready() -> void:
 	put("paving", Art.tex("paving", Vector2i(256, 256)))
 	put("emblem", Art.tex("emblem", Vector2i(176, 132)))
 	put("emblem_at", World.spawn.floor())
+	put("miring", World.miring)
 	m.set_shader_parameter("cliff_tex", Art.tex("cliff", Vector2i(128, 96)))
 	m.set_shader_parameter("cliff_map", _bake_cliff())
 	put("height_map", float_tex(World.height))

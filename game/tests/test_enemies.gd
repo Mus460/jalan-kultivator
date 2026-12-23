@@ -292,7 +292,7 @@ func _run() -> void:
 	a1.apply_status("stun", 9.0); a2.apply_status("stun", 9.0); sim(1.5)
 	ok(a1.position.distance_to(a2.position) > 14.0, "saling dorong %.0f" % a1.position.distance_to(a2.position))
 
-	print("Raja Serigala")
+	print("Wolf King")
 	flat()
 	var k: Node2D = mgr.spawn("wolfking", C + Vector2(130, 0), 7)
 	k.provoke()
@@ -315,7 +315,7 @@ func _run() -> void:
 	ok(killed.back()[0] == "wolfking" and cb.drops.get("core", 0) >= 4 and cb.drops.get("stone", 0) > 50, "mati & jarahan %s" % str(cb.drops))
 	sim(2.0); ok(k.is_queued_for_deletion(), "bangkai hilang")
 
-	print("Naga Banjir")
+	print("Flood Dragon")
 	flat(); pond(20, 1.2)
 	pl.position = C + Vector2(0, 340)
 	var n: Node2D = mgr.spawn("naga", C, 12)

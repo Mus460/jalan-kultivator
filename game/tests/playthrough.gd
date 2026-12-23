@@ -152,7 +152,7 @@ func tribulation(to_stage: int) -> void:
 	GS.xp = GS.xp_need() * 1.05
 	GS.hp = GS.max_hp()
 	await key(KEY_B)
-	if not ok(GS.tribulation, "B memulai kesengsaraan"): return
+	if not ok(GS.tribulation, "B memulai tribulation"): return
 	var hits := 0
 	var t := 0
 	while GS.tribulation and t < 60 * 60:       # berputar menghindar seperti pemain
@@ -219,7 +219,7 @@ func _run() -> void:
 		e.provoke()
 		if not await fight(e, 40.0): print("  serigala lolos: keadaan %d di %s, pemain %s, hp %.0f/%.0f" % [e.state, e.position, pl.position, e.hp, e.max_hp])
 	ok(GS.counts.get("wolf", 0) >= 5, "lima serigala tumbang")
-	await wait(2.0); ok(GS.stones > 50, "batu roh terpungut: %d" % GS.stones)
+	await wait(2.0); ok(GS.stones > 50, "spirit stone terpungut: %d" % GS.stones)
 	place(W.spawn)
 	await talk("tetua"); ok(GS.quest == 4, "misi serigala selesai")
 	GS.add_item("ore", 3); GS.add_item("stone", 40)
@@ -249,14 +249,14 @@ func _run() -> void:
 	for i in 65536: if W.water[i] > 0.4 and W.obj[i] == 0 and (wet < 0 or W.center(Vector2i(i & 255, i >> 8)).distance_to(W.spawn) < W.center(Vector2i(wet & 255, wet >> 8)).distance_to(W.spawn)): wet = i
 	var wp: Vector2 = W.center(Vector2i(wet & 255, wet >> 8))
 	place(wp); pl.cooldowns.clear(); GS.qi = GS.max_qi(); pl.aim_override = wp; await wait(0.3); pl.cast("es")
-	ok(await until(func() -> bool: return Array(W.ice).any(func(x: float) -> bool: return x > 0.0), 2.0), "Tapak Es membekukan air")
+	ok(await until(func() -> bool: return Array(W.ice).any(func(x: float) -> bool: return x > 0.0), 2.0), "Frost Palm membekukan air")
 
 	print("Racik dan toko")
 	GS.add_item("herb", 3); GS.add_item("lotus", 1)
-	ok(GS.craft("p_heal") and GS.craft("p_qi"), "racik Pil Pemulih dan Pil Qi")
+	ok(GS.craft("p_heal") and GS.craft("p_qi"), "racik Healing Pill dan Qi Pill")
 	ok(GS.buy("p_heal") and GS.sell("p_heal"), "beli dan jual")
-	GS.hp = 5.0; await key(KEY_H); ok(GS.hp > 5.0 + GS.max_hp() * 0.4, "H menelan Pil Pemulih")
-	GS.qi = 1.0; await key(KEY_R); ok(GS.qi > GS.max_qi() * 0.5, "R menelan Pil Qi")
+	GS.hp = 5.0; await key(KEY_H); ok(GS.hp > 5.0 + GS.max_hp() * 0.4, "H menelan Healing Pill")
+	GS.qi = 1.0; await key(KEY_R); ok(GS.qi > GS.max_qi() * 0.5, "R menelan Qi Pill")
 
 	print("Fondasi dan terbang")
 	await tribulation(9)
@@ -267,7 +267,7 @@ func _run() -> void:
 	GS.qi = 0.5
 	ok(await until(func() -> bool: return not pl.flying and pl.z <= 0.0, 4.0) and not W.blocked(pl.position), "Qi habis, mendarat di pijakan aman")
 
-	print("Raja Serigala")
+	print("Wolf King")
 	mgr.auto = true
 	await tribulation(12)
 	place(W.boss_wolf.move_toward(W.spawn, 420.0))

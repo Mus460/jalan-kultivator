@@ -3,13 +3,13 @@ extends Control
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const ROOTS := {
-	"api": ["火", "Akar Api", "Mulai dengan Bola Api. Ledakannya menyulut rumput dan hutan, dan api menjalar mengikuti angin.", "Terkuat di padang kering. Lemah saat hujan."],
-	"es": ["冰", "Akar Es", "Mulai dengan Tapak Es. Musuh membeku di tempat, permukaan air berubah jadi jalan licin.", "Mengendalikan medan. Cocok bila suka bertarung tenang."],
-	"petir": ["雷", "Akar Petir", "Mulai dengan Petir Langit. Kerusakan terbesar, dan merambat lewat air ke semua yang ada di dalamnya.", "Sangat kuat, boros Qi. Jangan berdiri di air."],
-	"angin": ["風", "Akar Angin", "Mulai dengan Tebasan Angin. Menembus barisan, mendorong musuh, dan membesarkan api.", "Cepat dan murah. Jaga jarak, terus bergerak."],
-	"tanah": ["土", "Akar Tanah", "Mulai dengan Dinding Bumi. Batu yang menahan musuh dan membelokkan arus banjir.", "Paling aman bertahan. Lebih sabar saat menyerang."],
+	"api": ["火", "Fire Root", "Mulai dengan Fireball. Ledakannya menyulut rumput dan hutan, dan api menjalar mengikuti angin.", "Terkuat di padang kering. Lemah saat hujan."],
+	"es": ["冰", "Ice Root", "Mulai dengan Frost Palm. Musuh membeku di tempat, permukaan air berubah jadi jalan licin.", "Mengendalikan medan. Cocok bila suka bertarung tenang."],
+	"petir": ["雷", "Thunder Root", "Mulai dengan Heavenly Thunder. Kerusakan terbesar, dan merambat lewat air ke semua yang ada di dalamnya.", "Sangat kuat, boros Qi. Jangan berdiri di air."],
+	"angin": ["風", "Wind Root", "Mulai dengan Gale Slash. Menembus barisan, mendorong musuh, dan membesarkan api.", "Cepat dan murah. Jaga jarak, terus bergerak."],
+	"tanah": ["土", "Earth Root", "Mulai dengan Earth Wall. Batu yang menahan musuh dan membelokkan arus banjir.", "Paling aman bertahan. Lebih sabar saat menyerang."],
 }
-const REALMS := ["Pemurnian Qi", "Pembangunan Fondasi", "Inti Emas", "Jiwa Baru Lahir", "Transformasi Dewa", "Penyatuan Hampa", "Abadi Bumi"]
+const REALMS := ["Qi Condensation", "Foundation Establishment", "Golden Core", "Nascent Soul", "Spirit Severing", "Void Refinement", "Earth Immortal"]
 const REALM_CH := ["氣", "基", "丹", "嬰", "神", "虛", "仙"]
 const REALM_TEXT := [
 	"",
@@ -163,9 +163,9 @@ func _loading() -> void:
 	var t := K.label(str(arg), 48, K.PAPER, "judul")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var tip: String = ["Petir merambat di air. Lihat dulu kakimu berdiri di mana.", "Bermeditasi di dekat urat roh jauh lebih cepat, apalagi malam hari.",
+	var tip: String = ["Petir merambat di air. Lihat dulu kakimu berdiri di mana.", "Bermeditasi di dekat spirit vein jauh lebih cepat, apalagi malam hari.",
 		"Hujan memadamkan api. Angin membesarkannya.", "Air yang dibekukan bisa diseberangi, asal tidak buru-buru.",
-		"Dinding Bumi bisa membelokkan sungai."].pick_random()
+		"Earth Wall bisa membelokkan sungai."].pick_random()
 	var l := K.para(tip, 26, K.JADE)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
@@ -214,12 +214,12 @@ func _menu() -> void:
 	g.add_theme_constant_override("v_separation", 6)
 	h.add_child(g)
 	for p in [["W A S D", "Berjalan"], ["J / klik kiri", "Menebas"], ["1 sampai 5", "Jurus, ke arah kursor"], ["Spasi", "Menghindar"], ["Q", "Bermeditasi (ketuk atau tahan)"],
-			["B", "Menerobos ranah"], ["F", "Terbang (dari Fondasi)"], ["E", "Bicara, petik, tambang"], ["H / R", "Pil Pemulih / Pil Qi"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]]:
+			["B", "Menerobos ranah"], ["F", "Terbang (dari Foundation)"], ["E", "Bicara, petik, tambang"], ["H / R", "Healing Pill / Qi Pill"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]]:
 		g.add_child(K.label(p[0], 23, K.GOLD))
 		g.add_child(K.label(p[1], 23))
 
 func _settings() -> void:
-	var v := _framed(Vector2(960, 730), "Pengaturan", "調")
+	var v := _framed(Vector2(960, 816), "Pengaturan", "調")
 	for p in [["master", "Volume utama"], ["music", "Musik"], ["sfx", "Efek suara"]]:
 		var h := K.hbox(20)
 		var l := K.label(p[1], 25); l.custom_minimum_size.x = 260
@@ -354,8 +354,8 @@ func _tutup_bab() -> void:
 func _ending() -> void:
 	var v := _framed(Vector2(1100, 800), "Tamat", "終")
 	v.add_child(K.para("Langit sudah dijahit, sembilan nadi berdenyut lagi, dan bangku di beranda masih basah.", 28))
-	v.add_child(K.para({"laras": "Laras menghitung lentera setiap malam. Sesekali hitungannya tepat, dan kalian pura-pura tidak melihat.", "bayu": "Bayu menulis buku lelucon. Sekte tetangga memakainya untuk latihan ketabahan.",
-		"kirana": "Kirana bangun setiap pagi sebelum matahari, takut ketinggalan. Ia belum pernah ketinggalan satu pun."}.get(GS.pasangan, "Kau punya sebuah rumah yang berisik, dan setiap orang di dalamnya hafal letak cangkirmu."), 28))
+	v.add_child(K.para({"laras": "Hong Ling menghitung lentera setiap malam. Sesekali hitungannya tepat, dan kalian pura-pura tidak melihat.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk latihan ketabahan.",
+		"kirana": "Bai Xue bangun setiap pagi sebelum matahari, takut ketinggalan. Ia belum pernah ketinggalan satu pun."}.get(GS.pasangan, "Kau punya sebuah rumah yang berisik, dan setiap orang di dalamnya hafal letak cangkirmu."), 28))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 60)

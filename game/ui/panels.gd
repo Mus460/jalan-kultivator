@@ -4,7 +4,7 @@ const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const MapView := preload("res://ui/map_view.gd")
 const SKILL_ORDER := ["api", "es", "petir", "angin", "tanah"]
-const EL_NAME := {"api": "Api", "es": "Es", "petir": "Petir", "angin": "Angin", "tanah": "Tanah", "phys": "Fisik"}
+const EL_NAME := {"api": "Fire", "es": "Ice", "petir": "Thunder", "angin": "Wind", "tanah": "Earth", "phys": "Physical"}
 
 var ui: Node
 var kind := ""
@@ -188,7 +188,7 @@ func _fill_bag(to_action := false) -> void:
 		var n: int = GS.item_count(id)
 		if n > 0 and id != "stone":
 			r.append({"id": id, "icon": id, "name": D.ITEMS[id].name, "sub": {"bahan": "Bahan racikan", "pil": "Pil, bisa ditelan", "terobosan": "Pil terobosan"}.get(D.ITEMS[id].kind, ""), "right": "×%d" % n})
-	_fill(r, "Tasmu masih kosong. Petik Rumput Embun di padang dengan E, atau kalahkan siluman untuk mendapat bahan.", to_action)
+	_fill(r, "Tasmu masih kosong. Petik Spirit Dew Grass di padang dengan E, atau kalahkan siluman untuk mendapat bahan.", to_action)
 
 func _detail_bag(id: String) -> void:
 	var it: Dictionary = D.ITEMS[id]
@@ -207,7 +207,7 @@ func _detail_bag(id: String) -> void:
 
 # ---------- racik ----------
 func _craft() -> void:
-	_frame(Vector2(1480, 860), "Kuali Nyai Sekar", "丹")
+	_frame(Vector2(1480, 860), "Kuali Madam Su", "丹")
 	_split()
 	_fill_craft()
 
@@ -223,7 +223,7 @@ func _fill_craft(to_action := false) -> void:
 
 func _detail_craft(id: String) -> void:
 	if not GS.recipe_open(id):
-		_title_block(id, "Resep belum terbuka", "Terkunci", "Nyai Sekar belum mau membagi resep ini. Lanjutkan misi utama dulu.")
+		_title_block(id, "Resep belum terbuka", "Terkunci", "Madam Su belum mau membagi resep ini. Lanjutkan misi utama dulu.")
 		return
 	_title_block(id, D.ITEMS[id].name, "Punya %d" % GS.item_count(id), D.ITEMS[id].desc)
 	var ok := true
@@ -270,7 +270,7 @@ func _fill_shop(to_action := false) -> void:
 func _detail_shop(id: String) -> void:
 	if tab == 2:
 		var mx: bool = GS.sword >= D.SWORD_MAX
-		_title_block("sword", "Pedang +%d" % GS.sword, "Serangan %s" % K.num(GS.atk()), "Bang Jala menempa sambil bernyanyi. Nyanyiannya tidak bisa ditolak.")
+		_title_block("sword", "Pedang +%d" % GS.sword, "Serangan %s" % K.num(GS.atk()), "Boss Qian menempa sambil bernyanyi. Nyanyiannya tidak bisa ditolak.")
 		if mx:
 			detail.add_child(K.para("Tempaan sudah mencapai puncaknya.", 24, K.GOLD))
 			return
@@ -288,18 +288,18 @@ func _detail_shop(id: String) -> void:
 	_title_block(id, it.name, "Punya %d" % GS.item_count(id), it.desc)
 	if tab == 0:
 		_need_line("stone", "Harga", GS.stones, it.buy)
-		_act("Beli satu", GS.stones >= it.buy, "Batu rohmu belum cukup. Jual bahan atau selesaikan misi.", func():
+		_act("Beli satu", GS.stones >= it.buy, "Spirit stonemu belum cukup. Jual bahan atau selesaikan misi.", func():
 			GS.buy(id)
 			_fill_shop(true))
 	else:
-		_stat("Harga jual", "%d batu roh" % it.sell)
+		_stat("Harga jual", "%d spirit stone" % it.sell)
 		_act("Jual satu", true, "", func():
 			GS.sell(id)
 			_fill_shop(true))
 
 # ---------- jurus ----------
 func _learn() -> void:
-	_frame(Vector2(1480, 860), "Rak Kitab Wira", "書")
+	_frame(Vector2(1480, 860), "Rak Kitab Wen Yu", "書")
 	_split()
 	_fill_learn()
 
@@ -322,16 +322,16 @@ func _detail_learn(id: String) -> void:
 		return
 	var price: Dictionary = GS.skill_price(id)
 	var cost: int = price.stone
-	_need_line("stone", "Batu roh", GS.stones, cost)
+	_need_line("stone", "Spirit stone", GS.stones, cost)
 	var need_stage: int = price.stage
 	var ok_stage: bool = GS.stage >= need_stage
 	_act("Naikkan ke tingkat %d" % (lv + 1) if lv > 0 else "Pelajari", GS.stones >= cost and ok_stage,
-		"Batu rohmu belum cukup." if ok_stage else "Butuh %s." % _stage_name(need_stage), func():
+		"Spirit stonemu belum cukup." if ok_stage else "Butuh %s." % _stage_name(need_stage), func():
 			GS.learn(id)
 			_fill_learn(true))
 
 func _stage_name(s: int) -> String:
-	return "Pemurnian Qi Lapis %d" % (s + 1) if s < 9 else "%s %s" % [GS.REALMS[(s - 9) / 3 + 1], GS.PHASES[s % 3]]
+	return "Qi Condensation Layer %d" % (s + 1) if s < 9 else "%s %s" % [GS.REALMS[(s - 9) / 3 + 1], GS.PHASES[s % 3]]
 
 # ---------- peta ----------
 func _map() -> void:
@@ -350,7 +350,7 @@ func _map() -> void:
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(v)
 	v.add_child(K.label("Keterangan", 30, K.GOLD, "judul"))
-	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga"], ["teman", "Teman seperjalanan"], ["kisah", "Kisah sampingan"], ["perahu", "Perahu Awan"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Urat roh"]]:
+	for p in [["arrow", "Kamu"], ["star", "Tujuan misi"], ["npc", "Warga"], ["teman", "Teman seperjalanan"], ["kisah", "Kisah sampingan"], ["perahu", "Cloud Boat"], ["boss", "Penguasa wilayah"], ["dead", "Sudah dikalahkan"], ["qi", "Spirit vein"]]:
 		var l := K.hbox(16)
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(40, 36)
@@ -380,7 +380,7 @@ func _map() -> void:
 
 # ---------- perjalanan ----------
 func _layar() -> void:
-	_frame(Vector2(1560, 740), "Perahu Awan", "舟")
+	_frame(Vector2(1560, 740), "Cloud Boat", "舟")
 	_purse.text = K.num(GS.stones)
 	var h := K.hbox(28)
 	body.add_child(h)

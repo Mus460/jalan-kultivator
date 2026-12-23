@@ -1,28 +1,28 @@
 extends RefCounted
 ## Pulau Embun: rumah. Format: CERITA.md dan KONTRAK.md bagian "Banyak peta".
 const INFO := {
-	"nama": "Pulau Embun", "judul": "Pulau hujan, dan rumah", "buka": "", "di_peta": Vector2(236, 150), "gen": "res://world/world_gen.gd",
+	"nama": "Morning Dew Isle", "judul": "Pulau hujan, dan rumah", "buka": "", "di_peta": Vector2(236, 150), "gen": "res://world/world_gen.gd",
 	"lv": [["", 0.0, 14.0], ["misi:bara", 3.0, 13.0], ["misi:gurun", 9.0, 9.0], ["misi:asap", 17.0, 5.0], ["misi:naik", 20.0, 4.0]],   # [syarat, tingkat dekat rumah, tambahan sampai tepi peta]; yang terakhir terpenuhi dipakai
 	"bangun": "Kau akan terbangun di sekte",
 }
 const NPCS := {
-	"tetua": {"name": "Tetua Ranu", "title": "Penjaga Sekte Embun Pagi", "art": "npc_tetua", "role": "cerita", "ada": {"embun": "!ranu_gugur"},
+	"tetua": {"name": "Elder Ruan", "title": "Guardian of Morning Dew Sect", "art": "npc_tetua", "role": "cerita", "ada": {"embun": "!ranu_gugur"},
 		"obrol": [["", ["Hujannya bagus hari ini. Duduklah, bangkunya basah."]]]},
-	"alkemis": {"name": "Nyai Sekar", "title": "Alkemis", "art": "npc_alkemis", "role": "racik",
+	"alkemis": {"name": "Madam Su", "title": "Alchemist", "art": "npc_alkemis", "role": "racik",
 		"obrol": [["", ["Taruh bahannya di situ. Bukan di situ."]], ["misi:berlayar", ["Kau kelihatan kurus. Semua orang yang pulang dari laut kelihatan kurus. Taruh bahannya di situ."]],
-			["sesudah:ambar", ["Kau sudah tahu soal Melati. Baik. Sekarang kita berdua bisa berhenti pura-pura aku cuma cerewet."]], ["ranu_gugur", ["Aku masih menyeduh satu cangkir lebih setiap pagi. Jangan dikomentari."]],
+			["sesudah:ambar", ["Kau sudah tahu soal Su Moli. Baik. Sekarang kita berdua bisa berhenti pura-pura aku cuma cerewet."]], ["ranu_gugur", ["Aku masih menyeduh satu cangkir lebih setiap pagi. Jangan dikomentari."]],
 			["tamat", ["Aku sudah berhenti menghitung kelopak. Sekarang aku menghitung murid. Lebih berisik."]]]},
-	"pedagang": {"name": "Bang Jala", "title": "Pedagang & Pandai Besi", "art": "npc_pedagang", "role": "toko",
-		"obrol": [["", ["Lihat-lihat gratis. Menyentuh, setengah harga."]], ["misi:berlayar", ["Perahu Awan sudah kuberi makan. Jangan tanya apa. Dia suka kerupuk."]], ["ranu_gugur", ["Papan namanya berdenging kalau hujan. Do, re. Dua nada saja. Dia pasti mengeluh sumbang."]],
-			["tamat", ["Papan baru: 'Penempa Pedang Penjahit Langit'. Harganya ikut naik, tentu saja."]]]},
-	"kitab": {"name": "Wira", "title": "Juru Kitab", "art": "npc_kitab", "role": "jurus",
+	"pedagang": {"name": "Boss Qian", "title": "Merchant & Blacksmith", "art": "npc_pedagang", "role": "toko",
+		"obrol": [["", ["Lihat-lihat gratis. Menyentuh, setengah harga."]], ["misi:berlayar", ["Cloud Boat sudah kuberi makan. Jangan tanya apa. Dia suka kerupuk."]], ["ranu_gugur", ["Papan namanya berdenging kalau hujan. Do, re. Dua nada saja. Dia pasti mengeluh sumbang."]],
+			["tamat", ["Papan baru: 'Penempa Heaven-Mending Sword'. Harganya ikut naik, tentu saja."]]]},
+	"kitab": {"name": "Wen Yu", "title": "Scripture Keeper", "art": "npc_kitab", "role": "jurus",
 		"obrol": [["", ["Ssst. Sembilan kitab kering. Delapan, sekarang."]], ["misi:berlayar", ["Ceritakan semuanya. Pelan-pelan. Aku menulis dengan tangan yang sering kram."]], ["sesudah:ketua", ["Ketua sekte harus berwibawa. Aku berlatih di depan bebek. Bebeknya menang."]],
 			["tamat", ["Bab terakhir selesai. Lalu kutambah satu halaman kosong. Siapa tahu."]]]},
 }
 const ENEMIES := {}
 const K := {}
 const SIDE := {
-	"kuali": {"title": "Sup yang Terlalu Jujur", "desc": "Bawakan 3 Teratai Dingin pada Nyai Sekar.", "type": "collect", "what": "lotus", "goal": 3, "dari": "alkemis", "peta": "embun", "buka": "sesudah:perahu",
+	"kuali": {"title": "Sup yang Terlalu Jujur", "desc": "Bawakan 3 Frost Lotus pada Madam Su.", "type": "collect", "what": "lotus", "goal": 3, "dari": "alkemis", "peta": "embun", "buka": "sesudah:perahu",
 		"reward": {"p_qi": 3, "stone": 250, "xp": 400},
 		"tawar": ["Kau. Duduk. Cicipi ini.",
 			{"w": "", "t": "Rasanya seperti hujan yang direbus. Kau menelannya dengan sikap yang menurutmu berani."},
@@ -33,11 +33,11 @@ const SIDE := {
 			{"w": "", "t": "Ia menghitung kelopaknya. Tiga puluh. Lalu ia menghitung sekali lagi, lebih pelan, seperti orang memeriksa pintu yang ia tahu sudah dikunci."},
 			"Cicipi.",
 			{"pilih": [
-				{"t": "Enak. Sungguh.", "isi": [{"w": "", "t": "Itu bukan kebohongan. Nyai Sekar mengamati wajahmu lama sekali."}, "Hm. Wajahmu setuju."]},
+				{"t": "Enak. Sungguh.", "isi": [{"w": "", "t": "Itu bukan kebohongan. Madam Su mengamati wajahmu lama sekali."}, "Hm. Wajahmu setuju."]},
 				{"t": "Masih kurang garam.", "isi": ["Akhirnya. AKHIRNYA. Sepuluh tahun aku menunggu satu orang jujur. Garamnya di rak kedua. Ambil sendiri, kau sekarang orang dapur."]}]},
 			"Adikku yang dulu memasak. Aku yang mencuci. Sesudah ia pergi, tidak ada yang mengatakan aku harus belajar, jadi tidak ada juga yang mengatakan aku payah.",
 			"Makan yang banyak. Ada sisanya untuk pot bunga."]},
-	"utang": {"title": "Buku Utang Bang Jala", "desc": "Kalahkan 6 Pendekar Sesat yang mencuri buku utang Bang Jala.", "type": "kill", "what": "rogue", "goal": 6, "dari": "pedagang", "peta": "embun", "buka": "sesudah:karam",
+	"utang": {"title": "Buku Utang Boss Qian", "desc": "Kalahkan 6 Rogue Cultivator yang mencuri buku utang Boss Qian.", "type": "kill", "what": "rogue", "goal": 6, "dari": "pedagang", "peta": "embun", "buka": "sesudah:karam",
 		"reward": {"stone": 700, "ore": 4, "xp": 900},
 		"tawar": ["Bencana. Buku utangku dicuri. Seluruh hidupku ada di buku itu. Seluruh hidup orang lain juga.",
 			"Pendekar sesat di hutan. Enam orang. Mereka pasti mau memeras semua yang berutang padaku. Termasuk kau.",
@@ -45,12 +45,12 @@ const SIDE := {
 			"Udara di lapakku. Kau sering menghirupnya."],
 		"say": ["Sampulnya cokelat. Ada noda kecap berbentuk pulau. Itu peta asli, omong-omong."],
 		"done": ["Bukuku! Ada nodanya! Nodanya utuh!",
-			{"w": "", "t": "Buku itu terbuka di halaman tengah. Kau sempat membaca: 'Ranu, teh, lunas. Sekar, kuali, lunas. Wira, tinta, lunas.' Tidak ada satu pun yang pernah membayar."},
+			{"w": "", "t": "Buku itu terbuka di halaman tengah. Kau sempat membaca: 'Ruan, teh, lunas. Su Hua, kuali, lunas. Wen Yu, tinta, lunas.' Tidak ada satu pun yang pernah membayar."},
 			{"pilih": [
 				{"t": "Semuanya sudah kau tulis lunas.", "isi": ["...Tintanya luntur. Kelembapan. Jangan dibaca.", "Dan kalau kau cerita pada siapa pun, kutulis namamu dengan bunga."]},
-				{"t": "Tutup bukunya dan jangan bilang apa-apa.", "isi": [{"w": "", "t": "Kau menyerahkannya dengan sampul tertutup. Jala menatapmu, lalu menatap langit."}, "Kau anak baik. Itu akan merugikanmu suatu hari. Ini, ambil bijihnya. Gratis. Kuulangi: gratis. Aduh, sakit mengucapkannya."]}]},
+				{"t": "Tutup bukunya dan jangan bilang apa-apa.", "isi": [{"w": "", "t": "Kau menyerahkannya dengan sampul tertutup. Qian menatapmu, lalu menatap langit."}, "Kau anak baik. Itu akan merugikanmu suatu hari. Ini, ambil bijihnya. Gratis. Kuulangi: gratis. Aduh, sakit mengucapkannya."]}]},
 			"Ayahku menagih utang seumur hidup. Waktu ia meninggal, orang yang datang ke pemakamannya cuma yang mau memastikan. Aku memilih cara lain. Cara yang berisik."]},
-	"bebek": {"title": "Musuh Bebuyutan Juru Kitab", "desc": "Cari tahu apa yang ada di atas bangku basah dekat aula, tempat Wira melihat 'sesuatu'.", "type": "tempat", "what": "bangku", "dari": "kitab", "peta": "embun", "buka": "sesudah:ambar",
+	"bebek": {"title": "Musuh Bebuyutan Wen Yu", "desc": "Cari tahu apa yang ada di atas bangku basah dekat aula, tempat Wen Yu melihat 'sesuatu'.", "type": "tempat", "what": "bangku", "dari": "kitab", "peta": "embun", "buka": "sesudah:ambar",
 		"reward": {"p_heal": 2, "stone": 300, "xp": 1200},
 		"tawar": ["Sst. Jangan menoleh. Di bangku dekat aula. Ia di sana lagi.",
 			"Ia datang setiap pagi. Ia menatapku. Aku tidak bisa menulis kalau ditatap.",
@@ -59,22 +59,22 @@ const SIDE := {
 		"say": ["Bangku itu. Dekat aula. Jangan melakukan kontak mata."],
 		"done": [{"w": "", "t": "Kau melaporkan temuanmu: seekor bebek. Dan di bawah sayapnya, empat telur, di atas gulungan kertas yang rapi."},
 			"Bebek. Ya. Aku tahu itu bebek. Itu masalahnya. ...Tunggu, gulungan kertas?",
-			{"w": "", "t": "Wira pergi sendiri. Ia berjalan seperti orang menuju tiang gantungan, dan kembali dengan wajah aneh."},
+			{"w": "", "t": "Wen Yu pergi sendiri. Ia berjalan seperti orang menuju tiang gantungan, dan kembali dengan wajah aneh."},
 			"Itu kronik sekte jilid pertama. Yang hilang waktu banjir, yang kucari enam tahun. Ia mengeringkannya. Ia mengeraminya.",
 			{"pilih": [
 				{"t": "Mungkin ia mau berteman.", "isi": ["Aku... akan mempertimbangkannya. Dari jarak aman. Kunamai dia Jilid Dua."]},
 				{"t": "Mungkin ia lebih pandai merawat kitab.", "isi": ["Itu kejam. Itu juga benar. Kuangkat dia jadi asisten."]}]},
 			"Halaman pertamanya masih terbaca. Kau tahu apa isinya? 'Sekte ini didirikan oleh orang-orang yang takut hujan.' Aku merasa... diwakili."]},
-	"catur": {"title": "Langkah yang Belum Selesai", "desc": "Bawakan 5 Rumput Embun pada Wira, untuk teh di papan catur Tetua Ranu.", "type": "collect", "what": "herb", "goal": 5, "dari": "kitab", "peta": "embun", "buka": "sesudah:ketua",
+	"catur": {"title": "Langkah yang Belum Selesai", "desc": "Bawakan 5 Spirit Dew Grass pada Wen Yu, untuk teh di papan catur Elder Ruan.", "type": "collect", "what": "herb", "goal": 5, "dari": "kitab", "peta": "embun", "buka": "sesudah:ketua",
 		"reward": {"stone": 1200, "p_qi": 3, "xp": 6000},
 		"tawar": ["Aku membereskan kamarnya. Ada papan catur. Permainannya belum selesai.",
-			"Kedua sisinya beliau yang memainkan. Di bawah papan ada catatan: 'Giliran Arga.' Tertanggal tiga puluh tahun lalu. Bidaknya tidak berdebu. Ia membersihkannya setiap hari.",
+			"Kedua sisinya beliau yang memainkan. Di bawah papan ada catatan: 'Giliran Mo Chen.' Tertanggal tiga puluh tahun lalu. Bidaknya tidak berdebu. Ia membersihkannya setiap hari.",
 			"Aku ingin menyeduh teh di sana. Yang encer. Lima rumput embun. Aku tidak mau melakukannya sendirian."],
 		"say": ["Lima rumput. Yang encer. Aku sudah berlatih, tehku masih terasa seperti pendapat."],
 		"done": [{"w": "", "t": "Kalian duduk di dua sisi papan. Uapnya naik lurus. Untuk sekali ini, tidak ada angin."},
 			"Aku mempelajari posisinya. Kalau hitam memajukan kudanya, permainan ini seri. Beliau menyiapkannya begitu. Tiga puluh tahun, ia menyisakan satu langkah supaya tidak ada yang kalah.",
 			{"pilih": [
-				{"t": "Biarkan. Itu giliran Arga.", "set": "catur_arga", "isi": ["Ya. Kututup pakai kain supaya tidak berdebu. Akan kubersihkan setiap hari. ...Oh. Jadi begini rasanya jadi beliau."]},
-				{"t": "Majukan kudanya.", "set": "catur_seri", "isi": [{"w": "", "t": "Bunyi bidaknya kecil sekali. Wira mengangguk, lalu mengangguk lagi, lalu lama sekali membetulkan letak cangkirnya yang sudah lurus."}]}]},
+				{"t": "Biarkan. Itu giliran Mo Chen.", "set": "catur_arga", "isi": ["Ya. Kututup pakai kain supaya tidak berdebu. Akan kubersihkan setiap hari. ...Oh. Jadi begini rasanya jadi beliau."]},
+				{"t": "Majukan kudanya.", "set": "catur_seri", "isi": [{"w": "", "t": "Bunyi bidaknya kecil sekali. Wen Yu mengangguk, lalu mengangguk lagi, lalu lama sekali membetulkan letak cangkirnya yang sudah lurus."}]}]},
 			"Terima kasih sudah duduk. Aku tahu kau sibuk menyelamatkan langit."]},
 }

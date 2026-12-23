@@ -217,9 +217,9 @@ func _arrow(o: CanvasItem, p: Vector2, a: float, r: float) -> void:
 ## Semua tanda bernama di peta besar: [nama, px dunia].
 func marks() -> Array:
 	var cand: Array = _bos().map(func(b: Array) -> Array: return [D.ENEMIES[b[0]].name, b[1]])
-	if World.gerbang != Vector2.ZERO: cand.append(["Perahu Awan", World.gerbang])
+	if World.gerbang != Vector2.ZERO: cand.append(["Cloud Boat", World.gerbang])
 	for n in World.npcs: cand.append([D.NPCS.get(n.id, {}).get("name", n.id), n.pos])
-	for c in World.crystals: cand.append(["Urat roh: meditasi lebih cepat di sini", c])
+	for c in World.crystals: cand.append(["Spirit vein: meditasi lebih cepat di sini", c])
 	for t in kisah: cand.append(["Tujuan kisah sampingan", t])
 	if target is Vector2: cand.push_front(["Tujuan misi", target])
 	return cand

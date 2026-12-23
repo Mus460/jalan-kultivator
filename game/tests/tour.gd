@@ -136,7 +136,7 @@ func _run() -> void:
 		pl.move_override = Vector2.ZERO
 		await snap("petir_1", 4.0); await snap("petir_2", 1.2)
 		pl.move_override = Vector2.INF; pl._inv = 99.0
-		await wait(4.0); print("setelah kesengsaraan: ", GS.stage_name(), " panel=", ui.kind)
+		await wait(4.0); print("setelah tribulation: ", GS.stage_name(), " panel=", ui.kind)
 		await snap("naik_ranah", 1.0); ui.close(); await wait(0.3)
 	if want("panel"):
 		sky("cerah", 0.45); go(sect)

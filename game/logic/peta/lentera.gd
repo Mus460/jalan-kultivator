@@ -3,30 +3,30 @@ extends RefCounted
 const INFO := {
 	"cahaya": {"b_lentera_rumah": [[-16, -32, 56], [18, -32, 56]], "b_lentera_toko": [[-13, -30, 54], [11, -28, 54], [0, -62, 54]], "b_lentera_panggung": [[-44, -58, 80], [0, -50, 110], [44, -58, 80]],
 		"b_lentera_suar": [[0, -111, 130]], "b_lentera_mi": [[0, -24, 80]], "b_lentera_karam": [[-94, -92, 46], [-47, -92, 46]]},      # titik terang per bangunan: dx, dy, radius
-	"nama": "Bandar Seribu Lentera", "judul": "Kota yang tidak memadamkan lentera", "buka": "misi:berlayar", "di_peta": Vector2(120, 196), "gen": "res://world/gen_lentera.gd",
-	"lv": [["", 6.0, 5.0], ["misi:gurun", 14.0, 5.0], ["misi:naik", 20.0, 4.0]], "musik": "lentera", "bangun": "Kau akan terbangun di dermaga Bandar",
+	"nama": "Thousand Lantern Harbor", "judul": "Kota yang tidak memadamkan lentera", "buka": "misi:berlayar", "di_peta": Vector2(120, 196), "gen": "res://world/gen_lentera.gd",
+	"lv": [["", 6.0, 5.0], ["misi:gurun", 14.0, 5.0], ["misi:naik", 20.0, 4.0]], "musik": "lentera", "bangun": "Kau akan terbangun di dermaga Lantern Harbor",
 	"cuaca": {"hujan": "kabut", "badai": "berawan", "salju": "kabut"},      # hujan memadamkan lentera, dan Lentera Liar ikut padam
 	"air": [Vector3(0.44, 0.72, 0.70), Vector3(0.24, 0.56, 0.62), Vector3(0.15, 0.42, 0.55), Vector3(0.12, 0.31, 0.49), Vector3(0.11, 0.23, 0.42), Vector3(0.10, 0.16, 0.34)],
 	"gambar": {"b_lentera_rumah": Vector2i(80, 76), "b_lentera_toko": Vector2i(72, 100), "b_lentera_panggung": Vector2i(160, 112), "b_lentera_suar": Vector2i(64, 144),
 		"b_lentera_mi": Vector2i(72, 64), "b_lentera_karam": Vector2i(208, 144)},
 }
 const ITEMS := {
-	"suluh": {"name": "Minyak Suluh", "kind": "bahan", "buy": 0, "sell": 6, "desc": "Menyala biru. Berbau laut dan kenangan orang lain."},
+	"suluh": {"name": "Torch Oil", "kind": "bahan", "buy": 0, "sell": 6, "desc": "Menyala biru. Berbau laut dan kenangan orang lain."},
 }
 const NPCS := {
-	"laras": {"name": "Laras", "title": "Penari Lentera", "art": "npc_laras", "role": "cerita", "suka": {"lotus": 1}, "ada": {"lentera": "sebelum:karam | tamat", "pasir": "misi:cacing & sebelum:cacing", "embun": "laras_pulang"}, "obrol": [
+	"laras": {"name": "Hong Ling", "title": "Lantern Dancer", "art": "npc_laras", "role": "cerita", "suka": {"lotus": 1}, "ada": {"lentera": "sebelum:karam | tamat", "pasir": "misi:cacing & sebelum:cacing", "embun": "laras_pulang"}, "obrol": [
 		["", ["Kau lagi. Aku mulai curiga kau suka tempat ini.", "Kalau mau pujian, dua keping. Kalau mau jujur, lima. Yang jujur lebih laku, orang penasaran."]],
 		["sesudah:penari", ["Lentera itu kertas, bambu, dan orang yang mau repot. Yang ketiga paling susah dicari.", "Aku membetulkan sumbu pakai tusuk konde. Jangan bilang penata rambutku. Penata rambutku aku."]],
 		["sesudah:arwah", ["Mereka bukan jahat. Mereka cuma belum diberi tahu bahwa kapalnya sudah sampai.", "Tadi malam kuhitung dari jendela. Seribu dua ratus enam. Sumbunya beres semua, tapi tidurku tetap tidak."]],
 		["sesudah:festival", ["Panggungnya sudah disapu. Masih ada bekas sepatumu di papan ketiga. Kubiarkan.", "Kakimu payah, tapi kau menginjak dengan sopan."]],
 		["tamat", ["Kota ini masih menyala. Aku memeriksanya satu-satu, dan kali ini hitunganku tidak meleset.", "Duduklah. Tidak ada tiket. Tidak ada tipuan. Aku sendiri masih canggung dengan bagian itu."]]]},
-	"sumi": {"name": "Nakhoda Sumi", "title": "Syahbandar", "art": "npc_sumi", "role": "cerita", "obrol": [
+	"sumi": {"name": "Captain Meng", "title": "Harbor Master", "art": "npc_sumi", "role": "cerita", "obrol": [
 		["", ["Tambat yang benar, dan jangan menetes di atap orang.", "Pasang naik dua jengkal lagi menjelang subuh. Kaki kayuku yang bilang. Yang asli tidak pernah tahu apa-apa."]],
-		["sesudah:penari", ["Laras menipumu berapa keping? Cuma segitu? Dia pasti suka padamu.", "Suar di timur itu dulu dijaga tiga orang. Sekarang dijaga burung. Burungnya lebih rajin."]],
+		["sesudah:penari", ["Hong Ling menipumu berapa keping? Cuma segitu? Dia pasti suka padamu.", "Suar di timur itu dulu dijaga tiga orang. Sekarang dijaga burung. Burungnya lebih rajin."]],
 		["sesudah:arwah", ["Mualim bertopi miring itu akhirnya pergi juga. Sebelas tahun terlambat, tetap kucatat hadir."]],
 		["misi:karam & sebelum:karam", ["Bangkainya di selatan, ikuti titian sampai papannya habis. Kalau rantainya berbunyi, minggir ke samping. Jangan mundur. Dia selalu melempar lurus."]],
 		["sesudah:karam", ["Jendela yang menghadap laut sekarang kupakai menjemur ikan. Anginnya bagus. Selama ini mubazir.", "Tidurku nyenyak. Aku tersinggung sedikit karenanya."]]]},
-	"lodra": {"name": "Pak Lodra", "title": "Penjual Mi Malam", "art": "npc_lodra", "role": "toko", "obrol": [
+	"lodra": {"name": "Uncle Lu", "title": "Night Noodle Vendor", "art": "npc_lodra", "role": "toko", "obrol": [
 		["", ["Mi kuah. Pedas atau sedih?", "Yang sedih tidak pakai cabai. Tidak pakai apa-apa sebenarnya."]],
 		["sesudah:arwah", ["Arwah pelaut pernah duduk di bangku itu. Memesan, menunggu, lalu lupa punya perut. Tetap kusajikan. Mangkuknya kosong waktu kuambil. Jangan tanya."]],
 		["sesudah:festival", ["Malam festival aku jual seratus sebelas mangkuk. Yang satu tidak bayar, tapi menangisnya sungguhan. Kuhitung lunas."]],
@@ -34,8 +34,8 @@ const NPCS := {
 		["tamat", ["Kudengar kau membetulkan langit. Bagus. Atapku masih bocor.", "Duduk. Malam ini mangkuknya kubayar sendiri. Jangan biasakan."]]]},
 }
 const ENEMIES := {
-	"arwah": {"name": "Arwah Pelaut", "xp": 1.6}, "kepiting": {"name": "Kepiting Karang", "xp": 1.6}, "lentera_liar": {"name": "Lentera Liar", "xp": 1.7},
-	"karam": {"name": "Nakhoda Karam", "xp": 16.0, "boss": true, "syarat": "misi:karam", "sekali": true, "lv": 9},
+	"arwah": {"name": "Sailor Wraith", "xp": 1.6}, "kepiting": {"name": "Reef Crab", "xp": 1.6}, "lentera_liar": {"name": "Wild Lantern", "xp": 1.7},
+	"karam": {"name": "Drowned Captain", "xp": 16.0, "boss": true, "syarat": "misi:karam", "sekali": true, "lv": 9},
 }
 const K := {
 	"arwah": {"laku": "rogue", "tex": Vector2i(24, 32), "hp": 1.7, "dmg": 1.0, "spd": 70.0, "sight": 165.0, "wade": 1.0, "mass": 0.7, "stones": 7, "core": 0.18,
@@ -53,12 +53,12 @@ const SPAWN := {
 	"air": {"kepiting": 1.0, "arwah": 0.5},
 }
 const SIDE := {
-	"hitungan": {"title": "Lentera Nomor Terakhir", "desc": "Hanyutkan sebuah lentera untuk Laras di Telaga Teratai, di timur kota.", "type": "tempat", "what": "teratai", "dari": "laras", "buka": "sesudah:penari & sebelum:karam",
+	"hitungan": {"title": "Lentera Nomor Terakhir", "desc": "Hanyutkan sebuah lentera untuk Hong Ling di Lotus Lake, di timur kota.", "type": "tempat", "what": "teratai", "dari": "laras", "buka": "sesudah:penari & sebelum:karam",
 		"reward": {"stone": 260, "p_qi": 2, "xp": 700}, "hati": {"laras": 1},
 		"tawar": ["Kau pandai berhitung? Jangan jawab. Orang yang pandai berhitung tidak naik perahu melayang.",
 			"Tiap malam aku menghitung lentera kota. Seribu dua ratus enam. Pembuat kertasnya bersumpah ia menjual seribu dua ratus tujuh. Selalu kurang satu, dan selalu aku yang disalahkan.",
 			{"w": "", "t": "Ia mengeluarkan lentera kecil dari lengan bajunya. Lipatannya rapi sekali. Bambunya sudah kekuningan, seperti barang yang lama disimpan dan sering dibuka."},
-			"Hanyutkan ini di Telaga Teratai. Ikuti titian ke timur. Supaya jumlahnya pas, itu saja. Aku orangnya rapi.",
+			"Hanyutkan ini di Lotus Lake. Ikuti titian ke timur. Supaya jumlahnya pas, itu saja. Aku orangnya rapi.",
 			{"w": "kau", "t": "Kenapa bukan kau sendiri?"},
 			{"w": "laras", "t": "Aku ada pertunjukan.", "r": "biasa"}],
 		"say": ["Telaganya di timur, ujung titian. Taruh pelan-pelan. Dia tidak suka dilempar. Lenteranya, maksudku."],
@@ -79,7 +79,7 @@ const SIDE := {
 					{"w": "", "t": "Ia menurunkan satu kursi lagi dan duduk di sebelahmu. Kalian menonton panggung kosong sampai lilinnya tinggal sejengkal."},
 					{"w": "laras", "t": "Pertunjukan terbaik tahun ini. Tidak ada yang salah langkah.", "r": "senyum"}]}]},
 			{"w": "laras", "t": "Besok kuhitung lagi. Siapa tahu.", "r": "biasa"}]},
-	"kaki": {"title": "Kaki Cadangan", "desc": "Kalahkan 7 Kepiting Karang sampai kaki kayu cadangan Sumi ketemu.", "type": "kill", "what": "kepiting", "goal": 7, "dari": "sumi", "buka": "sesudah:penari",
+	"kaki": {"title": "Kaki Cadangan", "desc": "Kalahkan 7 Reef Crab sampai kaki kayu cadangan Meng ketemu.", "type": "kill", "what": "kepiting", "goal": 7, "dari": "sumi", "buka": "sesudah:penari",
 		"reward": {"stone": 320, "ore": 3, "xp": 800},
 		"tawar": ["Kau. Yang kakinya lengkap. Sini.",
 			"Kaki cadanganku dicuri. Kayu jati, ukiran ombak, sekrup kuningan. Kujemur di tangga dermaga, kutinggal kencing sebentar, hilang.",
@@ -89,43 +89,43 @@ const SIDE := {
 		"say": ["Yang jalannya bunyi tok, itu orangnya.", "Yang kupakai sekarang kaki hari kerja. Yang hilang itu kaki hari raya."],
 		"done": [{"w": "", "t": "Kepiting ketujuh memakainya. Terikat rapi dengan rumput laut di sisi kiri, tempat kakinya sendiri putus. Ia berjalan lebih tegak daripada kepiting mana pun yang pernah kau lihat."},
 			{"w": "sumi", "t": "Jadi begitu. Kakinya memang kurang satu."},
-			{"w": "", "t": "Sumi memutar kaki kayu itu. Ukiran ombaknya sudah aus di satu tempat, seukuran ibu jari orang yang lain."},
+			{"w": "", "t": "Meng memutar kaki kayu itu. Ukiran ombaknya sudah aus di satu tempat, seukuran ibu jari orang yang lain."},
 			{"w": "sumi", "t": "Suamiku yang mengukir. Tiga bulan. Hasilnya miring, jadi kalau pakai ini aku jalannya agak ke kiri. Katanya sengaja, supaya aku selalu belok ke arahnya."},
 			{"pilih": [
-				{"t": "Kembalikan pada Sumi.", "set": "kaki_sumi", "isi": [
+				{"t": "Kembalikan pada Meng.", "set": "kaki_sumi", "isi": [
 					{"w": "sumi", "t": "Ya. Berikan. Aku masih punya beberapa tikungan ke kiri."},
 					{"w": "", "t": "Ia memasangnya di tempat, tanpa duduk, seperti orang mengganti topi. Langkah pertamanya ke kiri. Ia pura-pura memeriksa tambatan di sana."}]},
 				{"t": "Usulkan supaya kepiting itu boleh memakainya.", "set": "kaki_kepiting", "isi": [
 					{"w": "sumi", "t": "Kau gila. Itu jati."},
 					{"w": "", "t": "Ia diam cukup lama. Lalu ia mencabut sekrup kuningannya, satu saja, dan mengantonginya."},
 					{"w": "sumi", "t": "Bawa ke pantai. Bilang padanya, kalau rajin diminyaki awet empat puluh tahun. Suamiku pasti tertawa sampai batuk."}]}]},
-			{"w": "sumi", "t": "Ini upahmu. Dan jangan cerita ke Lodra. Dia akan menamai mi dengan kejadian ini."}]},
-	"kuah": {"title": "Mangkuk yang Tidak Ditagih", "desc": "Bawakan 6 Rumput Embun pada Pak Lodra untuk kuah malamnya.", "type": "collect", "what": "herb", "goal": 6, "dari": "lodra", "buka": "sesudah:arwah",
+			{"w": "sumi", "t": "Ini upahmu. Dan jangan cerita ke Uncle Lu. Dia akan menamai mi dengan kejadian ini."}]},
+	"kuah": {"title": "Mangkuk yang Tidak Ditagih", "desc": "Bawakan 6 Spirit Dew Grass pada Uncle Lu untuk kuah malamnya.", "type": "collect", "what": "herb", "goal": 6, "dari": "lodra", "buka": "sesudah:arwah",
 		"reward": {"stone": 200, "p_heal": 4, "xp": 900},
 		"tawar": ["Kuahku hambar malam ini. Kau tidak akan bilang, tapi sendokmu berhenti di suapan ketiga.",
 			"Butuh rumput embun. Enam ikat. Tumbuh di rawa bambu dan di hutan bakau utara, tempat yang tanahnya masih mau.",
 			{"w": "", "t": "Di ujung meja ada satu mangkuk yang sudah disiapkan. Sumpitnya sejajar. Tidak ada yang duduk di depannya."},
 			"Itu bukan untuk dijual. Cepat, sebelum airnya kering."],
 		"say": ["Enam ikat. Yang akarnya masih putih. Yang cokelat untuk orang yang berutang."],
-		"done": [{"w": "", "t": "Lodra merajangnya tanpa melihat. Pisaunya cepat, terlalu cepat untuk orang yang mengaku seumur hidup berdagang mi."},
+		"done": [{"w": "", "t": "Uncle Lu merajangnya tanpa melihat. Pisaunya cepat, terlalu cepat untuk orang yang mengaku seumur hidup berdagang mi."},
 			{"w": "lodra", "t": "Dulu kerjaku lain. Rekanku seorang pemuda, makannya banyak, tidurnya nyenyak. Aku berhenti. Dia tidak sempat."},
 			{"w": "lodra", "t": "Jadi tiap malam satu mangkuk. Dua belas tahun. Kalau dihitung harganya, aku sudah punya kedai kedua."},
 			{"pilih": [
 				{"t": "Duduk di bangku itu dan makan mangkuknya.", "set": "kuah_dimakan", "isi": [
-					{"w": "", "t": "Lodra mengangkat sendok sayurnya, seperti hendak melarang. Sendok itu turun lagi. Kuahnya asin di awal, lalu tidak."},
+					{"w": "", "t": "Uncle Lu mengangkat sendok sayurnya, seperti hendak melarang. Sendok itu turun lagi. Kuahnya asin di awal, lalu tidak."},
 					{"w": "lodra", "t": "Habis? Sampai dasarnya?"},
 					{"w": "", "t": "Ia mencuci mangkuk itu sendiri, lama, dan menaruhnya bertumpuk dengan yang lain."}]},
 				{"t": "Taruh sumpit kedua di sebelahnya.", "set": "kuah_ditemani", "isi": [
 					{"w": "lodra", "t": "Untuk siapa?"},
-					{"w": "", "t": "Kau bilang, untuk yang berhenti. Lodra memandangi kedua pasang sumpit itu. Lalu, untuk pertama kali malam itu, ia duduk di sisi meja yang salah dan makan."}]},
+					{"w": "", "t": "Kau bilang, untuk yang berhenti. Uncle Lu memandangi kedua pasang sumpit itu. Lalu, untuk pertama kali malam itu, ia duduk di sisi meja yang salah dan makan."}]},
 				{"t": "Tanya apa pekerjaan lamanya.", "isi": [
 					{"w": "lodra", "t": "Mengambil barang orang dan bilang itu demi kebaikan. Bajunya bagus. Hitam semua, tidak gampang kelihatan kotornya."},
 					{"w": "lodra", "t": "Sekarang celemekku putih. Repot. Tapi aku tahu kapan harus mencucinya."}]}]},
 			{"jika": "misi:festival & sebelum:karam", "isi": [{"w": "lodra", "t": "Penari itu juga sering memesan dua mangkuk. Yang satu tidak pernah disentuh. Aku tidak bertanya. Kau juga sebaiknya jangan dulu."}]},
 			{"w": "lodra", "t": "Ini, pilnya. Aku beli dari orang yang tidak kupercaya, tapi khasiatnya jujur."}]},
-	"papan_nama": {"title": "Papan di Pulau Tiang", "desc": "Pasang papan nama untuk Sumi di Pulau Tiang, makam pelaut di barat laut kota.", "type": "tempat", "what": "makam", "dari": "sumi", "buka": "sesudah:karam",
+	"papan_nama": {"title": "Papan di Mast Isle", "desc": "Pasang papan nama untuk Meng di Mast Isle, makam pelaut di barat laut kota.", "type": "tempat", "what": "makam", "dari": "sumi", "buka": "sesudah:karam",
 		"reward": {"stone": 500, "ore": 4, "p_qi": 2, "xp": 1600},
-		"tawar": ["Kau sudah melihat Pulau Tiang? Barat laut. Orang laut yang tidak pulang diberi tiang kapal di sana. Tanpa badan, tentu. Badannya sedang sibuk.",
+		"tawar": ["Kau sudah melihat Mast Isle? Barat laut. Orang laut yang tidak pulang diberi tiang kapal di sana. Tanpa badan, tentu. Badannya sedang sibuk.",
 			"Suamiku belum punya. Sebelas tahun orang menawari, sebelas tahun kubilang dia cuma terlambat.",
 			{"w": "", "t": "Ia menyerahkan sepotong papan. Bekas ambang jendela; masih ada lingkaran hangus di tengahnya, tempat sebuah lentera duduk terlalu lama."},
 			"Tolong pasang. Aku mau pergi sendiri, tapi titiannya panjang dan kaki ini suka belok."],
@@ -136,7 +136,7 @@ const SIDE := {
 					{"w": "sumi", "t": "Hm. Dia pasti senang. Seumur hidup lebih sering melihat itu daripada melihatku."},
 					{"w": "sumi", "t": "Tidak apa-apa. Aku menikahi pelaut, bukan pagar."}]},
 				{"t": "Ke jendelamu.", "set": "papan_jendela", "isi": [
-					{"w": "", "t": "Sumi memalingkan muka ke tumpukan tali dan mulai menggulung sesuatu yang sudah tergulung."},
+					{"w": "", "t": "Meng memalingkan muka ke tumpukan tali dan mulai menggulung sesuatu yang sudah tergulung."},
 					{"w": "sumi", "t": "Nanti dia lihat aku menjemur ikan. Memalukan. ...Biarkan saja begitu."}]}]},
 			{"w": "", "t": "Kau bilang di pulau itu tidak ada nama di tiang mana pun. Hanya ukiran: sepatu, ikan, sebuah teko."},
 			{"w": "sumi", "t": "Memang. Nama bisa dipakai orang lain. Kalau teko itu, cuma satu orang yang seberisik itu soal teh."},

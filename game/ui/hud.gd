@@ -155,7 +155,7 @@ func _ready() -> void:
 	add_child(hint)
 	Bus.toast.connect(add_toast)
 	Bus.item_gained.connect(func(id: String, n: int): add_toast("+%d %s" % [n, D.ITEMS.get(id, {}).get("name", id)], id))
-	Bus.tribulation_started.connect(func(n: int): banner("Petir Kesengsaraan", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
+	Bus.tribulation_started.connect(func(n: int): banner("Heavenly Tribulation", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
 	Bus.quest_changed.connect(func():
 		_quest = {}
 		_kisah_t = 0.0
@@ -420,14 +420,14 @@ func _process(dt: float) -> void:
 func _slow(pl: Node2D) -> void:
 	stage.text = GS.stage_name()
 	stones.text = K.num(GS.stones)
-	xp.set_v(GS.xp, GS.xp_need(), "Kultivasi  %d%%" % int(clampf(GS.xp / GS.xp_need(), 0, 1) * 100))
+	xp.set_v(GS.xp, GS.xp_need(), "Cultivation  %d%%" % int(clampf(GS.xp / GS.xp_need(), 0, 1) * 100))
 	var c: Dictionary = GS.can_breakthrough()
 	var full: bool = GS.xp >= GS.xp_need()
 	_ready_brk = c.get("ok", false) and not GS.tribulation
 	brk.visible = _ready_brk
-	brk.text = "B   Hadapi kesengsaraan" if c.get("major", false) else "B   Terobos ranah"
+	brk.text = "B   Hadapi tribulation" if c.get("major", false) else "B   Terobos ranah"
 	brk_note.visible = not _ready_brk and (full or GS.tribulation)
-	brk_note.text = "Bertahanlah dari petir kesengsaraan!" if GS.tribulation else str(c.get("why", ""))
+	brk_note.text = "Bertahanlah dari heavenly tribulation!" if GS.tribulation else str(c.get("why", ""))
 	for s in slots:
 		s.level = mini(int(GS.skills.get(s.id, 0)), 8)
 		s.locked = not GS.skills.has(s.id)
@@ -582,7 +582,7 @@ func _update_prompt(pl: Node2D) -> void:
 			var d: float = pl.position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)
 			if d < bd: bd = d; txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
 		if txt == "" and World.gerbang != Vector2.ZERO and pl.position.distance_to(World.gerbang) < 44.0:
-			txt = "Naik Perahu Awan" if GS.peta_terbuka("lentera") else "Perahu Bang Jala (rusak)"
+			txt = "Naik Cloud Boat" if GS.peta_terbuka("lentera") else "Perahu Boss Qian (rusak)"
 			at = World.gerbang + Vector2(0, -40)
 		if txt == "":
 			var t := World.tile(pl.position)

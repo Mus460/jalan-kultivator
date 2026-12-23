@@ -1,16 +1,16 @@
 # Jalan Kultivator
 
-RPG aksi kultivator (xianxia) pixel art untuk Windows, dibuat dengan Godot 4.8. Semua teks berbahasa Indonesia.
+RPG aksi kultivator (xianxia) pixel art untuk Windows, dibuat dengan Godot 4.8. Cerita berbahasa Indonesia, nama dan istilah bergaya manhua.
 
-![Sekte Embun Pagi, gaya 2,5D](shots/gaya_25d.png)
+![Morning Dew Sect, gaya 2,5D](shots/gaya_25d.png)
 
 Ada dua gaya gambar, dipilih di Pengaturan: **2,5D** (sudut pandang miring, bangunan bersisi dua, bayangan, cahaya per benda) dan **Klasik** (lebih ringan):
 
-![Sekte Embun Pagi, gaya Klasik](shots/sekte_siang.png)
+![Morning Dew Sect, gaya Klasik](shots/sekte_siang.png)
 
 | | |
 |---|---|
-| ![Naga Banjir](shots/bos.png) | ![Badai](shots/badai.png) |
+| ![Flood Dragon](shots/bos.png) | ![Badai](shots/badai.png) |
 | ![Gunung salju](shots/salju.png) | ![Tanah vulkanik](shots/vulkanik.png) |
 
 ## Main
@@ -21,7 +21,7 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Tombol dan 
 
 - Pulau acak 256x256 petak: sekte, hutan, bambu, gunung salju, tanah vulkanik, sungai, dan laut.
 - Air mengalir, api menjalar, petir merambat lewat air, es membekukan air, dinding tanah membelokkan banjir. Cuaca dan siang-malam ikut berpengaruh.
-- Lima akar roh dengan lima jurus, 24 tahap kultivasi, petir kesengsaraan, alkimia, dan tempa pedang.
+- Lima akar roh dengan lima jurus, 24 tahap kultivasi, heavenly tribulation, alkimia, dan tempa pedang.
 - Cerita delapan bab: 54 misi dan 24 kisah sampingan di enam wilayah, dengan pilihan, pengkhianatan, dan tiga tokoh yang bisa menjadi pasangan.
 - Lebih dari 20 jenis musuh dan delapan bos; teman seperjalanan ikut bertarung.
 

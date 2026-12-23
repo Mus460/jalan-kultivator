@@ -196,7 +196,7 @@ func pancar(n: int, k: int, p: Vector2, z: float, pal: int, dir: float, lebar: f
 	if not view.grow(60.0).has_point(p): return
 	for i in n:
 		var v := Vector2.from_angle(dir + randf_range(-lebar, lebar)) * laju * randf_range(0.35, 1.0)
-		v.y *= 0.75
+		v *= pipih(0.75)
 		butir(k, p, z, v, naik * randf_range(0.4, 1.0), sec * randf_range(0.6, 1.0), pal, s if randf() < 0.6 else maxf(1.0, s - 1.0), g, hambat, tunda)
 
 ## Sosok sesaat dari bingkai sprite. mode 0 kilat, 1 jejak, 2 terkikis. atas = menyala di atas segalanya.
@@ -248,6 +248,8 @@ func kejut(p: Vector2, r: float, kuat: float, sec := 0.35, tunda := 0.0) -> void
 
 func cahaya(p: Vector2, r: float, c: Color, e: float, sec: float) -> void:
 	if lampu: lampu.add_light(p, r, c, e, sec)
+## Lingkaran di bidang tanah: pipih di gaya klasik, bulat di 2,5D karena kanvasnya sudah memipihkan.
+func pipih(k: float) -> Vector2: return Vector2(1.0, 1.0 if World.miring else k)
 func riak(p: Vector2, r: float, k: float) -> void:
 	if air and World.depth_at(p) > World.SHALLOW: air.drop(p, r, k)
 func nanti(sec: float, f: Callable) -> void: _nanti.append([now + sec, f])

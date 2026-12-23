@@ -504,7 +504,7 @@ func tribulation() -> void:
 		await tick()
 		t += 1
 	pl.move_override = Vector2.ZERO
-	print("    kesengsaraan: hp %.0f%% -> %.0f%%, lapis %d" % [h / GS.max_hp() * 100.0, GS.hp / GS.max_hp() * 100.0, GS.stage + 1])
+	print("    tribulation: hp %.0f%% -> %.0f%%, lapis %d" % [h / GS.max_hp() * 100.0, GS.hp / GS.max_hp() * 100.0, GS.stage + 1])
 	await rest_sec(3.0)
 
 func boss(kind: String) -> void:

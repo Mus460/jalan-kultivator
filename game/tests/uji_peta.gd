@@ -49,7 +49,7 @@ func _jalan() -> void:
 			if q.type == "tempat": cek(W.tempat.has(q.what) and bisa.call(W.tempat.get(q.what, Vector2.ZERO)), "%s: tempat %s" % [id, q.what])
 			if q.type == "kill" and D.ENEMIES[q.what].get("boss", false): cek(W.bos.get(q.what, Vector2.ZERO) != Vector2.ZERO and (q.what == "naga" or bisa.call(W.bos.get(q.what, Vector2.ZERO))), "%s: bos %s" % [id, q.what])
 			elif q.type == "kill" and not q.get("serbu", false): cek(GS._habitat(q.what) != null, "%s: tidak ada tempat untuk %s" % [id, q.what])
-		cek(not W.crystals.is_empty(), id + ": tanpa urat roh")
+		cek(not W.crystals.is_empty(), id + ": tanpa spirit vein")
 		var en: Node = main.root.get_node("Entities/Enemies")
 		for k: String in D.PETA_SKRIP[id].ENEMIES:      # tiap musuh hidup, memukul, dan mati tanpa galat
 			if id == "langit" and k == "jubah": pass

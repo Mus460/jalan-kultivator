@@ -132,7 +132,7 @@ func _terbang_dan_duduk(dt: float, p: Vector2) -> void:
 		_napas = 0.14
 		var a := randf() * TAU
 		var jauh := 34.0 + 4.0 * ranah
-		v.butir(B.BARA, kaki + Vector2.from_angle(a) * jauh * Vector2(1, 0.5), randf_range(0, 6), -Vector2.from_angle(a) * jauh * 1.1 * Vector2(1, 0.5), randf_range(16, 34), 1.1, c if randf() < 0.6 else r.AKAR[GS.root_element], 2.0 if randf() < 0.35 else 1.0, 0.0, 1.0)
+		v.butir(B.BARA, kaki + Vector2.from_angle(a) * jauh * v.pipih(0.5), randf_range(0, 6), -Vector2.from_angle(a) * jauh * 1.1 * v.pipih(0.5), randf_range(16, 34), 1.1, c if randf() < 0.6 else r.AKAR[GS.root_element], 2.0 if randf() < 0.35 else 1.0, 0.0, 1.0)
 		for k: Vector2 in _urat:
 			if randf() < 0.3: v.butir(B.KEDIP, k + v.fx._disc(8.0), randf_range(8, 30), Vector2.ZERO, 14.0, 0.7, P.QI, 3.0, 0.0)
 	elif ranah > 0:     # wibawa: hanya beberapa butir, supaya pemain tetap bersih terbaca

@@ -146,7 +146,7 @@ func mati(e: Node2D, jenis: String, p: Vector2, bos := false) -> void:
 
 func asap(p: Vector2, r: float, warna: int, n: int, sec: float, tunda := 0.0) -> void:
 	for i in n:
-		var d := Vector2.from_angle(TAU * (i + randf() * 0.7) / n) * r * randf_range(0.35, 0.8) * Vector2(1, 0.6)
+		var d := Vector2.from_angle(TAU * (i + randf() * 0.7) / n) * r * randf_range(0.35, 0.8) * v.pipih(0.6)
 		v.muat(L.BAWAH, J.ASAP, p + d, r * randf_range(0.34, 0.5) + 3.0, sec * randf_range(0.7, 1.0), warna, 0.0, randf_range(8, 22), 0.0, tunda + randf() * 0.06, 1.0, 0.85)
 
 # ---------------------------------------------------------------- jurus & ledakan
@@ -177,11 +177,11 @@ func _api(p: Vector2, r: float) -> void:
 	v.muat(L.BAWAH, J.GELOMBANG, p, r * 1.4, 0.3, c, 0.0, 0.62, 4.0, 0.07)     # di bawah inti, muncul dari tepinya
 	if g >= 2:                              # api kedua: anak ledakan menyusul di tepi
 		for i in 3:
-			var d := Vector2.from_angle(i * TAU / 3.0 + randf()) * r * 0.55 * Vector2(1, 0.7)
+			var d := Vector2.from_angle(i * TAU / 3.0 + randf()) * r * 0.55 * v.pipih(0.7)
 			v.muat(L.ATAS, J.LEDAK, at + d, r * 0.42, 0.42, c, 0.0, 0.4, 0.0, 0.07 + 0.045 * i)
 	if g == 3:                              # teratai api: enam kelopak mekar serempak
 		for i in 6:
-			v.muat(L.ATAS, J.KOMET, at + Vector2.from_angle(i * TAU / 6.0 + 0.52) * r * 0.72 * Vector2(1, 0.72), 6.0, 0.24, c, i * TAU / 6.0 + 0.52, 17.0, 0.0, 0.05)
+			v.muat(L.ATAS, J.KOMET, at + Vector2.from_angle(i * TAU / 6.0 + 0.52) * r * 0.72 * v.pipih(0.72), 6.0, 0.24, c, i * TAU / 6.0 + 0.52, 17.0, 0.0, 0.05)
 	v.pancar(8 + 5 * g, B.PIJAR, at, 4.0, c, 0.0, PI, 190.0, 130.0, 0.6)
 	v.pancar(5 + 4 * g, B.BARA, p, 6.0, c, 0.0, PI, 45.0, 60.0, 1.5, 2.0, 0.0, 1.0, 0.1)
 	asap(p + World.naik(Vector2(0, -4)), r * 0.9, P.ASAP, 3, 1.2, 0.24)
@@ -403,7 +403,7 @@ func naik(_tahap: int, besar: bool) -> void:
 
 func _hujan_naik(p: Vector2, n: int, c: int) -> void:
 	for i in n:
-		var d := Vector2.from_angle(randf() * TAU) * randf_range(8, 20.0 + n) * Vector2(1, 0.6)
+		var d := Vector2.from_angle(randf() * TAU) * randf_range(8, 20.0 + n) * v.pipih(0.6)
 		v.butir(B.KEDIP if i % 4 == 0 else B.BARA, p + d, randf_range(0, 8), d.orthogonal() * 1.2, randf_range(50, 150), randf_range(0.9, 2.0), P.EMAS if i % 3 == 0 else c, 3.0 if i % 4 == 0 else (2.0 if i % 3 == 0 else 1.0), 0.0, 0.7, randf() * 0.012 * n)
 
 func langit_menutup(_n: int) -> void:

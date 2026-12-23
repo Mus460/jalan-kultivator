@@ -54,21 +54,21 @@ static func _resep() -> Dictionary:
 
 ## buy/sell = harga di pedagang (0 = tidak dijual / tidak diterima). kind: bahan | pil | terobosan | uang
 const ITEMS_DASAR := {
-	"herb": {"name": "Rumput Embun", "kind": "bahan", "buy": 6, "sell": 2, "desc": "Tumbuh di padang dan hutan. Pahit, tetapi jujur."},
-	"lotus": {"name": "Teratai Bening", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Mekar di air tenang. Kelopaknya menyimpan Qi semalam."},
-	"flame": {"name": "Bunga Bara", "kind": "bahan", "buy": 20, "sell": 7, "desc": "Hanya mau tumbuh di abu selatan. Jangan digenggam lama-lama."},
-	"ore": {"name": "Bijih Besi Roh", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Batu yang berdenging bila diketuk. Bahan tempa pedang."},
-	"core": {"name": "Inti Siluman", "kind": "bahan", "buy": 60, "sell": 18, "desc": "Qi yang mengeras di dada siluman. Masih hangat."},
-	"scale": {"name": "Sisik Naga", "kind": "bahan", "buy": 110, "sell": 32, "desc": "Rontok dari naga atau keturunannya, para ular air. Selalu basah."},
-	"p_heal": {"name": "Pil Pemulih", "kind": "pil", "buy": 20, "sell": 4, "desc": "Memulihkan 50% darah."},
-	"p_qi": {"name": "Pil Qi", "kind": "pil", "buy": 34, "sell": 7, "desc": "Memulihkan 60% Qi."},
-	"p_fondasi": {"name": "Pil Fondasi", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Pembangunan Fondasi. Habis saat petir kesengsaraan datang."},
-	"p_inti": {"name": "Pil Inti Emas", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Inti Emas."},
-	"p_jiwa": {"name": "Pil Jiwa Baru", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Jiwa Baru Lahir."},
-	"p_dewa": {"name": "Pil Pelepas Raga", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep terakhir Guru Tirta. Syarat Transformasi Dewa."},
-	"p_hampa": {"name": "Pil Penyatu Hampa", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep istana es, tiga ratus tahun tidak dibaca orang. Syarat Penyatuan Hampa."},
-	"p_abadi": {"name": "Pil Pagi Terakhir", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep Nyai Sekar sendiri. Syarat menjadi Abadi Bumi."},
-	"stone": {"name": "Batu Roh", "kind": "uang", "buy": 0, "sell": 0, "desc": "Mata uang para kultivator."},
+	"herb": {"name": "Spirit Dew Grass", "kind": "bahan", "buy": 6, "sell": 2, "desc": "Tumbuh di padang dan hutan. Pahit, tetapi jujur."},
+	"lotus": {"name": "Clear Jade Lotus", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Mekar di air tenang. Kelopaknya menyimpan Qi semalam."},
+	"flame": {"name": "Ember Flower", "kind": "bahan", "buy": 20, "sell": 7, "desc": "Hanya mau tumbuh di abu selatan. Jangan digenggam lama-lama."},
+	"ore": {"name": "Spirit Iron Ore", "kind": "bahan", "buy": 16, "sell": 5, "desc": "Batu yang berdenging bila diketuk. Bahan tempa pedang."},
+	"core": {"name": "Beast Core", "kind": "bahan", "buy": 60, "sell": 18, "desc": "Qi yang mengeras di dada siluman. Masih hangat."},
+	"scale": {"name": "Dragon Scale", "kind": "bahan", "buy": 110, "sell": 32, "desc": "Rontok dari naga atau keturunannya, para ular air. Selalu basah."},
+	"p_heal": {"name": "Healing Pill", "kind": "pil", "buy": 20, "sell": 4, "desc": "Memulihkan 50% darah."},
+	"p_qi": {"name": "Qi Pill", "kind": "pil", "buy": 34, "sell": 7, "desc": "Memulihkan 60% Qi."},
+	"p_fondasi": {"name": "Foundation Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Foundation Establishment. Habis saat heavenly tribulation datang."},
+	"p_inti": {"name": "Golden Core Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Golden Core."},
+	"p_jiwa": {"name": "Nascent Soul Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Syarat menerobos ke Nascent Soul."},
+	"p_dewa": {"name": "Body Shedding Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep terakhir Master Shen. Syarat Spirit Severing."},
+	"p_hampa": {"name": "Void Fusion Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep istana es, tiga ratus tahun tidak dibaca orang. Syarat Void Refinement."},
+	"p_abadi": {"name": "Last Dawn Pill", "kind": "terobosan", "buy": 0, "sell": 0, "desc": "Resep Madam Su sendiri. Syarat menjadi Earth Immortal."},
+	"stone": {"name": "Spirit Stone", "kind": "uang", "buy": 0, "sell": 0, "desc": "Mata uang para kultivator."},
 }
 
 ## kunci = id hasil. need = bahan; quest = nomor quest minimal supaya resepnya terbuka.
@@ -85,27 +85,27 @@ const RESEP_DASAR := {
 
 ## power = pengali atk() pada tingkat 1 (sudah termasuk di GS.skill_mult), qi = biaya, cd = detik, cost = batu roh tingkat 1.
 const SKILLS := {
-	"api": {"name": "Bola Api", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin."},
-	"es": {"name": "Tapak Es", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin."},
-	"petir": {"name": "Petir Langit", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu."},
-	"angin": {"name": "Tebasan Angin", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api."},
-	"tanah": {"name": "Dinding Bumi", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir."},
+	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin."},
+	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin."},
+	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu."},
+	"angin": {"name": "Gale Slash", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api."},
+	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir."},
 }
 const SKILL_MAX := 8
 const SWORD_MAX := 10
 
 ## Angka tempur & jatuhan ada di actors/enemy_base.gd (K). xp = pengali GS.kill_xp.
 const ENEMIES_DASAR := {
-	"wolf": {"name": "Serigala Abu", "xp": 1.0},
-	"boar": {"name": "Babi Hutan Taring Besi", "xp": 1.4},
-	"fox": {"name": "Rubah Angin", "xp": 1.2},
-	"snake": {"name": "Ular Air Pasang", "xp": 1.3},
-	"golem": {"name": "Golem Penjaga", "xp": 2.8},
-	"icewolf": {"name": "Serigala Salju", "xp": 1.6},
-	"firespirit": {"name": "Roh Bara", "xp": 1.7},
-	"rogue": {"name": "Kultivator Sesat", "xp": 2.0},
-	"wolfking": {"name": "Raja Serigala Bulan Pucat", "xp": 14.0, "boss": true},
-	"naga": {"name": "Naga Banjir Arus Purba", "xp": 26.0, "boss": true},
+	"wolf": {"name": "Ash Wolf", "xp": 1.0},
+	"boar": {"name": "Iron-Tusk Boar", "xp": 1.4},
+	"fox": {"name": "Wind Fox", "xp": 1.2},
+	"snake": {"name": "Tidal Serpent", "xp": 1.3},
+	"golem": {"name": "Guardian Golem", "xp": 2.8},
+	"icewolf": {"name": "Snow Wolf", "xp": 1.6},
+	"firespirit": {"name": "Ember Spirit", "xp": 1.7},
+	"rogue": {"name": "Rogue Cultivator", "xp": 2.0},
+	"wolfking": {"name": "Pale Moon Wolf King", "xp": 14.0, "boss": true},
+	"naga": {"name": "Ancient Tide Flood Dragon", "xp": 26.0, "boss": true},
 }
 
 ## Tempat buruan muncul: jenis tanah (World.G) dan jarak minimum dari sekte dalam petak. Cocokkan dengan enemies.gd pick_kind().

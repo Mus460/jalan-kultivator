@@ -206,7 +206,7 @@ func _run() -> void:
 	ok("kejadian Bus", count("ice") + count("pickup") + count("talk") + count("coin") + count("death") + count("levelup") + count("gong") + count("trib_start") == 8); clear(); S.stop_stinger(0.0); S._sting_id += 1; await wait(0.1)
 	B.lightning.emit(hero.position + Vector2(210, 0), 1.0); ok("kilat dulu", count("bolt") == 1 and count("thunder") == 0)
 	await wait(0.45); ok("guntur menyusul", count("thunder") == 1); clear()
-	root.get_node("GS").tribulation = true; B.lightning.emit(hero.position, 1.0); ok("sambaran kesengsaraan satu bunyi", count("trib_bolt") == 1 and playing() == 1); clear(); root.get_node("GS").tribulation = false
+	root.get_node("GS").tribulation = true; B.lightning.emit(hero.position, 1.0); ok("sambaran tribulation satu bunyi", count("trib_bolt") == 1 and playing() == 1); clear(); root.get_node("GS").tribulation = false
 	B.lightning.emit(hero.position, 0.6); await wait(0.2); ok("jurus petir tanpa guntur", count("bolt") == 1 and count("thunder") == 0); clear()
 
 	await wait(0.3)
