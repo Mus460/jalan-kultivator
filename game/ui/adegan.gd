@@ -114,6 +114,7 @@ func _maju() -> void:
 	_tutup()
 
 func _tampil(b: Dictionary) -> void:
+	b = b.duplicate()      # naskah const hanya bisa dibaca
 	_baris = b
 	var w: String = b.get("w", _id)
 	b.w = w

@@ -3,6 +3,7 @@ extends SceneTree
 ## ./run.sh headless --fixed-fps 60 -s res://tests/bot_jujur.gd -- --root=api --seed=7 --menit=35
 ## Sesi panjang: --lanjut=nama menyimpan sebelum batas waktu run.sh (kode keluar 9); jalankan lagi dengan argumen sama sampai "SELESAI".
 ## Sesi berjendela: WAKTU=400 ./run.sh win -s res://tests/bot_jujur.gd -- --pantau --menit=5   (gambar hidup; fps dan memori dicetak tiap 15 detik)
+## Mulai di tengah cerita: --dari=<id misi> [--sampai=<id misi>] memberi ranah, pedang, dan jurus yang wajar untuk titik itu.
 ## Kemampuannya sengaja sedang: bidikan digoyang, ada waktu reaksi, sebagian serangan tidak dihindari (--elak=0.6).
 const D := preload("res://logic/data.gd")
 const HABITAT := {"wolf": [1, 2], "boar": [1, 2], "snake": [], "rogue": [2, 4, 11, 5], "icewolf": [3], "firespirit": [5], "golem": [4, 3]}
@@ -69,12 +70,9 @@ func _run() -> void:
 	else: ui.begin(arg("root", "api"))
 	while not ui.playing: await process_frame
 	if "--pantau" in OS.get_cmdline_user_args(): process_frame.connect(_ukur)
-	else: for n in ["Terrain", "WaterView", "Fx", "Vfx", "Lighting", "WeatherView", "Entities/Objects"]:      # hanya gambar
-		main.root.get_node(n).process_mode = Node.PROCESS_MODE_DISABLED
-	if not process_frame.is_connected(_ukur): ui.hud.process_mode = Node.PROCESS_MODE_DISABLED
-	pl = get_first_node_in_group("player"); cb = get_first_node_in_group("combat")
-	mgr = main.root.get_node("Entities/Enemies")
-	main.root.get_node("Vfx").set("pl", pl)
+	else: ui.hud.process_mode = Node.PROCESS_MODE_DISABLED
+	if not resume and arg("dari", "") != "": _loncat(arg("dari", ""))
+	_ikat()
 	bus.player_died.connect(func() -> void:
 		deaths += 1
 		var near := []
@@ -84,7 +82,8 @@ func _run() -> void:
 		if me: hits[el] = hits.get(el, 0) + n; last_hit = "%s %d" % [el, n])
 	bus.enemy_killed.connect(func(k: String, _l: int, _p: Vector2) -> void: kills[k] = kills.get(k, 0) + 1)
 	if not resume: print("benih %d akar %s elak %.1f" % [GS.world_seed, GS.root_element, dodge])
-	while not over and GS.quest < D.QUESTS.size():
+	var akhir := D.misi(arg("sampai", "")) if arg("sampai", "") != "" else D.QUESTS.size() - 1
+	while not over and GS.quest <= akhir:
 		var q: int = GS.quest
 		stat = {"t": clock, "d": deaths, "p": pills, "s": GS.stage, "talk": talk_sec}
 		kills = {}; modes = {}
@@ -116,8 +115,57 @@ func _run() -> void:
 	quit()
 
 # ---------------------------------------------------------------- waktu
+## Dunia baru (mulai atau pindah peta): simpan simpul-simpulnya dan matikan yang hanya menggambar.
+func _ikat() -> void:
+	pl = get_first_node_in_group("player"); cb = get_first_node_in_group("combat")
+	mgr = main.root.get_node("Entities/Enemies")
+	main.root.get_node("Vfx").set("pl", pl)
+	if process_frame.is_connected(_ukur): return
+	for n in ["Terrain", "WaterView", "Fx", "Vfx", "Lighting", "WeatherView", "Entities/Objects"]: main.root.get_node(n).process_mode = Node.PROCESS_MODE_DISABLED
+
+func _loncat(id: String) -> void:
+	GS.quest = D.misi(id)
+	var q0: Dictionary = D.QUESTS[GS.quest]
+	for q in D.QUESTS.slice(0, GS.quest): if q.type == "stage": GS.stage = maxi(GS.stage, q.goal)
+	GS.stage = int(arg("tingkat", str(GS.stage)))
+	GS.sword = mini(D.SWORD_MAX, GS.stage / 2)
+	for s in D.SKILLS: GS.skills[s] = 1
+	GS.skills[GS.root_element] = clampi(GS.stage / 3, 1, D.SKILL_MAX)
+	GS.stones = 400 + GS.stage * 60
+	GS.inv = {"p_heal": 5, "p_qi": 3}
+	GS.hp = GS.max_hp(); GS.qi = GS.max_qi()
+	for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu"]: GS.bendera[b] = true
+	main.pergi("embun" if q0.type == "go" else q0.peta)
+
+func berlayar(id: String) -> void:
+	if W.peta == id: return
+	mode = "jalan"
+	if not await path_to(W.gerbang, 40.0, 120.0): return
+	ui.berlayar(id)
+	for k in 600:
+		if W.peta == id and ui.kind != "loading": break
+		await process_frame
+	_ikat()
+	foe_at.clear()
+
+## Baca adegan sampai habis. Jawaban pilihan acak, waktu bacanya dihitung.
+func baca() -> void:
+	for k in 4000:
+		if ui.kind != "talk": break
+		var p: Node = ui.panel
+		if p._memilih:
+			var b: Array = p._choices.get_children().filter(func(x: Button) -> bool: return not x.disabled)
+			b[randi() % b.size()].pressed.emit()
+		elif p._selesai: ui.close()
+		else:
+			if p._text.visible_characters >= 0: talk_sec += p._text.text.split(" ").size() / 3.3
+			p.advance()
+		await process_frame
+	while paused and ui.kind == "": await process_frame
+
 func tick() -> void:
 	await physics_frame
+	if ui.kind == "talk": await baca()
 	if paused:                     # panel terbuka (naik ranah): tutup
 		if ui.kind != "": ui.close()
 		return
@@ -306,9 +354,7 @@ func talk(id: String) -> void:
 	if not await visit(id): return
 	pl.interact()
 	await process_frame
-	var words := 0
-	for l in GS.dialog(id): words += l.split(" ").size()
-	talk_sec += words / 3.3
+	await baca()
 	for k in 200:
 		if not paused and ui.kind == "": break
 		if ui.kind != "": ui.close()
@@ -357,7 +403,7 @@ func hunt(kind: String) -> void:
 		return
 	var to := pl.position
 	var hint: Variant = GS.quest_info().target
-	if D.QUESTS[GS.quest].type == "kill" and D.QUESTS[GS.quest].what == kind and hint is Vector2: to = hint
+	if kind != "" and kind in GS.buruan() and hint is Vector2: to = hint
 	else:
 		var want: Array = HABITAT.get(kind, [1, 2])
 		for k in 4000:
@@ -400,12 +446,19 @@ func cultivate(to_xp: float) -> void:
 func step_quest() -> void:
 	if pl.dead: await until_alive()
 	var q: Dictionary = D.QUESTS[GS.quest]
+	var tujuan: String = GS.tujuan_peta()
+	if q.type == "stage" and not GS.quest_ready(): tujuan = "embun"
+	if tujuan != "" and tujuan != W.peta: await berlayar(tujuan); return
 	if GS.quest_ready():
+		if q.npc == "": await rest_sec(0.5); return
 		await talk(q.npc)
-		if GS.quest > 3 and GS.stones > 80: await visit("pedagang"); await buy_up()
+		if GS.quest > 3 and GS.stones > 80 and W.peta == "embun": await visit("pedagang"); await buy_up()
 		return
 	match q.type:
-		"collect": await gather(q.what, q.goal)
+		"collect":
+			if q.what in ["herb", "lotus", "flame", "ore"]: await gather(q.what, q.goal)
+			else: await hunt(GS.buruan()[0])
+		"tempat": await path_to(W.tempat[q.what], 30.0, 120.0)
 		"kill":
 			if D.ENEMIES[q.what].get("boss", false): await boss(q.what)
 			else: await hunt(q.what)
@@ -454,7 +507,7 @@ func tribulation() -> void:
 
 func boss(kind: String) -> void:
 	mode = "jalan"
-	if GS.item_count("p_heal") < 5 and GS.stones > 100 and await visit("pedagang"): await buy_up()
+	if GS.item_count("p_heal") < 5 and GS.stones > 100 and W.peta == "embun" and await visit("pedagang"): await buy_up()
 	if GS.hp < GS.max_hp() * 0.9: await recover()
 	var at: Vector2 = GS.quest_info().target
 	await path_to(at, 100.0, 120.0)

@@ -246,7 +246,7 @@ func _bosses(dt: float, pp: Vector2) -> void:
 		if _boss[k] > 0.0 or lair == Vector2.ZERO or not GS.syarat(info.get("syarat", "")): continue
 		if info.get("sekali", false) and GS.counts.get(k, 0) > 0: continue
 		var dist := lair.distance_to(pp)
-		if dist < 300.0 or dist > BOSS_WAKE: continue
+		if dist < (0.0 if info.has("syarat") else 300.0) or dist > BOSS_WAKE: continue      # bos cerita boleh muncul di depan mata: pemain baru saja memanggilnya
 		spawn(k, lair, info.get("lv", roundi(World.level_di(lair)) + 1))
 		_boss[k] = -1.0
 

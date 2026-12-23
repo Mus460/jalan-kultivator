@@ -596,9 +596,13 @@ func _nearest(points: Array[Vector2]) -> Variant:
 
 func _quest_touch(type: String, what := "") -> void:
 	var q := _q()
-	if q.get("type", "") == type and (what == "" or q.what == what): return Bus.quest_changed.emit()
+	if q.get("type", "") == type and (what == "" or q.what == what):
+		Bus.quest_changed.emit()
+		return
 	for id in sampingan:
-		if sampingan[id] >= 0 and D.SIDE[id].type == type and (what == "" or D.SIDE[id].what == what): return Bus.quest_changed.emit()
+		if sampingan[id] >= 0 and D.SIDE[id].type == type and (what == "" or D.SIDE[id].what == what):
+			Bus.quest_changed.emit()
+			return
 
 ## Misi dan kisah tanpa pelapor selesai sendiri; adegannya langsung diputar.
 func _otomatis() -> void:
