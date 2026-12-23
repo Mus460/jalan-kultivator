@@ -17,8 +17,9 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Tombol dan 
 
 - Pulau acak 256x256 petak: sekte, hutan, bambu, gunung salju, tanah vulkanik, sungai, dan laut.
 - Air mengalir, api menjalar, petir merambat lewat air, es membekukan air, dinding tanah membelokkan banjir. Cuaca dan siang-malam ikut berpengaruh.
-- Lima akar roh dengan lima jurus, 19 tahap kultivasi, petir kesengsaraan, alkimia, dan tempa pedang.
-- Delapan jenis musuh, dua bos, dan 19 misi cerita sampai tamat.
+- Lima akar roh dengan lima jurus, 24 tahap kultivasi, petir kesengsaraan, alkimia, dan tempa pedang.
+- Cerita delapan bab: 54 misi dan 24 kisah sampingan di enam wilayah, dengan pilihan, pengkhianatan, dan tiga tokoh yang bisa menjadi pasangan.
+- Lebih dari 20 jenis musuh dan delapan bos; teman seperjalanan ikut bertarung.
 
 ## Kode
 

@@ -38,7 +38,7 @@ Perjalanan memakai **Perahu Awan**, perahu nelayan Bang Jala yang ditemukan di a
 - **Nakhoda Sumi** (60): syahbandar Bandar, kaki kayu, tahu semua gosip.
 - **Pak Lodra** (50): penjual mi malam, bekas Jubah Hampa.
 - **Guru Wulung** (66): ketua Sekte Pedang Bulan. Menyerahkan nadi demi anaknya yang mati.
-- **Suri** (24): murid Pedang Bulan, adik seperguruan Bayu, bermulut besar.
+- **Suri** (17): murid Pedang Bulan, adik seperguruan Bayu, bermulut besar.
 - **Nyai Ambar**: rubah ekor sembilan, penjaga jangkar kabut, pernah melihat Arga dan Melati muda.
 - **Nadira** (34): kepala kafilah gurun, penggali kota terkubur. Kering seperti pasirnya.
 - **Kakek Genta** (80): tukang air oasis, mengaku ingat saat gurun ini laut.

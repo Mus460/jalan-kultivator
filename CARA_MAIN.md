@@ -17,7 +17,8 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | E | Bicara, petik, tambang |
 | H / R | Telan Pil Pemulih / Pil Qi |
 | F | Terbang di atas pedang, mulai ranah Pembangunan Fondasi |
-| I / M / Esc | Tas / peta / jeda, simpan, dan pengaturan |
+| I / M / L / Esc | Tas / peta / jurnal / jeda, simpan, dan pengaturan |
+| 1 sampai 4 (saat dialog) | Memilih jawaban |
 
 ## Tujuan awal
 
@@ -28,7 +29,18 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 5. Tempa pedang pada Bang Jala dan pelajari jurus kedua pada Wira.
 6. Racik Pil Fondasi, lalu bertahan dari petir kesengsaraan: terus bergerak keluar dari lingkaran.
 
-Tujuan akhirnya mencapai Transformasi Dewa. Petunjuk pemula bisa disembunyikan di Pengaturan.
+Petunjuk pemula bisa disembunyikan di Pengaturan.
+
+## Cerita dan perjalanan
+
+Ceritanya delapan bab (54 misi) di enam wilayah: Pulau Embun, Bandar Seribu Lentera, Lembah Kabut, Gurun Tulang Naga, Puncak Sembilan Salju, dan Langit. Wilayah baru terbuka mengikuti cerita.
+
+- **Perahu Awan**: datangi perahu di tiap wilayah lalu tekan E untuk berlayar. Kamu bebas kembali ke wilayah lama.
+- **Pilihan**: jawabanmu diingat, mengubah perasaan tokoh, dan menentukan akhir cerita.
+- **Laras, Bayu, Kirana**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
+- **Kisah sampingan**: 24 kisah, ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal.
+
+Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara.
 
 ## Elemen
 

@@ -276,7 +276,7 @@ func _build_bottom() -> void:
 	_place(teman_box, self, PRESET_BOTTOM_LEFT, Vector2(28, -112), Vector2(296, 84))
 	teman_box.draw.connect(_draw_teman)
 	bottom.assign([row, menu, teman_box])
-	for m in [["I  Tas", "bag"], ["M  Peta", "map"], ["Esc  Jeda", "menu"]]:
+	for m in [["I  Tas", "bag"], ["M  Peta", "map"], ["L  Jurnal", "jurnal"], ["Esc  Jeda", "menu"]]:
 		menu.add_child(_hud_button(m[0], func(): ui.open(m[1])))
 
 func _pill(id: String, key: String, row: Control) -> Button:
