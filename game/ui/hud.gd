@@ -1,0 +1,517 @@
+extends Control
+## Tampilan saat bermain. Semua kosong terhadap mouse kecuali tombol.
+const K := preload("res://ui/kit.gd")
+const MapView := preload("res://ui/map_view.gd")
+const D := preload("res://logic/data.gd")
+const Hint := preload("res://ui/hint.gd")
+const SKILL_ORDER := ["api", "es", "petir", "angin", "tanah"]
+const WEATHER := {"cerah": "Cerah", "berawan": "Berawan", "hujan": "Hujan", "badai": "Badai petir", "kabut": "Berkabut", "salju": "Bersalju"}
+const HOURS := ["Tikus", "Kerbau", "Macan", "Kelinci", "Naga", "Ular", "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"]
+
+class Bar extends Control:
+	var ratio := 1.0
+	var ghost := -1.0    # negatif = belum pernah diisi
+	var col := Color.WHITE
+	var caption := ""
+	var ticks := 0
+	func set_v(v: float, m: float, text: String) -> void:
+		var r := clampf(v / maxf(m, 0.001), 0.0, 1.0)
+		if is_equal_approx(r, ratio) and text == caption: return
+		ratio = r; caption = text
+		ghost = maxf(ghost, r)
+		queue_redraw()
+	func _process(dt: float) -> void:
+		if ghost > ratio + 0.001:
+			ghost = maxf(ratio, ghost - dt * maxf(0.15, (ghost - ratio) * 2.0))
+			queue_redraw()
+	func _shape(a: float, inset: float) -> PackedVector2Array:
+		var w := maxf((size.x - size.y * 0.5) * a, 6.0)
+		var s := size.y * 0.5
+		return PackedVector2Array([Vector2(inset, inset), Vector2(w + s - inset * 2.0, inset), Vector2(w + inset * 0.3, size.y - inset), Vector2(inset, size.y - inset)])
+	func _draw() -> void:
+		if size.y < 10.0: return   # belum ditata: bentuknya masih gepeng
+		draw_colored_polygon(_shape(1.0, 0.0), K.INK)
+		if ghost > ratio + 0.002: draw_colored_polygon(_shape(ghost, 4.0), Color(K.PAPER, 0.75))
+		if ratio > 0.004:
+			draw_colored_polygon(_shape(ratio, 4.0), col.darkened(0.38))
+			var w := (size.x - size.y * 0.5) * ratio
+			draw_rect(Rect2(4, 4, w - 4, 3), col.lightened(0.1))
+		for i in range(1, ticks):
+			var x := (size.x - size.y * 0.5) * i / ticks
+			draw_line(Vector2(x, size.y - 9), Vector2(x, size.y - 4), Color(K.PAPER, 0.5), 2.0)
+		var out := _shape(1.0, 1.0)
+		out.append(out[0])
+		draw_polyline(out, col.lerp(K.PAPER, 0.25), 2.0)
+		if size.y >= 26 and caption != "":
+			K.text_mid(self, "isi", caption, size * 0.5, 20, Color.WHITE, 6)
+
+class Slot extends Control:
+	var id := ""
+	var key := ""
+	var count := -1      # -1 = tanpa jumlah
+	var level := 0
+	var locked := false
+	var starved := false # Qi kurang
+	var left := 0.0
+	var total := 1.0
+	var flash := 0.0
+	var _sig := ""
+	func upd() -> void:
+		var s := "%s%d%d%s%s%.2f%.2f" % [id, count, level, locked, starved, left, flash]
+		if s != _sig: _sig = s; queue_redraw()
+	func _draw() -> void:
+		var el: Color = K.EL_COLOR.get(id, K.JADE)
+		var edge := el if not locked and left <= 0.0 else K.LINE
+		draw_texture_rect(Art.tex("slot", Vector2i(32, 32)), Rect2(Vector2.ZERO, size), false)
+		var pad := size.x * 0.125
+		var tint := Color.WHITE
+		if locked: tint = Color(0.42, 0.42, 0.5)
+		elif count == 0 or starved: tint = Color(0.5, 0.55, 0.65)
+		draw_texture_rect(K.icon(id), Rect2(pad, pad, size.x - pad * 2, size.y - pad * 2), false, tint)
+		if left > 0.0 and not locked:
+			var c := size * 0.5
+			var frac := clampf(left / maxf(total, 0.01), 0.0, 1.0)
+			var pts := PackedVector2Array([c])
+			var n := ceili(28 * frac) + 1
+			for i in n + 1:
+				var d := Vector2.from_angle(-PI * 0.5 - TAU * frac * i / n)
+				pts.append(c + d * (size.x * 0.5 / maxf(absf(d.x), absf(d.y))))
+			if frac > 0.02: draw_colored_polygon(pts, Color(K.INK, 0.78))
+			K.text_mid(self, "isi", ("%.1f" % left).replace(".", ",") if left < 10 else str(ceili(left)), c, 30, Color.WHITE, 8)
+		draw_rect(Rect2(1, 1, size.x - 2, size.y - 2), edge, false, 3.0)
+		if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, flash * 0.6))
+		if locked:   # gembok
+			var c := size * 0.5
+			draw_arc(c + Vector2(0, -5), 9, PI, TAU, 12, K.MUTED, 4.0)
+			draw_rect(Rect2(c + Vector2(-13, -5), Vector2(26, 20)), K.MUTED)
+			draw_rect(Rect2(c + Vector2(-2, 1), Vector2(4, 8)), K.INK)
+		draw_rect(Rect2(-4, -4, 30, 30), K.INK)
+		draw_rect(Rect2(-4, -4, 30, 30), edge, false, 2.0)
+		K.text_mid(self, "isi", key, Vector2(11, 11), 20, K.PAPER)
+		for i in level: draw_rect(Rect2(size.x - 10, size.y - 12 - i * 9, 5, 6), K.GOLD)
+		if count >= 0:
+			var t := str(count)
+			var w := K.font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			K.text_at(self, "isi", t, Vector2(size.x - w - 6, size.y - 7), 22, K.PAPER if count > 0 else K.CIN, 8)
+
+var ui: Node
+var hp: Bar
+var qi: Bar
+var xp: Bar
+var stage: Label
+var stones: Label
+var brk: Button
+var brk_note: Label
+var slots: Array[Slot] = []
+var bottom: Array[Control] = []
+var heal: Button
+var qipill: Button
+var minimap: Control
+var clock: Label
+var sky: Label
+var quest_title: Label
+var quest_desc: Label
+var quest_bar: Label
+var quest_dist: Label
+var quest_arrow: Control
+var quest_box: Control
+var toasts: VBoxContainer
+var prompt: Control
+var prompt_text := ""
+var boss_box: Control
+var boss_bar: Bar
+var boss_name: Label
+var vign: Control
+var hint: Control
+var state_lbl: Label
+var _quest := {}
+var _dir := 0.0
+var _tick := 0.0
+var _ready_brk := false
+var _boss_ref: Node2D
+var _banner: Control
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	vign = Control.new()
+	vign.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	vign.mouse_filter = MOUSE_FILTER_IGNORE
+	vign.draw.connect(_draw_vign)
+	add_child(vign)
+	_build_vitals()
+	_build_right()
+	_build_bottom()
+	_build_center()
+	hint = Hint.new()
+	hint.hud = self
+	add_child(hint)
+	Bus.toast.connect(add_toast)
+	Bus.item_gained.connect(func(id: String, n: int): add_toast("+%d %s" % [n, D.ITEMS.get(id, {}).get("name", id)], id))
+	Bus.tribulation_started.connect(func(n: int): banner("Petir Kesengsaraan", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
+	Bus.quest_changed.connect(func():
+		_quest = {}
+		var t := create_tween()
+		quest_box.modulate = Color(1.8, 1.6, 1.0)
+		t.tween_property(quest_box, "modulate", Color.WHITE, 0.9))
+
+func _place(c: Control, parent: Control, preset: int, off: Vector2, sz: Vector2) -> void:
+	parent.add_child(c)
+	c.set_anchors_preset(preset)
+	c.offset_left = off.x; c.offset_top = off.y
+	c.offset_right = off.x + sz.x; c.offset_bottom = off.y + sz.y
+
+func _hud_button(text: String, cb: Callable, tip := "") -> Button:
+	var b := K.button(text, cb)
+	b.focus_mode = FOCUS_NONE   # HUD memakai tombol keyboard sendiri; fokus akan mencuri Spasi
+	b.tooltip_text = tip
+	return b
+
+func _build_vitals() -> void:
+	var top := K.hbox(10)   # melebar sendiri untuk nama ranah yang panjang
+	var back := Control.new()
+	top.resized.connect(back.queue_redraw)
+	back.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(back, self, PRESET_TOP_LEFT, Vector2(28, 24), Vector2(470, 196))
+	back.draw.connect(func(): back.draw_rect(Rect2(-8, -4, top.size.x + 18, 48), Color(K.INK, 0.72)); back.draw_rect(Rect2(-8, -4, 5, 48), K.CIN))
+	stage = K.label("", 28, K.PAPER, "judul")
+	stage.size_flags_horizontal = SIZE_EXPAND_FILL
+	top.add_child(stage)
+	stones = K.label("", 24, K.GOLD)
+	top.add_child(stones)
+	top.add_child(K.pic(K.icon("stone"), Vector2(32, 32)))
+	_place(top, back, PRESET_TOP_LEFT, Vector2(10, 0), Vector2(460, 40))
+	hp = Bar.new(); hp.col = K.CIN
+	_place(hp, back, PRESET_TOP_LEFT, Vector2(-8, 50), Vector2(486, 34))
+	qi = Bar.new(); qi.col = K.QI
+	_place(qi, back, PRESET_TOP_LEFT, Vector2(-8, 88), Vector2(430, 30))
+	xp = Bar.new(); xp.col = K.JADE; xp.ticks = 10
+	_place(xp, back, PRESET_TOP_LEFT, Vector2(-8, 122), Vector2(374, 30))
+	for b in [hp, qi, xp]: b.mouse_filter = MOUSE_FILTER_IGNORE
+	brk = _hud_button("B   Terobos ranah", func(): ui.do_breakthrough(), "Naik ke lapis atau ranah berikutnya")
+	brk.add_theme_stylebox_override("normal", K.art_box("button_red", 2, 8, Vector2(22, 8)))
+	_place(brk, back, PRESET_TOP_LEFT, Vector2(-8, 162), Vector2(270, 52))
+	brk.pivot_offset = Vector2(0, 26)
+	brk_note = K.label("", 20, K.GOLD)
+	brk_note.add_theme_stylebox_override("normal", K.box(Color(K.INK, 0.72), Color.TRANSPARENT, 0, Vector2(12, 3)))
+	_place(brk_note, back, PRESET_TOP_LEFT, Vector2(-8, 162), Vector2.ZERO)
+	state_lbl = K.label("", 22, K.JADE)
+	state_lbl.add_theme_stylebox_override("normal", K.box(Color(K.INK, 0.72), Color.TRANSPARENT, 0, Vector2(12, 3)))
+	_place(state_lbl, back, PRESET_TOP_LEFT, Vector2(-8, 222), Vector2.ZERO)
+
+func _build_right() -> void:
+	minimap = MapView.new()
+	_place(minimap, self, PRESET_TOP_RIGHT, Vector2(-268, 38), Vector2(236, 236))
+	var bar := Control.new()
+	bar.mouse_filter = MOUSE_FILTER_IGNORE
+	bar.draw.connect(func(): bar.draw_rect(Rect2(Vector2.ZERO, bar.size), Color(K.INK, 0.78)); bar.draw_rect(Rect2(0, bar.size.y - 3, bar.size.x, 3), K.JADE_DK))
+	_place(bar, self, PRESET_TOP_RIGHT, Vector2(-300, 288), Vector2(280, 68))
+	clock = K.label("", 22)
+	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(clock, bar, PRESET_TOP_LEFT, Vector2(0, 1), Vector2(280, 32))
+	sky = K.label("", 20, K.MUTED)
+	sky.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(sky, bar, PRESET_TOP_LEFT, Vector2(0, 32), Vector2(280, 30))
+	quest_box = PanelContainer.new()
+	quest_box.mouse_filter = MOUSE_FILTER_IGNORE
+	var st := K.box(Color(K.INK, 0.8), K.CIN, 0, Vector2(18, 12), 0)
+	st.border_width_right = 5
+	quest_box.add_theme_stylebox_override("panel", st)
+	_place(quest_box, self, PRESET_TOP_RIGHT, Vector2(-400, 372), Vector2(380, 0))
+	var v := K.vbox(4)
+	quest_box.add_child(v)
+	quest_title = K.para("", 24, K.GOLD); quest_title.add_theme_font_override("font", K.font("judul"))
+	quest_desc = K.para("", 22)
+	v.add_child(quest_title); v.add_child(quest_desc)
+	var h := K.hbox(10)
+	quest_bar = K.label("", 22, K.JADE)
+	quest_arrow = Control.new()
+	quest_arrow.custom_minimum_size = Vector2(28, 28)
+	quest_arrow.mouse_filter = MOUSE_FILTER_IGNORE
+	quest_arrow.draw.connect(func():
+		var p := PackedVector2Array()
+		for q in [Vector2(13, 0), Vector2(-9, 10), Vector2(-4, 0), Vector2(-9, -10)]: p.append(Vector2(14, 14) + q.rotated(_dir))
+		quest_arrow.draw_colored_polygon(p, K.GOLD))
+	quest_dist = K.label("", 20, K.MUTED)
+	for c in [quest_bar, K.gap(), quest_arrow, quest_dist]: h.add_child(c)
+	v.add_child(h)
+
+func _build_bottom() -> void:
+	var row := K.hbox(14)
+	_place(row, self, PRESET_CENTER_BOTTOM, Vector2(-318, -118), Vector2(636, 88))
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in SKILL_ORDER.size():
+		var s := Slot.new()
+		s.id = SKILL_ORDER[i]; s.key = str(i + 1)
+		s.custom_minimum_size = Vector2(88, 88)
+		s.mouse_filter = MOUSE_FILTER_IGNORE
+		slots.append(s)
+		row.add_child(s)
+	var sp := Control.new()
+	sp.custom_minimum_size.x = 12
+	sp.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(sp)
+	heal = _pill("p_heal", "H", row)
+	qipill = _pill("p_qi", "R", row)
+	var menu := K.hbox(8)
+	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-430, -86), Vector2(410, 56))
+	menu.alignment = BoxContainer.ALIGNMENT_END
+	bottom.assign([row, menu])
+	for m in [["I  Tas", "bag"], ["M  Peta", "map"], ["Esc  Jeda", "menu"]]:
+		menu.add_child(_hud_button(m[0], func(): ui.open(m[1])))
+
+func _pill(id: String, key: String, row: Control) -> Button:
+	var b := _hud_button("", func(): ui.quick_pill(id), "%s: %s" % [D.ITEMS.get(id, {}).get("name", id), D.ITEMS.get(id, {}).get("desc", "")])
+	b.custom_minimum_size = Vector2(72, 72)
+	b.size_flags_vertical = SIZE_SHRINK_END
+	var s := Slot.new()
+	s.id = id; s.key = key; s.count = 0
+	s.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	s.mouse_filter = MOUSE_FILTER_IGNORE
+	b.add_child(s)
+	row.add_child(b)
+	return b
+
+func _build_center() -> void:
+	boss_box = Control.new()
+	boss_box.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(boss_box, self, PRESET_CENTER_TOP, Vector2(-380, 26), Vector2(760, 84))
+	boss_box.draw.connect(func(): boss_box.draw_rect(Rect2(90, 0, 580, 42), Color(K.INK, 0.72)))
+	boss_name = K.label("", 30, K.PAPER, "judul")
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_name.add_theme_color_override("font_outline_color", K.INK)
+	boss_name.add_theme_constant_override("outline_size", 10)
+	_place(boss_name, boss_box, PRESET_TOP_LEFT, Vector2(0, 0), Vector2(760, 40))
+	boss_bar = Bar.new(); boss_bar.col = K.CIN; boss_bar.ticks = 4
+	boss_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(boss_bar, boss_box, PRESET_TOP_LEFT, Vector2(0, 44), Vector2(760, 32))
+	boss_box.hide()
+	toasts = K.vbox(6)
+	toasts.alignment = BoxContainer.ALIGNMENT_END
+	_place(toasts, get_parent(), PRESET_CENTER_BOTTOM, Vector2(-400, -430), Vector2(800, 290))
+	toasts.z_index = 1   # tetap terbaca di atas panel
+	prompt = Control.new()
+	prompt.mouse_filter = MOUSE_FILTER_IGNORE
+	prompt.draw.connect(func():
+		if prompt_text == "": return
+		var w := K.font().get_string_size(prompt_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var x := -(w + 58) * 0.5
+		prompt.draw_rect(Rect2(x, -22, w + 58, 44), Color(K.INK, 0.88))
+		prompt.draw_rect(Rect2(x, 19, w + 58, 3), K.JADE)
+		prompt.draw_rect(Rect2(x + 7, -15, 30, 30), K.PAPER)
+		K.text_mid(prompt, "isi", "E", Vector2(x + 22, 0), 22, K.INK)
+		K.text_at(prompt, "isi", prompt_text, Vector2(x + 47, 9), 24, K.PAPER))
+	add_child(prompt)
+
+var _vign_a := 0.0
+func _draw_vign() -> void:
+	if _vign_a <= 0.01: return
+	var s := vign.size
+	var d := 200.0
+	var c := Color(K.CIN_DK, _vign_a)
+	var z := Color(K.CIN_DK, 0.0)
+	var o := [Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]
+	var n := [Vector2(d, d), Vector2(s.x - d, d), s - Vector2(d, d), Vector2(d, s.y - d)]
+	for i in 4:
+		var j := (i + 1) % 4
+		vign.draw_polygon(PackedVector2Array([o[i], o[j], n[j], n[i]]), PackedColorArray([c, c, z, z]))
+
+func add_toast(text: String, icon_id := "") -> void:
+	if text == "": return
+	for old in toasts.get_children():   # pesan sama: segarkan, jangan menumpuk
+		if old.get_meta("text", "") == text:
+			old.set_meta("n", old.get_meta("n") + 1)
+			(old.get_meta("label") as Label).text = "%s  ×%d" % [text, old.get_meta("n")]
+			_toast_life(old)
+			return
+	var p := PanelContainer.new()
+	p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.size_flags_horizontal = SIZE_SHRINK_CENTER
+	p.add_theme_stylebox_override("panel", K.box(Color(K.INK, 0.88), K.JADE_DK, 2, Vector2(18, 5)))
+	var h := K.hbox(10)
+	if icon_id != "": h.add_child(K.pic(K.icon(icon_id), Vector2(36, 36)))
+	var l := K.label(text, 24)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	h.add_child(l)
+	p.add_child(h)
+	p.set_meta("text", text); p.set_meta("n", 1); p.set_meta("label", l)
+	toasts.add_child(p)
+	while toasts.get_child_count() > _toast_max():
+		var o := toasts.get_child(0)
+		toasts.remove_child(o); o.queue_free()
+	_toast_life(p)
+
+func _toast_life(p: Control) -> void:
+	if p.has_meta("tw"): (p.get_meta("tw") as Tween).kill()
+	p.modulate = Color(1.5, 1.5, 1.5)
+	var t := p.create_tween()
+	p.set_meta("tw", t)
+	t.tween_property(p, "modulate", Color.WHITE, 0.25)
+	t.tween_interval(2.6 + minf(2.5, String(p.get_meta("text")).length() * 0.03))
+	t.tween_property(p, "modulate:a", 0.0, 0.5)
+	t.tween_callback(p.queue_free)
+
+## Panel terbuka: HUD menyingkir, pesan pindah ke ruang kosong di bawah panel.
+func for_panel(kind: String) -> void:
+	visible = ui.playing and kind in ["", "dead", "talk", "ascend"]
+	for c in bottom: c.visible = kind in ["", "dead"]
+	place_toasts()
+	if kind != "":   # panel butuh ruang
+		for i in toasts.get_child_count() - _toast_max(): toasts.get_child(i).hide()
+		if is_instance_valid(_banner): _banner.queue_free()
+
+func _toast_max() -> int: return {"": 5, "map": 1}.get(ui.kind, 2)
+
+func place_toasts() -> void:
+	var y: float = {"": -208.0 if hint.box.visible else -140.0, "talk": -404.0}.get(ui.kind, -5.0)
+	toasts.offset_top = y - 290.0
+	toasts.offset_bottom = y
+
+func player() -> Node2D: return get_tree().get_first_node_in_group("player") as Node2D
+
+func _process(dt: float) -> void:
+	if not visible or not World.ready_data(): return
+	var pl := player()
+	_tick -= dt
+	if _tick <= 0.0:
+		_tick = 0.12
+		_slow(pl)
+	hp.set_v(GS.hp, GS.max_hp(), "Darah  %s / %s" % [K.num(ceilf(GS.hp)), K.num(ceilf(GS.max_hp()))])
+	qi.set_v(GS.qi, GS.max_qi(), "Qi  %s / %s" % [K.num(GS.qi), K.num(GS.max_qi())])
+	var cds: Dictionary = pl.get("cooldowns") if pl and pl.get("cooldowns") is Dictionary else {}
+	for s in slots:
+		var l: float = cds.get(s.id, 0.0)
+		if l > s.left + 0.05: s.total = l
+		if s.left > 0.0 and l <= 0.0: s.flash = 1.0
+		s.left = maxf(l, 0.0)
+		s.flash = maxf(0.0, s.flash - dt * 4.0)
+		s.upd()
+	var low := clampf(1.0 - GS.hp / GS.max_hp() / 0.35, 0.0, 1.0) * (0.55 + 0.2 * sin(Time.get_ticks_msec() * 0.006))
+	if absf(low - _vign_a) > 0.004: _vign_a = low; vign.queue_redraw()
+	if _ready_brk: brk.scale = Vector2.ONE * (1.0 + 0.035 * sin(Time.get_ticks_msec() * 0.006)); brk.modulate = Color.WHITE * (1.1 + 0.2 * sin(Time.get_ticks_msec() * 0.006)); brk.modulate.a = 1.0
+	if is_instance_valid(_boss_ref): boss_bar.set_v(_boss_ref.get("hp"), _boss_ref.get("max_hp"), "%s / %s" % [K.num(maxf(0, _boss_ref.get("hp"))), K.num(_boss_ref.get("max_hp"))])
+	_update_prompt(pl)
+
+func _slow(pl: Node2D) -> void:
+	stage.text = GS.stage_name()
+	stones.text = K.num(GS.stones)
+	xp.set_v(GS.xp, GS.xp_need(), "Kultivasi  %d%%" % int(clampf(GS.xp / GS.xp_need(), 0, 1) * 100))
+	var c: Dictionary = GS.can_breakthrough()
+	var full: bool = GS.xp >= GS.xp_need()
+	_ready_brk = c.get("ok", false) and not GS.tribulation
+	brk.visible = _ready_brk
+	brk.text = "B   Hadapi kesengsaraan" if c.get("major", false) else "B   Terobos ranah"
+	brk_note.visible = not _ready_brk and (full or GS.tribulation)
+	brk_note.text = "Bertahanlah dari petir kesengsaraan!" if GS.tribulation else str(c.get("why", ""))
+	for s in slots:
+		s.level = mini(int(GS.skills.get(s.id, 0)), 8)
+		s.locked = not GS.skills.has(s.id)
+		s.starved = GS.qi < float(D.SKILLS.get(s.id, {}).get("qi", 0))
+	for b in [heal, qipill]:
+		var s: Slot = b.get_child(0)
+		s.count = GS.item_count(s.id)
+		s.upd()
+	# waktu: 12 jam ganda Tiongkok
+	var hour := World.tod * 24.0
+	clock.text = "Hari %d   %02d.%02d" % [World.day, int(hour), int(fmod(hour, 1.0) * 6) * 10]
+	var w := get_tree().get_first_node_in_group("weather")
+	var kind: String = str(w.get("kind")) if w else "cerah"
+	sky.text = "Jam %s, %s" % [HOURS[int(fmod(hour + 1.0, 24.0) / 2.0)], WEATHER.get(kind, kind).to_lower()]
+	_quest = GS.quest_info()
+	quest_box.visible = str(_quest.get("title", "")) != ""
+	quest_title.text = str(_quest.get("title", ""))
+	quest_desc.text = str(_quest.get("desc", ""))
+	var goal: int = int(_quest.get("goal", 0))
+	quest_bar.visible = goal > 1
+	quest_bar.text = "%d / %d" % [int(_quest.get("progress", 0)), goal]
+	var tg: Variant = _quest.get("target")
+	minimap.target = tg
+	quest_arrow.visible = tg is Vector2 and pl != null
+	quest_dist.visible = quest_arrow.visible
+	if quest_arrow.visible:
+		var to: Vector2 = tg - pl.position
+		_dir = to.angle()
+		quest_dist.text = "%d langkah" % int(to.length() / World.T) if to.length() > 40 else "Sudah dekat"
+		quest_arrow.queue_redraw()
+	quest_box.reset_size()
+	quest_box.position.x = size.x - 400
+	quest_box.size.x = 380
+	var st := ""
+	if pl:
+		if pl.get("meditating"):
+			var sec := full_in(pl)
+			st = "Bermeditasi, Qi ×%s%s" % [("%.1f" % World.qi_density(pl.position)).replace(".", ","), "" if sec <= 0 else ", penuh ±%d.%02d" % [sec / 60, sec % 60]]
+		elif pl.get("flying"): st = "Terbang di atas pedang"
+		elif World.depth_at(pl.position) > World.DEEP: st = "Berenang"
+	state_lbl.text = st
+	state_lbl.visible = st != ""
+	_find_boss(pl)
+
+## Detik meditasi sampai kultivasi penuh di tempat ini.
+func full_in(pl: Node2D) -> int:
+	return 0 if GS.stage >= GS.MAX_STAGE else ceili(maxf(0.0, GS.xp_need() - GS.xp) / GS.meditation_rate(World.qi_density(pl.position)))
+
+func _find_boss(pl: Node2D) -> void:
+	var best: Node2D
+	if pl:
+		var bd := 420.0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.get("is_boss") and float(e.get("hp")) > 0.0 and e.position.distance_to(pl.position) < bd:
+				bd = e.position.distance_to(pl.position); best = e
+	if best and best != _boss_ref:
+		boss_name.text = "%s  ·  Lv %d" % [D.ENEMIES.get(best.get("kind"), {}).get("name", best.get("kind")), int(best.get("level"))]
+		boss_bar.ghost = 1.0
+	_boss_ref = best
+	boss_box.visible = best != null
+
+## Judul besar yang lewat sebentar tanpa menghentikan permainan.
+func banner(title: String, sub: String) -> void:
+	if is_instance_valid(_banner): _banner.queue_free()
+	var v := K.vbox(0)
+	_banner = v
+	_place(v, self, PRESET_CENTER_TOP, Vector2(-450, 190), Vector2(900, 130))
+	for p in [[title, 58, K.GOLD, "judul"], [sub, 26, K.PAPER, "isi"]]:
+		var l := K.label(p[0], p[1], p[2], p[3])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_color_override("font_outline_color", K.INK)
+		l.add_theme_constant_override("outline_size", 14)
+		v.add_child(l)
+	v.modulate.a = 0.0
+	var t := v.create_tween()
+	t.tween_property(v, "modulate:a", 1.0, 0.25)
+	t.tween_interval(2.2)
+	t.tween_property(v, "modulate:a", 0.0, 0.7)
+	t.tween_callback(v.queue_free)
+
+const HARVEST_LABEL := {"herb": "Petik", "lotus": "Petik", "flame": "Petik", "ore": "Tambang"}
+func _update_prompt(pl: Node2D) -> void:
+	var txt := ""
+	var at := Vector2.ZERO
+	if pl and ui.kind == "" and not get_tree().paused:
+		var bd := 34.0
+		for n in World.npcs:
+			var d: float = pl.position.distance_to(n.pos)
+			if d < bd: bd = d; txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
+		if txt == "":
+			var t := World.tile(pl.position)
+			bd = 26.0
+			for y in range(t.y - 1, t.y + 2):
+				for x in range(t.x - 1, t.x + 2):
+					if x < 0 or y < 0 or x >= World.N or y >= World.N: continue
+					var o := World.obj[y * World.N + x]
+					if not World.HARVEST.has(o): continue
+					var c := World.center(Vector2i(x, y))
+					var d := pl.position.distance_to(c)
+					if d < bd:
+						bd = d; at = c + Vector2(0, -16)
+						var id: String = World.HARVEST[o]
+						txt = "%s %s" % [HARVEST_LABEL[id], D.ITEMS.get(id, {}).get("name", id)]
+	prompt.visible = txt != ""
+	if txt == "": return
+	prompt.position = (world_to_ui(at) + Vector2(0, sin(Time.get_ticks_msec() * 0.005) * 3.0)).round()
+	if txt != prompt_text: prompt_text = txt; prompt.queue_redraw()
+
+func world_to_ui(p: Vector2) -> Vector2:
+	var vp := player().get_viewport()
+	var c := vp.get_parent() as SubViewportContainer
+	return vp.get_canvas_transform() * p * (float(c.stretch_shrink) if c else 1.0)

@@ -1,0 +1,195 @@
+extends CanvasLayer
+## Pusat antarmuka: HUD, panel, layar penuh, tombol, pengaturan. Satu panel terbuka pada satu waktu; panel terbuka = permainan dijeda.
+const K := preload("res://ui/kit.gd")
+const D := preload("res://logic/data.gd")
+const Hud := preload("res://ui/hud.gd")
+const Panels := preload("res://ui/panels.gd")
+const Screens := preload("res://ui/screens.gd")
+const MapView := preload("res://ui/map_view.gd")
+const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk"]
+const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending"]
+var cfg_path := "user://settings.cfg"
+const UI_KEYS := {"ui_up": KEY_W, "ui_down": KEY_S, "ui_left": KEY_A, "ui_right": KEY_D, "ui_accept": KEY_E}
+
+var root: Control
+var hud: Control
+var panel: Control
+var kind := ""          # panel yang sedang terbuka, "" = tidak ada
+var back := ""          # panel tujuan saat Esc, "" = tutup
+var playing := false
+var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "kurangi": false, "petunjuk": true}
+var _epilog := false
+var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkannya
+
+func _ready() -> void:
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in UI_KEYS:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = UI_KEYS[a]
+		if not InputMap.action_has_event(a, ev): InputMap.action_add_event(a, ev)
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = K.theme()
+	add_child(root)
+	hud = Hud.new()
+	hud.ui = self
+	root.add_child(hud)
+	_load_cfg()
+	Bus.game_started.connect(_on_started)
+	Bus.talk.connect(_on_talk)
+	Bus.ui_open.connect(func(p: String): if playing: open(p))
+	Bus.player_died.connect(_on_died)
+	Bus.player_respawned.connect(func(): if kind == "dead": close())
+	Bus.stage_up.connect(_on_stage)
+	Bus.tile_changed.connect(MapView.patch)
+	open("title")
+
+func _exit_tree() -> void:
+	Bus.tile_changed.disconnect(MapView.patch)   # fungsi statis: tidak lepas sendiri
+
+# ---------- buka & tutup ----------
+func open(k: String, arg: Variant = null, back_to := "") -> void:
+	if not (k in PANEL_KINDS or k in SCREEN_KINDS):
+		push_warning("panel tidak dikenal: " + k)
+		return
+	_drop()
+	kind = k
+	back = back_to
+	_resume += 1
+	get_tree().paused = playing and k != "dead"   # pemain perlu waktu berjalan untuk bangkit
+	panel = (Panels if k in PANEL_KINDS else Screens).new()
+	panel.ui = self
+	panel.kind = k
+	panel.arg = arg
+	root.add_child(panel)
+	hud.for_panel(k)
+	if k in PANEL_KINDS and k != "talk": Sfx.play("page")
+
+func close() -> void:
+	if back != "": open(back); return
+	if kind == "roots": open("title"); return
+	if kind in ["title", "loading", "dead"] and not (kind == "dead" and GS.hp > 0.0): return
+	var was := kind
+	if was != "dead": Sfx.play("ui_close")
+	_drop()
+	if was == "talk" and _epilog:
+		_epilog = false
+		open("ending")
+		Sfx.stinger("ending")
+		return
+	# Lanjut sesaat kemudian: tombol yang menutup panel tidak boleh terbaca juga sebagai aksi di dunia.
+	_resume += 1
+	var id := _resume
+	await get_tree().create_timer(0.06, true).timeout
+	if id == _resume: get_tree().paused = false
+
+func _drop() -> void:
+	if panel: panel.queue_free(); root.remove_child(panel)
+	panel = null
+	kind = ""
+	back = ""
+	hud.for_panel("")
+
+func _input(e: InputEvent) -> void:
+	if e.is_echo() or not e.is_pressed(): return
+	if kind == "talk" and (e.is_action("ui_accept") or e.is_action("interact") or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+		if panel.advance(): get_viewport().set_input_as_handled()
+		return
+	var done := true
+	if e.is_action("menu"):
+		if kind != "": close()
+		elif playing: open("menu")
+	elif not playing: done = false
+	elif e.is_action("bag") or e.is_action("map"):
+		var k := "bag" if e.is_action("bag") else "map"
+		if kind == k: close()
+		elif kind == "": open(k)
+	elif kind == "" and e is InputEventKey and e.physical_keycode == KEY_R: quick_pill("p_qi")
+	else: done = false
+	if done: get_viewport().set_input_as_handled()
+
+# ---------- alur permainan ----------
+func begin(element: String) -> void:
+	open("loading", "Menggambar pulau baru")
+	await _frames()
+	Bus.new_game.emit(element)
+
+func continue_game() -> void:
+	open("loading", "Kembali ke pulau")
+	await _frames()
+	Bus.continue_game.emit()
+
+func _frames() -> void: for i in 3: await get_tree().process_frame
+
+func _on_started() -> void:
+	_drop()
+	_resume += 1
+	_epilog = false
+	playing = true
+	MapView.rebuild()
+	hud.for_panel("")
+	get_tree().paused = false
+
+func _on_talk(id: String) -> void:
+	if not playing or kind != "": return
+	var lines: Array = GS.dialog(id)
+	_epilog = GS.quest >= D.QUESTS.size() and lines == D.QUESTS[-1].done
+	open("talk", {"id": id, "lines": lines})
+
+func _on_died() -> void:
+	open("dead", "Langit belum selesai denganmu. Kau akan terbangun di sekte, sedikit kultivasi hilang bersama angin." )
+
+func _on_stage(stage: int, major: bool) -> void:
+	if major: get_tree().create_timer(1.8, false, false, true).timeout.connect(_layar_naik)
+	else: hud.banner(GS.stage_name(), "Darah %s, serangan %s" % [K.num(GS.max_hp()), K.num(GS.atk())])
+
+func _layar_naik() -> void:
+	if kind == "" and playing: open("ascend", GS.realm())
+
+func do_breakthrough() -> void: GS.try_breakthrough()
+func quick_pill(id: String) -> void: GS.use_pill(id)
+
+func to_title() -> void:
+	GS.save_game()
+	GS.playing = false
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func save_quit() -> void:
+	GS.save_game()
+	get_tree().quit()
+
+# ---------- pengaturan ----------
+func set_cfg(k: String, v: Variant) -> void:
+	cfg[k] = v
+	var f := ConfigFile.new()
+	for x in cfg: f.set_value("ui", x, cfg[x])
+	f.save(cfg_path)
+	_apply(k)
+
+func _load_cfg() -> void:
+	var f := ConfigFile.new()
+	if f.load(cfg_path) == OK:
+		for k in cfg:
+			var v: Variant = f.get_value("ui", k, cfg[k])
+			if typeof(v) == typeof(cfg[k]): cfg[k] = v
+	for k in cfg: _apply(k)
+
+func _apply(k: String) -> void:
+	match k:
+		"master", "music", "sfx":
+			var bus := AudioServer.get_bus_index({"master": "Master", "music": "Music", "sfx": "Sfx"}[k])
+			if bus >= 0:
+				AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(cfg[k], 0.0001)))
+				AudioServer.set_bus_mute(bus, cfg[k] <= 0.0)
+		"full":
+			if DisplayServer.get_name() == "headless": return
+			var now := DisplayServer.window_get_mode()
+			if cfg.full: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+			elif now == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
+		"quality":
+			Engine.max_fps = [30, 60, maxi(60, ceili(DisplayServer.screen_get_refresh_rate()))][clampi(cfg.quality, 0, 2)]
+			Engine.set_meta("quality", cfg.quality)   # 0 hemat .. 2 tinggi, boleh dibaca modul render
