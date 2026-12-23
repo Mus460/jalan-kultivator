@@ -12,6 +12,7 @@ Art="*res://core/art.gd"
 World="*res://core/world.gd"
 GS="*res://logic/gs.gd"
 Sfx="*res://audio/sfx.gd"
+Sekte="*res://logic/sekte/sekte.gd"
 
 [display]
 window/size/viewport_width=1920

@@ -25,6 +25,16 @@ signal ui_open(panel: String)
 signal weather_changed(kind: String)
 signal tile_changed(tile: Vector2i)
 signal quest_changed
+# Babak dua (logic/sekte/sekte.gd)
+signal hari_baru(hari: int)
+signal kabar(teks: String, jenis: String)
+signal sekte_berubah                         # kas, murid, bangunan, atau hubungan berubah; UI menyegarkan diri
+signal bangunan_berubah                      # susunan bangunan rumah berubah: World.buildings perlu digambar ulang
+signal wilayah_berubah(id: String)           # pemilik daerah berganti
+signal murid_gugur(id: int)
+signal pertempuran(info: Dictionary)         # minta pertempuran nyata di peta ini; lihat RANCANGAN.md
+signal pertempuran_usai(info: Dictionary)
+signal topeng_berubah                        # pemain mulai atau berhenti menyamar
 
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],

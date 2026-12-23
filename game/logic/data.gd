@@ -5,8 +5,14 @@ const PETA_SKRIP := {
 	"embun": preload("res://logic/peta/embun.gd"), "lentera": preload("res://logic/peta/lentera.gd"), "kabut": preload("res://logic/peta/kabut.gd"),
 	"pasir": preload("res://logic/peta/pasir.gd"), "puncak": preload("res://logic/peta/puncak.gd"), "langit": preload("res://logic/peta/langit.gd"),
 }
-const BAB := [preload("res://logic/cerita/bab1.gd"), preload("res://logic/cerita/bab2.gd"), preload("res://logic/cerita/bab3.gd"), preload("res://logic/cerita/bab4.gd"),
+static var BAB: Array = BAB_SATU + _bab_dua()
+const BAB_SATU := [preload("res://logic/cerita/bab1.gd"), preload("res://logic/cerita/bab2.gd"), preload("res://logic/cerita/bab3.gd"), preload("res://logic/cerita/bab4.gd"),
 	preload("res://logic/cerita/bab5.gd"), preload("res://logic/cerita/bab6.gd"), preload("res://logic/cerita/bab7.gd"), preload("res://logic/cerita/bab8.gd")]
+const BAB_DUA := ["bab9", "bab10", "bab11", "bab12", "bab13", "bab14", "bab15", "bab16", "bab17", "bab18", "bab19", "bab20"]      # logic/cerita/<nama>.gd; yang belum ditulis dilewati
+## Isi benua tanpa peta sendiri: tokoh, musuh, kisah sampingan. Boleh punya ITEMS, NPCS, ENEMIES, K, SIDE.
+const BENUA := ["res://logic/peta/benua_satwa.gd", "res://logic/peta/benua_tokoh.gd", "res://logic/peta/benua_kisah.gd", "res://logic/peta/benua_kisah2.gd", "res://logic/peta/surga.gd"]
+const Wil := preload("res://logic/sekte/data/wilayah.gd")
+const Barang := preload("res://logic/sekte/data/barang.gd")
 const URUTAN_LAMA := ["pagi", "napas", "sumur", "serigala", "tempa", "jurus", "pasang", "fondasi", "jubah", "raja", "teratai", "inti", "bara", "salju", "jiwa", "golem", "naga", "surat", "dewa"]   # indeks misi di simpanan v1
 
 static var PETA := {}            # id -> INFO
@@ -20,16 +26,32 @@ static var RECIPES := _resep()
 
 static func _gabung(nama: String, dasar: Dictionary) -> Dictionary:
 	var out := dasar.duplicate()
-	for p: String in PETA_SKRIP:
-		var c: Dictionary = PETA_SKRIP[p].get_script_constant_map()
-		PETA[p] = c.INFO
+	if nama == "ITEMS": out.merge(Barang.items())
+	for p: String in PETA_SKRIP.keys() + BENUA:
+		if p in BENUA and not ResourceLoader.exists(p): continue
+		var c: Dictionary = (load(p) if p in BENUA else PETA_SKRIP[p]).get_script_constant_map()
+		if p in BENUA:
+			if c.has("INFO"): PETA[p.get_file().get_basename()] = c.INFO
+		else: PETA[p] = c.INFO
 		for k in c.get(nama, {}):
 			var v: Dictionary = c[nama][k].duplicate()
 			if nama == "SIDE":
 				v.merge({"id": k, "peta": p, "npc": v.get("dari", ""), "goal": 1, "what": "", "buka": "", "say": [], "reward": {}, "hati": {}})
 				v.merge({"lapor": v.peta})
 			out[k] = v
+	PETA.merge(Wil.info())
 	return out
+
+## Kemunculan musuh menurut jenis tanah di sebuah peta; daerah benua memakai tabel biomanya.
+static func spawn_di(peta: String) -> Dictionary:
+	if PETA_SKRIP.has(peta): return PETA_SKRIP[peta].get_script_constant_map().get("SPAWN", {})
+	for p: String in BENUA:
+		if p.get_file().get_basename() == peta: return load(p).get_script_constant_map().get("SPAWN", {})
+	if not Wil.ada(peta) or not ResourceLoader.exists(BENUA[0]): return {}
+	return load(BENUA[0]).get_script_constant_map().get("SPAWN", {}).get(Wil.bioma(peta), {})
+
+static func _bab_dua() -> Array:
+	return BAB_DUA.map(func(n: String) -> String: return "res://logic/cerita/%s.gd" % n).filter(func(p: String) -> bool: return ResourceLoader.exists(p)).map(func(p: String) -> GDScript: return load(p))
 
 static func _misi() -> Array:
 	var out := []

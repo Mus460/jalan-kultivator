@@ -80,6 +80,7 @@ func new_game(el: String, s: int) -> void:
 	pos = Vector2.ZERO
 	World.tod = 0.35
 	World.day = 1
+	Sekte.baru()
 	_begin()
 
 func _begin() -> void:
@@ -104,7 +105,7 @@ func save_game() -> bool:
 	var data := {"v": 2, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
 		"teman": teman, "sampingan": sampingan, "hadiah": hadiah, "tunda": tunda, "seed": world_seed, "root": root_element, "stage": stage, "xp": xp, "hp": hp, "qi": qi,
 		"stones": stones, "inv": bag, "skills": skills, "sword": sword, "quest": quest, "counts": counts,
-		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day}
+		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan()}
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null: return _save_failed()
@@ -178,6 +179,7 @@ func load_game() -> bool:
 	var a: Variant = d.get("pos")
 	pos = Vector2(a[0], a[1]) if a is Array and a.size() == 2 and a[0] is float and a[1] is float else Vector2.ZERO
 	if hp <= 0.0: pos = Vector2.ZERO
+	Sekte.muat(_kamus(d, "babak2"))
 	_begin()
 	return true
 
@@ -204,6 +206,13 @@ func stage_name() -> String:
 
 ## Laju meditasi per detik pada kepadatan Qi tertentu (World.qi_density).
 func meditation_rate(density: float) -> float: return 1.5 * pow(1.18, stage) * density
+
+## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah.
+const SEMEDI_DETIK := 240.0
+func semedi_sehari() -> void:
+	gain_xp(meditation_rate(1.0) * SEMEDI_DETIK)
+	hp = max_hp()
+	qi = max_qi()
 
 ## Pengali atk() untuk jurus: daya dasar x tingkat x bonus akar roh. 0 bila belum dipelajari.
 func skill_mult(id: String) -> float:
@@ -414,6 +423,8 @@ func _satu(s: String) -> bool:
 		"sesudah": return quest > D.misi(b[1])
 		"sebelum": return quest <= D.misi(b[1])
 		"sampingan": return sampingan.get(b[1], 0) == -1
+		"sekte": return Sekte.hitung(":".join(b.slice(1, -1))) >= int(b[-1])      # sekte:murid:10, sekte:bangunan:aula:3
+		"stage": return stage >= int(b[1])
 	return bendera.has(s)
 
 ## Efek satu baris adegan atau pilihan.
@@ -427,6 +438,7 @@ func terap(e: Dictionary) -> void:
 		ajak(pasangan)
 	if e.has("teman"): ajak(e.teman)
 	if e.has("ambil"): mulai_sampingan(e.ambil)
+	if e.has("sekte"): Sekte.terap(e.sekte)
 	if e.has("jam"): World.tod = e.jam
 	if e.has("set"):
 		if teman != "" and e.set == "laras_khianat" and not boleh_ajak(teman): teman = ""      # ia pergi malam itu, juga bila sedang ikut
@@ -488,6 +500,7 @@ func _hitung(q: Dictionary, base: int) -> int:
 		"collect": return item_count(q.what)
 		"sword": return sword
 		"learn": return skills.size()
+		"sekte": return Sekte.hitung(q.what)
 		"go": return int(peta == q.what and World.peta == q.what)
 		"tempat":
 			var p := get_tree().get_first_node_in_group("player") as Node2D
@@ -572,7 +585,7 @@ func _habitat(kind: String) -> Variant:
 		tanah = D.HABITAT[kind].ground
 		far = D.HABITAT[kind].far
 	else:
-		var tabel: Dictionary = D.PETA_SKRIP[World.peta].get_script_constant_map().get("SPAWN", {})
+		var tabel: Dictionary = D.spawn_di(World.peta)
 		var puncak := 0.0
 		for g in tabel: puncak = maxf(puncak, tabel[g].get(kind, 0.0))
 		for g in tabel:

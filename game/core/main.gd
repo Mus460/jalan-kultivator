@@ -77,7 +77,7 @@ func _bangun() -> void:
 	get_tree().paused = false
 	World.reset()
 	World.peta = GS.peta
-	Art.tema = GS.peta
+	Art.tema = GS.D.PETA[GS.peta].get("tema", GS.peta)
 	var info: Dictionary = GS.D.PETA[GS.peta]
 	var gen: String = info.gen if ResourceLoader.exists(info.gen) else "res://world/world_gen.gd"
 	load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
