@@ -1,0 +1,52 @@
+shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+#include "res://render/light_dither.gdshaderinc"
+#include "res://render/vfx/distorsi.gdshaderinc"
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
+uniform vec4 lp[64]; // xy dunia, z radius, w energi
+uniform vec4 lc[64]; // rgb, a = panas (udara bergetar)
+uniform int count = 0;
+uniform vec3 ambient = vec3(1.0);
+uniform float strength = 1.0; // cahaya titik memudar di siang hari
+uniform float haze = 0.05;    // lingkar cahaya, menebal saat kabut/hujan
+uniform float saturation = 1.0;
+uniform float flash = 0.0;
+uniform float vignette = 0.3;
+varying vec2 w;
+
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+
+void fragment() {
+	vec2 p = floor(w);
+	float b = bayer4(p);
+	vec3 sum = vec3(0.0);
+	float heat = 0.0;
+	for (int i = 0; i < count; i++) {
+		vec2 d = p - lp[i].xy;
+		d.y *= 1.3; // bidang tanah dilihat miring
+		float a = 1.0 - length(d) / lp[i].z;
+		if (a > 0.0) {
+			a = a * a * (2.0 - a);
+			sum += lc[i].rgb * a * lp[i].w;
+			heat += lc[i].a * a;
+		}
+	}
+	float m = max(sum.r, max(sum.g, sum.b));
+	sum *= pita(m, 7.0, b) / max(m, 0.001);
+	float over = max(m - 0.6, 0.0);   // cahaya bertumpuk melandai, tidak memutihkan tanah
+	sum *= (min(m, 0.6) + over / (1.0 + 4.0 * over)) / max(m, 0.001);
+	vec2 uv = SCREEN_UV;
+	uv.x += step(0.22, heat) * step(0.75, sin(p.y * 0.8 + TIME * 9.0)) * SCREEN_PIXEL_SIZE.x;
+	if (vfx_n > 0) uv += vfx_geser(p) * SCREEN_PIXEL_SIZE;
+	vec3 c = texture(screen, uv).rgb;
+	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, min(1.0, saturation + m));
+	float raw = max(0.80, max(c.r, max(c.g, c.b)) * max(ambient.r, max(ambient.g, ambient.b)));
+	c *= ambient + sum * strength + flash * vec3(0.95, 1.0, 1.35);
+	c += sum * haze * strength;
+	float hot = max(max(c.r, max(c.g, c.b)) - raw, 0.0) * (1.0 - min(flash * 4.0, 1.0));   // lampu di atas salju melandai, tidak jadi putih rata
+	c *= (raw + hot / (1.0 + 4.0 * hot)) / (raw + hot);
+	vec2 q = SCREEN_UV - 0.5;
+	float v = smoothstep(0.2, 0.62, dot(q, q) * 1.35);
+	c *= 1.0 - vignette * pita(v, 8.0, b);
+	COLOR = vec4(c, 1.0);
+}
