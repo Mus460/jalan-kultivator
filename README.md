@@ -1,0 +1,58 @@
+# Jalan Kultivator
+
+RPG aksi kultivator (xianxia) pixel art untuk Windows, dibuat dengan Godot 4.8. Semua teks berbahasa Indonesia.
+
+![Sekte Embun Pagi](shots/sekte_siang.png)
+
+| | |
+|---|---|
+| ![Naga Banjir](shots/bos.png) | ![Badai](shots/badai.png) |
+| ![Gunung salju](shots/salju.png) | ![Tanah vulkanik](shots/vulkanik.png) |
+
+## Main
+
+Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Tombol dan tujuan awal ada di [CARA_MAIN.md](CARA_MAIN.md).
+
+## Isi
+
+- Pulau acak 256x256 petak: sekte, hutan, bambu, gunung salju, tanah vulkanik, sungai, dan laut.
+- Air mengalir, api menjalar, petir merambat lewat air, es membekukan air, dinding tanah membelokkan banjir. Cuaca dan siang-malam ikut berpengaruh.
+- Lima akar roh dengan lima jurus, 19 tahap kultivasi, petir kesengsaraan, alkimia, dan tempa pedang.
+- Delapan jenis musuh, dua bos, dan 19 misi cerita sampai tamat.
+
+## Kode
+
+| Folder | Isi |
+|---|---|
+| `game/core` | Perakit, sinyal, dan data dunia bersama |
+| `game/world` | Pembuat pulau, simulasi air dan api, cuaca |
+| `game/actors` | Pemain, musuh, bos, jurus |
+| `game/logic` | Kultivasi, barang, misi, simpanan |
+| `game/render` | Medan, air, cahaya, cuaca, efek visual |
+| `game/ui` | HUD, panel, layar, peta |
+| `game/audio` | Pemutar suara dan berkas suara terkompresi |
+| `game/tests` | Tes modul dan bot pemain |
+| `tools` | Pembuat gambar dan alat ekspor |
+| `audio_v2`, `vfx_v2` | Pembuat suara dan catatan desainnya |
+
+Aturan antarmodul ada di [KONTRAK.md](KONTRAK.md). Gambar, suara, dan musik dibuat dengan kode.
+
+## Mengembangkan
+
+Butuh Godot 4.8 (winget: `GodotEngine.GodotEngine`) dan Git Bash.
+
+```bash
+godot --headless --path game --import                     # sekali setelah clone
+WAKTU=36000 ./run.sh win                                  # main dari sumber
+./run.sh headless -s res://tests/test_logic.gd            # satu tes
+./run.sh headless --fixed-fps 60 -s res://tests/playthrough.gd   # bot sampai tamat
+
+mkdir -p tools/tpl rilis && python tools/get_template.py tools/tpl   # template ekspor
+godot --headless --path game --export-release "Windows Desktop" "../rilis/Jalan Kultivator.exe"
+```
+
+WAV mentah tidak disimpan di sini. Buat ulang dengan skrip di `audio_v2/src` (Python, numpy).
+
+## Belum diketahui
+
+Tingkat kesulitan dan suara baru dinilai lewat pengukuran dan bot, belum lewat banyak pemain.
