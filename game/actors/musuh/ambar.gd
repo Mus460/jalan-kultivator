@@ -98,7 +98,7 @@ func _attack_start(_to_: Vector2) -> void:
 			var v := _vfx()
 			if v: for k in 16: v.muat(v.L.ATAS, v.J.ASAP, position + Vector2.from_angle(k * 2.4) * (20.0 + k * 6.0), 26.0, 3.2, v.Pal.ASAP, 0.0, 14.0, 0.0, k * 0.04, 0.7, 0.9)
 			Sfx.play("wind", global_position)
-			mgr.summon("rubah_kabut", position, phase - 1, level - 3)
+			mgr.summon("rubah_kabut", position, 1, level - 3)
 
 func _attack_step(dt: float, _to_: Vector2) -> void:
 	if atk != "terkam" and atk != "kembar": return

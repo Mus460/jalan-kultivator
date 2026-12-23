@@ -8,6 +8,7 @@ uniform vec2 fog_off;
 uniform float cloud = 0.0;
 uniform float fog = 0.0;
 uniform float sun = 1.0;
+uniform vec3 kabut = vec3(0.80, 0.86, 0.90);
 uniform float rain = 0.0;     // tirai hujan yang disapu angin
 uniform vec2 slant = vec2(0.0, 1.0);
 uniform float t = 0.0;
@@ -41,5 +42,5 @@ void fragment() {
 		a = max(a, step(h, 0.55) * step(0.80, run) * smoothstep(0.46, 0.66, gust) * rain * 0.34);
 	}
 	float outa = a + s * (1.0 - a);
-	COLOR = vec4(vec3(0.80, 0.86, 0.90) * mix(0.9, 1.06, k) * a / max(outa, 0.001) + vec3(0.05, 0.09, 0.26) * (1.0 - a / max(outa, 0.001)), outa);
+	COLOR = vec4(kabut * mix(0.9, 1.06, k) * a / max(outa, 0.001) + vec3(0.05, 0.09, 0.26) * (1.0 - a / max(outa, 0.001)), outa);
 }

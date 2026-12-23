@@ -11,7 +11,7 @@ const FAR_BY := {"thunder": 1600.0, "thunder_far": 6000.0, "roar": 800.0, "howl"
 const JITTER := {"bolt_charge": 0.02, "swing_1": 0.03, "swing_2": 0.03, "swing_3": 0.03, "parry": 0.03, "ice_cast": 0.03, "dash": 0.04, "hit_heavy": 0.04, "quake": 0.04, "bolt_water": 0.04,
 	"trib_bolt": 0.04, "hurt": 0.04, "hit": 0.06, "hit_stone": 0.06, "hit_water": 0.06, "hit_wood": 0.06, "ice": 0.06, "water_shot": 0.06, "splash": 0.06, "splash_big": 0.06, "step": 0.06,
 	"thunder": 0.06, "thunder_far": 0.06, "pickup": 0.02, "coin": 0.02, "click": 0.02, "ui_hover": 0.02, "page": 0.02, "denied": 0.02, "talk": 0.02, "bird": 0.04}   # musuh 0.05, ancang-ancang & bos 0.02
-const FIXED := ["death", "respawn", "gong", "breakthrough", "levelup", "learn", "quest_done", "quest_new", "heal", "craft", "forge", "save", "ui_close", "fly_start", "fly_end", "meditate_start", "meditate_end", "trib_start", "trib_charge", "trib_fail"]   # nada tetap, satu suara
+const FIXED := ["hati", "perahu_naik", "death", "respawn", "gong", "breakthrough", "levelup", "learn", "quest_done", "quest_new", "heal", "craft", "forge", "save", "ui_close", "fly_start", "fly_end", "meditate_start", "meditate_end", "trib_start", "trib_charge", "trib_fail"]   # nada tetap, satu suara
 const GAP := {"thunder": 0.6, "thunder_far": 0.6, "hurt": 0.12, "pickup": 0.06, "roar": 0.4, "howl": 6.0, "breakthrough": 1.0, "levelup": 0.5, "page": 0.15, "ice": 0.35, "trib_bolt": 0.2}   # *_hurt 0.25, selain ini 0.05 detik
 const MAX_SAME := {"hit": 3, "hit_stone": 3, "hit_water": 3, "fire_hit": 3, "orb": 3, "orb_hit": 3, "water_shot": 3, "splash": 3, "hurt": 1, "swim": 1, "harvest": 1, "mine": 1, "ice_cast": 1,
 	"bolt_water": 1, "quake": 1, "wall_crumble": 1, "thunder": 1, "thunder_far": 1, "click": 1, "ui_hover": 1, "page": 1, "denied": 1, "talk": 1, "bird": 1}   # selain ini 2; bos & FIXED 1
@@ -317,7 +317,7 @@ func _surface(pos: Vector2) -> String:
 	match World.ground[World.idx(pos)]:
 		World.G.SNOW: return "step_snow"
 		World.G.STONE, World.G.PATH: return "step_stone"
-		World.G.BRIDGE: return "step_wood"
+		World.G.BRIDGE: return {"langit": "step_stone", "puncak": "step_ice"}.get(World.peta, "step_wood")
 		World.G.SAND: return "step_sand"
 		World.G.ASH when not (h and h.has_method("is_mud") and h.is_mud(pos)): return "step_sand"
 	return "step_mud" if h and h.has_method("is_mud") and h.is_mud(pos) else "step"

@@ -8,7 +8,7 @@ var _kalah := -1.0       # sisa detik menyerah; negatif = masih melawan
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	super(m, k, p, lv)
 	is_boss = true
-	leash = 340.0
+	leash = 460.0
 
 func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if _kalah >= 0.0: return

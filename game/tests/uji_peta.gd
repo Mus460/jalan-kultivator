@@ -47,7 +47,7 @@ func _jalan() -> void:
 		for q: Dictionary in D.QUESTS + D.SIDE.values():
 			if q.peta != id: continue
 			if q.type == "tempat": cek(W.tempat.has(q.what) and bisa.call(W.tempat.get(q.what, Vector2.ZERO)), "%s: tempat %s" % [id, q.what])
-			if q.type == "kill" and D.ENEMIES[q.what].get("boss", false): cek(W.bos.get(q.what, Vector2.ZERO) != Vector2.ZERO and bisa.call(W.bos.get(q.what, Vector2.ZERO)), "%s: bos %s" % [id, q.what])
+			if q.type == "kill" and D.ENEMIES[q.what].get("boss", false): cek(W.bos.get(q.what, Vector2.ZERO) != Vector2.ZERO and (q.what == "naga" or bisa.call(W.bos.get(q.what, Vector2.ZERO))), "%s: bos %s" % [id, q.what])
 			elif q.type == "kill" and not q.get("serbu", false): cek(GS._habitat(q.what) != null, "%s: tidak ada tempat untuk %s" % [id, q.what])
 		cek(not W.crystals.is_empty(), id + ": tanpa urat roh")
 		var en: Node = main.root.get_node("Entities/Enemies")

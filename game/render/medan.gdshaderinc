@@ -85,7 +85,7 @@ vec3 ground_color(vec2 p, float shore) {
 		ivec2 dir[4] = ivec2[4](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1));
 		float e[4] = float[4](l.x, 15.0 - l.x, l.y, 15.0 - l.y);
 		for (int i = 0; i < 4; i++) if (e[i] < 3.0 && gtile(tc + dir[i]) != BRIDGE && texelFetch(water_b, tc + dir[i], 0).r > 0.1)
-			c = e[i] < 1.0 ? vec3(0.20, 0.11, 0.10) : (e[i] < 2.0 ? vec3(0.62, 0.40, 0.24) : c * 0.62);
+			c = e[i] < 1.0 ? c * 0.34 : (e[i] < 2.0 ? min(c * 1.25, vec3(1.0)) : c * 0.62);
 		return c * mix(1.0, 0.78, wet);
 	}
 	// skor tiap jenis tanah = bobot spline + noise -> tepian membulat & bergerigi, tidak kotak

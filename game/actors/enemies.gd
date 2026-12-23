@@ -216,7 +216,7 @@ func _spawner(dt: float, pp: Vector2) -> void:
 	var night := World.is_night()
 	_spawn_t = randf_range(0.8, 1.6) if night else randf_range(1.6, 3.2)
 	var far := clampf(pp.distance_to(World.spawn) / 1500.0, 0.0, 1.0)
-	var goal := mini(CAP, int(lerpf(7.0, 14.0, far) * (1.6 if night else 1.0)))
+	var goal := mini(CAP, int(lerpf(7.0, 14.0, far) * (1.6 if night else 1.0) * float(D.PETA[World.peta].get("padat", 1.0))))
 	var free := goal - alive()
 	if free <= 0: return
 	if list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.state >= Base.S.CHASE and e.state != Base.S.RETURN): return   # duel bos tidak diganggu
@@ -258,7 +258,7 @@ func drop_loot(e: Base) -> void:
 	var st: int = roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * randf_range(0.7, 1.3))
 	_give("stone", maxi(1, st), e.global_position)
 	for id: String in e.d.get("jatuh", {}):      # bahan misi: {barang: peluang}
-		if randf() < float(e.d.jatuh[id]): _give(id, 1, e.global_position)
+		if randf() < float(e.d.jatuh[id]): GS.add_item(id, 1)      # langsung masuk tas: barang misi tidak boleh hanyut atau tertinggal
 	for id: String in ["core", "scale"]:
 		var c: float = e.d[id]
 		if not e.is_boss and c > 0.0: c = minf(0.8, c + e.level * 0.012)

@@ -178,7 +178,10 @@ func drop(id: String, n: int, at: Vector2, magnet := false) -> void:
 	o.vz = randf_range(95.0, 135.0)
 	o.node = Sprite2D.new()
 	var k := ICON.find(id)
-	if k < 0: o.node.texture = Art.tex("drop_item", Vector2i(12, 12))
+	if k < 0 and Art.has("ikon_" + id):
+		o.node.texture = Art.tex("ikon_" + id)
+		o.node.scale = Vector2(0.67, 0.67)
+	elif k < 0: o.node.texture = Art.tex("drop_item", Vector2i(12, 12))
 	else: o.node.texture = _icon(k)
 	o.node.position = at
 	_items.add_child(o.node)

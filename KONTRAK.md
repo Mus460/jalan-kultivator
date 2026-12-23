@@ -60,7 +60,7 @@ Baca `CERITA.md` dulu: dunia, tokoh, nada, format adegan. Naskah misi utama ada 
 **Data peta** `logic/peta/<id>.gd` (id: embun lentera kabut pasir puncak langit):
 - `INFO`: `nama, judul, buka (syarat), di_peta, gen, lv [[syarat, dasar, rentang]], musik, bangun`; opsional `cuaca {jenis_bawaan: pengganti}` (jenis: cerah berawan hujan badai kabut salju debu), `air` (6 Vector3 warna, dangkal ke dalam), `gambar {"b_nama": Vector2i(lebar, tinggi frame)}` untuk bangunan baru.
 - `ITEMS`, `NPCS` (`suka {barang: hati}`, `ada {peta: syarat}`, `obrol [[syarat, [baris]]]`, opsional `balas`, `balas_suka`), `ENEMIES {id: {name, xp, boss?, syarat?, sekali?, lv?}}`.
-- `K {id musuh: {laku, tex, hp, dmg, spd, ...}}`: mewarisi angka `enemy_base.K[laku]`. `laku` = perilaku dasar yang dipinjam: wolf boar fox snake golem firespirit rogue. Tambahan: `gambar` (nama png bila beda), `elemen` (elemen pukulan badan), `jatuh {barang: peluang}` (bahan misi), `skrip "res://actors/musuh/x.gd"` (bos dengan perilaku sendiri, `extends "res://actors/enemy_base.gd"`; contoh: wolf_king.gd, naga.gd).
+- `K {id musuh: {laku, tex, hp, dmg, spd, ...}}`: mewarisi angka `enemy_base.K[laku]`. `laku` = perilaku dasar yang dipinjam: wolf boar fox snake golem firespirit rogue. Tambahan: `gambar` (nama png bila beda), `elemen` (elemen pukulan badan), `jatuh {barang: peluang}` (bahan misi), `skrip "res://actors/musuh/x.gd"` (bos dengan perilaku sendiri, `extends "res://actors/enemy_base.gd"`; contoh: ../enemy_wolfking.gd, ../enemy_naga.gd, arga.gd).
 - `SPAWN {G.X: {musuh: bobot}, "air": {musuh: bobot}}` (kunci = nilai enum tanah). Semua musuh misi wajib terdaftar.
 - `SIDE {id: {...}}` kisah sampingan, format di CERITA.md.
 

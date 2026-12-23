@@ -563,7 +563,7 @@ func _habitat(kind: String) -> Variant:
 	else:
 		var tabel: Dictionary = D.PETA_SKRIP[World.peta].get_script_constant_map().get("SPAWN", {})
 		for g in tabel:
-			if not tabel[g].has(kind): continue
+			if not tabel[g].has(kind) or (tabel[g][kind] * 2.0 < tabel[g].values().max() and tabel[g].size() > 1): continue      # tunjuk hanya tempat ia benar-benar banyak
 			if g is String: air = true
 			else: tanah.append(g)
 		if not tanah.is_empty(): air = false

@@ -16,8 +16,20 @@ var _base: TextureRect
 var _over: Control
 var _mat: ShaderMaterial
 
+static var _warna: Array = GROUND
+static var _air := [Color("4f9aae"), Color("173f57")]
+
 static func rebuild() -> void:
 	var n := World.N
+	_warna = GROUND
+	_air = [Color("4f9aae"), Color("173f57")]
+	if Art.has("ground_" + World.peta):      # peta lain: warna rata-rata dari gambar tanahnya sendiri
+		var im: Image = Art.tex("ground").get_image()
+		if im.is_compressed(): im.decompress()
+		im.resize(12, 1, Image.INTERPOLATE_LANCZOS)
+		_warna = range(12).map(func(k: int) -> Color: return Color(im.get_pixel(k, 0), 1.0))
+	var air: Array = GS.D.PETA[World.peta].get("air", [])
+	if air: _air = [Color(air[1].x, air[1].y, air[1].z), Color(air[5].x, air[5].y, air[5].z)]
 	var data := PackedByteArray()
 	data.resize(n * n * 3)
 	for y in n:
@@ -44,8 +56,8 @@ static func _color(x: int, y: int) -> Color:
 	var w := World.water[i]
 	if World.ice[i] > 0.0: return Color("b9e4ee")
 	if w > World.SHALLOW and g != World.G.BRIDGE and g != World.G.LAVA:
-		return Color("4f9aae").lerp(Color("173f57"), clampf(w / 2.5, 0.0, 1.0))
-	var c: Color = GROUND[g]
+		return _air[0].lerp(_air[1], clampf(w / 2.5, 0.0, 1.0))
+	var c: Color = _warna[g]
 	var o := World.obj[i]
 	if o == World.O.PEACH: c = c.lerp(Color("e59ab0"), 0.6)
 	elif o in World.TREES: c = c.darkened(0.28)

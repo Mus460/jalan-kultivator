@@ -543,7 +543,7 @@ func _effects() -> void:
 			alive += 1
 	if _snow > 0.4:   # air tenang di tanah bersalju membeku sendiri
 		for k in 40:
-			var i := _rng.randi_range(_region.position.y, _region.end.y - 1) * N + _rng.randi_range(_region.position.x, _region.end.x - 1)
+			var i := _rng.randi_range(maxi(3, _region.position.y), mini(N - 4, _region.end.y - 1)) * N + _rng.randi_range(maxi(3, _region.position.x), mini(N - 4, _region.end.x - 1))
 			if _w[i] <= World.SHALLOW or absf(_fx[i]) + absf(_fy[i]) > 25.0 or wall[i] > 0.0: continue
 			if _ground[i] != G.SNOW and _ground[i - 3] != G.SNOW and _ground[i + 3] != G.SNOW and _ground[i - 3 * N] != G.SNOW and _ground[i + 3 * N] != G.SNOW: continue
 			if ice[i] <= 0.0:

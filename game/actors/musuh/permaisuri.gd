@@ -18,7 +18,7 @@ var _lalu := ""
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	super(m, k, p, lv)
 	is_boss = k == "permaisuri"
-	leash = 330.0 if is_boss else 700.0
+	leash = 420.0 if is_boss else 700.0
 	if not is_boss: phase = 2
 
 func speed() -> float: return super() * (1.2 if phase == 2 else 1.0)

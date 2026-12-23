@@ -1,6 +1,7 @@
 extends RefCounted
 ## Gurun Tulang Naga. Format: CERITA.md dan KONTRAK.md bagian "Banyak peta".
 const INFO := {
+	"padat": 0.6,      # pengali jumlah musuh; padangnya terbuka, semua melihat pemain dari jauh
 	"nama": "Gurun Tulang Naga", "judul": "Laut yang lupa dirinya", "buka": "misi:gurun", "di_peta": Vector2(70, 92), "gen": "res://world/gen_pasir.gd",
 	"lv": [["", 14.0, 2.2], ["misi:naik", 20.0, 2.2]], "musik": "pasir", "bangun": "Kau akan terbangun di tepi oasis",
 	"cuaca": {"hujan": "debu", "badai": "debu", "salju": "debu", "kabut": "cerah"},
@@ -54,12 +55,12 @@ const K := {
 		"res": {"phys": 0.6, "tanah": 0.7, "api": 1.4, "petir": 0.9, "angin": 0.9, "es": 0.8}, "stones": 11, "core": 0.38, "jatuh": {"air_mata": 0.6}},
 	"elang": {"laku": "fox", "tex": Vector2i(32, 24), "hp": 1.05, "dmg": 0.95, "spd": 104.0, "sight": 200.0, "r": 8.0, "mass": 0.6, "poise": 0.08, "elemen": "angin",
 		"res": {"petir": 1.4, "angin": 0.5, "tanah": 0.7}, "stones": 6, "core": 0.18},
-	"cacing": {"laku": "naga", "skrip": "res://actors/musuh/cacing.gd", "tex": Vector2i(64, 80), "hp": 75.0, "dmg": 2.3, "spd": 92.0, "sight": 230.0, "r": 17.0, "mass": 30.0,
+	"cacing": {"laku": "naga", "skrip": "res://actors/musuh/cacing.gd", "tex": Vector2i(64, 80), "hp": 68.0, "dmg": 1.8, "spd": 92.0, "sight": 230.0, "r": 17.0, "mass": 30.0,
 		"res": {"api": 0.8, "es": 1.15, "petir": 1.1, "angin": 0.9, "tanah": 0.6}, "stones": 220, "core": 6.0, "scale": 3.0},
 }
 ## 0 pasir, 1 oasis, 2 tanah merah ngarai, 4 garam, 5 debu kota, 6 paving kota lama
 const SPAWN := {
-	0: {"kalajengking": 6.0, "elang": 3.0}, 1: {"kalajengking": 2.0}, 2: {"kalajengking": 3.0, "mumi": 4.0}, 4: {"elang": 4.0, "kalajengking": 2.0},
+	0: {"kalajengking": 6.0, "elang": 1.5}, 1: {"kalajengking": 2.0}, 2: {"kalajengking": 3.0, "mumi": 5.0}, 4: {"elang": 2.0, "kalajengking": 2.0},
 	5: {"mumi": 6.0, "elang": 1.0}, 6: {"kalajengking": 1.0, "mumi": 1.0}, "air": {},
 }
 const SIDE := {

@@ -41,7 +41,7 @@ const K := {
 	"jubah": {"laku": "rogue", "hp": 2.3, "dmg": 1.05, "spd": 84.0, "res": {"angin": 0.8}, "stones": 15, "core": 0.35},
 	"hampa": {"laku": "fox", "tex": Vector2i(32, 32), "hp": 1.25, "dmg": 0.85, "spd": 86.0, "mass": 0.6, "res": {"phys": 0.85, "petir": 1.3, "tanah": 0.8}, "stones": 6, "core": 0.18, "jatuh": {"benang": 0.6}},
 	"patung": {"laku": "golem", "tex": Vector2i(40, 48), "hp": 3.0, "dmg": 1.7, "spd": 30.0, "res": {"phys": 0.5, "tanah": 0.5, "petir": 1.3, "api": 0.7, "es": 0.9}, "stones": 11, "core": 0.4},
-	"arga": {"laku": "rogue", "tex": Vector2i(40, 48), "hp": 92.0, "dmg": 2.1, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 9.0, "poise": 9.0, "res": {"angin": 0.8, "petir": 0.8, "es": 0.9}, "stones": 220, "core": 6.0,
+	"arga": {"laku": "rogue", "tex": Vector2i(40, 48), "hp": 135.0, "dmg": 2.1, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 9.0, "poise": 9.0, "res": {"angin": 0.8, "petir": 0.8, "es": 0.9}, "stones": 220, "core": 6.0,
 		"skrip": "res://actors/musuh/arga.gd"},
 }
 ## Kunci = World.G (autoload belum ada saat berkas ini dibaca): 0 kerikil, 1 rumput, 2 taman, 4 marmer, 5 tanah koyak, 6 jalan, 11 padang perak. Awan dan jembatan kosong.

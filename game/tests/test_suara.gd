@@ -16,6 +16,7 @@ class Hero extends Node2D:
 	var mud := false
 	func is_mud(_p: Vector2) -> bool: return mud
 class Foe extends Node2D:
+	var kind := "wolfking"
 	var hp := 10.0
 	var is_boss := false
 	var state := 2
@@ -133,7 +134,7 @@ func _run() -> void:
 	var loaded: int = S._amb_p.size() + S._mus_p.size() + S.STING_DB.size()
 	for n: String in S._streams: loaded += S._streams[n].size()
 	for f: String in files: byte += FileAccess.open("res://audio/" + f, FileAccess.READ).get_length()
-	ok("semua berkas terpakai", loaded == files.size() and files.size() == 336, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
+	ok("semua berkas terpakai", loaded == files.size() and files.size() == 348, "%d berkas, %.1f MB" % [files.size(), byte / 1048576.0])
 	ok("variasi", S._streams.swing_1.size() == 4 and S._streams.step_ice.size() == 5 and S._streams.has("swing_3") and not S._streams.has("swing"))
 	ok("semua nama di kode ada", _names().is_empty(), _names())
 	for p: AudioStreamPlayer in S._amb_p.values() + S._mus_p.values():

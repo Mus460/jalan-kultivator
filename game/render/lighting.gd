@@ -73,7 +73,7 @@ func _collect() -> void:
 		_statics.append([c, 110.0, Color(0.3, 0.8, 1.0), 0.35, S.CRYSTAL, randf() * TAU])
 	for b in World.buildings:
 		var forge: bool = b.art == "b_forge" or b.art == "b_cauldron"
-		for w in WINDOWS.get(b.art, []):
+		for w in WINDOWS.get(b.art, GS.D.PETA[World.peta].get("cahaya", {}).get(b.art, [])):
 			_statics.append([b.pos + Vector2(w[0], w[1]), float(w[2]), FIRE if forge else WARM, 1.1 if forge else 0.95, S.FORGE if forge else S.WINDOW, randf() * TAU])
 
 func _static(i: int, off: Vector2, r: float, c: Color, e: float, kind: int) -> void:
@@ -100,7 +100,7 @@ func _process(dt: float) -> void:
 		for s in _statics:
 			if view.grow(s[1]).has_point(s[0]) and (s.size() < 7 or World.obj[s[6]] == s[7]): _near.append(s)
 		if _near.size() > 44: _near.sort_custom(func(a, b): return mid.distance_squared_to(a[0]) < mid.distance_squared_to(b[0]))
-		_spirits = get_tree().get_nodes_in_group("enemies").filter(func(e): return e is Node2D and e.get("kind") == "firespirit")
+		_spirits = get_tree().get_nodes_in_group("enemies").filter(func(e): return e is Node2D and e.get("laku") == "firespirit")
 		_foes = get_tree().get_nodes_in_group("enemies").filter(func(e): return e is Node2D and view.grow(30).has_point(e.global_position)).slice(0, 10)
 	_n = 0
 	var day := daylight()

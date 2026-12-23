@@ -57,7 +57,8 @@ func _enter(k: String) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	World.tod += dt / DAY_SEC
+	if World.peta == "langit": World.tod = clampf(World.tod + dt / DAY_SEC * 0.1, 0.26, 0.42)      # pagi yang tidak pernah selesai
+	else: World.tod += dt / DAY_SEC
 	if World.tod >= 1.0:
 		World.tod -= 1.0
 		World.day += 1

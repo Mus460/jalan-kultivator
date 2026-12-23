@@ -1,7 +1,7 @@
 extends SceneTree
 ## Memainkan semua misi berurutan, menyeberang keenam peta, sampai layar tamat. Syarat misi dipenuhi langsung (musuh dipanggil lalu dirobohkan), sisanya lewat permainan sungguhan:
 ## dialog dengan E, Perahu Awan, adegan, pilihan, simpan-muat di tiap pindah peta.
-## ./run.sh headless --fixed-fps 60 -s res://tests/tamat.gd [-- --pilih=0|1|2|-1 (jawaban ke-n, -1 = terakhir)] [--dari=<id misi>] [--sampai=<id misi>] [--kejar=laras|bayu|kirana]
+## ./run.sh headless --fixed-fps 60 -s res://tests/tamat.gd [-- --pilih=0|1|2|-1 (jawaban ke-n, -1 = terakhir)] [--dari=<id misi>] [--sampai=<id misi>] [--kejar=laras|bayu|kirana] [--kisah = semua kisah sampingan saja]
 class Watch extends Logger:
 	var found: Array[String] = []
 	func _log_error(fn: String, file: String, line: int, code: String, why: String, _n: bool, kind: int, bt: Array[ScriptBacktrace]) -> void:
@@ -70,7 +70,7 @@ func baca() -> void:
 func bicara(id: String) -> void:
 	var at := Vector2.ZERO
 	for n in W.npcs: if n.id == id: at = n.pos
-	if not ok(at != Vector2.ZERO, "warga %s tidak ada di %s (misi %s)" % [id, W.peta, D.QUESTS[GS.quest].id]): return
+	if not ok(at != Vector2.ZERO, "warga %s tidak ada di %s (misi %s)" % [id, W.peta, GS._q().get("id", "tamat")]): return
 	place(at + Vector2(0, 16))
 	await process_frame
 	root.get_node("Bus").talk.emit(id)
@@ -80,7 +80,7 @@ func bicara(id: String) -> void:
 
 func pergi(id: String) -> void:
 	if W.peta == id: return
-	ok(GS.peta_terbuka(id), "peta %s masih terkunci saat dituntut misi %s" % [id, D.QUESTS[GS.quest].id])
+	ok(GS.peta_terbuka(id), "peta %s masih terkunci saat dituntut misi %s" % [id, GS._q().get("id", "tamat")])
 	place(W.gerbang)
 	await process_frame
 	ui.berlayar(id)
@@ -132,6 +132,48 @@ func penuhi(q: Dictionary) -> void:
 			root.get_node("Bus").quest_changed.emit()
 		"tempat": place(W.tempat[q.what])
 
+## Tiap kisah sampingan: cari titik cerita saat ia terbuka dan pemberinya ada, terima lewat dialog, kerjakan, laporkan.
+func kisah() -> void:
+	for id: String in D.SIDE:
+		var k: Dictionary = D.SIDE[id]
+		GS.new_game("api", 7)
+		for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu", "teman_kirana"]: GS.bendera[b] = true
+		for b in k.buka.replace("|", "&").split("&"):      # bendera yang dituntut syaratnya
+			b = b.strip_edges()
+			if b != "" and not b.begins_with("!") and not ":" in b: GS.bendera[b] = true
+			if b.begins_with("hati:"): GS.hati[b.get_slice(":", 1)] = int(b.get_slice(":", 2))
+			if b.begins_with("pasangan"): GS.pasangan = "laras"
+			if b.begins_with("sampingan:"): GS.sampingan[b.get_slice(":", 1)] = -1
+		for l: String in D.SIDE: if l != id: GS.sampingan[l] = -1
+		var asal := ""
+		for q in D.QUESTS.size() + 1:
+			GS.quest = q
+			if q > D.misi("serbuan"): GS.bendera["ranu_gugur"] = true
+			if q == D.QUESTS.size(): GS.bendera["tamat"] = true
+			if GS.sampingan_status(id) != "tawar": continue
+			for p: String in D.PETA:
+				W.peta = p
+				var ada: Dictionary = D.NPCS[k.dari].get("ada", {})
+				if (D.PETA_SKRIP[p].NPCS.has(k.dari) if ada.is_empty() else GS.npc_ada(k.dari)) and GS._q().get("npc", "") != k.dari: asal = p
+			if asal != "": break
+		W.peta = "x"
+		if not ok(asal != "", "kisah %s tidak pernah bisa ditawarkan" % id): continue
+		main.pergi(asal)
+		mgr().auto = false
+		for i in 5: await process_frame
+		pilih = 0
+		await bicara(k.dari)
+		if not ok(GS.sampingan.has(id), "kisah %s tidak diterima (misi %d di %s)" % [id, GS.quest, asal]): continue
+		if W.peta != k.peta: main.pergi(k.peta); mgr().auto = false
+		if k.type != "talk": await penuhi(k)
+		await until(func() -> bool: return GS.sampingan_status(id) == "siap", 3.0)
+		ok(GS.sampingan_status(id) == "siap", "kisah %s tidak terpenuhi" % id)
+		if W.peta != k.lapor: main.pergi(k.lapor); mgr().auto = false
+		pilih = int(arg("pilih", "0"))
+		await bicara(k.npc)
+		ok(GS.sampingan.get(id) == -1 and not paused, "kisah %s tidak selesai" % id)
+		print("kisah %-14s %s -> %s, dibuka misi %d" % [id, k.dari, k.npc, GS.quest])
+
 func _run() -> void:
 	await process_frame
 	W = root.get_node("World"); GS = root.get_node("GS")
@@ -155,8 +197,9 @@ func _run() -> void:
 		for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu"]: GS.bendera[b] = true
 		main.pergi("embun" if q0.type == "go" else q0.peta)
 		mgr().auto = false
+	if "--kisah" in OS.get_cmdline_user_args(): await kisah()
 	var habis := D.misi(arg("sampai")) if arg("sampai") != "" else D.QUESTS.size() - 1
-	while GS.quest <= habis:
+	while GS.quest <= habis and not "--kisah" in OS.get_cmdline_user_args():
 		var i: int = GS.quest
 		var q: Dictionary = D.QUESTS[i]
 		if kejar != "" and q.id == "janji": GS.hati[kejar] = maxi(GS.hati[kejar], 6)
@@ -176,7 +219,7 @@ func _run() -> void:
 		if not ok(GS.quest == i + 1, "misi %s tidak selesai (jenis %s, %d/%d, di %s)" % [q.id, q.type, GS.quest_progress(), q.goal, W.peta]): break
 		ok(GS.tunda == "" and not paused, "%s: permainan tertahan sesudah adegan (%s, jeda %s, panel %s)" % [q.id, GS.tunda, paused, ui.kind])
 		print("%2d %-10s %-8s lv %.0f-%.0f  tingkat %d  hati %s" % [i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, str(GS.hati) if str(GS.hati) != hati0 else ""])
-	if habis == D.QUESTS.size() - 1:
+	if habis == D.QUESTS.size() - 1 and not "--kisah" in OS.get_cmdline_user_args():
 		ok(ui.kind == "ending", "layar tamat tidak muncul (%s)" % ui.kind)
 		ui.close()
 		await until(func() -> bool: return not paused, 2.0)

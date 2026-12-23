@@ -31,6 +31,7 @@ func _ready() -> void:
 	fn.frequency = 0.018
 	fn.fractal_octaves = 4
 	_mat.shader = preload("res://render/wx_sky.gdshader")
+	if World.peta == "pasir": _mat.set_shader_parameter("kabut", Vector3(0.90, 0.74, 0.50))      # kabut gurun = debu
 	_mat.set_shader_parameter("noise", ImageTexture.create_from_image(fn.get_seamless_image(256, 256)))
 	_sky.material = _mat
 	_sky.draw.connect(func(): _sky.draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size + Vector2(16, 16)), Color.WHITE))
@@ -117,7 +118,7 @@ func _flakes(dt: float) -> void:
 			var g := area.position + Vector2(randf(), randf()) * area.size + Vector2(0, _fz[i]) # sebaran merata di layar
 			var k := HIDDEN
 			var gr := World.ground[World.idx(g)]
-			if gr == World.G.ASH or gr == World.G.LAVA: k = ASH if randf() < 0.75 * (1.0 - World.rain) else HIDDEN
+			if World.peta == "embun" and (gr == World.G.ASH or gr == World.G.LAVA): k = ASH if randf() < 0.75 * (1.0 - World.rain) else HIDDEN
 			elif randf() < (maxf(snow, 0.45 + 0.55 * World.rain) if gr == World.G.SNOW else snow): k = SNOW
 			_fk[i] = k
 			_fs[i] = randf() * TAU if k else -randf_range(0.2, 0.7)

@@ -35,7 +35,7 @@ const NPCS := {
 const ENEMIES := {
 	"boneka": {"name": "Boneka Pedang", "xp": 1.9}, "laba": {"name": "Laba-laba Bambu", "xp": 1.5}, "rubah_kabut": {"name": "Rubah Kabut", "xp": 1.6},
 	"bayu_duel": {"name": "Bayu, Pedang Pertama", "xp": 8.0, "boss": true, "syarat": "misi:duel & sebelum:duel", "sekali": true, "lv": 12},
-	"ambar": {"name": "Nyai Ambar, Ekor Sembilan", "xp": 18.0, "boss": true, "syarat": "misi:ambar", "sekali": true, "lv": 14},
+	"ambar": {"name": "Nyai Ambar, Ekor Sembilan", "xp": 18.0, "boss": true, "syarat": "misi:ambar", "sekali": true, "lv": 13},
 }
 const K := {
 	"boneka": {"laku": "rogue", "skrip": "res://actors/musuh/boneka.gd", "hp": 2.2, "dmg": 1.1, "spd": 62.0, "sight": 150.0, "mass": 1.6, "poise": 0.3,
@@ -44,7 +44,7 @@ const K := {
 		"res": {"api": 1.4, "es": 1.1}, "scale": 0.0, "core": 0.14, "jatuh": {"benang_kabut": 0.6}},
 	"rubah_kabut": {"laku": "fox", "hp": 1.35, "dmg": 0.9, "spd": 98.0, "res": {"petir": 1.2, "es": 0.7, "angin": 1.2}},
 	"bayu_duel": {"laku": "rogue", "skrip": "res://actors/musuh/bayu_duel.gd", "hp": 70.0, "dmg": 1.7, "spd": 92.0, "sight": 200.0, "r": 9.0, "mass": 4.0, "poise": 9.0, "stones": 60, "core": 3.0},
-	"ambar": {"laku": "fox", "skrip": "res://actors/musuh/ambar.gd", "tex": Vector2i(96, 64), "hp": 95.0, "dmg": 2.1, "spd": 96.0, "sight": 210.0, "r": 16.0, "mass": 8.0, "wade": 1.2, "poise": 9.0,
+	"ambar": {"laku": "fox", "skrip": "res://actors/musuh/ambar.gd", "tex": Vector2i(96, 64), "hp": 66.0, "dmg": 1.55, "spd": 96.0, "sight": 210.0, "r": 16.0, "mass": 8.0, "wade": 1.2, "poise": 9.0,
 		"res": {"api": 0.6, "es": 1.15, "petir": 0.9}, "stones": 120, "core": 5.0},
 }
 ## Kunci = World.G: 0 pasir, 1 rumput, 2 hutan, 4 batu, 8 hangus, 11 hamparan bambu.

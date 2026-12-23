@@ -164,6 +164,8 @@ func baca() -> void:
 	while paused and ui.kind == "": await process_frame
 
 func tick() -> void:
+	if "--bos" in OS.get_cmdline_user_args() and Engine.get_process_frames() % 600 == 0:
+		for e in foes(): if e.is_boss: print("BOS %.1f mnt %s hp %d%% keadaan %d %s jarak %d, pemain hp %d%% qi %d, cara %s" % [clock / 60.0, e.kind, e.hp * 100 / e.max_hp, e.state, e.atk, e.position.distance_to(pl.position), GS.hp * 100 / GS.max_hp(), GS.qi, mode])
 	await physics_frame
 	if ui.kind == "talk": await baca()
 	if paused:                     # panel terbuka (naik ranah): tutup

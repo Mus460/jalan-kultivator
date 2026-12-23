@@ -39,7 +39,7 @@ const K := {
 	"prajurit_es": {"laku": "rogue", "skrip": "res://actors/musuh/prajurit_es.gd", "tex": Vector2i(24, 32), "hp": 2.5, "dmg": 1.15, "spd": 74.0, "elemen": "es", "res": {"es": 0.2, "api": 1.5, "tanah": 1.15}, "stones": 13, "core": 0.3},
 	"beruang": {"laku": "boar", "tex": Vector2i(48, 36), "hp": 3.6, "dmg": 1.6, "spd": 62.0, "sight": 145.0, "r": 13.0, "mass": 3.2, "poise": 0.5, "res": {"es": 0.4, "api": 1.3, "angin": 0.8}, "stones": 10, "core": 0.3},
 	"peri_salju": {"laku": "firespirit", "skrip": "res://actors/musuh/peri_salju.gd", "tex": Vector2i(24, 32), "hp": 1.4, "dmg": 1.05, "spd": 70.0, "elemen": "es", "res": {"es": 0.0, "api": 2.0, "phys": 0.8, "tanah": 1.1}, "stones": 8, "core": 0.25, "jatuh": {"lembar_tamu": 0.45}},
-	"permaisuri": {"laku": "rogue", "skrip": "res://actors/musuh/permaisuri.gd", "tex": Vector2i(56, 64), "hp": 92.0, "dmg": 2.2, "spd": 72.0, "sight": 200.0, "r": 13.0, "mass": 12.0, "poise": 9.0, "elemen": "es", "res": {"es": 0.15, "api": 1.3, "petir": 0.9, "angin": 0.8}, "stones": 260, "core": 7.0},
+	"permaisuri": {"laku": "rogue", "skrip": "res://actors/musuh/permaisuri.gd", "tex": Vector2i(56, 64), "hp": 115.0, "dmg": 2.2, "spd": 72.0, "sight": 200.0, "r": 13.0, "mass": 12.0, "poise": 9.0, "elemen": "es", "res": {"es": 0.15, "api": 1.3, "petir": 0.9, "angin": 0.8}, "stones": 260, "core": 7.0},
 	"tiruan_es": {"laku": "rogue", "skrip": "res://actors/musuh/permaisuri.gd", "gambar": "permaisuri", "tex": Vector2i(56, 64), "hp": 2.6, "dmg": 1.5, "spd": 66.0, "sight": 300.0, "r": 11.0, "mass": 2.0, "poise": 0.3, "elemen": "es", "res": {"es": 0.15, "api": 1.6}, "stones": 0, "core": 0.0},
 }
 const SPAWN := {

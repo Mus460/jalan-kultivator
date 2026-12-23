@@ -380,7 +380,7 @@ func _sense(dt: float) -> void:
 			_fear_v = f.normalized()
 	# Bos yang sedang pulang menyergap lagi bila mangsa masih di wilayahnya.
 	if is_boss and state == S.RETURN and mgr.player_ok() and mgr.player_pos().distance_to(home) < leash * 0.8 \
-			and position.distance_to(home) < leash * 0.6 and mgr.player_pos().distance_to(position) < float(d.sight) * 1.5:
+			and position.distance_to(home) < leash and mgr.player_pos().distance_to(position) < float(d.sight) * 1.5:
 		provoke()
 	if state != S.WANDER and state != S.SUSPECT and state != S.RETURN: return
 	var gain := -0.35
@@ -470,7 +470,7 @@ func _ai(dt: float) -> void:
 	var dist := to.length()
 	if state >= S.CHASE and state != S.RETURN:
 		if not mgr.player_ok(): _to(S.RETURN)
-		elif state != S.ATTACK and state != S.WINDUP and (position.distance_to(home) > leash or dist > float(d.sight) * 2.6 or mgr.in_sanctuary(position)): _to(S.RETURN)
+		elif state != S.ATTACK and state != S.WINDUP and ((mgr.player_pos() if is_boss else position).distance_to(home) > leash or dist > float(d.sight) * 2.6 or mgr.in_sanctuary(position)): _to(S.RETURN)
 	match state:
 		S.WANDER: _wander(dt)
 		S.SUSPECT:

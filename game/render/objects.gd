@@ -10,7 +10,7 @@ const GLINT := 3
 const CRYSTAL := 4
 const FLOAT := 6
 const LAMP := 7
-static var SIZE := { # ukuran frame; kolom = varian
+var SIZE := { # ukuran frame; kolom = varian
 	"tree_oak": Vector2i(48, 56), "tree_pine": Vector2i(40, 60), "tree_bamboo": Vector2i(32, 56), "tree_snowpine": Vector2i(40, 60),
 	"tree_dead": Vector2i(40, 48), "tree_peach": Vector2i(48, 56), "rock": Vector2i(24, 20), "herb": Vector2i(16, 16),
 	"lotus": Vector2i(16, 16), "flame": Vector2i(16, 16), "ore": Vector2i(20, 20), "lantern": Vector2i(16, 32),
@@ -239,7 +239,7 @@ func _tone(i: int) -> int:
 	for st: int in [0, 3, -3, 3 * N, -3 * N]:   # batu polos ikut bioma di sekitarnya
 		var g: int = World.ground[clampi(i + st, 0, N * N - 1)]
 		if g == World.G.SNOW: return 2
-		if g == World.G.ASH or g == World.G.LAVA: return 3
+		if (g == World.G.ASH or g == World.G.LAVA) and World.peta == "embun": return 3      # jelaga; di peta lain ASH bukan abu
 		if g != World.G.STONE: return 0
 	return 0
 

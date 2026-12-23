@@ -152,6 +152,7 @@ func continue_game() -> void:
 
 func berlayar(id: String) -> void:
 	open("loading", "Berlayar ke " + D.PETA[id].nama)
+	Sfx.play("perahu_naik")
 	GS.save_game()
 	await _frames()
 	Bus.pergi.emit(id)

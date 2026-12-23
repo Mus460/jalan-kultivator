@@ -1,6 +1,8 @@
 extends RefCounted
 ## Bandar Seribu Lentera. Format: CERITA.md dan KONTRAK.md bagian "Banyak peta".
 const INFO := {
+	"cahaya": {"b_lentera_rumah": [[-16, -32, 56], [18, -32, 56]], "b_lentera_toko": [[-13, -30, 54], [11, -28, 54], [0, -62, 54]], "b_lentera_panggung": [[-44, -58, 80], [0, -50, 110], [44, -58, 80]],
+		"b_lentera_suar": [[0, -111, 130]], "b_lentera_mi": [[0, -24, 80]], "b_lentera_karam": [[-94, -92, 46], [-47, -92, 46]]},      # titik terang per bangunan: dx, dy, radius
 	"nama": "Bandar Seribu Lentera", "judul": "Kota yang tidak memadamkan lentera", "buka": "misi:berlayar", "di_peta": Vector2(120, 196), "gen": "res://world/gen_lentera.gd",
 	"lv": [["", 6.0, 5.0], ["misi:gurun", 14.0, 5.0], ["misi:naik", 20.0, 4.0]], "musik": "lentera", "bangun": "Kau akan terbangun di dermaga Bandar",
 	"cuaca": {"hujan": "kabut", "badai": "berawan", "salju": "kabut"},      # hujan memadamkan lentera, dan Lentera Liar ikut padam
@@ -33,7 +35,7 @@ const NPCS := {
 }
 const ENEMIES := {
 	"arwah": {"name": "Arwah Pelaut", "xp": 1.6}, "kepiting": {"name": "Kepiting Karang", "xp": 1.6}, "lentera_liar": {"name": "Lentera Liar", "xp": 1.7},
-	"karam": {"name": "Nakhoda Karam", "xp": 16.0, "boss": true, "syarat": "misi:karam", "sekali": true, "lv": 11},
+	"karam": {"name": "Nakhoda Karam", "xp": 16.0, "boss": true, "syarat": "misi:karam", "sekali": true, "lv": 9},
 }
 const K := {
 	"arwah": {"laku": "rogue", "tex": Vector2i(24, 32), "hp": 1.7, "dmg": 1.0, "spd": 70.0, "sight": 165.0, "wade": 1.0, "mass": 0.7, "stones": 7, "core": 0.18,
