@@ -71,3 +71,10 @@ Baca `CERITA.md` dulu: dunia, tokoh, nada, format adegan. Naskah misi utama ada 
 **Lain**: `wajah_<npc>.png` 320x64 (5 raut 64x64: biasa senyum sedih marah kaget; juga `wajah_kau`), `cg_*.png` 480x270, `peta_dunia.png` 480x270, `ikon_<barang>.png` 24x24, `npc_<id>.png` 48x32, `music_<nama>.res` (nama = INFO.musik, id bos, atau `{"musik": x}` di adegan).
 
 **Uji**: `./run.sh headless -s res://tests/uji_muat.gd` (naskah), `./run.sh headless --fixed-fps 60 -s res://tests/uji_peta.gd -- --only=<id>` (peta, bos, tempat, musuh), gambar: `./run.sh win -- --auto --peta=<id> --misi=<id misi> --tp=<tempat|bos|x,y> --tod=0.4 --shot=5:C:/abs/x.png --quit=7`. run.sh sudah mengantre: satu jendela dan empat proses headless.
+
+## Gaya 2,5D (v2.1)
+`World.miring` memilih gaya; bawaannya setelan `gaya` (ui.gd), dipaksa dengan `--miring` / `--klasik` saat uji. Aturan main tetap di px dunia, hanya gambarnya yang diproyeksikan `World.MIRING` lewat `viewport.canvas_transform`.
+- Benda berdiri: `transform = World.tegak(posisi)`. Vektor atau titik dunia yang digambar di dalam node tegak lewat `World.layar(v)`. Geseran "ke atas" yang dihitung di ruang dunia lewat `World.naik(Vector2(0, -h))`. Ketiganya tidak mengubah apa pun di gaya klasik.
+- Arah hadap untuk memilih gambar: `muka()` musuh, `_muka()` pemain. `bayang` = bingkai terakhir, dipakai render/objects.gd untuk bayangan siluet.
+- Bangunan bersisi dua: tambah di `SEMUA` pada `tools/make_iso.py`, jalankan; hasilnya `iso_<nama>.png` dan `logic/iso.gd`. Bangunan tanpa versi iso tetap memakai gambar depannya.
+- Uji: `./run.sh headless --fixed-fps 60 -s res://tests/uji_gaya.gd`.

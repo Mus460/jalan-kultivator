@@ -10,7 +10,7 @@ static func pasang() -> void:
 		var api := Color(1.0, 0.62, 0.3)
 		for c: Array in {"b_istana": [[Vector2(0, -32), 90.0, es, 0.8], [Vector2(-52, -34), 60.0, es, 0.6], [Vector2(52, -34), 60.0, es, 0.6], [Vector2(0, -92), 70.0, es, 0.6]], "b_tenda_kulit": [[Vector2(0, -12), 50.0, api, 0.6]],
 				"b_unggun": [[Vector2(0, -12), 96.0, api, 0.7]], "b_peti_es": [[Vector2(0, -34), 84.0, es, 0.9]], "b_takhta": [[Vector2(0, -50), 110.0, es, 0.8]]}.get(b.art, []):
-			cahaya._statics.append([b.pos + c[0], c[1], c[2], c[3], 3, randf() * TAU])      # 3 = jendela
+			cahaya._statics.append([b.pos + World.naik(c[0]), c[1], c[2], c[3], 3, randf() * TAU])      # 3 = jendela
 	var a: Node2D = (load("res://render/aurora.gd") as GDScript).new()
 	a.z_index = 105
 	cahaya.get_parent().add_child(a)

@@ -34,8 +34,10 @@ class Cell:
 	var cover := Rect2()         # kotak gambar pohon, untuk memudar
 	var tree := RID()
 	var base_y := 0.0
+	var potong := []             # irisan bangunan gaya miring
 
 var _atlas: ImageTexture
+var _im: Image
 var _src := {}                   # nama -> Array[Array[Rect2]] [baris][kolom]
 var _cells := {}                 # idx -> Cell
 var _rect := Rect2i()
@@ -52,6 +54,7 @@ var _vp_m: SubViewport
 var _root_s: Node2D
 var _root_m: Node2D
 var _bld: Array[Dictionary] = []
+var _irisan := {}                # seni -> [[Rect2 dst, Rect2 sumber, titik layar]]
 var _fade := {}                  # RID -> alfa
 var _dirty: Array[Vector2i] = []
 var _age := {}                   # idx dinding -> umur detik
@@ -62,6 +65,10 @@ func _ready() -> void:
 	y_sort_enabled = true
 	process_priority = 1002
 	SIZE.merge(GS.D.PETA[World.peta].get("gambar", {}))
+	if World.miring:      # bangunan bersisi dua menggantikan yang tampak depan
+		for n: String in ["rel_x", "rel_y"] + World.buildings.map(func(b: Dictionary) -> String: return b.art):
+			var d: Array = _iso(n)
+			if not d.is_empty(): SIZE.erase(n); SIZE["iso_" + n] = d[0]
 	_build_atlas()
 	_mat.shader = preload("res://render/object.gdshader")
 	_mat_s.shader = preload("res://render/object_shadow.gdshader")
@@ -96,7 +103,8 @@ func _exit_tree() -> void:
 ## Satu atlas untuk semua benda supaya ratusan benda jadi segelintir draw call. Jarak 4 px mencegah bocor.
 func _build_atlas() -> void:
 	var W := 1024
-	var im := Image.create(W, 1024, false, Image.FORMAT_RGBA8)
+	var H := 2048 if World.miring else 1024
+	var im := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	var names := SIZE.keys()
 	names.sort_custom(func(a: String, b: String) -> bool: return SIZE[a].y > SIZE[b].y)
 	var x := 4
@@ -109,6 +117,7 @@ func _build_atlas() -> void:
 		if src == null: src = Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)   # headless
 		if src.is_compressed(): src.decompress()
 		src.convert(Image.FORMAT_RGBA8)
+		if World.miring and n == "tree_oak": src = _gugur(src)
 		for r in maxi(1, src.get_height() / s.y):
 			var cols := []
 			for c in maxi(1, src.get_width() / s.x):
@@ -122,8 +131,21 @@ func _build_atlas() -> void:
 				row_h = maxi(row_h, s.y)
 			rows.append(cols)
 		_src[n] = rows
-	assert(y + row_h < 1024)
+	assert(y + row_h < H)
+	_im = im
 	_atlas = ImageTexture.create_from_image(im)
+
+## Pohon ek berdaun jingga: kolom tambahan di kanan gambar aslinya, dipakai berkelompok (lihat _build).
+func _gugur(a: Image) -> Image:
+	var w := a.get_width()
+	var b := Image.create(w * 2, a.get_height(), false, Image.FORMAT_RGBA8)
+	b.blit_rect(a, Rect2i(0, 0, w, a.get_height()), Vector2i.ZERO)
+	for y in a.get_height():
+		for x in w:
+			var c := a.get_pixel(x, y)
+			if c.g > c.r and c.g > c.b: c = Color.from_hsv(lerpf(0.0, 0.13, clampf(c.v * 1.25, 0.0, 1.0)), minf(c.s * 1.35, 0.86), minf(c.v * 1.3, 1.0), c.a)
+			b.set_pixel(w + x, y, c)
+	return b
 
 func _take(pool: Array[RID], parent: RID, mat: ShaderMaterial, pos: Vector2) -> RID:
 	var r: RID
@@ -196,14 +218,20 @@ func _build(i: int) -> void:
 		var sp: Array = _spec[o]
 		var tree: bool = o in World.TREES
 		if tree: pos.x += _h(i, 1) % 5 - 2
-		var r := _put(c, sp[0], _h(i, 2), pos, sp[1], sp[2], _tone(i), o != World.O.LOTUS, _near_water(i) and o != World.O.LOTUS)
+		var ragam := _h(i, 2)
+		if World.miring and o == World.O.OAK:
+			var n: int = _src.tree_oak[0].size() / 2
+			ragam = ragam % n + (n if sin(tx * 0.13 + World.seed_value % 97) + sin(ty * 0.17 + tx * 0.05) + (_h(i, 6) % 10) * 0.04 > 0.95 else 0)
+		var r := _put(c, sp[0], ragam, pos, sp[1], sp[2], _tone(i), o != World.O.LOTUS, _near_water(i) and o != World.O.LOTUS)
 		if tree:
 			var s: Vector2i = SIZE[sp[0]]
 			c.tree = r
-			c.base_y = pos.y
-			c.cover = Rect2(pos.x - s.x * 0.5 + 5, pos.y - s.y + 4, s.x - 10, s.y - 12)
+			var q := World.layar(pos)
+			c.base_y = q.y
+			c.cover = Rect2(q.x - s.x * 0.5 + 5, q.y - s.y + 4, s.x - 10, s.y - 12)
 	if World.solid[i] or burning or o == World.O.ROCK: return
 	var g: int = World.ground[i]
+	if World.miring and g == World.G.BRIDGE and World.water[i] > 0.1: _rel(c, i, tx, ty)
 	if World.water[i] > 0.1:
 		if World.water[i] < 0.6 and o == World.O.NONE and _h(i, 3) % 100 < 38 and _lush(i):
 			for k in 1 + _h(i, 4) % 3:
@@ -216,6 +244,17 @@ func _build(i: int) -> void:
 	elif g == World.G.BAMBOO: n = 1 if roll < 34 else 0
 	for k in n:
 		_put(c, "tuft", _h(i, 40 + k), Vector2(tx * 16 + 2 + _h(i, 50 + k) % 13, ty * 16 + 3 + _h(i, 60 + k) % 13), 2.2, GRASS, 0, false)
+
+## Pagar merah di tepi jembatan yang menghadap air.
+func _rel(c: Cell, i: int, tx: int, ty: int) -> void:
+	for a: Array in [["rel_x", -N, Vector2(8, 1)], ["rel_x", N, Vector2(8, 15)], ["rel_y", -1, Vector2(1, 16)], ["rel_y", 1, Vector2(15, 16)]]:
+		var j: int = i + a[1]
+		if j < 0 or j >= N * N or World.ground[j] == World.G.BRIDGE or World.water[j] <= 0.1: continue
+		var d := _iso(a[0])
+		var at: Vector2 = Vector2(tx * 16, ty * 16) + a[2]
+		var r := _take(_pool, get_canvas_item(), _mat, at)
+		RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(-d[1], d[0]), _atlas.get_rid(), _src["iso_" + a[0]][0][0], Color(0, RIGID, 0))
+		c.items.append(r)
 
 func _lush(i: int) -> bool:
 	for k in [i - 1, i + 1, i - N, i + N]:
@@ -269,7 +308,55 @@ func _refresh(i: int) -> void:
 	_drop(i)
 	_build(i)
 
+## [ukuran, titik tapak di gambar, tapak px, lampu] gaya miring; kosong bila benda ini cukup memakai gambar tegaknya.
+static func _iso(n: String) -> Array:
+	var B: Dictionary = preload("res://logic/iso.gd").B
+	return B.get(n + "_" + Art.tema, B.get(n, []))
+
+const IRIS := 8
+## Bangunan panjang tidak bisa diurutkan dengan satu titik. Ia dipotong per kolom layar, tiap potong berpijak di tepi depannya sendiri.
+func _iris(art: String) -> Array:
+	if _irisan.has(art): return _irisan[art]
+	var d := _iso(art)
+	var s: Rect2 = _src["iso_" + art][0][0]
+	var im := _im
+	var w: float = d[2].x * 0.5
+	var t: float = d[2].y
+	var out := []
+	var x := 0
+	while x < int(s.size.x):
+		var l := mini(IRIS, int(s.size.x) - x)
+		var pakai := im.get_region(Rect2i(int(s.position.x) + x, int(s.position.y), l, int(s.size.y))).get_used_rect()
+		if pakai.has_area():
+			var q := clampf(x + l * 0.5 - d[1].x, -w, w + t)
+			var depan := q * 0.5 if q <= w else w - q * 0.5
+			var tebal := maxf(0.0, depan - (-w - q * 0.5 if q < t - w else q * 0.5 - t))
+			var kaki := Vector2(x + l * 0.5 - d[1].x, depan - minf(6.0, tebal * 0.5)).floor()
+			out.append([Rect2(Vector2(x, pakai.position.y) - d[1] - kaki, Vector2(l, pakai.size.y)), Rect2(s.position + Vector2(x, pakai.position.y), Vector2(l, pakai.size.y)), kaki])
+		x += IRIS
+	_irisan[art] = out
+	return out
+
+func _add_miring(b: Dictionary) -> void:
+	var p: Vector2 = b.pos.floor()
+	var c := Cell.new()
+	c.potong = _iris(b.art)
+	for q: Array in c.potong:
+		var at := p + World.naik(q[2])
+		c.items.append(_take(_pool, get_canvas_item(), _mat, at))
+		c.shades.append(_take(_pool_s, _root_s.get_canvas_item(), _mat_s, at))
+		c.mirrors.append(_take(_pool_m, _root_m.get_canvas_item(), _mat_m, at))
+		for r: RID in [c.items[-1], c.mirrors[-1]]:
+			RenderingServer.canvas_item_add_texture_rect_region(r, q[0], _atlas.get_rid(), q[1], Color(0, RIGID, 0))
+		# bayangan dilebarkan ke tetangganya: potongan yang direbahkan dari pijakan berbeda meninggalkan celah
+		var luas: Rect2 = q[1].grow_individual(8, 0, 8, 0).intersection(_src["iso_" + b.art][0][0])
+		RenderingServer.canvas_item_add_texture_rect_region(c.shades[-1], Rect2(q[0].position + luas.position - q[1].position, luas.size), _atlas.get_rid(), luas, Color(0, RIGID, 0))
+	_bld.append({"cell": c, "pos": World.layar(p), "box": Rect2(p, Vector2.ZERO).grow(300.0), "on": true})
+
 func _add_building(b: Dictionary) -> void:
+	if World.miring and not _iso(b.art).is_empty():
+		_add_miring(b)
+		return
 	if not _src.has(b.art):
 		push_warning("bangunan tak dikenal: " + str(b.art))
 		return
@@ -277,8 +364,9 @@ func _add_building(b: Dictionary) -> void:
 	var p: Vector2 = b.pos.floor()
 	var c := Cell.new()
 	c.tree = _put(c, b.art, 0, p, 0.0, RIGID, 0, true, true)
-	c.base_y = p.y
-	c.cover = Rect2(p.x - s.x * 0.5 + 6, p.y - s.y + 6, s.x - 12, s.y - 16)
+	var q := World.layar(p)
+	c.base_y = q.y
+	c.cover = Rect2(q.x - s.x * 0.5 + 6, q.y - s.y + 6, s.x - 12, s.y - 16)
 	_bld.append({"cell": c, "box": Rect2(p.x - s.x, p.y - s.y - 8, s.x * 2, s.y * 2.2), "on": true})
 
 func _process(dt: float) -> void:
@@ -338,15 +426,23 @@ func _fades(dt: float) -> void:
 
 ## Kumpulkan pohon/bangunan yang menutupi tubuh (setengah lebar, tinggi) berkaki di p.
 func _covering(p: Vector2, half: Vector2, want: Dictionary) -> void:
-	var body := Rect2(p.x - half.x, p.y - half.y, half.x * 2.0, half.y - 2.0)
+	var l := World.layar(p)      # tutup-menutupi terjadi di layar
+	var body := Rect2(l.x - half.x, l.y - half.y, half.x * 2.0, half.y - 2.0)
 	var t := World.tile(p)
 	var rx := 2 + int(half.x) / 16
-	for y in range(t.y, mini(t.y + 5, N)):
-		for x in range(maxi(t.x - rx, 0), mini(t.x + rx + 1, N)):
+	for y in range(maxi(t.y - rx, 0) if World.miring else t.y, mini(t.y + 5, N)):
+		for x in range(maxi(t.x - rx, 0), mini(t.x + (5 if World.miring else rx + 1), N)):
 			var c: Cell = _cells.get(y * N + x)
-			if c and c.tree.is_valid() and c.base_y > p.y and c.cover.intersects(body): want[c.tree] = true
+			if c and c.tree.is_valid() and c.base_y > l.y and c.cover.intersects(body): want[c.tree] = true
 	for b in _bld:
-		if b.on and b.cell.base_y > p.y and b.cell.cover.intersects(body): want[b.cell.tree] = true
+		if not b.on: continue
+		if not b.cell.potong.is_empty():
+			for q: Array in b.cell.potong:
+				var kaki: Vector2 = b.pos + q[2]
+				if kaki.y > l.y and Rect2(kaki + q[0].position, q[0].size).intersects(body):
+					for r in b.cell.items: want[r] = true
+					break
+		elif b.cell.base_y > l.y and b.cell.cover.intersects(body): want[b.cell.tree] = true
 
 ## Gaya 2,5D: siluet bingkai yang sedang tampil, direbahkan shader yang sama dengan bayangan pohon.
 var _makhluk: Array[RID] = []

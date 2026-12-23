@@ -72,9 +72,10 @@ func _collect() -> void:
 	for c in World.crystals: # urat roh: cahaya lebih luas dari kristalnya
 		_statics.append([c, 110.0, Color(0.3, 0.8, 1.0), 0.35, S.CRYSTAL, randf() * TAU])
 	for b in World.buildings:
+		var iso: Array = preload("res://render/objects.gd")._iso(b.art) if World.miring else []
 		var forge: bool = b.art == "b_forge" or b.art == "b_cauldron"
-		for w in WINDOWS.get(b.art, GS.D.PETA[World.peta].get("cahaya", {}).get(b.art, [])):
-			_statics.append([b.pos + Vector2(w[0], w[1]), float(w[2]), FIRE if forge else WARM, 1.1 if forge else 0.95, S.FORGE if forge else S.WINDOW, randf() * TAU])
+		for w in iso[3] if not iso.is_empty() else WINDOWS.get(b.art, GS.D.PETA[World.peta].get("cahaya", {}).get(b.art, [])):
+			_statics.append([b.pos + World.naik(Vector2(w[0], w[1])), float(w[2]), FIRE if forge else WARM, 1.1 if forge else 0.95, S.FORGE if forge else S.WINDOW, randf() * TAU])
 
 func _static(i: int, off: Vector2, r: float, c: Color, e: float, kind: int) -> void:
 	_statics.append([World.center(Vector2i(i % World.N, i / World.N)) + off, r, c, e, kind, randf() * TAU, i, World.obj[i]])

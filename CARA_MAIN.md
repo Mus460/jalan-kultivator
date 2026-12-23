@@ -31,6 +31,8 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 
 Petunjuk pemula bisa disembunyikan di Pengaturan.
 
+Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut atas, dengan bayangan dan cahaya lebih lengkap) atau **Klasik (ringan)**. Bisa diganti kapan saja saat bermain; tempat dan simpananmu tidak berubah.
+
 ## Cerita dan perjalanan
 
 Ceritanya delapan bab (54 misi) di enam wilayah: Pulau Embun, Bandar Seribu Lentera, Lembah Kabut, Gurun Tulang Naga, Puncak Sembilan Salju, dan Langit. Wilayah baru terbuka mengikuti cerita.

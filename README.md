@@ -2,7 +2,11 @@
 
 RPG aksi kultivator (xianxia) pixel art untuk Windows, dibuat dengan Godot 4.8. Semua teks berbahasa Indonesia.
 
-![Sekte Embun Pagi](shots/sekte_siang.png)
+![Sekte Embun Pagi, gaya 2,5D](shots/gaya_25d.png)
+
+Ada dua gaya gambar, dipilih di Pengaturan: **2,5D** (sudut pandang miring, bangunan bersisi dua, bayangan, cahaya per benda) dan **Klasik** (lebih ringan):
+
+![Sekte Embun Pagi, gaya Klasik](shots/sekte_siang.png)
 
 | | |
 |---|---|
