@@ -200,7 +200,7 @@ func _run() -> void:
 	await talk("tetua"); ok(GS.quest == 2, "misi napas selesai")
 	var got := 0
 	for i in 65536:       # rumput terdekat dulu
-		if GS.item_count("herb") >= 5: break
+		if got >= 5: break
 		var best := Vector2i(-1, -1)
 		for j in 65536:
 			if W.obj[j] == W.O.HERB and (best.x < 0 or W.center(Vector2i(j & 255, j >> 8)).distance_squared_to(pl.position) < W.center(best).distance_squared_to(pl.position)): best = Vector2i(j & 255, j >> 8)
@@ -208,9 +208,10 @@ func _run() -> void:
 			await walk(W.center(best), 10.0)
 			await key(KEY_E)
 			if W.obj[best.y * 256 + best.x] != W.O.HERB: break
-		if W.obj[best.y * 256 + best.x] == W.O.HERB: ok(false, "rumput %s tidak terpetik dari %s" % [best, pl.position]); peek(best); break
+		if W.obj[best.y * 256 + best.x] == W.O.HERB: ok(false, "rumput %s tidak terpetik dari %s, api %.1f, dinding %.1f, mati %s, layar %s, jeda %s" % [best, pl.position, W.burn[best.y * 256 + best.x], W.wall[best.y * 256 + best.x], pl.dead, ui.kind, paused]); peek(best); break
 		got += 1
 		await wait(1.6)
+	await until(func() -> bool: return GS.item_count("herb") >= 5, 5.0)      # rumput yang dipetik melayang dulu ke pemain
 	ok(GS.item_count("herb") >= 5, "memetik rumput sungguhan (%d kali)" % got)
 	await talk("alkemis"); ok(GS.quest == 3 and GS.item_count("herb") == 0, "rumput diserahkan")
 	place(W.spawn + Vector2(400, 0))

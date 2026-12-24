@@ -8,7 +8,7 @@ const Screens := preload("res://ui/screens.gd")
 const MapView := preload("res://ui/map_view.gd")
 const Adegan := preload("res://ui/adegan.gd")
 const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah", "bangunan", "semedi"]
-const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending", "bab"]
+const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending", "bab", "tombol", "bantuan", "sejauh"]
 var cfg_path := "user://settings.cfg"
 ## Gedung sekte -> layar. Lebih dari satu kegunaan: [[tulisan, layar], ...] ditawarkan lewat panel "bangunan". Yang tidak disebut membuka "bangun".
 const GEDUNG := {
@@ -20,7 +20,7 @@ const GEDUNG := {
 }
 ## Pengenalan bertahap: satu kalimat saat layar ini pertama kali dibuka.
 const KENALAN := {
-	"sekte": "Ini halaman sektemu. Ikuti \"Langkah berikutnya\" di kiri kalau bingung mulai dari mana.", "bangun": "Pilih bangunan, lalu taruh di tanah kosong. Main Hall dulu, yang lain menyusul.",
+	"sekte": "Ini halaman sektemu. Ikuti \"Langkah berikutnya\" di kiri kalau bingung mulai dari mana.", "bangun": "Setor bahan, pilih bangunan, tekan Bangun. Letaknya sudah diatur supaya rapi. Main Hall dulu, yang lain menyusul.",
 	"bengkel": "Murid membuat barang di sini. Bahannya diambil dari gudang sekte.", "gudang": "Uang dan barang sekte terpisah dari tasmu. Setor ke sini supaya bisa dipakai membangun.",
 	"murid": "Terima calon murid, lalu beri tugas. Murid tanpa tugas tetap makan.", "misi": "Kirim beberapa murid sekaligus. Makin kuat regunya, makin besar peluang pulang selamat.",
 	"pasar": "Beli barang yang sedang murah di sini, jual di kota yang kekurangan.", "lapak": "Gelar tikar, pasang harga, lalu hadapi pembelimu sendiri. Perhatikan gerak tangannya, wajahnya bisa menipu.",
@@ -30,7 +30,6 @@ const KENALAN := {
 	"samar": "Topeng membuatmu diremehkan. Kadang itu justru untung.", "dewa": "Iman datang dari orang yang kamu lindungi, dan habis dipakai untuk mukjizat.", "kabar": "Semua kejadian di sekte dan benua tercatat di sini.",
 	"semedi": "Satu kali duduk bisa melompati banyak hari. Pastikan gudang dan kas cukup.",
 }
-const UI_KEYS := {"ui_up": KEY_W, "ui_down": KEY_S, "ui_left": KEY_A, "ui_right": KEY_D, "ui_accept": KEY_E}
 
 var root: Control
 var hud: Control
@@ -39,8 +38,11 @@ var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
 var _jejak := []      # layar yang ditinggalkan lewat back_to: [kind, arg, back], supaya Esc berkali-kali kembali satu per satu
 var playing := false
-var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true, "agung": [KEY_Z, KEY_X, KEY_C, KEY_V]}
+var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true, "ringkas": true, "jeda": true, "tombol": {}}      # tombol: tindakan -> pilihan pemain, lihat Bus.pasang
 var pembuka := true     # layar judul bab; uji otomatis lain tidak boleh terjeda olehnya
+var jaga_fokus := false # jeda sendiri saat jendela ditinggal; hanya untuk pemain sungguhan
+var riwayat := []       # percakapan terakhir, [nama, teks, pilihan pemain atau bukan], diisi adegan.gd
+var _lanjut := false    # baru melanjutkan simpanan: tampilkan ringkasannya
 var _bebas := 0.0       # detik berturut-turut pemain tidak sedang apa-apa
 var _tip: Control
 var _spanduk := false   # nama peta belum disebut sejak tiba
@@ -49,11 +51,8 @@ var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkan
 func _ready() -> void:
 	layer = 50
 	pembuka = not ("--auto" in OS.get_cmdline_user_args() or get_tree().get_script() != null)
+	jaga_fokus = pembuka
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for a in UI_KEYS:
-		var ev := InputEventKey.new()
-		ev.physical_keycode = UI_KEYS[a]
-		if not InputMap.action_has_event(a, ev): InputMap.action_add_event(a, ev)
 	root = Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,6 +80,17 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Bus.tile_changed.disconnect(MapView.patch)   # fungsi statis: tidak lepas sendiri
+
+## Jendela ditinggal: musik mengecil dan permainan dijeda. Layar yang sedang terbuka hanya dibekukan, tidak ditumpuk.
+func _notification(apa: int) -> void:
+	if not jaga_fokus or hud == null: return
+	if apa == NOTIFICATION_APPLICATION_FOCUS_OUT and cfg.jeda:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(cfg.music * 0.2, 0.0001)))
+		if panel: panel.process_mode = Node.PROCESS_MODE_DISABLED
+		elif playing: open("menu")
+	elif apa == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_apply("music")
+		if panel: panel.process_mode = Node.PROCESS_MODE_INHERIT
 
 # ---------- buka & tutup ----------
 ## Layar babak dua: ui/sekte/<nama>.gd, turunan panels.gd dengan fungsi _<nama>().
@@ -193,6 +203,8 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_penuh(not cfg.full)
 		return
+	var f := get_viewport().gui_get_focus_owner() as LineEdit
+	if f and f.is_editing() and e is InputEventKey: return      # sedang mengetik: huruf bukan tombol pintas; Esc berhenti mengetik dulu
 	if kind == "talk" and (e.is_action("ui_accept") or e.is_action("interact") or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
 		if panel.advance(): get_viewport().set_input_as_handled()
 		return
@@ -206,7 +218,7 @@ func _input(e: InputEvent) -> void:
 		var k := "bag" if e.is_action("bag") else "map"
 		if kind == k: close()
 		elif kind == "": open(k)
-	elif kind in ["", "jurnal"] and e is InputEventKey and e.physical_keycode == KEY_L:
+	elif kind in ["", "jurnal"] and e.is_action("jurnal"):
 		if kind == "": open("jurnal")
 		else: close()
 	elif e.is_action("sekte") and (kind in ["", "sekte"]) and Sekte.berdiri:
@@ -216,27 +228,32 @@ func _input(e: InputEvent) -> void:
 		if kind == "": open("kabar")
 		else: close()
 	elif kind == "" and e.is_action("interact") and not hud.gedung.is_empty(): buka_gedung(hud.gedung)
-	elif kind == "" and e is InputEventKey and e.physical_keycode == KEY_R: quick_pill("p_qi")
+	elif kind == "" and e.is_action("qi"): quick_pill("p_qi")
 	else: done = false
 	if done: get_viewport().set_input_as_handled()
 
 # ---------- alur permainan ----------
-func begin(element: String) -> void:
+func begin(element: String, slot: int = GS.slot) -> void:
+	GS.slot = slot
 	open("loading", "Menggambar pulau baru")
 	await _frames()
 	Bus.new_game.emit(element)
 
-func continue_game() -> void:
+func continue_game(slot: int = GS.slot) -> void:
+	GS.slot = slot
+	_lanjut = true
 	open("loading", "Kembali ke pulau")
 	await _frames()
 	Bus.continue_game.emit()
 
-func berlayar(id: String) -> void:
-	open("loading", "Berlayar ke " + D.PETA[id].nama)
+func pulang() -> void: berlayar(D.Wil.RUMAH, true)
+func berlayar(id: String, gratis := false) -> void:
+	open("loading", ("Pulang ke " if gratis else "Berlayar ke ") + D.PETA[id].nama)
 	Sfx.play("perahu_naik")
 	GS.save_game()
 	await _frames()
-	Bus.pergi.emit(id)
+	if gratis: get_parent().pulang()
+	else: Bus.pergi.emit(id)
 
 func _frames() -> void: for i in 3: await get_tree().process_frame
 
@@ -251,8 +268,13 @@ func _on_started() -> void:
 		var q: Dictionary = D.SIDE[GS.tunda] if D.SIDE.has(GS.tunda) else D.QUESTS[D.misi(GS.tunda)]
 		open("talk", {"id": q.npc, "lines": q.done})
 	elif Sekte.lapak.s.sesi.get("kota", "") == World.peta: open("lapak")      # ditutup saat berjualan: tikarnya masih tergelar, barangnya jangan hilang diam-diam
+	elif _lanjut and pembuka and cfg.ringkas: open("sejauh")
+	_lanjut = false
 	_spanduk = true
 	_sambut()
+	if kind == "sejauh": await panel.tree_exited      # HUD tersembunyi: pesan di bawah jangan habis sebelum terbaca
+	if GS.dari_cadangan: Bus.toast.emit("Simpanan slot %d rusak, jadi cadangannya yang dimuat. Mungkin mundur sedikit" % GS.slot)
+	GS.dari_cadangan = false
 	if D.Wil.ada(World.peta) and World.lv_dasar > GS.stage + 6: Bus.toast.emit("Siluman di sini mulai tingkat %d, jauh di atasmu. Sebaiknya putar balik" % World.lv_dasar)
 
 func _on_talk(id: String) -> void:
@@ -260,7 +282,7 @@ func _on_talk(id: String) -> void:
 	open("talk", {"id": id, "lines": GS.dialog(id)})
 
 func _on_died() -> void:
-	open("dead", "Belum waktunya kamu mati. %s, tapi kultivasimu berkurang sedikit." % D.PETA[World.peta].bangun)
+	open("dead", "Belum waktunya kamu mati. %s, %s." % [D.PETA[World.peta].bangun, "dan kultivasimu utuh" if GS.kesulitan == "santai" else "tapi kultivasimu berkurang sedikit"])
 
 func _on_stage(stage: int, major: bool) -> void:
 	if major: get_tree().create_timer(1.8, false, false, true).timeout.connect(_layar_naik)
@@ -304,7 +326,9 @@ func _load_cfg() -> void:
 	if f.load(cfg_path) == OK:
 		for k in cfg:
 			var v: Variant = f.get_value("ui", k, cfg[k])
-			if typeof(v) == typeof(cfg[k]) and (not v is Array or v.size() == 4 and v.all(func(x: Variant) -> bool: return x is int)): cfg[k] = v
+			if typeof(v) == typeof(cfg[k]): cfg[k] = v
+		var agung: Variant = f.get_value("ui", "agung", [])      # sampai v3.0 hanya jurus agung yang bisa diganti
+		if agung is Array and agung.size() == 4 and not f.has_section_key("ui", "tombol"): for i in 4: cfg.tombol["agung%d" % (i + 1)] = agung[i]
 	for k in cfg: _apply(k)
 
 func _apply(k: String) -> void:
@@ -321,12 +345,9 @@ func _apply(k: String) -> void:
 				if now == DisplayServer.WINDOW_MODE_MAXIMIZED: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)      # supaya kembalinya ke jendela biasa
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			elif now == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		"agung":
-			for i in 4:
-				InputMap.action_erase_events("agung%d" % (i + 1))
-				var ev := InputEventKey.new()
-				ev.physical_keycode = cfg.agung[i]
-				InputMap.action_add_event("agung%d" % (i + 1), ev)
+		"tombol":
+			cfg.tombol = Bus.pasang(cfg.tombol)
+			hud.segar_tombol()
 		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
 		"quality":

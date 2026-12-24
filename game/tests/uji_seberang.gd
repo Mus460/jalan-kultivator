@@ -25,6 +25,8 @@ func _jalan() -> void:
 		main.pergi(dari)
 		var pl: Node2D = get_first_node_in_group("player")
 		pl.position = W.lapang(W.masuk[s[0]] - s[1] * 200.0)
+		GS.stage = 60      # badai benua menumbangkan pemain baru, dan yang tumbang bangkit di tengah peta
+		GS.hp = GS.max_hp()
 		paused = false
 		for k in 60: await process_frame
 		get_first_node_in_group("weather").force("badai", 300.0)

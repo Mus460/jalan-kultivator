@@ -296,7 +296,51 @@ func uji_semedi() -> void:
 	var xp_semedi: float = gs.meditation_rate(1.0) * gs.SEMEDI_DETIK
 	ok(xp_semedi < gs.meditation_rate(1.0) * 720.0, "sehari semedi memberi lebih dari sehari meditasi")
 	gs.xp = 0.0
+	_uji_tunggu()
 	for n: int in [0, -1, -30]: ok(sek.semedi(n).hari == 0 and gs.xp == 0.0, "semedi %d hari" % n)
+
+## Menunggu melewati hari yang persis sama dengan hari biasa: tanpa Cultivation, tanpa untung tambahan, dan tidak bisa dipakai di luar rumah.
+func _uji_tunggu() -> void:
+	var r := []
+	for cara: String in ["biasa", "tunggu", "pagi"]:
+		awal(40, 300)
+		gs.peta = "w63"
+		gedung("asrama", 3); gedung("sawah", 3)
+		sek.kas.masuk(20000, "cerita")
+		orang(8)
+		sek.murid.isi_otomatis()
+		gs.xp = 0.0
+		gs.hp = 5.0
+		var batu: int = gs.stones
+		while world.day < 13:
+			if cara == "tunggu": sek.tunggu(13 - world.day)
+			elif cara == "pagi": sek.tunggu(0)
+			else:
+				esok()
+				for e: Dictionary in sek.peristiwa.s.antre.duplicate():
+					if sek.peristiwa.P[e.id].get("genting", false): continue      # yang genting tetap menunggu jawaban pemain
+					sek.peristiwa.s.antre.erase(e)
+					sek.peristiwa._sendiri(e)
+		ok(gs.xp == 0.0 and gs.hp == 5.0 and gs.stones == batu, cara + ": menunggu memberi sesuatu kepada pemain")
+		r.append([sek.kas.isi(), sek.kas.s.gudang, sek.murid.jumlah(), sek.murid.semua().map(func(m: Dictionary) -> int: return m.tahap)])
+	ok(str(r[0]) == str(r[1]) and str(r[0]) == str(r[2]), "menunggu berbeda dari hari biasa: %s" % [r])
+	# fajar hari yang sama tidak dihitung sehari, dan tidak bisa diulang
+	world.tod = 0.1
+	var h: int = world.day
+	var kas: int = sek.kas.isi()
+	ok(sek.tunggu(0).hari == 0 and world.day == h and world.tod == 0.25 and sek.kas.isi() == kas, "menunggu fajar")
+	ok(sek.tunggu(0).hari == 1 and world.day == h + 1, "fajar berikutnya sehari penuh")
+	ok(sek.tunggu(30).hari <= 3, "paling lama tiga hari")
+	h = world.day
+	for x: Array in [["peta", "w73"], ["tribulation", true]]:
+		var was: Variant = gs.get(x[0])
+		gs.set(x[0], x[1])
+		var y: Dictionary = sek.tunggu(2)
+		ok(y.hari == 0 and y.sebab != "" and world.day == h, "menunggu dilarang: %s" % x[0])
+		gs.set(x[0], was)
+	ok(sek.tunggu(-1).hari == 0, "menunggu mundur")
+	sek.berdiri = false
+	ok(sek.tunggu(1).hari == 0, "menunggu tanpa sekte")
 
 ## Semua tombol ditekan acak dengan angka acak, dimuat ulang sesekali, selama berpuluh hari.
 func uji_aksi() -> void:

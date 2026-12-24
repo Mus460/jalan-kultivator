@@ -78,7 +78,7 @@ func _initialize() -> void:
 	ok(p.action.disabled and p.rows[p.sel].id == "asrama", "asrama menunggu Main Hall")
 	await _foto("bangun_kosong")
 	p._select(0)
-	p.action.pressed.emit()
+	await _klik(p, "Pilih tempat sendiri")
 	await process_frame
 	ok(p.tata != null and p.tata.cek.ok and not p.frame.visible, "bayangan Main Hall langsung di tempat yang boleh: " + p.tata.cek.why)
 	await _foto("taruh_hijau")
@@ -101,7 +101,7 @@ func _initialize() -> void:
 	ok(S.bangunan.daftar().is_empty(), "E di tempat merah tidak menaruh apa pun")
 	await _tombol(KEY_ESCAPE)
 	ok(ui.kind == "bangun" and p.tata == null and p.frame.visible, "Esc kembali ke daftar, panel tidak tertutup")
-	p.action.pressed.emit()
+	await _klik(p, "Pilih tempat sendiri")
 	await process_frame
 	await _tombol(KEY_E)
 	ok(S.bangunan.daftar().size() == 1 and S.bangunan.daftar()[0].id == "aula", "Main Hall ditaruh dengan E")
@@ -115,7 +115,7 @@ func _initialize() -> void:
 	ui.open("bangun", "asrama", "sekte")
 	p = ui.panel
 	await process_frame
-	p.action.pressed.emit()
+	await _klik(p, "Pilih tempat sendiri")
 	await process_frame
 	for i in 60: await process_frame      # kamera sampai di bayangannya
 	var di: Vector2 = p.tata.get_viewport().canvas_transform * p.tata._titik * 4.0
@@ -158,6 +158,40 @@ func _initialize() -> void:
 	await _klik(p, "Bongkar")
 	p.action.pressed.emit()
 	ok(S.bangunan.daftar().size() == 1, "dibongkar sesudah yakin")
+	# ---------- denah: bangun, naikkan semua, rapikan ----------
+	S.kas.masuk(90000, "cerita")
+	for k in ["kayu", "batu"]: S.kas.simpan_barang(k, 100)
+	S.bangunan.harian(8); S.bangunan.harian(9)
+	ui.open("bangun", "asrama", "sekte")
+	p = ui.panel
+	await process_frame
+	await _foto("denah_baru")
+	p.action.pressed.emit()
+	await process_frame
+	ok(p.tata == null and S.bangunan.daftar().size() == 2 and Vector2i(S.bangunan.daftar()[1].x, S.bangunan.daftar()[1].y) in S.bangunan.Denah.slot("asrama"), "Bangun langsung menaruh di denah")
+	S.bangunan.harian(10); S.bangunan.harian(11)
+	S.bangunan.satu(1).x += 12      # Main Hall tidak di tempatnya
+	S.bangunan.pasang()
+	ui.open("bangun", 1, "sekte")
+	p = ui.panel
+	await process_frame
+	await _klik(p, "Naikkan semua yang bisa")
+	await _foto("denah_naik")
+	await _tekan(p, "jatah")
+	await _klik(p, "Jangan")
+	ok(S.bangunan.s.antre.is_empty(), "Jangan = tidak ada yang dinaikkan")
+	await _klik(p, "Naikkan semua yang bisa")
+	await _tekan(p, "jatah")
+	ok(p.action.text == "Naikkan 1 bangunan", "asrama bisa dinaikkan: " + p.action.text)
+	p.action.pressed.emit()
+	ok(S.bangunan.s.antre.size() == 1 and p._rencana == "", "satu bangunan masuk antrean")
+	await _klik(p, "Rapikan sekte")
+	await _foto("denah_rapi")
+	p.action.pressed.emit()
+	ok(Vector2i(S.bangunan.satu(1).x, S.bangunan.satu(1).y) == S.bangunan.Denah.slot("aula")[0], "Main Hall kembali ke denah")
+	await process_frame
+	ok(p.alat.find_children("*", "Button", true, false)[1].disabled, "Rapikan mati bila sudah rapi")
+	await _foto("denah_sudah")
 	# ---------- sekte ramai ----------
 	await _ramai(main)
 	ui.open("sekte")

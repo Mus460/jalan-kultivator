@@ -366,7 +366,7 @@ func _siap(dt: float) -> void:
 	fase = "tempur"
 	_waktu = 0.0
 	serbukan(KITA if info.menyerang else LAWAN)
-	kata("Barisan beradu. Beri perintah dengan 6, 7, 8.", 5.0)
+	kata("Barisan beradu. Beri perintah dengan %s, %s, %s." % [Bus.tombol("perintah1"), Bus.tombol("perintah2"), Bus.tombol("perintah3")], 5.0)
 
 ## Pemain tidak ada di dekat barisan. Dihitung mundur, lalu pasukannya bertempur tanpa dia.
 func _menghilang(dt: float) -> bool:
@@ -432,7 +432,7 @@ func perintahkan(p: String) -> void:
 	if p == "mundur":
 		if ragu <= 0.0:
 			ragu = 3.0
-			return kata("Mundur berarti kalah%s. Tekan 8 sekali lagi." % (", tapi sisa pasukan selamat" if pasukan[KITA] else ""), 3.0)
+			return kata("Mundur berarti kalah%s. Tekan %s sekali lagi." % [", tapi sisa pasukan selamat" if pasukan[KITA] else "", Bus.tombol("perintah3")], 3.0)
 		Sfx.play("terompet")
 		return _putus(false, true)
 	perintah[KITA] = p
@@ -717,7 +717,7 @@ func _bersih() -> void:
 # ---------------------------------------------------------------- papan di layar
 ## Menumpang HUD: semangat kedua pihak, tiga perintah, nama di atas kepala, yang gugur, dan ringkasan hasil.
 class Papan extends Control:
-	const PERINTAH := [["maju", "6   Maju"], ["bertahan", "7   Bertahan"], ["mundur", "8   Mundur"]]
+	const PERINTAH := [["maju", "Maju", "perintah1"], ["bertahan", "Bertahan", "perintah2"], ["mundur", "Mundur", "perintah3"]]
 	const W := 780.0
 	var medan: Node2D
 	var pesan_t := 0.0
@@ -736,7 +736,7 @@ class Papan extends Control:
 		h.set_anchors_preset(PRESET_CENTER_TOP)
 		h.offset_left = -W * 0.5; h.offset_right = W * 0.5; h.offset_top = 124; h.offset_bottom = 172
 		for p: Array in PERINTAH:
-			var b := K.button(p[1], func() -> void: medan.perintahkan(p[0]))
+			var b := K.button("%s   %s" % [Bus.tombol(p[2]), p[1]], func() -> void: medan.perintahkan(p[0]))
 			b.focus_mode = FOCUS_NONE
 			b.custom_minimum_size = Vector2(190, 48)
 			h.add_child(b)
@@ -744,10 +744,10 @@ class Papan extends Control:
 
 	func _input(e: InputEvent) -> void:
 		if not is_visible_in_tree() or not e is InputEventKey or not e.pressed or e.echo or medan.pemain().dead: return
-		var i: int = e.physical_keycode - KEY_6
-		if i < 0 or i > 2: return
-		medan.perintahkan(PERINTAH[i][0])
-		get_viewport().set_input_as_handled()
+		for p: Array in PERINTAH:
+			if not e.is_action(p[2]): continue
+			medan.perintahkan(p[0])
+			get_viewport().set_input_as_handled()
 
 	func catat(t: String, gugur: bool) -> void:
 		_baris.append([t, gugur, 8.0 if gugur else 5.0])

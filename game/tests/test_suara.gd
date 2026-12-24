@@ -164,6 +164,7 @@ func _benua() -> void:
 	for l: String in S.LAGU_BOS.values() + S.LAGU_KOTA + S.LAGU_IBUKOTA + [S.LAGU_PERANG]: lagu_ada = lagu_ada and S._mus_p.has(l)
 	ok("lagu %d peta" % D.PETA.size(), lagu_ada and D.PETA.size() > 63)
 	_pahlawan()
+	S._rest = 0.0      # bagian 2 berakhir di jeda antar lagu, yang bisa semenit
 	S.set_process(true); K.set_process(false)
 	for bus in ["Master", "Musik", "Efek"]: S.set_volume(bus, 1.0)
 	GS_.playing = true; GS_.stones = 90000; GS_.bendera["benua"] = true
@@ -195,7 +196,7 @@ func _benua() -> void:
 	for n in ["palu", "doa", "murid_baru", "kelahiran", "papan_leluhur", "gong_perang", "palu"]: S._antrekan(n)
 	ok("antrean dibatasi, yang genting lebih dulu, papan leluhur terakhir", S._antre == ["gong_perang", "kelahiran", "papan_leluhur"], S._antre); S._antre.clear(); S._antre_t = 0.0
 
-	S._mood_t = 0.0; await wait(4.0)
+	S._mood_t = 0.0; await wait(4.0); clear()      # kicau sekali lewat dari suasana
 	B.murid_gugur.emit(1); B.murid_gugur.emit(2); await wait(1.0)
 	ok("papan leluhur: hening dulu", S._duck <= -50.0 and playing() == 0 and S.amb.sekte < 0.05, [S._duck, S.amb.sekte])
 	await wait(0.4); ok("lalu satu lonceng", count("papan_leluhur") == 1 and playing() == 1); await wait(2.6); ok("musik kembali perlahan", S._hening == 0.0 and S._duck > -60.0); clear()

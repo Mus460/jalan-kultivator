@@ -300,6 +300,8 @@ func _run() -> void:
 	ui.cfg_path = "user://settings_uji_tata_%d.cfg" % OS.get_process_id()
 	await check("01_judul", 0.5)
 	ui.open("settings", null, "title"); await check("02_pengaturan")
+	ui.open("tombol", null, "settings"); await check("02b_tombol")
+	ui.open("bantuan", null, "title"); await check("02c_bantuan", 0.12, false)
 	ui.open("roots"); await check("03_akar")
 	ui.open("loading", "Menggambar pulau baru"); await check("04_muat", 0.12, false)
 	main.start("api", false)

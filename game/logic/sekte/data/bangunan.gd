@@ -26,7 +26,7 @@ const B := {
 	"pasar": ["Market Street", "dagang", [8, 4], 9, 2, 3, {"stone": 1200, "kayu": 60, "batu": 40}, 2, 2, "b_s_pasar", {"kios": 2, "pendatang": 12}, "Kios sekte dan pedagang keliling. Orang berdatangan."],
 	"penginapan": ["Traveler's Inn", "dagang", [5, 4], 6, 3, 3, {"stone": 1500, "kayu": 80, "batu": 30}, 2, 1, "b_s_inap", {"pendatang": 15, "calon": 0.1}, "Tamu menginap, sebagian ingin jadi murid."],
 	"kedai_teh": ["Tea House", "dagang", [4, 3], 5, 2, 3, {"stone": 700, "kayu": 40}, 1, 1, "b_s_kedai", {"pendatang": 6, "kabar": 1, "betah": 1}, "Tempat kabar benua sampai lebih dulu."],
-	"dermaga": ["Cloud Dock", "dagang", [6, 4], 6, 2, 1, {"stone": 1000, "kayu": 100}, 2, 1, "b_s_dermaga", {"karavan": 1}, "Kapal awan untuk kafilah dan perjalanan cepat."],
+	"dermaga": ["Cloud Dock", "dagang", [6, 4], 6, 2, 1, {"stone": 1000, "kayu": 100}, 2, 1, "b_s_dermaga", {"karavan": 1}, "Memanggil Cloud Boat dari mana saja lewat peta. Tiap tingkat membuat ongkos dan waktunya berkurang."],
 	"tembok": ["Outer Gate & Wall", "pertahanan", [8, 1], 9, 1, 1, {"stone": 600, "batu": 80}, 2, 0, "b_s_gerbang", {"bertahan": 0.10}, "Gerbang dan tembok gunung."],
 	"menara": ["Watch Tower", "pertahanan", [3, 3], 8, 2, 8, {"stone": 500, "batu": 40, "kayu": 20}, 1, 1, "b_s_menara", {"bertahan": 0.04, "waspada": 1}, "Melihat musuh lebih awal."],
 	"formasi": ["Formation Core", "pertahanan", [4, 4], 9, 4, 1, {"stone": 7000, "giok": 40, "formasi": 2}, 3, 1, "b_s_formasi", {"bertahan": 0.15}, "Kubah pelindung seluruh gunung."],

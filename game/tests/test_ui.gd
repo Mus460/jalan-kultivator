@@ -118,6 +118,42 @@ func cerita(pl: Node2D) -> void:
 	gs.quest = 4
 	gs.sampingan = {}
 
+## Tiga slot di layar judul, memakai klik saja: menyalin, menghapus dua langkah, perjalanan baru di slot yang disebut.
+func slot() -> void:
+	var tombol := func(t: String, no: int) -> Button:
+		return ui.panel._slot.get_child(no - 1).find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == t).pop_back()
+	var klik := func(t: String, no: int) -> void: await mouse(tombol.call(t, no).get_global_rect().get_center(), true); await wait(0.05)
+	await klik.call("Salin", 1)
+	await shot("20b_menyalin")
+	await klik.call("Salin slot 1 ke sini", 2)
+	ok(gs.has_save(2) and gs.has_save(1) and not gs.has_save(3), "menyalin ke slot 2")
+	await klik.call("Hapus", 2)
+	ok(gs.has_save(2), "satu klik belum menghapus")
+	await shot("20c_hapus", 0.5)
+	await klik.call("Hapus", 1)
+	ok(gs.has_save(1) and tombol.call("Hapus", 2) != null, "pindah tombol membatalkan kepastian")
+	await wait(0.5)
+	await klik.call("Hapus", 2)
+	await wait(0.5)
+	await klik.call("Ya, lanjut", 2)
+	ok(not gs.has_save(2) and gs.has_save(1), "klik kedua menghapus slot 2 saja")
+	await klik.call("Mulai baru", 1)
+	ok(ui.kind == "roots" and ui.panel.arg == 1, "mulai baru di slot terisi")
+	await shot("20d_akar_timpa")
+	await key(KEY_ESCAPE)
+	await klik.call("Perjalanan baru", 3)
+	await shot("20e_akar_slot3")
+	ok(ui.kind == "roots" and ui.panel.arg == 3, "perjalanan baru menyebut slot 3")
+	await key(KEY_ESCAPE)
+	var f := FileAccess.open(gs.jalur(1), FileAccess.WRITE); f.store_string("rusak"); f.close()
+	f = FileAccess.open(gs.jalur(3), FileAccess.WRITE); f.store_string("rusak"); f.close()
+	ui.open("title")
+	await shot("20f_rusak")
+	ok(tombol.call("Lanjutkan", 1) != null and tombol.call("Lanjutkan", 3) == null and tombol.call("Hapus", 3) != null, "cadangan masih bisa dilanjutkan, yang rusak semua hanya bisa dihapus atau dimulai baru")
+	gs.hapus_slot(3)
+	ui.open("title")
+	await wait()
+
 func _run() -> void:
 	create_timer(110.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
 	await process_frame
@@ -297,12 +333,15 @@ func _run() -> void:
 	ui = current_scene.ui
 	ok(ui.kind == "title" and not ui.playing, "kembali ke judul")
 	await shot("20_judul_simpanan")
+	await slot()
 	await key(KEY_ENTER)
 	for i in 100:
 		if ui.playing: break
 		await wait(0.1)
 	await wait(0.5)
-	ok(ui.playing and gs.stage == 24, "Lanjutkan memuat simpanan")
+	ok(ui.playing and gs.slot == 1 and gs.stage == 24, "Lanjutkan memuat simpanan")
+	ok(ui.hud.toasts.get_children().any(func(t: Node) -> bool: return "cadangannya" in str(t.get_meta("text", ""))), "pemain diberi tahu cadangan dipakai")
+	await shot("26_cadangan", 0.1)
 	print("selesai, gagal = ", fails)
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(gs.save_path + x)
 	DirAccess.remove_absolute(cfg)      # bukan ui.cfg_path: ui sudah diganti dan menunjuk settings.cfg milik pemain

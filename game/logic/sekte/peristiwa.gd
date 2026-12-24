@@ -91,7 +91,7 @@ func _masuk(id: String, penting: bool, lama := {}, paksaan := false) -> void:
 ## Ditinggal semedi: yang ringan diurus orang rumah dengan pilihan pertama yang aman.
 func _sendiri(e: Dictionary) -> void:
 	s.kini = {"no": e.no, "anak": e.anak}
-	Sekte.kabar("Selagi kamu bersemedi: %s." % P[e.id].judul)
+	Sekte.kabar("Diurus orang rumah selagi kamu tidak ada: %s." % P[e.id].judul)
 	_mainkan(_olah(P[e.id].isi, _rng(e), e))
 	terap("usai", e.id)
 

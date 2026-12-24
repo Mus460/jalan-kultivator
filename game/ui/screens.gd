@@ -1,7 +1,23 @@
 extends Control
-## Layar penuh: title, roots, settings, menu (jeda), loading, dead, ascend, ending, bab. ui.gd membuat satu contoh tiap kali dibuka.
+## Layar penuh: title (tiga slot simpanan), roots, settings, tombol, bantuan, menu (jeda), loading, dead, ascend, ending, bab, sejauh. ui.gd membuat satu contoh tiap kali dibuka.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
+const Ringkas := preload("res://logic/cerita/ringkas.gd")
+const MERAH := Color("ff8a70")
+## Cara main: [judul, [[tombol atau tempat, penjelasan], ...]]. "[attack]" diganti tombol yang berlaku.
+const BANTUAN := [
+	["Bertarung", [["[up] [left] [down] [right]", "Berjalan. Panah juga bisa."], ["Klik kiri / [attack]", "Menebas ke arah kursor. Tebasan ketiga paling keras, dan boleh ditahan."], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus api, es, petir, angin, dan tanah, ke arah kursor."],
+		["[dash]", "Menghindar, kebal sesaat. Keluar dari lingkaran atau jalur merah di tanah."], ["[heal] / [qi]", "Menelan Healing Pill atau Qi Pill."], ["[meditate]", "Bermeditasi sampai Cultivation penuh. Dekat kristal biru jauh lebih cepat."],
+		["[breakthrough]", "Menerobos ke lapis berikutnya. Ranah besar butuh pil dan bertahan dari petir."], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung, terbuka lewat ranah dan Scripture Pavilion."], ["Unsur", "Hujan memadamkan api, angin membesarkannya. Petir merambat di air, jadi jangan berdiri di sana."]]],
+	["Sekte", [["[sekte]", "Halaman sekte: semua urusan dari satu tempat. Terbuka sesudah sektemu berdiri di bab 9."], ["Langkah berikutnya", "Saran di kiri halaman sekte. Ikuti ini kalau bingung."], ["Bangunan", "Main Hall dulu. Biayanya dari gudang sekte, jadi setor uang dan bahan ke sana."],
+		["Murid", "Terima calon, lalu beri tugas. Yang menganggur pun tetap makan dan digaji."], ["Misi", "Kirim beberapa murid sekaligus. Regu yang kuat lebih mungkin pulang selamat."], ["[interact] di depan gedung", "Membuka urusan gedung itu. [sapa] untuk menyapa orang di dekatnya."], ["[kabar]", "Kabar dan kejadian yang menunggu keputusanmu."]]],
+	["Berjualan", [["Pedagang kota", "Bicara dengan [interact] untuk membeli, menjual, atau menggelar lapak."], ["Harga", "Beli di kota yang barangnya melimpah, jual di kota yang kekurangan. Buku dagang mencatat harga yang pernah kamu lihat."],
+		["Lapak", "Pasang harga, lalu tawar-menawar. Gerak tangan pembeli lebih jujur daripada wajahnya."], ["Karavan", "Murid mengantar barang ke kota lain. Butuh Cloud Dock yang ada petugasnya."], ["Pesanan", "Dibayar di atas harga umum bila barangnya datang tepat waktu."], ["Lelang", "Tiap tujuh hari. Tentukan batas tawaranmu sebelum mulai."]]],
+	["Perjalanan", [["Tanda emas", "Menunjuk tujuan misi. Rinciannya di jurnal, [jurnal]."], ["[jalan]", "Jalan otomatis ke tujuan misi."], ["[map]", "Peta. Tab menukar peta daerah dan peta benua."], ["Cloud Boat", "Datangi perahunya, lalu tekan [interact] untuk berlayar ke tempat yang sudah terbuka."], ["Menyeberang", "Di benua, jalan terus sampai tepi untuk masuk ke daerah sebelah."],
+		["[fly]", "Terbang di atas pedang, mulai Foundation Establishment. Memakan Qi."], ["Angka merah", "Siluman di daerah itu jauh lebih kuat darimu."], ["[bag]", "Tas: barang, perlengkapan, dan pil."]]],
+	["Perang", [["Sebelum berangkat", "Lihat perkiraan menangnya di layar Perang. Murid yang gugur tidak kembali."], ["[perintah1]", "Pasukan maju."], ["[perintah2]", "Pasukan bertahan di tempat."], ["[perintah3]", "Mundur. Dihitung kalah, tapi sisa pasukan selamat."],
+		["Bertahan", "Tembok, menara, dan penjaga menentukan nasib rumah saat kamu pergi."], ["Merebut daerah", "Daerah milikmu membayar pajak, tapi bisa direbut balik. Taruh penjaga di sana."], ["Topeng", "Lawan yang meremehkanmu lebih mudah dikejutkan. Pakai lewat halaman sekte."]]],
+]
 const ROOTS := {
 	"api": ["火", "Fire Root", "Mulai dengan Fireball. Ledakannya menyulut rumput dan hutan, dan api menjalar mengikuti angin.", "Terkuat di padang kering. Lemah saat hujan."],
 	"es": ["冰", "Ice Root", "Mulai dengan Frost Palm. Musuh membeku di tempat, permukaan air berubah jadi jalan licin.", "Mengendalikan medan. Cocok bila suka bertarung tenang."],
@@ -25,6 +41,9 @@ var arg: Variant
 var first: Control
 var armed := ""   # akar yang menunggu tekan kedua
 var _t := 0.0
+var _slot: Control      # baris tiga slot di layar judul
+var _salin := 0         # slot yang sedang disalin
+var _yakin := []        # [tombol, detik ditekan] yang menunggu tekan kedua
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -34,13 +53,13 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	if kind in ["ascend", "title", "roots", "settings", "bab"]: queue_redraw()
+	if kind in ["ascend", "title", "roots", "settings", "tombol", "bantuan", "bab"]: queue_redraw()
 	if kind == "bab" and _t > 5.0: _tutup_bab()
 
 func _draw() -> void:
 	match kind:
 		"title", "roots": _draw_title()
-		"settings" when not ui.playing: _draw_title()
+		"settings", "tombol", "bantuan" when not ui.playing: _draw_title()
 		"loading": draw_rect(Rect2(Vector2.ZERO, size), K.INK)
 		"dead": draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.02, 0.02, 0.78))
 		"ascend": _draw_ascend()
@@ -85,21 +104,113 @@ func _title() -> void:
 	for x in [l, sub]:
 		x.add_theme_color_override("font_outline_color", K.INK)
 		x.add_theme_constant_override("outline_size", 20 if x == l else 10)
+	_susun_slot()
 	var row := K.hbox(22)
 	add_child(row)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.set_anchors_preset(PRESET_BOTTOM_WIDE)
-	row.offset_left = 0; row.offset_right = 0; row.offset_top = -112; row.offset_bottom = -40
-	var saved: bool = GS.has_save()
-	if saved: row.add_child(K.button("Lanjutkan", ui.continue_game, true))
-	row.add_child(K.button("Perjalanan baru", func(): ui.open("roots"), not saved))
+	row.offset_left = 0; row.offset_right = 0; row.offset_top = -104; row.offset_bottom = -40
 	row.add_child(K.button("Pengaturan", func(): ui.open("settings", null, "title")))
+	row.add_child(K.button("Cara main", func(): ui.open("bantuan", null, "title")))
 	row.add_child(K.button("Keluar", func(): get_tree().quit()))
-	first = row.get_child(0)
-	for b in row.get_children():
-		b.custom_minimum_size = Vector2(300, 72)
-		b.add_theme_font_override("font", K.font("judul"))
-		b.add_theme_font_size_override("font_size", 32)
+	for b in row.get_children(): _besar(b, 300, 64)
+
+func _besar(b: Button, lebar: int, tinggi: int) -> void:
+	b.custom_minimum_size = Vector2(lebar, tinggi)
+	b.add_theme_font_override("font", K.font("judul"))
+	b.add_theme_font_size_override("font_size", 30)
+
+func _lama(t: float) -> String: return "%d jam %02d menit" % [int(t / 3600.0), int(fmod(t, 3600.0) / 60.0)]
+
+## fokus = slot yang tombol pertamanya dipegang; 0 = yang terakhir dimainkan.
+func _susun_slot(fokus := 0) -> void:
+	if _slot: remove_child(_slot); _slot.queue_free()
+	_yakin = []
+	var isi := range(1, GS.SLOT + 1).map(GS.ringkas)
+	var akhir := GS.slot_terakhir(isi)
+	_slot = K.hbox(24)
+	add_child(_slot)
+	_slot.set_anchors_preset(PRESET_BOTTOM_WIDE)
+	_slot.offset_left = 96; _slot.offset_right = -96; _slot.offset_top = -548; _slot.offset_bottom = -132
+	_slot.grow_vertical = GROW_DIRECTION_BEGIN
+	for n in range(1, GS.SLOT + 1):
+		var x: Dictionary = isi[n - 1]
+		var p := PanelContainer.new()
+		p.size_flags_horizontal = SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel", K.box(Color(K.INK, 0.92), K.GOLD if n == akhir and not x.is_empty() else K.LINE, 3, Vector2(24, 18)))
+		_slot.add_child(p)
+		var v := K.vbox(6)
+		p.add_child(v)
+		var h := K.hbox(12)
+		h.add_child(K.label("Slot %d" % n, 24, K.GOLD))
+		h.add_child(K.gap())
+		if n == akhir and x.get("rusak") == false: h.add_child(K.label("Terakhir dimainkan", 20, K.JADE))
+		v.add_child(h)
+		var ket := K.para("", 21, MERAH)
+		if x.is_empty(): v.add_child(K.label("Belum dipakai", 32, K.MUTED, "judul"))
+		elif x.rusak:
+			v.add_child(K.label("Tidak terbaca", 32, MERAH, "judul"))
+			ket.text = "Berkas simpanan dan cadangannya rusak."
+		else:
+			for t: Array in [[x.ranah, 30, K.PAPER], [x.bab, 23, K.PAPER], ["%s, hari %d" % [x.tempat, x.hari], 21, K.MUTED], ["Bermain " + _lama(x.lama), 21, K.MUTED]]:
+				var l := K.label(t[0], t[1], t[2], "judul" if t[1] == 30 else "isi")
+				l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				v.add_child(l)
+			if x.cadangan: ket.text = "Berkas utamanya rusak. Yang dipakai cadangannya, mungkin mundur sedikit."
+		v.add_child(ket)
+		v.add_child(K.gap())
+		var b: Button
+		if _salin == n: b = K.button("Batal menyalin", func() -> void: _salin = 0; _susun_slot(n))
+		elif _salin > 0:
+			var tempel := func() -> void:
+				var dari := _salin
+				_salin = 0
+				if not GS.salin_slot(dari, n): Bus.toast.emit("Gagal menyalin simpanan")
+				_susun_slot(n)
+			b = K.button("Salin slot %d ke sini" % _salin, tempel) if x.is_empty() else _dua_kali("Timpa dengan slot %d" % _salin, ket, "Isi slot %d akan hilang, diganti salinan slot %d. Tekan sekali lagi bila yakin." % [n, _salin], tempel)
+		elif x.is_empty() or x.rusak: b = K.button("Perjalanan baru", func() -> void: ui.open("roots", n), x.is_empty() and n == akhir)
+		else: b = K.button("Lanjutkan", func() -> void: ui.continue_game(n), n == akhir)
+		_besar(b, 0, 60)
+		v.add_child(b)
+		if n == (fokus if fokus > 0 else akhir):
+			first = b
+			if fokus > 0: K.focus(b)
+		if _salin > 0 or x.is_empty(): continue
+		var alat := K.hbox(10)
+		if not x.rusak:
+			alat.add_child(K.button("Mulai baru", func() -> void: ui.open("roots", n)))
+			alat.add_child(K.button("Salin", func() -> void: _salin = n; _susun_slot(n % GS.SLOT + 1)))
+		alat.add_child(_dua_kali("Hapus", ket, "Slot %d akan dihapus selamanya. Tekan sekali lagi bila yakin." % n, func() -> void: GS.hapus_slot(n); _susun_slot(n)))
+		for a: Button in alat.get_children():
+			a.size_flags_horizontal = SIZE_EXPAND_FILL
+			a.custom_minimum_size.y = 48
+			a.add_theme_font_size_override("font_size", 21)
+		v.add_child(alat)
+		b.focus_neighbor_bottom = b.get_path_to(alat.get_child(0))
+		for i in range(1, alat.get_child_count()):      # tebakan Godot melompat ke tombol lebar di atasnya
+			var kiri: Button = alat.get_child(i - 1)
+			var kanan: Button = alat.get_child(i)
+			kiri.focus_neighbor_right = kiri.get_path_to(kanan)
+			kanan.focus_neighbor_left = kanan.get_path_to(kiri)
+
+## Tombol yang baru berjalan pada tekan kedua; di antaranya ket menyebut akibatnya. Klik ganda yang tak sengaja tidak dihitung.
+func _dua_kali(teks: String, ket: Label, akibat: String, cb: Callable) -> Button:
+	var b := K.button(teks, func() -> void: pass)
+	var asal := ket.text
+	b.pressed.connect(func() -> void:
+		if _yakin and _yakin[0] == b:
+			if _t - _yakin[1] > 0.4: cb.call()
+			return
+		_yakin = [b, _t]
+		b.text = "Ya, lanjut"
+		ket.text = akibat
+		Sfx.play("denied"))
+	b.focus_exited.connect(func() -> void:
+		if _yakin.is_empty() or _yakin[0] != b: return
+		_yakin = []
+		b.text = teks
+		ket.text = asal)
+	return b
 
 # ---------- akar roh ----------
 func _roots() -> void:
@@ -108,8 +219,10 @@ func _roots() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var warn := "Akar menentukan jurus pertamamu dan jurus mana yang paling kuat. Empat jurus lain tetap bisa dipelajari."
-	var saved: bool = GS.has_save()
-	if saved: warn += "\nSimpanan lama akan tertimpa."
+	var slot: int = arg if arg is int else GS.slot
+	var lama := GS.ringkas(slot)
+	var saved: bool = lama.get("rusak") == false
+	warn += "\nDisimpan di slot %d. " % slot + ("Isi lamanya (%s, %s) akan tertimpa." % [lama.ranah, lama.bab] if saved else "Slot ini masih kosong.")
 	var s := K.para(warn, 24)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
@@ -122,11 +235,11 @@ func _roots() -> void:
 		var b := K.button("", func():
 			if saved and armed != id:      # simpanan lama hilang: minta tekan dua kali
 				armed = id
-				s.text = "Tekan %s sekali lagi untuk memulai.\nSimpanan lamamu akan hilang." % r[1]
-				s.add_theme_color_override("font_color", Color("ff8a70"))
+				s.text = "Tekan %s sekali lagi untuk memulai.\nIsi slot %d akan hilang." % [r[1], slot]
+				s.add_theme_color_override("font_color", MERAH)
 				Sfx.play("denied")
 				return
-			ui.begin(id))
+			ui.begin(id, slot))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.size_flags_vertical = SIZE_EXPAND_FILL
 		b.tooltip_text = ""
@@ -202,24 +315,26 @@ func _menu() -> void:
 		get_viewport().gui_get_focus_owner().text = "Tersimpan")
 	save.disabled = GS.tribulation
 	l.add_child(save)
+	l.add_child(K.button("Cara main", func(): ui.open("bantuan", null, "menu")))
 	l.add_child(K.button("Pengaturan", func(): ui.open("settings", null, "menu")))
 	l.add_child(K.button("Simpan, lalu ke layar judul", ui.to_title))
 	l.add_child(K.button("Simpan, lalu keluar", ui.save_quit))
 	l.add_child(K.gap())
-	l.add_child(K.para("Waktu bermain %d jam %02d menit" % [int(GS.play_time / 3600.0), int(fmod(GS.play_time, 3600.0) / 60.0)], 20, K.MUTED))
+	l.add_child(K.para("Slot %d, bermain %s" % [GS.slot, _lama(GS.play_time)], 20, K.MUTED))
 	l.add_child(K.para("Musik: Kevin MacLeod (incompetech.com) dan Shane Ivers (silvermansound.com), CC BY 4.0", 18, K.MUTED))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 28)
 	g.add_theme_constant_override("v_separation", 6)
 	h.add_child(g)
-	for p in [["W A S D", "Berjalan"], ["J / klik kiri", "Menebas"], ["1 sampai 5", "Jurus, ke arah kursor"], ["Spasi", "Menghindar"], ["Q", "Bermeditasi (ketuk atau tahan)"],
-			["B", "Menerobos ranah"], ["F", "Terbang (dari Foundation)"], ["E", "Bicara, petik, tambang"], ["H / R", "Healing Pill / Qi Pill"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]] + ([["G / N", "Sekte / Kabar"], [" ".join(ui.cfg.agung.map(func(k: int) -> String: return OS.get_keycode_string(k))), "Jurus agung"]] if Sekte.berdiri else []):
-		g.add_child(K.label(p[0], 23, K.GOLD))
+	for p in [["[up] [left] [down] [right]", "Berjalan"], ["[attack] / klik kiri", "Menebas"], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus, ke arah kursor"], ["[dash]", "Menghindar"], ["[meditate]", "Bermeditasi (ketuk atau tahan)"],
+			["[breakthrough]", "Menerobos ranah"], ["[fly]", "Terbang (dari Foundation)"], ["[jalan]", "Jalan otomatis ke misi"], ["[interact]", "Bicara, petik, tambang"], ["[heal] / [qi]", "Healing Pill / Qi Pill"], ["[bag] / [map] / [jurnal]", "Tas / Peta / Jurnal"], ["[menu]", "Jeda, tutup panel"]] + ([["[sekte] / [kabar]", "Sekte / Kabar"], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung"]] if Sekte.berdiri else []):
+		g.add_child(K.label(Bus.isi_tombol(p[0]), 23, K.GOLD))
 		g.add_child(K.label(p[1], 23))
 
 func _settings() -> void:
-	var v := _framed(Vector2(960, 890), "Pengaturan", "調")
+	var v := _framed(Vector2(1040, 1010), "Pengaturan", "調")
+	v.add_theme_constant_override("separation", 8)
 	for p in [["master", "Volume utama"], ["music", "Musik"], ["sfx", "Efek suara"]]:
 		var h := K.hbox(20)
 		var l := K.label(p[1], 25); l.custom_minimum_size.x = 260
@@ -242,64 +357,133 @@ func _settings() -> void:
 	_choice(v, "Tampilan", "full", [[false, "Jendela"], [true, "Layar penuh"]])
 	_choice(v, "Kilat & guncangan", "kurangi", [[false, "Penuh"], [true, "Dikurangi"]])
 	_choice(v, "Petunjuk pemula", "petunjuk", [[true, "Tampil"], [false, "Sembunyi"]])
+	_choice(v, "Ringkasan cerita", "ringkas", [[true, "Saat melanjutkan"], [false, "Hanya di jurnal"]])
+	_choice(v, "Jendela ditinggal", "jeda", [[true, "Jeda sendiri"], [false, "Jalan terus"]])
 	_choice(v, "Skala mutu", "quality", [[0, "Hemat"], [1, "Sedang"], [2, "Tinggi"]])
-	_tombol_agung(v)
+	if ui.playing: _choice(v, "Kesulitan", "", [["santai", "Santai"], ["biasa", "Biasa"], ["berat", "Berat"]], GS.kesulitan, func(x: String) -> void: GS.kesulitan = x)
+	v.add_child(K.para("Santai: luka yang kamu terima 0,6 kali dan mati tidak mengurangi kultivasi. Berat: luka 1,4 kali. Hadiahnya sama saja." if ui.playing else "Tingkat kesulitan dipilih di sini sesudah permainan berjalan, karena tersimpan di tiap slot.", 20, K.MUTED))
 	v.add_child(K.para("Hemat: 30 bingkai per detik, pakai bila laptop panas. Sedang: 60. Tinggi: mengikuti layar.", 20, K.MUTED))
 	v.add_child(K.gap())
-	v.add_child(K.button("Selesai", ui.close, true))
+	var kaki := K.hbox(12)
+	kaki.add_child(K.button("Ubah tombol", func(): ui.open("tombol", null, "settings")))
+	kaki.add_child(K.button("Selesai", ui.close, true))
+	for b in kaki.get_children(): b.size_flags_horizontal = SIZE_EXPAND_FILL
+	v.add_child(kaki)
 
-const TERPAKAI := [KEY_L, KEY_R, KEY_TAB, KEY_ENTER, KEY_F11, KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]      # dibaca langsung, tidak ada di Bus.KEYS
-var _tunggu := -1            # tombol agung yang sedang diganti
-var _agung: Array[Button] = []
-func _tombol_agung(v: Control) -> void:
-	var h := K.hbox(12)
-	var l := K.label("Tombol jurus agung", 25); l.custom_minimum_size.x = 260
-	h.add_child(l)
-	for i in 4:
-		var b := K.button(OS.get_keycode_string(ui.cfg.agung[i]), func() -> void:
-			_batal_tunggu()
-			_tunggu = i
-			_agung[i].text = "Tekan...")
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.tooltip_text = D.AGUNG.values()[i].name
-		b.focus_exited.connect(_batal_tunggu)
-		_agung.append(b)
-		h.add_child(b)
+# ---------- tombol & bantuan ----------
+var _tunggu := ""            # tindakan yang sedang diganti tombolnya
+var _tombol_ := {}           # tindakan -> Button
+var _ket: Label
+func _tombol() -> void:
+	var v := _framed(Vector2(1720, 940), "Ubah tombol", "鍵")
+	_ket = K.para("", 23)
+	v.add_child(_ket)
+	var h := K.hbox(36)
+	h.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(h)
-
-func _batal_tunggu() -> void:
-	_tunggu = -1
-	for i in _agung.size(): _agung[i].text = OS.get_keycode_string(ui.cfg.agung[i])
-
-## Tombol jurus agung lain yang diminta ditukar tempat; tombol lain ditolak.
-func _ganti_tombol(k: int) -> void:
-	var baru: Array = ui.cfg.agung.duplicate()
-	var lama := baru.find(k)
-	if lama < 0 and (k in TERPAKAI or Bus.KEYS.keys().any(func(a: String) -> bool: return not a.begins_with("agung") and k in Bus.KEYS[a])):
-		Sfx.play("denied")
-		Bus.toast.emit("Tombol %s sudah dipakai untuk hal lain" % OS.get_keycode_string(k))
-		return
-	if lama >= 0: baru[lama] = baru[_tunggu]
-	baru[_tunggu] = k
-	ui.set_cfg("agung", baru)
-	Sfx.play("click")
+	var semua := Bus.KEYS.keys()
+	var tinggi := ceili(semua.size() / 3.0)
+	for i in semua.size():
+		if i % tinggi == 0:
+			h.add_child(K.vbox(6))
+			h.get_child(-1).size_flags_horizontal = SIZE_EXPAND_FILL
+		var a: String = semua[i]
+		var r := K.hbox(12)
+		var l := K.label(Bus.nama(a), 23); l.size_flags_horizontal = SIZE_EXPAND_FILL
+		var b := K.button("", func() -> void:
+			_batal_tunggu()
+			_tunggu = a
+			_tombol_[a].text = "Tekan..."
+			_kata("Tekan tombol baru untuk %s. Esc untuk batal." % Bus.nama(a), K.GOLD))
+		b.custom_minimum_size = Vector2(170, 50)
+		b.focus_exited.connect(_batal_tunggu)
+		_tombol_[a] = b
+		r.add_child(l); r.add_child(b)
+		h.get_child(-1).add_child(r)
+		if first == null: first = b
+	var kaki := K.hbox(12)
+	kaki.add_child(K.button("Kembalikan ke bawaan", func() -> void:
+		ui.set_cfg("tombol", {})
+		_batal_tunggu()
+		_kata("Semua tombol kembali ke bawaan.", K.JADE)))
+	kaki.add_child(K.button("Selesai", ui.close, true))
+	for b in kaki.get_children(): b.size_flags_horizontal = SIZE_EXPAND_FILL
+	v.add_child(kaki)
 	_batal_tunggu()
 
-func _choice(v: Control, title: String, key: String, opts: Array) -> void:
+func _kata(t: String, warna := K.MUTED) -> void:
+	_ket.text = t
+	_ket.add_theme_color_override("font_color", warna)
+
+func _batal_tunggu() -> void:
+	_tunggu = ""
+	for a: String in _tombol_: _tombol_[a].text = Bus.tombol(a)
+	_kata("Pilih tindakan, lalu tekan tombol barunya. Tombol panah, klik kiri, dan Esc selalu berlaku.")
+
+## Tombol yang sudah dipakai ditukar tempat, jadi tidak pernah ada dua tindakan di satu tombol.
+func _ganti_tombol(k: int) -> void:
+	var a := _tunggu
+	var punya: Variant = Bus.KEYS.keys().filter(func(b: String) -> bool: return b != a and Bus.kode(b) == k).pop_back()
+	if Bus.terlarang(k) or punya and Bus.kode(a) == KEY_ESCAPE:
+		Sfx.play("denied")
+		_kata("Tombol %s %s" % [Bus.nama_tombol(k), "dipakai untuk %s. Ganti yang itu dulu." % Bus.nama(punya) if punya else "dipakai layar permainan. Pilih tombol lain."], MERAH)
+		return
+	var baru: Dictionary = ui.cfg.tombol.duplicate()
+	if punya: baru[punya] = Bus.kode(a)
+	baru[a] = k
+	ui.set_cfg("tombol", baru)
+	Sfx.play("click")
+	_batal_tunggu()
+	_kata("%s sekarang untuk %s.%s" % [Bus.tombol(a), Bus.nama(a), " %s pindah ke %s." % [Bus.nama(punya), Bus.tombol(punya)] if punya else ""], K.JADE)
+
+func _bantuan() -> void:
+	var v := _framed(Vector2(1560, 900), "Cara main", "知")
+	var h := K.hbox(40)
+	h.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_child(h)
+	var kiri := K.vbox(12)
+	kiri.custom_minimum_size.x = 280
+	h.add_child(kiri)
+	var isi := K.vbox(16)
+	isi.size_flags_horizontal = SIZE_EXPAND_FILL
+	h.add_child(isi)
+	for x: Array in BANTUAN:
+		var b := K.button(x[0], func() -> void: pass)
+		b.focus_entered.connect(func() -> void:
+			for c in isi.get_children(): isi.remove_child(c); c.queue_free()
+			for y: Array in x[1]:
+				var r := K.hbox(20)
+				var l := K.para(Bus.isi_tombol(y[0]), 23, K.GOLD)
+				l.size_flags_horizontal = SIZE_FILL
+				l.size_flags_vertical = SIZE_SHRINK_BEGIN
+				l.custom_minimum_size.x = 270
+				r.add_child(l)
+				r.add_child(K.para(Bus.isi_tombol(y[1]), 23))
+				isi.add_child(r)
+			for c in kiri.get_children(): c.modulate = Color.WHITE if c == b else Color(0.7, 0.7, 0.75))
+		kiri.add_child(b)
+		if first == null: first = b
+	v.add_child(K.button("Selesai", ui.close, true))
+
+func _choice(v: Control, title: String, key: String, opts: Array, kini: Variant = ui.cfg.get(key), pilih := Callable()) -> void:
 	var h := K.hbox(12)
 	var l := K.label(title, 25); l.custom_minimum_size.x = 260
 	h.add_child(l)
 	var grp := ButtonGroup.new()
 	for o in opts:
-		var b := K.button(o[1], func(): ui.set_cfg(key, o[0]))
+		var b := K.button(o[1], pilih.bind(o[0]) if pilih else ui.set_cfg.bind(key, o[0]))
 		b.toggle_mode = true
 		b.button_group = grp
-		b.button_pressed = ui.cfg[key] == o[0]
+		b.button_pressed = kini == o[0]
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.add_theme_stylebox_override("normal", K.box(K.INK3, K.LINE, 2))
 		b.add_theme_stylebox_override("pressed", K.btn_box(Color(1.25, 1.25, 1.25)))
 		b.add_theme_stylebox_override("hover_pressed", K.btn_box(Color(1.35, 1.35, 1.35)))
 		h.add_child(b)
+		if h.get_child_count() > 2:      # barisnya rapat: tebakan Godot bisa melompat ke baris sebelah
+			var kiri: Button = h.get_child(-2)
+			kiri.focus_neighbor_right = kiri.get_path_to(b)
+			b.focus_neighbor_left = b.get_path_to(kiri)
 	v.add_child(h)
 
 # ---------- mati, naik ranah, tamat ----------
@@ -328,7 +512,7 @@ func _ascend() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 	if r == 1:
-		var f := K.label("Tekan F untuk terbang di atas pedang", 24)
+		var f := K.label("Tekan %s untuk terbang di atas pedang" % Bus.tombol("fly"), 24)
 		f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(f)
 	first = K.button("Buka mata", ui.close, true)
@@ -387,17 +571,37 @@ func _draw_bab() -> void:
 		draw_rect(Rect2(c.x - 330 + u * 660, c.y + 112 - h * 0.5 - 10.0 * sin(PI * u), 6.0, h), K.CIN if (i * 7) % 11 or u < 0.6 else K.CIN_DK)
 
 func _input(e: InputEvent) -> void:
-	if _tunggu >= 0 and e is InputEventKey and e.pressed and not e.echo:
+	if _tunggu != "" and e is InputEventKey and e.pressed and not e.echo:
 		get_viewport().set_input_as_handled()
 		if e.keycode == KEY_ESCAPE: _batal_tunggu()
 		else: _ganti_tombol(e.physical_keycode if e.physical_keycode else e.keycode)
 		return
-	if kind != "bab" or not e.is_pressed() or e.is_echo() or not (e is InputEventKey or e is InputEventMouseButton): return
+	if not kind in ["bab", "sejauh"] or not e.is_pressed() or e.is_echo() or not (e is InputEventKey or e is InputEventMouseButton): return
 	get_viewport().set_input_as_handled()
-	if _t > 0.5: _tutup_bab()
+	if _t > 0.5 or kind == "sejauh": _tutup_bab()
 
 func _tutup_bab() -> void:
 	if ui.panel == self: ui.close()
+
+# ---------- sejauh ini ----------
+## Pengingat singkat saat melanjutkan simpanan. Tombol atau klik apa pun menutupnya.
+func _sejauh() -> void:
+	var v := _framed(Vector2(1160, 600), "Sejauh ini", "憶")
+	v.minimum_size_changed.connect(func() -> void:      # bingkainya mengikuti panjang cerita
+		var t := v.get_combined_minimum_size().y * 0.5 + 60.0
+		v.get_parent().offset_top = -t
+		v.get_parent().offset_bottom = t)
+	v.add_child(K.label(GS.bab_sekarang(), 24, K.JADE))
+	for t: String in Ringkas.sejauh_ini(): v.add_child(K.para(t, 26))
+	if Ringkas.bersama() != "": v.add_child(K.para(Ringkas.bersama(), 24, K.JADE))
+	v.add_child(K.gap())
+	var q := GS.quest_info()
+	v.add_child(K.label("Kamu sekarang di %s, hari %d." % [D.PETA[World.peta].nama, World.day], 24, K.MUTED))
+	v.add_child(K.label("Tujuanmu: " + q.title, 28, K.GOLD, "judul"))
+	v.add_child(K.para(q.desc, 24))
+	var l := K.label("Tekan tombol apa saja untuk mulai", 22, K.JADE)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.add_child(l)
 
 func _ending() -> void:
 	var dua: bool = arg == "tamat2"
@@ -415,7 +619,7 @@ func _ending() -> void:
 	v.add_child(g)
 	var kills := 0
 	for k in GS.counts: if D.ENEMIES.has(k): kills += int(GS.counts[k])
-	for p in [["Akar roh", ROOTS.get(GS.root_element, ["", "-"])[1]], ["Hari dilalui", str(World.day)], ["Waktu bermain", "%d jam %02d menit" % [int(GS.play_time / 3600.0), int(fmod(GS.play_time, 3600.0) / 60.0)]],
+	for p in [["Akar roh", ROOTS.get(GS.root_element, ["", "-"])[1]], ["Hari dilalui", str(World.day)], ["Waktu bermain", _lama(GS.play_time)],
 			["Musuh dikalahkan", str(kills)], ["Pedang", "Tempaan +%d" % GS.sword], ["Jurus dikuasai", "%d dari 5" % GS.skills.size()], ["Kisah sampingan", "%d dari %d" % [GS.sampingan.values().count(-1), D.SIDE.size()]]]:
 		g.add_child(K.label(p[0], 25, K.GOLD)); g.add_child(K.label(p[1], 25))
 	v.add_child(K.gap())

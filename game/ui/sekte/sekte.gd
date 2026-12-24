@@ -3,6 +3,7 @@ extends "res://ui/panels.gd"
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
 const Bgn := preload("res://logic/sekte/data/bangunan.gd")
+const Kejar := preload("res://ui/sekte/kejar.gd")
 const MERAH := Color("ff8a70")
 const WARNA_KABAR := {"baik": K.JADE, "buruk": MERAH, "perang": Color("ff6a4a"), "dagang": K.GOLD, "keluarga": Color("ff9fc4"), "dunia": K.MUTED}
 ## layar -> [nama, gambar]
@@ -11,6 +12,9 @@ const PINTU := {
 	"pasar": ["Pasar", "b_s_pasar"], "lapak": ["Lapak", "b_k_lapak"], "buku": ["Buku dagang", "ikon_kertas"], "benua": ["Peta benua", "b_s_menara"], "faksi": ["Sekte lain", "b_s_tamu"],
 	"perang": ["Perang", "b_s_barak"], "leluhur": ["Leluhur", "b_s_leluhur"], "keluarga": ["Keluarga", "b_s_rumah"], "samar": ["Menyamar", "ikon_jub1"], "dewa": ["Kuil dewa", "b_s_kuil"],
 }
+## hitungan misi bertipe sekte -> layar tempat mengerjakannya
+const LAYAR_MISI := {"bangunan": "bangun", "jumlah": "bangun", "murid": "murid", "murid_inti": "murid", "misi_selesai": "misi", "prajurit": "perang", "bertahan_misi": "perang", "wilayah": "benua", "sekutu": "faksi", "bersatu": "faksi",
+	"karavan": "pasar", "untung": "lapak", "menyamar": "samar", "rumah_tangga": "keluarga", "anak": "keluarga", "iman": "dewa"}
 static var _akhir := "bangun"      # pintu yang terakhir dibuka, supaya kembali dari sana fokusnya di tempat yang sama
 var _nama_: LineEdit
 
@@ -19,6 +23,7 @@ func _sekte() -> void:
 	_purse.text = K.num(GS.stones)
 	if Sekte.berdiri: _kepala_nama()
 	_keadaan()
+	if Sekte.berdiri: _cepat()
 	var h := K.hbox(28)
 	h.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(h)
@@ -26,7 +31,13 @@ func _sekte() -> void:
 	kiri.custom_minimum_size.x = 540
 	h.add_child(kiri)
 	kiri.add_child(K.label("Langkah berikutnya", 28, K.GOLD, "judul"))
-	for x: Dictionary in saran().slice(0, 3): kiri.add_child(_baris_saran(x))
+	var kejar_: bool = not Sekte.kas.sasaran().is_empty()
+	for x: Dictionary in saran().slice(0, 2 if kejar_ else 3): kiri.add_child(_baris_saran(x))
+	if kejar_:
+		var p := Kejar.new()
+		p.ui = ui
+		p.ringkas = false
+		kiri.add_child(p)
 	kiri.add_child(K.label("Kabar terakhir", 28, K.GOLD, "judul"))
 	kiri.add_child(_kabar())
 	var g := GridContainer.new()
@@ -128,6 +139,60 @@ func _petak(judul: String, isi: String, ket: String, warna: Color, awas := false
 	p.add_child(v)
 	return p
 
+# ---------- sekali tekan ----------
+## Tombol yang mati menuliskan alasannya sendiri.
+func _cepat() -> void:
+	var h := K.hbox(12)
+	body.add_child(h)
+	var setor := K.button("", func() -> void:
+		Sekte.kas.setor_bahan()
+		Sfx.play("pickup")
+		_buka_ulang("setor"))
+	setor.name = "setor"
+	_tombol_setor(setor)
+	var butuh := 0
+	for b: Dictionary in Sekte.bangunan.daftar(): butuh += maxi(0, Sekte.bangunan.butuh_petugas(b.no) - Sekte.murid.petugas(b.no).size())
+	var luang: int = Sekte.murid.semua().filter(func(m: Dictionary) -> bool: return m.tugas == "" and m.luka <= 0).size()
+	var atur := K.button("Atur otomatis: %d petugas" % mini(butuh, luang) if butuh > 0 and luang > 0 else "Petugas sudah cukup" if butuh == 0 else "Kurang %d petugas, tidak ada yang menganggur" % butuh, func() -> void:
+		Bus.toast.emit("%d murid mulai bertugas" % Sekte.murid.isi_otomatis())
+		_buka_ulang("atur"))
+	atur.name = "atur"
+	atur.disabled = butuh == 0 or luang == 0
+	atur.focus_mode = FOCUS_NONE if atur.disabled else FOCUS_ALL
+	var tolak: String = Sekte.tolak_tunggu()
+	var tunggu := K.button("Tunggu" if tolak == "" else "Tunggu: " + tolak.to_lower(), func() -> void: ui.open("tunggu", null, "sekte"))
+	tunggu.name = "tunggu"
+	tunggu.disabled = tolak != ""
+	tunggu.focus_mode = FOCUS_NONE if tunggu.disabled else FOCUS_ALL
+	for b: Button in [setor, atur, K.button("Urusan harian", func() -> void: _buka("gudang", "urus")), tunggu]:
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		h.add_child(b)
+
+func _tombol_setor(b: Button) -> void:
+	var why: String = Sekte.kas.tolak_setor()
+	b.text = "Setor semua bahan: %s" % K.num(_jumlahkan(Sekte.kas.bahan_di_tas())) if why == "" else why
+	b.disabled = why != ""
+	b.focus_mode = FOCUS_NONE if b.disabled else FOCUS_ALL
+
+func _buka_ulang(tombol: String) -> void:
+	ui.open("sekte", null, ui.back)
+	var b := ui.panel.find_child(tombol, true, false) as Button
+	if b and not b.disabled: K.focus(b)
+
+## Dipasang di rincian bangunan: jadikan sasaran belanja, atau berhenti. no = -1 untuk bangunan baru.
+func _tombol_kejar(id: String, no := -1) -> Button:
+	var kini: bool = Sekte.kas.mengejar(id, no)
+	var b := K.button("Berhenti kejar" if kini else "Kejar ini", func() -> void:
+		if kini: Sekte.kas.berhenti_kejar()
+		else:
+			Sekte.kas.kejar(id, no)
+			Bus.toast.emit("Bahan yang kurang sekarang tercatat di kiri layar")
+		_ulang("kejar"))
+	b.name = "kejar"
+	b.size_flags_horizontal = SIZE_EXPAND_FILL
+	b.size_flags_vertical = SIZE_SHRINK_BEGIN
+	return b
+
 # ---------- saran ----------
 ## Yang paling mendesak di depan. -> [{t, ke, arg}]
 func saran() -> Array:
@@ -144,33 +209,44 @@ func saran() -> Array:
 	if not ada.call("aula"):
 		tambah.call("Bangun Main Hall. Semua bangunan lain menunggu ini.", "bangun", "aula")
 		return out
-	var makan: int = M.biaya_harian().porsi
-	var bekal := 0
-	for id: String in M.PORSI: bekal += Sekte.kas.gudang(id) * M.PORSI[id]
-	if makan > 0 and bekal < makan * 3: tambah.call(("Makanan di gudang tidak cukup untuk sehari" if bekal < makan else "Makanan di gudang cuma cukup %d hari" % (bekal / makan)) + ". Tambah sawah atau beli beras.", "pasar" if ada.call("sawah") else "bangun", null if ada.call("sawah") else "sawah")
+	var x: Dictionary = Sekte.kas.sasaran()
+	if x and x.kurang.is_empty() and x.why == "": tambah.call("Bahan %s sudah lengkap. Bangun sekarang." % x.nama, "bangun", x.arg)
+	var makan := int(M.biaya_harian().porsi)
+	var bekal: int = Sekte.kas.bekal()
+	if makan > 0 and bekal < makan * 3 and not Sekte.kas.s.auto.beras:
+		var habis := "Makanan di gudang tidak cukup untuk sehari. " if bekal < makan else "Makanan di gudang cuma cukup %d hari. " % (bekal / makan)
+		if not ada.call("sawah"): tambah.call(habis + "Bangun Spirit Rice Field.", "bangun", "sawah")
+		else: tambah.call(habis + "Suruh Old Gu membeli beras.", "gudang", "urus")
 	var sehari := _pengeluaran()
-	if sehari > 0 and Sekte.kas.isi() < sehari * 3: tambah.call(("Kas tidak cukup untuk gaji dan perawatan besok" if Sekte.kas.isi() < sehari else "Kas cuma cukup %d hari untuk gaji dan perawatan" % (Sekte.kas.isi() / sehari)) + ".", "gudang")
+	if sehari > 0 and Sekte.kas.isi() < sehari * 3: tambah.call(("Kas tidak cukup untuk gaji dan perawatan besok" if Sekte.kas.isi() < sehari else "Kas cuma cukup %d hari untuk gaji dan perawatan" % (Sekte.kas.isi() / sehari)) + ". Setor uangmu ke kas.", "gudang", "kas")
 	if not ada.call("asrama"): tambah.call("Bangun Disciple Dormitory supaya ada tempat tidur murid.", "bangun", "asrama")
-	elif not M.calon().is_empty() and M.jumlah() < M.tempat(): tambah.call("%d orang menunggu di gerbang, ingin jadi murid." % M.calon().size(), "murid", "gerbang")
-	elif M.tempat() > 0 and M.jumlah() >= M.tempat(): tambah.call("Tempat tidur murid penuh. Tambah atau naikkan asrama.", "bangun", "asrama")
-	if not ada.call("sawah"): tambah.call("Bangun Spirit Rice Field supaya murid tidak perlu beli makan.", "bangun", "sawah")
+	elif not M.calon().is_empty() and M.jumlah() < M.tempat(): tambah.call("Terima calon murid: %d orang menunggu di gerbang." % M.calon().size(), "murid", "gerbang")
+	elif M.tempat() > 0 and M.jumlah() >= M.tempat():
+		var naik: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.id == "asrama" and B.boleh_naik(b.no).ok)
+		tambah.call("Tempat tidur murid penuh. " + ("Naikkan tingkat asrama." if naik else "Tambah asrama baru."), "bangun", naik[0].no if naik else "asrama")
+	if not ada.call("sawah") and bekal >= makan * 3: tambah.call("Bangun Spirit Rice Field supaya murid tidak perlu beli makan.", "bangun", "sawah")
 	var rusak: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.rusak > 0.3)
-	if rusak: tambah.call("%d bangunan rusak. Isi kas supaya tukang bisa memperbaikinya." % rusak.size(), "bangun", rusak[0].no)
+	if rusak: tambah.call("%d bangunan rusak. Isi kas supaya tukang bisa memperbaikinya." % rusak.size(), "gudang", "kas")
 	var kurang: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.lv > 0 and M.petugas(b.no).size() < B.butuh_petugas(b.no))
-	if kurang and M.semua().any(func(m: Dictionary) -> bool: return m.tugas == "" and m.luka <= 0): tambah.call("%s kurang petugas, padahal ada murid menganggur." % B.nama(kurang[0]), "bangun", kurang[0].no)
+	if kurang and M.semua().any(func(m: Dictionary) -> bool: return m.tugas == "" and m.luka <= 0): tambah.call("Isi petugas %s. Ada murid yang menganggur." % B.nama(kurang[0]), "bangun", kurang[0].no)
 	if B.s.antre.is_empty():
 		var au: Dictionary = B.daftar().filter(func(b: Dictionary) -> bool: return b.id == "aula")[0]
-		var c: Dictionary = B.boleh_naik(au.no)
-		if c.ok: tambah.call("Tukang menganggur dan Main Hall sudah bisa dinaikkan.", "bangun", au.no)
-	if out.size() < 3: tambah.call(GS.quest_info().desc, "")
+		if B.boleh_naik(au.no).ok: tambah.call("Naikkan Main Hall. Bahannya cukup dan tukang menganggur.", "bangun", au.no)
+	if out.size() < 3: _saran_misi(tambah)
 	return out
+
+## Misi utama: buka layar tempat mengerjakannya, atau jurnal bila dikerjakan di luar.
+func _saran_misi(tambah: Callable) -> void:
+	var q: Dictionary = GS._q()
+	var what: String = q.get("what", "")
+	var ke: String = LAYAR_MISI.get(what.get_slice(":", 0), "") if q.get("type", "") == "sekte" and not GS.quest_ready() else ""
+	if ke == "" or kunci(ke) != "": ke = "jurnal"
+	tambah.call(GS.quest_info().desc, ke, what.get_slice(":", 1) if ke == "bangun" else null)
 
 ## Gaji, makan yang tidak tertutup gudang, dan perawatan bangunan untuk satu hari.
 func _pengeluaran() -> int:
 	var b: Dictionary = Sekte.murid.biaya_harian()
-	var bekal := 0
-	for id: String in Sekte.murid.PORSI: bekal += Sekte.kas.gudang(id) * Sekte.murid.PORSI[id]
-	return b.gaji + maxi(0, b.porsi - bekal) * Sekte.murid.HARGA_PORSI + Sekte.bangunan.perawatan()
+	return b.gaji + maxi(0, b.porsi - Sekte.kas.bekal()) * Sekte.murid.HARGA_PORSI + Sekte.bangunan.perawatan()
 
 func _kotak(b: Button, isi: Control, warna := K.LINE) -> void:
 	b.add_theme_stylebox_override("normal", K.box(K.INK3, warna, 2))
@@ -187,10 +263,17 @@ func _baris_saran(x: Dictionary) -> Control:
 		return l
 	var b := K.button("", func() -> void: _buka(x.ke, x.arg))
 	b.custom_minimum_size.y = 78
-	_kotak(b, l, K.GOLD)
+	b.tooltip_text = x.t
+	l.max_lines_visible = 2
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	var h := K.hbox(12)
+	h.add_child(l)
+	h.add_child(K.label("Buka", 20, K.JADE))
+	_kotak(b, h, K.GOLD)
 	return b
 
-func _kabar() -> Control:
+## sejak = hanya kabar mulai hari itu.
+func _kabar(sejak := 0) -> Control:
 	var s := ScrollContainer.new()
 	s.size_flags_vertical = SIZE_EXPAND_FILL
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -198,7 +281,7 @@ func _kabar() -> Control:
 	var v := K.vbox(4)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	s.add_child(v)
-	var isi: Array = Sekte.log_kabar.slice(-30)
+	var isi: Array = Sekte.log_kabar.filter(func(x: Dictionary) -> bool: return x.hari >= sejak).slice(-30)
 	isi.reverse()
 	if isi.is_empty(): v.add_child(K.para("Belum ada kabar.", 21, K.MUTED))
 	for x: Dictionary in isi:

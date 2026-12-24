@@ -37,20 +37,13 @@ func _pasar() -> void:
 		dompet.add_child(_tab("Tas sendiri", g2, true, func() -> void: sekte_bayar = false; _di = ""; _segar()))
 		dompet.add_child(_tab("Gudang sekte", g2, false, func() -> void: sekte_bayar = true; _di = ""; _segar()))
 	body.add_child(tabs)
-	_split()
-	var kiri := K.vbox(14)
-	var induk := scroll.get_parent()
-	induk.remove_child(scroll)
-	kiri.add_child(scroll)
-	induk.add_child(kiri)
-	induk.move_child(kiri, 0)
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_split(true)
 	muat_ = ScrollContainer.new()
 	muat_.size_flags_vertical = SIZE_EXPAND_FILL
 	muat_.size_flags_stretch_ratio = 2.2
 	muat_.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	muat_.follow_focus = true
-	kiri.add_child(muat_)
+	scroll.get_parent().add_child(muat_)
 	muatan_ = K.vbox(8)
 	muatan_.size_flags_horizontal = SIZE_EXPAND_FILL
 	muat_.add_child(muatan_)
@@ -101,7 +94,7 @@ func _segar(to_action := false) -> void:
 		var h := K.hbox(10)
 		h.add_child(K.label(x[0], 22, K.MUTED)); h.add_child(K.label(x[1], 24, K.JADE))
 		strip.add_child(h)
-	for w: HBoxContainer in [dompet, jalan_]: if w: w.visible = bagian in ["beli", "jual"]
+	for w: HBoxContainer in [dompet, jalan_, alat_cari]: if w: w.visible = bagian in ["beli", "jual"]
 	var kabar: Array = Sekte.pasar.berita(kota) if bagian in ["beli", "jual"] else []
 	var tutup: bool = bagian in ["beli", "jual"] and Sekte.pasar.tertutup(kota)
 	berita_.visible = tutup or not kabar.is_empty()
@@ -109,14 +102,16 @@ func _segar(to_action := false) -> void:
 	berita_.add_theme_color_override("font_color", MERAH if tutup else K.GOLD)
 	var r: Array = call("_daftar_" + bagian)
 	var kosong: String = {"beli": "Tidak ada barang di pasar ini.", "jual": "Tidak ada barangmu yang dibeli di kota ini.", "kios": "Sektemu belum punya kios. Bangun Market Street dulu.", "karavan": ""}[bagian]
-	_fill(r, kosong, to_action)
+	if alat_cari.visible: _sajikan(r, kosong, to_action)
+	else: _fill(r, kosong, to_action)
+func _saring_ulang() -> void: _segar()
 
 func _daftar_beli() -> Array:
 	var r := []
 	for id: String in Sekte.pasar.barang(kota):
 		if Sekte.pasar.stok(kota, id) < 1: continue
 		var b := _banding(id)
-		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Stok %d. %s" % [Sekte.pasar.stok(kota, id), _kata(b)], "right": K.num(Sekte.pasar.harga_beli(kota, id, 1)), "right_col": K.JADE if b < 0.85 else MERAH if b > 1.25 else K.GOLD, "b": b})
+		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Stok %d. %s" % [Sekte.pasar.stok(kota, id), _kata(b)], "right": K.num(Sekte.pasar.harga_beli(kota, id, 1)), "right_col": K.JADE if b < 0.85 else MERAH if b > 1.25 else K.GOLD, "b": b, "n": Sekte.pasar.stok(kota, id), "h": Sekte.pasar.harga_beli(kota, id, 1)})
 	r.sort_custom(func(a: Dictionary, c: Dictionary) -> bool: return a.b < c.b)
 	return r
 
@@ -127,7 +122,7 @@ func _daftar_jual() -> Array:
 	for id: String in Sekte.pasar.barang(kota):
 		if _punya(id) < 1: continue
 		var b := _banding(id) if Sekte.pasar.stok(kota, id) > 0 else 2.5
-		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Punya %d. %s" % [_punya(id), _kata(b)], "right": K.num(Sekte.pasar.harga_jual(kota, id, 1)), "right_col": K.JADE if b > 1.25 else MERAH if b < 0.85 else K.GOLD, "b": b})
+		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Punya %d. %s" % [_punya(id), _kata(b)], "right": K.num(Sekte.pasar.harga_jual(kota, id, 1)), "right_col": K.JADE if b > 1.25 else MERAH if b < 0.85 else K.GOLD, "b": b, "n": _punya(id), "h": Sekte.pasar.harga_jual(kota, id, 1)})
 	r.sort_custom(func(a: Dictionary, c: Dictionary) -> bool: return a.b > c.b)
 	return r
 
@@ -163,28 +158,7 @@ func _ulang(tombol: String) -> void:
 
 ## Baris pengatur: nama, tombol-tombol langkah, nilai di tengah. langkah = [[teks, perubahan]], separuh pertama di kiri nilai.
 func _setel(wadah: Container, kunci: String, nama_: String, nilai: String, langkah: Array, ubah: Callable, icon := "") -> void:
-	var h := K.hbox(8)
-	if icon != "": h.add_child(K.pic(K.icon(icon), Vector2(40, 40)))
-	var l := K.label(nama_, 23, K.MUTED)
-	l.size_flags_horizontal = SIZE_EXPAND_FILL
-	if icon != "": l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # kolom muatan sempit: nama panjang turun ke baris kedua
-	else: l.clip_text = true
-	h.add_child(l)
-	for i in langkah.size() + 1:
-		if i == langkah.size() / 2:
-			var v := K.label(nilai, 25, K.PAPER)
-			v.custom_minimum_size.x = 96
-			v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			h.add_child(v)
-		if i == langkah.size(): break
-		var x: Array = langkah[i]
-		var tombol := "%s_%d" % [kunci, i]
-		var b := K.button(x[0], func() -> void: ubah.call(x[1]); _ulang(tombol))
-		b.name = tombol
-		b.custom_minimum_size = Vector2(58, 46)
-		b.add_theme_font_size_override("font_size", 21)
-		h.add_child(b)
-	wadah.add_child(h)
+	_setel_di(wadah, kunci, nama_, nilai, langkah, func(d: int, tombol: String) -> void: ubah.call(d); _ulang(tombol), icon)
 
 func _jumlah(maks: int) -> void:
 	n = clampi(n, 1, maxi(1, maks))
@@ -199,8 +173,16 @@ func _batang(nama_: String, isi: float, teks: String, warna := Color.TRANSPARENT
 		c.draw_rect(Rect2(0, 0, c.size.x * clampf(isi, 0.0, 1.0), c.size.y), warna if warna.a > 0.0 else K.JADE if isi > 0.3 else MERAH))
 	detail.add_child(c)
 
+var asal_ := false             # rincian menampilkan asal dan guna barang, bukan harga kota lain; keduanya sekaligus tidak muat
 func _kepala(id: String, sub: String) -> void:
 	_title_block(id, _nama(id), sub, D.ITEMS[id].desc)
+	var b := K.button("Lihat harga" if asal_ else "Asal dan guna", func() -> void: asal_ = not asal_; _ulang("asal"))
+	b.name = "asal"
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	var atas := detail.get_child(detail.get_child_count() - 2)
+	atas.add_child(K.gap())
+	atas.add_child(b)
+	if asal_: return
 	var st: int = Sekte.pasar.stok(kota, id)
 	var tg: int = Sekte.pasar.target(kota, id)
 	_batang("Stok kota", float(st) / tg / 1.5, "%d, biasanya %d" % [st, tg])
@@ -227,9 +209,10 @@ func _rinci_beli(id: String) -> void:
 	var maks := _beli_maks(id)
 	_jumlah(maks)
 	var h: int = Sekte.pasar.harga_beli(kota, id, n)
-	_stat("Harga rata-rata", ("%.1f" % (float(h) / n)).replace(".", ","))
+	if not asal_: _stat("Harga rata-rata", ("%.1f" % (float(h) / n)).replace(".", ","))
 	_need_line("stone", "Kas sekte" if sekte_bayar else "Uangmu", _uang(), h)
-	_ingat(id)
+	if asal_: _info_barang(id)
+	else: _ingat(id)
 	_act("Beli %d" % n, maks > 0 and not Sekte.pasar.tertutup(kota), "Tidak bisa beli di sini." if maks > 0 else "Gudang sekte penuh." if sekte_bayar and Sekte.kas.ruang() < 1 else "Spirit stone tidak cukup.", func() -> void:
 		Sekte.pasar.beli(kota, id, n, sekte_bayar)
 		_segar(true))
@@ -239,14 +222,15 @@ func _rinci_jual(id: String) -> void:
 	var maks: int = Sekte.pasar.serap(kota, id, mini(_punya(id), Sekte.pasar.N_MAKS), Sekte.pasar.kas_kota(kota)).x
 	_jumlah(maks)
 	var h: int = Sekte.pasar.harga_jual(kota, id, n)
-	_stat("Harga rata-rata", ("%.1f" % (float(h) / n)).replace(".", ","))
+	if not asal_: _stat("Harga rata-rata", ("%.1f" % (float(h) / n)).replace(".", ","))
 	_stat("Kamu terima", K.num(h))
 	var m: Array = Sekte.pasar.s.modal.get(id, [0, 0])
-	if m[0] >= n:
+	if m[0] >= n and not asal_:
 		var laba := h - ceili(float(m[1]) * n / m[0])
 		_stat("Untung dari harga beli" if laba >= 0 else "Rugi dari harga beli", K.num(absi(laba)))
-	_ingat(id)
-	_act("Jual %d" % n, maks > 0 and h > 0 and not Sekte.pasar.tertutup(kota), "Uang pedagang sudah habis. Kembali besok." if maks < 1 else "Terlalu murah kalau dijual sedikit.", func() -> void:
+	if asal_: _info_barang(id)
+	else: _ingat(id)
+	_act("Jual %d" % n, not GS.kunci.has(id) and maks > 0 and h > 0 and not Sekte.pasar.tertutup(kota), GS.tolak_jual(id) + "." if GS.kunci.has(id) else "Uang pedagang sudah habis. Kembali besok." if maks < 1 else "Terlalu murah kalau dijual sedikit.", func() -> void:
 		Sekte.pasar.jual(kota, id, n, sekte_bayar)
 		_segar(true))
 
@@ -278,7 +262,7 @@ func _rinci_kios(no: int) -> void:
 	if ada:
 		var b := K.button("Kosongkan kios", func() -> void: Sekte.pasar.atur_kios(no, "", 0, 0); _di = ""; _segar())
 		detail.add_child(b)
-	_act("Pasang", k.buka and _isi.n > 0, "Kios ini tutup. Market Street kurang petugas.", func() -> void:
+	_act("Pasang", k.buka and _isi.n > 0 and not (GS.kunci.has(id) and id != k.barang), GS.tolak_jual(id) + "." if GS.kunci.has(id) and k.buka else "Kios ini tutup. Market Street kurang petugas.", func() -> void:
 		if Sekte.pasar.atur_kios(no, id, _isi.n, _isi.harga): _di = ""
 		_segar(true))
 

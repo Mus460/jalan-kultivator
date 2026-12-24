@@ -36,21 +36,77 @@ signal pertempuran(info: Dictionary)         # minta pertempuran nyata di peta i
 signal pertempuran_usai(info: Dictionary)
 signal topeng_berubah                        # pemain mulai atau berhenti menyamar
 
-const KEYS := {
+const KEYS := {      # tombol pertama bisa diganti pemain (pasang), sisanya tetap; daftar di Pengaturan dibuat dari sini
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
 	"attack": [KEY_J], "dash": [KEY_SPACE], "skill1": [KEY_1], "skill2": [KEY_2], "skill3": [KEY_3],
-	"skill4": [KEY_4], "skill5": [KEY_5], "meditate": [KEY_Q], "breakthrough": [KEY_B], "interact": [KEY_E],
-	"fly": [KEY_F], "bag": [KEY_I], "map": [KEY_M], "heal": [KEY_H], "menu": [KEY_ESCAPE],
-	"agung1": [KEY_Z], "agung2": [KEY_X], "agung3": [KEY_C], "agung4": [KEY_V], "sekte": [KEY_G], "kabar": [KEY_N],      # agung1..4 bisa diganti di pengaturan (ui.gd)
+	"skill4": [KEY_4], "skill5": [KEY_5], "meditate": [KEY_Q], "breakthrough": [KEY_B], "interact": [KEY_E], "sapa": [KEY_T],
+	"fly": [KEY_F], "bag": [KEY_I], "map": [KEY_M], "jalan": [KEY_O], "jurnal": [KEY_L], "heal": [KEY_H], "qi": [KEY_R], "menu": [KEY_ESCAPE],
+	"agung1": [KEY_Z], "agung2": [KEY_X], "agung3": [KEY_C], "agung4": [KEY_V], "sekte": [KEY_G], "kabar": [KEY_N],
+	"perintah1": [KEY_6], "perintah2": [KEY_7], "perintah3": [KEY_8],
 }
+const NAMA := {
+	"left": "Jalan ke kiri", "right": "Jalan ke kanan", "up": "Jalan ke atas", "down": "Jalan ke bawah", "attack": "Menebas", "dash": "Menghindar",
+	"skill1": "Jurus api", "skill2": "Jurus es", "skill3": "Jurus petir", "skill4": "Jurus angin", "skill5": "Jurus tanah", "meditate": "Bermeditasi", "breakthrough": "Menerobos",
+	"interact": "Bicara, petik, pilih", "sapa": "Sapa di depan gedung", "fly": "Terbang", "bag": "Tas", "map": "Peta", "jalan": "Jalan otomatis ke misi", "jurnal": "Jurnal", "heal": "Healing Pill", "qi": "Qi Pill", "menu": "Jeda, tutup panel",
+	"agung1": "Aura Pressure", "agung2": "Ten Thousand Swords", "agung3": "Dharma Colossus", "agung4": "Domain: Cloudrest", "sekte": "Halaman sekte", "kabar": "Kabar",
+	"perintah1": "Perang: maju", "perintah2": "Perang: bertahan", "perintah3": "Perang: mundur",
+}
+const UI_IKUT := {"ui_up": "up", "ui_down": "down", "ui_left": "left", "ui_right": "right", "ui_accept": "interact"}      # di dalam panel tombolnya sama
+const TETAP := [KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_F11, KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]      # dibaca langsung oleh layar
+const HURUF := {KEY_SPACE: "Spasi", KEY_ESCAPE: "Esc", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
+	KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BACKSLASH: "\\", KEY_QUOTELEFT: "`"}
+var _pilihan := {}      # tindakan -> tombol pilihan pemain
+var _ui := {}           # ui_* -> tombol yang sedang dititipkan ke tindakan bawaan Godot
 
 func _enter_tree() -> void:
-	for a in KEYS:
-		InputMap.add_action(a)
-		for k in KEYS[a]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event(a, ev)
+	for a in KEYS: InputMap.add_action(a)
 	var m := InputEventMouseButton.new()
 	m.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", m)
+	pasang({})
+
+func kode(a: String) -> int: return _pilihan.get(a, KEYS[a][0])
+func nama_tombol(k: int) -> String: return HURUF.get(k, OS.get_keycode_string(k))
+func tombol(a: String) -> String: return nama_tombol(kode(a))
+func nama(a: String) -> String: return NAMA.get(a, a.capitalize())
+
+## "[meditate]" di dalam naskah menjadi tombol yang berlaku.
+func isi_tombol(t: String) -> String:
+	if not "[" in t: return t
+	for a in KEYS: t = t.replace("[%s]" % a, tombol(a))
+	return t
+
+## Tombol yang tidak boleh dipilih: dibaca langsung oleh layar, atau tombol kedua yang selalu berlaku (panah).
+func terlarang(k: int) -> bool: return k == KEY_ESCAPE or k in TETAP or KEYS.values().any(func(b: Array) -> bool: return b.find(k) > 0)
+
+## Memakai pilihan tombol pemain dan mengembalikan yang berlaku. Yang bentrok (misalnya dengan tindakan baru di versi berikutnya) kembali ke bawaan.
+func pasang(pilihan: Dictionary) -> Dictionary:
+	var g := {}
+	for a: Variant in pilihan: if KEYS.has(a) and pilihan[a] is int and pilihan[a] > 0 and not terlarang(pilihan[a]) and pilihan[a] != KEYS[a][0]: g[a] = pilihan[a]
+	var ulang := true
+	while ulang:
+		ulang = false
+		var punya := {}
+		for a: String in KEYS:
+			var k: int = g.get(a, KEYS[a][0])
+			if punya.has(k) and (g.erase(a) or g.erase(punya[k])):
+				ulang = true
+				break
+			punya[k] = a
+	_pilihan = g
+	for a: String in KEYS:
+		for e in InputMap.action_get_events(a): if e is InputEventKey: InputMap.action_erase_event(a, e)
+		for k: int in [kode(a)] + KEYS[a].slice(0 if a == "menu" and g.has(a) else 1): InputMap.action_add_event(a, _tombol(k))      # Esc selalu menutup layar
+	for a: String in UI_IKUT:
+		if _ui.has(a): InputMap.action_erase_event(a, _ui[a])
+		_ui.erase(a)
+		var e := _tombol(kode(UI_IKUT[a]))
+		if InputMap.action_has_event(a, e): continue      # Spasi sudah bawaan Godot: jangan ikut terhapus nanti
+		_ui[a] = e
+		InputMap.action_add_event(a, e)
+	return g
+
+func _tombol(k: int) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = k as Key
+	return e

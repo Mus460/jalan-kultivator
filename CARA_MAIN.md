@@ -23,8 +23,11 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | N | Kabar dan kejadian yang menunggu keputusanmu |
 | T | Menyapa warga |
 | 6 7 8 | Perintah pasukan saat perang |
+| O | Berjalan sendiri ke tujuan misi, tekan lagi untuk berhenti |
 | I / M / L / Esc | Tas / peta / jurnal / jeda, simpan, dan pengaturan |
 | 1 sampai 4 (saat dialog) | Memilih jawaban |
+
+Semua tombol bisa diganti di Esc > Pengaturan > Ubah tombol. Petunjuk di layar ikut berubah. Panduan singkatnya ada di Esc > Cara main.
 
 ## Tujuan awal
 
@@ -36,6 +39,8 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 6. Racik Foundation Pill, lalu bertahan dari heavenly tribulation: terus bergerak keluar dari lingkaran.
 
 Petunjuk pemula bisa disembunyikan di Pengaturan.
+
+Saat melanjutkan simpanan, layar **Sejauh ini** mengingatkan ceritanya sampai mana dan apa tujuanmu; tombol apa pun menutupnya. Ringkasan bab yang sudah lewat ada di Jurnal. Selama orang berbicara, L membuka **Riwayat** percakapan. Kalau jendelanya kamu tinggal, permainan menjeda sendiri. Layar Sejauh ini dan jeda itu bisa dimatikan di Pengaturan.
 
 Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut atas, dengan bayangan dan cahaya lebih lengkap) atau **Klasik (ringan)**. Bisa diganti kapan saja saat bermain; tempat dan simpananmu tidak berubah.
 
@@ -59,6 +64,10 @@ Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lant
 Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dekat perpustakaan. Kalau mulai dari awal, tamatkan delapan bab dulu.
 
 - **Benua Nine Provinces**: 63 daerah dengan kota, pasar, dan kekaisaran. Berjalan ke tepi daerah untuk menyeberang ke daerah sebelah. Angka merah di peta berarti musuhnya jauh lebih kuat darimu.
+- **Jalan otomatis**: tekan O atau klik kotak misi di kanan layar. Kamu berjalan sendiri ke tujuan misi, juga menyeberang daerah. Berhenti kalau kamu menekan tombol gerak, diserang, atau sampai. Di peta daerah (M, lalu Tab), klik satu titik untuk berjalan ke sana.
+- **Lari**: berjalan lurus sebentar di luar pertarungan membuatmu berlari. Begitu diburu musuh, lajumu biasa lagi.
+- **Pulang ke sekte**: sesudah sektemu berdiri, buka peta (M) dan tekan "Pulang ke sekte". Gratis, sekali sehari.
+- **Cloud Boat dari mana saja**: naikkan Main Hall ke tingkat 2, lalu bangun Cloud Dock lewat G. Sesudah berdiri, buka peta (M), pilih daerahnya, tekan "Berlayar ke sini". Bisa ke rumah, daerahmu, Nine Veins Port, dan daerah yang pernah kamu datangi. Ada ongkos spirit stone dan waktu beberapa jam menurut jaraknya; Cloud Dock yang lebih tinggi membuatnya lebih murah dan cepat.
 - **27 ranah**: tiap ranah punya aura sendiri. Tahap besar butuh pil dan kesengsaraan petir.
 - **Sekte**: tekan G. Bangun gedung, terima murid, kirim mereka bermisi, dan jaga beras serta gaji. Murid bisa naik pangkat, terluka, dan gugur.
 - **Berjualan**: bicara dengan pedagang kota untuk menggelar lapak. Lihat gerak tangan dan badan pembeli, karena wajahnya bisa bersandiwara. Ada tawar-menawar, langganan, pesanan, kios yang dijaga murid, karavan, dan lelang tiap tujuh hari.
@@ -66,9 +75,28 @@ Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dek
 - **Perang dan persatuan**: daerah bisa direbut dan bisa direbut balik. Sekte lain bisa jadi sekutu, musuh, atau bergabung.
 - **Keluarga dan penyamaran**: menikah, membesarkan anak, dan memakai topeng untuk masuk ke tempat yang tidak menerimamu. Semuanya boleh dilewati.
 
+## Barang
+
+- **Banyak sekaligus**: di kuali dan toko, atur jumlahnya dengan -10, -1, +1, +10, atau Maks. Bahan dan harga totalnya terlihat sebelum kamu menekan tombolnya.
+- **Kunci**: pilih barang di Tas, tekan "Kunci barang ini". Yang bergembok tidak bisa dijual dan tidak ikut disetor sekaligus, tapi tetap bisa dipakai, diracik, dipakai membangun, diserahkan ke misi, dan dihadiahkan.
+- **Asal dan guna**: keterangan barang menyebut didapat dari mana dan dipakai untuk apa, sebatas yang sudah kamu ketahui. Di pasar kota, tekan "Asal dan guna".
+- **Cari**: di Tas dan pasar ada kotak cari, saringan jenis, dan urutan. Selesai mengetik, tekan Enter untuk pindah ke hasilnya atau Esc untuk berhenti mengetik.
+
 ## Simpanan
 
-Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara.
+Ada tiga slot di layar judul. Tiap slot bisa dilanjutkan, disalin ke slot lain, dimulai dari awal, atau dihapus; yang menghilangkan simpanan selalu minta tekan dua kali. Simpanan versi sebelumnya ada di slot 1.
+
+Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara. Sebelum versi baru menulis ulang simpanan lama untuk pertama kali, aslinya disalin menjadi `save_v<versi>.json` di folder yang sama. Kalau berkas simpanan rusak, cadangannya dipakai dan kamu diberi tahu.
+
+## Kesulitan
+
+Dipilih di Esc > Pengaturan, bisa diganti kapan saja, dan tersimpan di tiap slot. Hadiah dan harga tidak berubah.
+
+| Tingkat | Luka yang kamu terima | Kalau mati |
+|---|---|---|
+| Santai | 0,6 kali | Kultivasi utuh (pil terobosan tetap habis) |
+| Biasa | 1 kali | Kultivasi berkurang sedikit |
+| Berat | 1,4 kali | Kultivasi berkurang sedikit |
 
 ## Elemen
 

@@ -3,6 +3,7 @@ extends "res://world/world_gen.gd"
 ## Dipanggil gen_benua.gd saat tanah sudah diratakan. Semua ukuran dalam petak; tapak bangunan dari iso.gd, atau TAPAK bila belum digambar.
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const ISO := preload("res://logic/iso.gd")
+const Denah := preload("res://logic/sekte/data/denah.gd")
 const TAPAK := {
 	"b_k_gerbang": Vector2i(6, 1), "b_k_tembok": Vector2i(4, 1), "b_k_rumah": Vector2i(5, 3), "b_k_rumah2": Vector2i(4, 3), "b_k_toko": Vector2i(5, 3), "b_k_kedai": Vector2i(5, 3),
 	"b_k_lapak": Vector2i(3, 1), "b_k_lapak2": Vector2i(3, 1), "b_k_menara": Vector2i(3, 2), "b_k_kuil": Vector2i(7, 4), "b_k_istana": Vector2i(14, 6), "b_k_paviliun": Vector2i(4, 3),
@@ -789,15 +790,18 @@ func _reruntuhan(t: Dictionary) -> void:
 ## Reruntuhan Cloudrest di lahan pemain: [gambar, letak pojok kiri bawah nisbi terhadap pusat]. Boleh ditimpa bangunan; tiap Main Hall naik tingkat, seperempatnya sudah dibereskan murid.
 const PUING := [
 	["b_k_aula_runtuh", -5, -9], ["b_k_sapu", 5, 4], ["b_k_tiang_runtuh", -11, -4], ["b_k_tiang_runtuh", 9, -5], ["b_k_tembok_runtuh", -13, 9], ["b_k_tembok_runtuh_y", 12, 9], ["b_k_puing", -17, 0], ["b_k_tiang_runtuh", 7, 11],
-	["b_k_gapura_runtuh", -3, 19], ["b_k_tembok_runtuh", -9, 19], ["b_k_tembok_runtuh", 5, 19], ["b_k_puing", 14, 1], ["b_k_tembok_runtuh_y", -18, 13], ["b_k_tembok_runtuh_y", -18, -7], ["b_k_puing", 11, -14], ["b_k_tiang_runtuh", -16, -14],
+	["b_k_gapura_runtuh", -11, 23], ["b_k_tembok_runtuh", -9, 19], ["b_k_tembok_runtuh", 5, 19], ["b_k_puing", 14, 1], ["b_k_tembok_runtuh_y", -18, 13], ["b_k_tembok_runtuh_y", -18, -7], ["b_k_puing", 11, -14], ["b_k_tiang_runtuh", -16, -14],
 	["b_k_tembok_runtuh_y", 19, 12], ["b_k_puing", -14, 15], ["b_k_tiang_runtuh", 12, 16], ["b_k_tembok_runtuh", 13, -18], ["b_k_patung", -8, 6], ["b_k_tembok_runtuh", -20, -17],
 ]
-## Cloudrest: halaman bundar yang disapu Old Gu selama empat puluh tahun, dikelilingi sekte yang sudah roboh. Di luar lahan pemain (22 + 7 x aula petak dari spawn) puingnya padat dan tetap.
+## Cloudrest: halaman bundar yang disapu Old Gu selama empat puluh tahun, dikelilingi sekte yang sudah roboh. Jalan dan petak denah dibiarkan kosong; ubinnya dipasang bangunan.gd.
 func _rumah(t: Dictionary) -> void:
 	var c: Vector2i = t.c
 	var lahan: int = 22 + 7 * t.aula
 	_bundar(c, 5.6)
-	for y in range(c.y + 5, c.y + 21): for x in range(c.x - 1, c.x + 1): if rng.randf() < 0.86: _ubin(y * N + x)
+	var susun := Denah.susun()
+	for k: Array in Denah.LAMA: for q in Denah.isi(Denah._kotak(k)): if rng.randf() < 0.8: _ubin(q.y * N + q.x)      # ubinnya sudah banyak yang hilang
+	for apa: String in ["halaman", "jalan", "hias"]: for q: Vector2i in susun[apa]: keep[q.y * N + q.x] = 1
+	for l: Array in susun.langkah: for q: Vector2i in l[2]: keep[q.y * N + q.x] = 1      # tidak ada bahan yang tumbuh di sini, jadi tidak ada yang hilang waktu dibangun
 	for y in range(c.y - 8, c.y - 4): for x in range(c.x - 1, c.x + 1): _ubin(y * N + x)      # ke tangga balairung lama
 	var z := 0
 	for p: Array in PUING:
@@ -807,7 +811,8 @@ func _rumah(t: Dictionary) -> void:
 		var p := c + Vector2i((Vector2.from_angle(q * 2.4) * (28.0 + q * 1.8)).round())
 		var art: String = ["b_k_puing", "b_k_tembok_runtuh", "b_k_tiang_runtuh", "b_k_tembok_runtuh_y", "b_k_puing", "b_k_gapura_runtuh"][q % 6]
 		if Vector2(p - c).length() - _tap(art).x < lahan or absi(p.x - c.x) < 7 or absi(p.y - c.y) < 4: continue
-		_tengah(art, p.x, p.y)
+		var r := Rect2i(p - Vector2i(_tap(art).x / 2, _tap(art).y - 1), _tap(art))
+		if Denah.isi(r.grow(1)).all(func(v: Vector2i) -> bool: return not solid[v.y * N + v.x] and not obj[v.y * N + v.x] and not susun.jalan.has(v)): _puing(art, r.position.x, p.y)      # ikut terangkut begitu lahannya dipakai
 	for q: Vector2i in [Vector2i(-6, -4), Vector2i(6, -4), Vector2i(-4, 9), Vector2i(3, 9), Vector2i(-4, 16), Vector2i(3, 16)]: if not obj[(c.y + q.y) * N + c.x + q.x]: _lantern((c.y + q.y) * N + c.x + q.x)
 	for q: Vector2i in [Vector2i(3, -2), Vector2i(-3, -2), Vector2i(4, 1), Vector2i(-4, 1), Vector2i(2, 3), Vector2i(-2, 3), Vector2i(0, -4), Vector2i(5, 3), Vector2i(-5, 3), Vector2i(0, 7), Vector2i(3, 6), Vector2i(-3, 6)]: _titik("alun", c + q)
 	_titik("gerbang", c + Vector2i(0, 20))

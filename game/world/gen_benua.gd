@@ -92,6 +92,7 @@ var _aula := 0      # dibaca di thread utama; generate() boleh berjalan di threa
 func _init() -> void:
 	var sekte := GS.get_node_or_null("/root/Sekte")
 	if sekte and sekte.berdiri: _aula = sekte.bangunan.lv("aula")
+	Denah.susun()      # hitungannya bersama; disiapkan sebelum pindah thread
 
 func generate(seed_value: int) -> void:
 	id = W.peta
@@ -680,7 +681,11 @@ func _roads() -> void:
 	var semua: Array[Vector2i] = ujung.duplicate()
 	for t in tujuan: if t != Vector2i(utama.c): semua.append(_kosong(t) if not obj[t.y * N + t.x] == W.O.CRYSTAL else t)
 	# gerbang lebih dulu supaya jalan antar daerah lurus ke situs utama
+	var denah: Dictionary = Denah.susun() if utama.jenis == "rumah" else {"halaman": {}, "jalan": {}}
+	for q: Vector2i in denah.halaman: if not obj[q.y * N + q.x] and ground[q.y * N + q.x] != W.G.PATH: obj[q.y * N + q.x] = W.O.ROCK      # jalan memutari petak bangunan
 	_buka_jalan(start, semua, false)
+	for q: Vector2i in denah.halaman: if obj[q.y * N + q.x] in [W.O.ROCK, W.O.LANTERN]: obj[q.y * N + q.x] = W.O.NONE
+	for q: Vector2i in denah.jalan: if obj[q.y * N + q.x] == W.O.LANTERN: obj[q.y * N + q.x] = W.O.NONE
 	var spawn: Vector2 = W.spawn
 	var serang: Array[Vector2] = []
 	for k in ujung.size():

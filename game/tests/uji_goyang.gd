@@ -25,11 +25,15 @@ func _run() -> void:
 	root.add_child(main)
 	current_scene = main
 	await create_timer(0.4).timeout
+	seed(7)      # dunia dan cuaca acak mengubah hitungan titik puluhan kali lipat
 	main.start("api", false)
+	var pl: Node2D = get_first_node_in_group("player")
+	pl.aim_override = pl.position + Vector2(40, 0)      # kamera ikut kursor; tetikus pemilik laptop menggeser seluruh gambar
 	await create_timer(3.0).timeout
 	var ter: Node = null
 	for n in root.find_children("*", "", true, false): if n.get_script() and str(n.get_script().resource_path).ends_with("render/terrain.gd"): ter = n
 	var wx: Node = get_first_node_in_group("weather")
+	wx.force("cerah", 900.0)
 	wx._speed_to = 24.0
 	var awal := await ukur(main, ter, 5.0)
 	var akhir := await ukur(main, ter, 6000.0)

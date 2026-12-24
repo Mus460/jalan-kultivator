@@ -28,6 +28,7 @@ func _initialize() -> void:
 	print("LULUS" if gagal == 0 else "GAGAL %d" % gagal)
 	quit(mini(gagal, 1))
 func _bersih() -> void: for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
+func _salinan() -> String: return GS.save_path.trim_suffix(".json") + "_v2.5.json"
 
 func _besar() -> void:
 	GS.new_game("api", 5)
@@ -123,6 +124,8 @@ func _lama() -> void:
 		var di: String = W.peta
 		var layar: String = main.ui.kind
 		var lagi: bool = GS.save_game() and GS.load_game()
+		lagi = lagi and FileAccess.get_file_as_string(_salinan()) == JSON.stringify(semua[n])      # aslinya disalin sebelum ditulis ulang
+		DirAccess.remove_absolute(_salinan())
 		ok(di == semua[n].peta and lagi and get_first_node_in_group("player") != null, "%s dimainkan di %s, layar '%s'" % [n, di, layar])
 	main.queue_free()
 	await process_frame

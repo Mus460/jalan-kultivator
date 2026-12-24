@@ -4,6 +4,7 @@ extends Node
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa"]
 const KABAR_MAKS := 200
+const FAJAR := 0.25            # World.tod
 
 var kas: RefCounted
 var bangunan: RefCounted
@@ -100,6 +101,20 @@ func _tuntas() -> void: while not _sibuk and not _antre.is_empty(): _satu_modul(
 ## Semedi panjang: n hari sekaligus. Berhenti bila ada yang memanggil bangunkan(). -> {hari, sebab}
 func semedi(n: int) -> Dictionary:
 	if not aktif() or GS.tribulation or n < 1: return {"hari": 0, "sebab": "Belum bisa bersemedi"}
+	return _lewati(n, true)
+
+## Kenapa belum bisa menunggu; "" = bisa.
+func tolak_tunggu() -> String:
+	return "Sektemu belum berdiri" if not berdiri else "Pulang dulu ke sekte" if GS.peta != Wil.RUMAH else "Tidak bisa menunggu di tengah petir" if GS.tribulation else ""
+
+## Menunggu di rumah tanpa berlatih, paling lama tiga hari; n = 0 sampai fajar berikutnya. Hari-harinya sama dengan semedi, tanpa Cultivation.
+func tunggu(n: int) -> Dictionary:
+	if tolak_tunggu() != "" or n < 0: return {"hari": 0, "sebab": tolak_tunggu()}
+	var lewat := n > 0 or World.tod >= FAJAR      # sebelum fajar harinya belum berganti lagi
+	if n == 0: World.tod = FAJAR
+	return _lewati(clampi(n, 1, 3), false) if lewat else {"hari": 0, "sebab": ""}
+
+func _lewati(n: int, latihan: bool) -> Dictionary:
 	if hari == 0: hari = World.day
 	_tuntas()
 	_semedi = true
@@ -109,7 +124,7 @@ func semedi(n: int) -> Dictionary:
 		World.day += 1
 		hari = World.day
 		lewat += 1
-		GS.semedi_sehari()
+		if latihan: GS.semedi_sehari()
 		_satu_hari()
 	_semedi = false
 	GS.save_game()

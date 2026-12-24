@@ -87,9 +87,9 @@ func _siap() -> void:
 func _isi_siap(to_action := false) -> void:
 	var r := []
 	for id: String in D.ITEMS:
-		if not Barang.dagang(id) or _punya(id) < 1 or not Sekte.lapak.boleh_barang(kota, id, 1, 1, sekte_bayar).ok: continue
+		if not Barang.dagang(id) or _punya(id) < 1 or not Sekte.lapak.boleh_barang(kota, id, 1, 1, sekte_bayar).ok and not GS.kunci.has(id): continue
 		var t: Dictionary = taruh.get(id, {})
-		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Punya %d. Harga umum %d" % [_punya(id), Sekte.lapak.pantas(kota, id)], "right": "%d x %d" % [t.n, t.harga] if t else "", "right_col": K.GOLD, "nilai": Sekte.lapak.pantas(kota, id) * mini(_punya(id), 20)})
+		r.append({"id": id, "icon": id, "name": _nama(id), "sub": "Punya %d. Harga umum %d" % [_punya(id), Sekte.lapak.pantas(kota, id)], "right": "%d x %d" % [t.n, t.harga] if t else "", "right_col": K.GOLD, "nilai": Sekte.lapak.pantas(kota, id) * mini(_punya(id), 20), "dim": GS.kunci.has(id)})
 	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.nilai > b.nilai)
 	_fill(r, "Tidak ada barang yang bisa dijual di %s. Beli dulu di pasar, atau bawa hasil bumi dari daerah lain." % ("gudang sekte" if sekte_bayar else "tasmu"), to_action)
 	_isi_rak()
@@ -120,7 +120,7 @@ func _isi_rak() -> void:
 ## Mengisi tikar dengan barang paling bernilai, sedikit di atas harga umum.
 func _pilihkan() -> void:
 	taruh = {}
-	for r: Dictionary in rows.slice(0, Sekte.lapak.meja()): taruh[r.id] = {"n": mini(_punya(r.id), _wajar(r.id)), "harga": _harga_awal(r.id), "gudang": sekte_bayar}
+	for r: Dictionary in rows.filter(func(x: Dictionary) -> bool: return not GS.kunci.has(x.id)).slice(0, Sekte.lapak.meja()): taruh[r.id] = {"n": mini(_punya(r.id), _wajar(r.id)), "harga": _harga_awal(r.id), "gudang": sekte_bayar}
 	Sfx.play("pickup")
 	_isi_siap()
 	K.focus(_rak.find_child("buka", false, false))
@@ -156,7 +156,7 @@ func _detail_lapak(id: String) -> void:
 	var modal: int = Sekte.pasar.modal(id, 1)
 	if modal > 0: _stat("Kamu dulu beli", "%d sebuah" % modal)
 	_ingat(id, 2)
-	_act("Angkat dari tikar" if ada else "Taruh di tikar", ada or taruh.has(id) or taruh.size() < L.meja(), "Tikarmu sudah penuh. Angkat satu barang dulu.", func() -> void:
+	_act("Angkat dari tikar" if ada else "Taruh di tikar", ada or not GS.kunci.has(id) and (taruh.has(id) or taruh.size() < L.meja()), GS.tolak_jual(id) + "." if GS.kunci.has(id) else "Tikarmu sudah penuh. Angkat satu barang dulu.", func() -> void:
 		if ada: taruh.erase(id)
 		else: taruh[id] = {"n": _isi.n, "harga": _isi.harga, "gudang": sekte_bayar}
 		_isi = _isi.duplicate()
@@ -279,7 +279,7 @@ func _isi_jaga() -> void:
 		var v := K.vbox(0)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.size_flags_horizontal = SIZE_EXPAND_FILL
-		v.add_child(K.label("%s  %s" % ["E" if i == 0 else str(i + 1), o.nama], 24, K.GOLD))
+		v.add_child(K.label("%s  %s" % [Bus.tombol("interact") if i == 0 else str(i + 1), o.nama], 24, K.GOLD))
 		var barang := K.hbox(6)
 		barang.add_child(K.pic(K.icon(o.barang), Vector2(34, 34)))
 		barang.add_child(K.label("%d %s" % [o.n, _nama(o.barang)], 21))
@@ -549,7 +549,7 @@ func _setel_harga(h: int) -> void:
 	_bawah.find_child("geser", true, false).queue_redraw()
 	var t := _bawah.find_child("sebut", true, false)
 	if t: t.find_child("judul", true, false).text = _teks_sebut(o)
-func _teks_sebut(o: Dictionary) -> String: return "E  " + ("Bertahan di %d" % harga if harga >= o.minta else "Sebut %d" % harga)
+func _teks_sebut(o: Dictionary) -> String: return Bus.tombol("interact") + "  " + ("Bertahan di %d" % harga if harga >= o.minta else "Sebut %d" % harga)
 
 func _kolom_tombol(o: Dictionary) -> Control:
 	var L: RefCounted = Sekte.lapak
@@ -692,8 +692,8 @@ func _input(e: InputEvent) -> void:
 		var n: int = maxi(1, (o.minta - o.tawar) / (30 if kiri or e.is_action("right") else 6))
 		return _setel_harga(harga + (-n if kiri or e.is_action("down") else n))
 	if e.is_echo(): return
-	if _tanya_: return _tekan(_tanya_, "ya" if e.is_action("interact") or k == KEY_ENTER else "tidak" if k == KEY_ESCAPE else "")
-	if k == KEY_ESCAPE:
+	if _tanya_: return _tekan(_tanya_, "ya" if e.is_action("interact") or k == KEY_ENTER else "tidak" if e.is_action("menu") else "")
+	if e.is_action("menu"):
 		if _pilih_bonus: _tekan(_bawah, "batal")
 		else: _tanya()
 		return
@@ -720,7 +720,7 @@ func _tanya() -> void:
 	v.add_child(K.label("Yang masih menunggu akan pulang. Barang sisa kembali kepadamu.", 24, K.MUTED))
 	var h := K.hbox(14)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(_tombol("ya", "Gulung tikar", _gulung, "E"))
+	h.add_child(_tombol("ya", "Gulung tikar", _gulung, Bus.tombol("interact")))
 	h.add_child(_tombol("tidak", "Lanjut berjualan", func() -> void: _tanya_.queue_free(); _tanya_ = null, "Esc"))
 	v.add_child(h)
 	_tanya_.add_child(v)

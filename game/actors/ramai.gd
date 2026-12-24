@@ -1076,7 +1076,7 @@ func _cari_bidik() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if get_tree().paused or e.is_echo() or _bidik == null: return
-	if not (e is InputEventKey and e.pressed and e.physical_keycode == KEY_T) and (_gedung or not e.is_action_pressed("interact")): return
+	if not e.is_action_pressed("sapa") and (_gedung or not e.is_action_pressed("interact")): return
 	sapa(_bidik)
 	get_viewport().set_input_as_handled()
 
@@ -1096,12 +1096,15 @@ func _gambar_tulisan() -> void:
 		var t: String = "Sapa " + (o.nama if o.nama != "" else {"pedagang": "pedagang", "bangsawan": "bangsawan", "prajurit": "prajurit", "anak": "anak itu", "murid_lain": "murid itu"}.get(o.jenis, "warga"))
 		var p := _di_layar(o.pos, -14.0 if _gedung else 40.0).round()      # di depan gedung petunjuk HUD sudah ada di atas kepala
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var kunci := Bus.tombol("sapa" if _gedung else "interact")
+		var kw := maxf(30.0, f.get_string_size(kunci, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 14.0)
+		w += kw - 30.0
 		var x := p.x - (w + 58) * 0.5
 		_tulis.draw_rect(Rect2(x, p.y - 22, w + 58, 44), Color(K.INK, 0.88))
 		_tulis.draw_rect(Rect2(x, p.y + 19, w + 58, 3), K.GOLD if o.jenis in ["murid", "keluarga"] else K.JADE)
-		_tulis.draw_rect(Rect2(x + 7, p.y - 15, 30, 30), K.PAPER)
-		K.text_mid(_tulis, "isi", "T" if _gedung else "E", Vector2(x + 22, p.y), 22, K.INK)
-		K.text_at(_tulis, "isi", t, Vector2(x + 47, p.y + 9), 24, K.PAPER)
+		_tulis.draw_rect(Rect2(x + 7, p.y - 15, kw, 30), K.PAPER)
+		K.text_mid(_tulis, "isi", kunci, Vector2(x + 7 + kw * 0.5, p.y), 22, K.INK)
+		K.text_at(_tulis, "isi", t, Vector2(x + 17 + kw, p.y + 9), 24, K.PAPER)
 		pakai.append(Rect2(x, p.y - 22, w + 58, 44))
 	if _gedung and _pemain():      # petunjuk gedung milik HUD
 		var p := _di_layar(_pemain().position, 44.0)

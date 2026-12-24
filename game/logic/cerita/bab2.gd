@@ -2,7 +2,7 @@ extends RefCounted
 ## Bab 2: Kota yang Tidak Memadamkan Lentera. Format: CERITA.md.
 const JUDUL := "Kota yang Tidak Memadamkan Lentera"
 const QUESTS := [
-	{"id": "berlayar", "title": "Dua Hari ke Barat Daya", "desc": "Naik Cloud Boat di dekat gerbang sekte (E), lalu berlayar ke Thousand Lantern Harbor.", "type": "go", "what": "lentera", "npc": "", "peta": "lentera",
+	{"id": "berlayar", "title": "Dua Hari ke Barat Daya", "desc": "Naik Cloud Boat di dekat gerbang sekte ([interact]), lalu berlayar ke Thousand Lantern Harbor.", "type": "go", "what": "lentera", "npc": "", "peta": "lentera",
 		"reward": {"stone": 100, "xp": 300},
 		"say": {
 			"tetua": ["Sudah, berangkat sana, Nak, sebelum aku berubah pikiran dan minta ikut. Lututku ini malah sudah siap jalan duluan."],

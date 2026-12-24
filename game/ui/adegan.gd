@@ -24,6 +24,9 @@ var _aksi: HBoxContainer
 var _cg: TextureRect
 var _fokus: Control              # tombol terakhir yang dipegang, untuk dikembalikan bila fokus lepas
 var _tirai: ColorRect            # kilat dan gelap
+var _lihat: Button               # pembuka riwayat
+var _riwayat: ScrollContainer    # null = tertutup
+const RIWAYAT := 60
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -58,7 +61,11 @@ func _ready() -> void:
 	_nama = K.label("", 36, K.GOLD, "judul")
 	_gelar = K.label("", 22, K.MUTED)
 	_gelar.size_flags_vertical = SIZE_SHRINK_CENTER
-	h.add_child(_nama); h.add_child(_gelar)
+	h.add_child(_nama); h.add_child(_gelar); h.add_child(K.gap())
+	_lihat = K.button("%s  Riwayat" % Bus.tombol("jurnal"), _buka_riwayat)
+	_lihat.focus_mode = FOCUS_NONE
+	_lihat.add_theme_font_size_override("font_size", 20)
+	h.add_child(_lihat)
 	v.add_child(h)
 	_text = K.para("", 28)
 	_text.size_flags_vertical = SIZE_EXPAND_FILL
@@ -146,13 +153,15 @@ func _tampil(b: Dictionary) -> void:
 	_gelar.text = n.get("title", "")
 	_text.add_theme_color_override("font_color", K.PAPER if w != "" else Color("b9d6c8"))
 	_text.get_parent().offset_left = 336 if w != "" else 90
-	_text.text = b.t
+	_text.text = Bus.isi_tombol(b.t)
+	_catat(_nama.text if w != "" else "", _text.text, false)
 	_text.visible_characters = 0
 	_shown = 0.0
 	_more.text = ""
 	frame.queue_redraw()
 
 func _process(dt: float) -> void:
+	if _riwayat: return
 	if _memilih or _selesai:
 		var f := get_viewport().gui_get_focus_owner()
 		if f and is_ancestor_of(f): _fokus = f
@@ -165,7 +174,7 @@ func _process(dt: float) -> void:
 func _line_done() -> void:
 	_text.visible_characters = -1
 	if not _antre.is_empty() and _antre[0] is Dictionary and _antre[0].has("pilih"): _maju()
-	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "E  lanjut      Esc  percepat"
+	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "%s  lanjut      %s  percepat" % [Bus.tombol("interact"), Bus.tombol("menu")]
 	else: _tutup()
 
 ## Pilihan jawaban. Yang syaratnya belum terpenuhi tetap terlihat bila punya "hati", supaya pemain tahu jalan itu ada.
@@ -205,8 +214,83 @@ func _tawarkan(opsi: Array) -> bool:
 			break
 	return true
 
+# ---------- riwayat ----------
+func _catat(n: String, t: String, pilihan: bool) -> void:
+	ui.riwayat.append([n, t, pilihan])
+	if ui.riwayat.size() > RIWAYAT: ui.riwayat.pop_front()
+
+func _buka_riwayat() -> void:
+	Sfx.play("page")
+	var latar := ColorRect.new()
+	latar.color = Color(0.02, 0.04, 0.05, 0.6)
+	latar.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(latar)
+	ui.hud.toasts.hide()      # pesan HUD melayang di atas panel dan menutupi tulisannya
+	latar.tree_exited.connect(ui.hud.toasts.show)
+	var f := Control.new()
+	latar.add_child(f)
+	f.set_anchors_preset(PRESET_CENTER)
+	f.offset_left = -700; f.offset_right = 700; f.offset_top = -460; f.offset_bottom = 460
+	f.draw.connect(func() -> void: K.draw_frame(f, Rect2(Vector2.ZERO, f.size)))
+	var v := K.vbox(16)
+	v.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 44)
+	f.add_child(v)
+	var h := K.hbox(18)
+	h.add_child(K.label("Riwayat", 40, K.PAPER, "judul"))
+	h.add_child(K.gap())
+	var x := K.button("%s  Tutup" % Bus.tombol("menu"), _tutup_riwayat)
+	x.focus_mode = FOCUS_NONE
+	h.add_child(x)
+	v.add_child(h)
+	_riwayat = ScrollContainer.new()
+	_riwayat.size_flags_vertical = SIZE_EXPAND_FILL
+	_riwayat.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_riwayat)
+	var isi := K.vbox(14)
+	isi.size_flags_horizontal = SIZE_EXPAND_FILL
+	_riwayat.add_child(isi)
+	for b: Array in ui.riwayat:
+		var r := K.hbox(20)
+		var n := K.para(b[0], 23, K.JADE if b[2] else K.GOLD)
+		n.size_flags_horizontal = SIZE_FILL
+		n.size_flags_vertical = SIZE_SHRINK_BEGIN
+		n.custom_minimum_size.x = 220
+		r.add_child(n)
+		r.add_child(K.para(b[1], 24, K.JADE if b[2] else K.PAPER if b[0] != "" else Color("b9d6c8")))
+		isi.add_child(r)
+	v.add_child(K.label("%s %s atau roda tetikus untuk menggulir" % [Bus.tombol("up"), Bus.tombol("down")], 20, K.MUTED))
+	var bilah := _riwayat.get_v_scroll_bar()
+	bilah.changed.connect(func() -> void: bilah.value = bilah.max_value)      # tinggi teks baru diketahui sesudah ditata; mulai dari yang terbaru
+
+func _tutup_riwayat() -> void:
+	Sfx.play("ui_close")
+	_riwayat.get_parent().get_parent().get_parent().queue_free()
+	_riwayat = null
+
+## true = peristiwa ini milik riwayat dan tidak boleh sampai ke dialog di belakangnya.
+func _input_riwayat(e: InputEvent) -> bool:
+	if not e.is_pressed(): return false
+	if e is InputEventMouseButton: return _klik_lihat(e)
+	if _riwayat == null:
+		if e.is_echo() or not e.is_action("jurnal"): return false
+		_buka_riwayat()
+		return true
+	if e.is_action("ui_up"): _riwayat.scroll_vertical -= 120
+	elif e.is_action("ui_down"): _riwayat.scroll_vertical += 120
+	elif e.is_action("ui_page_up"): _riwayat.scroll_vertical -= 600
+	elif e.is_action("ui_page_down"): _riwayat.scroll_vertical += 600
+	elif not e.is_echo() and ["menu", "jurnal", "ui_accept", "interact"].any(func(a: String) -> bool: return e.is_action(a)): _tutup_riwayat()
+	return not (e is InputEventKey and e.keycode == KEY_F11)
+
+## Klik di mana pun meneruskan dialog lewat ui.gd, jadi tombol ini harus ditangkap lebih dulu.
+func _klik_lihat(e: InputEventMouseButton) -> bool:
+	if _riwayat or e.button_index != MOUSE_BUTTON_LEFT or not Rect2(Vector2.ZERO, _lihat.size).has_point(_lihat.make_input_local(e).position): return false
+	_buka_riwayat()
+	return true
+
 ## Angka memilih langsung.
 func _input(e: InputEvent) -> void:
+	if _input_riwayat(e): return get_viewport().set_input_as_handled()
 	if not _memilih or not e is InputEventKey or not e.pressed or e.echo: return
 	var i: int = e.physical_keycode - KEY_1
 	if i < 0 or i >= _choices.get_child_count() or _choices.get_child(i).disabled: return
@@ -215,6 +299,7 @@ func _input(e: InputEvent) -> void:
 
 func _pilih(o: Dictionary) -> void:
 	_memilih = false
+	_catat("Pilihanmu", o.t, true)
 	for c in _choices.get_children(): _choices.remove_child(c); c.queue_free()
 	_terap(o)
 	_antre = o.get("isi", []) + _antre
@@ -251,7 +336,7 @@ func _layanan(role: String) -> Array:
 
 ## Dipanggil ui.gd untuk E/Enter/Spasi/klik selama belum sampai pilihan. true = dipakai.
 func advance() -> bool:
-	if _memilih or _selesai: return false
+	if _memilih or _selesai or _riwayat: return false
 	Sfx.play("click")
 	if _text.visible_characters >= 0: _line_done()
 	else: _maju()

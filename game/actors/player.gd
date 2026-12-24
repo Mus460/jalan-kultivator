@@ -9,6 +9,7 @@ const SPEED := 98.0
 const FLY_SPEED := 172.0
 const FLY_Z := 14.0
 const FLY_QI := 3.5             # per detik
+const LARI := 0.5               # tambahan laju bila berjalan lurus terus di luar pertarungan
 const DASH_SPEED := 400.0
 const DASH_SEC := 0.16
 const DASH_CD := 0.75
@@ -31,6 +32,11 @@ var aim_override := Vector2.INF     # uji otomatis: gantikan kursor
 var move_override := Vector2.INF
 var cam: Camera2D
 
+var _lari := 0.0                    # 0 jalan biasa .. 1 lari penuh
+var _lurus_t := 0.0                 # detik berjalan lurus
+var _awas_t := 0.0
+var _awas := false                  # ada yang memburu pemain
+var _jalan: Node                    # logic/perjalanan.gd
 var _dash_t := 0.0
 var _dash_dir := Vector2.DOWN
 var _inv := 0.0                     # sisa detik kebal
@@ -75,6 +81,7 @@ var _undak := -1                     # undak aura yang sedang terpasang
 
 func _ready() -> void:
 	add_to_group("player")
+	_jalan = get_tree().get_first_node_in_group("jalan")
 	for i in 4:      # bus.gd boleh mendaftarkannya lebih dulu dengan tombol lain
 		var aksi := "agung%d" % (i + 1)
 		if InputMap.has_action(aksi): continue
@@ -148,6 +155,7 @@ func apply_status(s: String, sec: float) -> void:
 func is_wet() -> bool: return _wet > 0.0
 
 func _lose(n: float, element: String) -> void:
+	n *= GS.LUKA[GS.kesulitan]
 	GS.hp = maxf(0.0, GS.hp - n)
 	_flash = 0.1
 	Bus.damage_popup.emit(global_position + World.naik(Vector2(0, -28 - z)), maxi(1, roundi(n)), element, true)
@@ -187,12 +195,15 @@ func _respawn() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_released("attack"): _hold_attack = false      # juga saat tumbang, supaya tidak menyerang sendiri setelah bangkit
 	if e.is_echo() or dead: return
+	if _jalan and _jalan.sedang() and ["attack", "dash", "interact", "meditate"].any(func(a: String) -> bool: return e.is_action_pressed(a)): _jalan.henti()
 	if e.is_action_pressed("attack"):
 		_hold_attack = true
 		attack()
 	elif e.is_action_pressed("dash"): _press("dash")
 	elif e.is_action_pressed("interact"): interact()
 	elif e.is_action_pressed("fly"): toggle_fly()
+	elif e.is_action_pressed("jalan"):
+		if _jalan: _jalan.saklar()
 	elif e.is_action_pressed("heal"): GS.use_pill("p_heal")
 	elif e.is_action_pressed("breakthrough"): GS.try_breakthrough()
 	elif e.is_action_pressed("meditate"):
@@ -222,6 +233,9 @@ func _notification(what: int) -> void:
 func _move_input() -> Vector2:
 	if move_override != Vector2.INF: return move_override
 	var v := Input.get_vector("left", "right", "up", "down")
+	if _jalan and _jalan.sedang():
+		if v == Vector2.ZERO: return _jalan.arah()
+		_jalan.henti()
 	return (World.MIRING.affine_inverse() * v).normalized() * v.length() if World.miring else v
 
 # ---------------------------------------------------------------- tindakan
@@ -477,10 +491,22 @@ func _step_attack(dt: float) -> void:
 		_combo_t = 0.4 if _atk_i < 2 else 0.0
 		if _atk_queue: attack()
 
+## Berjalan lurus sebentar di luar pertarungan = lari. Begitu diburu, terluka, atau menyerang, lajunya kembali biasa supaya pertarungan tidak berubah.
+func _pacu(dt: float, inp: Vector2) -> void:
+	_awas_t -= dt
+	if _awas_t <= 0.0:
+		_awas_t = 0.2
+		_awas = GS.tribulation or Sekte.perang.bertempur() or get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool:
+			return float(e.get("hp")) > 0.0 and not e.get("state") in [null, 0, 1, 6] and e.position.distance_to(position) < 420.0)      # selain WANDER, SUSPECT, RETURN
+	var tenang := not _awas and _calm > 4.0 and _atk_t <= 0.0 and _cast_t <= 0.0 and _dash_t <= 0.0
+	_lurus_t = _lurus_t + dt if tenang and inp.length() > 0.9 and inp.dot(vel) > vel.length() * 0.3 else 0.0
+	_lari = move_toward(_lari, 1.0 if _lurus_t > 1.2 else 0.0, dt * (0.8 if _lurus_t > 1.2 else 5.0 if not tenang else 2.5))
+
 func _locomotion(dt: float) -> void:
 	var inp := _move_input().limit_length() if not dead and _stun <= 0.0 else Vector2.ZERO
 	if inp.length() > 0.15 and meditating and _med_t > 0.15: _stop_meditation()
 	if meditating: inp = Vector2.ZERO
+	_pacu(dt, inp)
 	var was_z := z
 	z = move_toward(z, FLY_Z if flying else 0.0, dt * (46.0 if flying else 60.0))
 	var air := z > 4.0
@@ -512,6 +538,7 @@ func _locomotion(dt: float) -> void:
 				World.G.SAND: top *= 0.93; grip = 9.0
 				World.G.GRASS, World.G.FOREST, World.G.BURNT, World.G.ASH, World.G.BAMBOO:
 					if is_mud(position): top *= 0.78; grip = 5.0
+			top *= 1.0 + LARI * _lari
 		if _chill > 0.0: top *= 0.55
 		if _atk_t > 0.0: top *= 0.35
 		elif _cast_t > 0.0: top *= 0.6

@@ -1,6 +1,9 @@
 extends "res://logic/sekte/modul.gd"
 ## Bangunan sekte di peta rumah: letak, antrean tukang, perawatan, kerusakan, hasil harian, dan pesanan bengkel.
 ## s.b = [{no, id, x, y, lv, sisa, rusak, pindah}]; lv 0 = belum pernah jadi. sisa > 0 = sedang dikerjakan (baru, naik, atau pindah).
+## s.rapi = nomor yang baru dipindah "Rapikan sekte": tinggal perancahnya, besok dibuka; kerjanya jalan terus.
+const Denah := preload("res://logic/sekte/data/denah.gd")
+const OTOMATIS := Vector2i(-1, -1)      # letak dipilihkan denah
 const D := preload("res://logic/sekte/data/bangunan.gd")
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
@@ -26,7 +29,7 @@ func _init() -> void: Bus.sekte_berubah.connect(_lupa)
 func _lupa() -> void: _ingat.clear()
 
 func baru() -> void:
-	s = {"no": 1, "b": [], "antre": [], "spawn": [], "sisa": {}, "pesan": []}
+	s = {"no": 1, "b": [], "antre": [], "spawn": [], "sisa": {}, "pesan": [], "rapi": []}
 	_lupa()
 
 func muat(d: Dictionary) -> void:
@@ -35,6 +38,7 @@ func muat(d: Dictionary) -> void:
 	var hidup: Array = s.b.map(func(b: Dictionary) -> int: return b.no)
 	s.antre = s.antre.filter(func(n: int) -> bool: return n in hidup)
 	s.pesan = s.pesan.filter(func(p: Dictionary) -> bool: return RESEP.has(p.id))
+	s.rapi = s.rapi.filter(func(n: int) -> bool: return n in hidup)
 	_lupa()
 
 # ---------- membaca ----------
@@ -88,13 +92,63 @@ func _efek() -> Dictionary:
 func _tolak(why: String) -> Dictionary: return {"ok": false, "why": why}
 func _tapak(id: String, p: Vector2i) -> Rect2i: return Rect2i(p, Vector2i(D.B[id][2][0], D.B[id][2][1]))
 
-func boleh(id: String, petak: Vector2i) -> Dictionary:
+## petak OTOMATIS = letak menurut denah, boleh dari mana saja; petaknya ikut di jawaban.
+func boleh(id: String, petak := OTOMATIS) -> Dictionary:
 	if not D.B.has(id): return _tolak("Bangunan itu tidak ada")
 	if not Sekte.berdiri: return _tolak("Sektemu belum berdiri")
 	if lv("aula") < D.B[id][4]: return _tolak("Butuh Main Hall tingkat %d dulu" % D.B[id][4])
 	if s.b.filter(func(b: Dictionary) -> bool: return b.id == id).size() >= D.B[id][5]: return _tolak("%s sudah sebanyak yang boleh" % D.B[id][0])
 	var c := _cukup(D.biaya(id, 1))
-	return boleh_tempat(id, petak) if c.ok else c
+	if petak != OTOMATIS: return boleh_tempat(id, petak) if c.ok else c
+	var t := letak(id)
+	if t.ok: t.merge(c, true)
+	return t
+
+## Tingkat Main Hall yang lahannya memuat tapak itu.
+func butuh_aula(id: String, petak: Vector2i) -> int:
+	var r := _tapak(id, petak)
+	var d := 0.0
+	for v: Vector2i in [r.position, r.end - Vector2i.ONE, Vector2i(r.position.x, r.end.y - 1), Vector2i(r.end.x - 1, r.position.y)]: d = maxf(d, Denah.jauh(v))
+	return maxi(0, ceili((d - 22.0) / 7.0))
+
+## Petak denah kosong berikutnya untuk jenis itu. Petak denah selalu sah tanpa melihat peta (dijaga test_denah.gd).
+## Bila ada yang tertimpa bangunan buatan tangan dan tidak ada petak lain, dicarikan tempat rapi terdekat; itu perlu petanya terbuka.
+func letak(id: String) -> Dictionary:
+	var isi: Array[Rect2i] = []
+	for b: Dictionary in s.b: isi.append(_tapak(b.id, Vector2i(b.x, b.y)))
+	var perlu := 99
+	var tertimpa := false
+	for p: Vector2i in Denah.slot(id):
+		var r := _tapak(id, p)
+		if r in isi: continue
+		if isi.any(func(t: Rect2i) -> bool: return r.grow(1).intersects(t)): tertimpa = true
+		elif butuh_aula(id, p) > lv("aula"): perlu = mini(perlu, butuh_aula(id, p))
+		else: return {"ok": true, "why": "", "petak": p}
+	if tertimpa and di_rumah():
+		var p := _dekat_rapi(id, isi)
+		if p != OTOMATIS: return {"ok": true, "why": "", "petak": p}
+	if perlu < 99: return _tolak("Petak berikutnya butuh Main Hall tingkat %d" % perlu)
+	return _tolak("Petaknya tertimpa bangunan lain. Rapikan sekte dulu" if tertimpa else "%s sudah sebanyak yang boleh" % D.B[id][0])
+
+## Tempat kosong terdekat dari alun-alun di luar jalan dan, bila bisa, di luar petak denah lain. OTOMATIS = tidak ada.
+func _dekat_rapi(id: String, isi: Array[Rect2i]) -> Vector2i:
+	var susun := Denah.susun()
+	for hindari: Dictionary in [susun.petak, {}]:
+		for r in range(10, jari()):
+			for k in r * 4:
+				var p := Denah.PUSAT + Vector2i((Vector2.from_angle(TAU * k / (r * 4) + PI * 0.5) * r).round()) - Vector2i(D.B[id][2][0], D.B[id][2][1]) / 2
+				var t := _tapak(id, p)
+				if butuh_aula(id, p) > lv("aula") or isi.any(func(q: Rect2i) -> bool: return t.grow(1).intersects(q)): continue
+				if Denah.isi(t).all(func(v: Vector2i) -> bool: return not susun.jalan.has(v) and not hindari.has(v)) and _lapang(t): return p
+	return OTOMATIS
+
+## Tanah di luar denah: tidak ada orang, urat roh, air, tebing, atau bangunan selain bangunan sekte sendiri (itu sudah diperiksa pemanggilnya).
+func _lapang(r: Rect2i) -> bool:
+	if not World.inside(r.position - Vector2i.ONE) or not World.inside(r.end): return false
+	if _titik().any(func(p: Vector2) -> bool: return p != Vector2.ZERO and r.grow(1).has_point(World.tile(p))): return false
+	return Denah.isi(r).all(func(t: Vector2i) -> bool:
+		var i := t.y * World.N + t.x
+		return not World.cliff[i] and World.base_water[i] <= 0.05 and (not World.solid[i] or s.b.any(func(b: Dictionary) -> bool: return _tapak(b.id, Vector2i(b.x, b.y)).has_point(t))))
 
 ## Hanya soal tempat. kecuali = nomor bangunan yang sedang dipindah.
 func boleh_tempat(id: String, petak: Vector2i, kecuali := -1) -> Dictionary:
@@ -114,10 +168,10 @@ func boleh_tempat(id: String, petak: Vector2i, kecuali := -1) -> Dictionary:
 	if not World.inside(halaman.position) or not World.inside(halaman.end - Vector2i.ONE): return _tolak("Terlalu dekat ke tepi gunung")
 	return _periksa_tanah(r, lama)
 
+func _titik() -> Array: return [World.gerbang] + World.tempat.values() + World.bos.values() + World.crystals + (World.warga + World.npcs).map(func(w: Dictionary) -> Vector2: return w.pos)
 func _periksa_tanah(r: Rect2i, lama: Rect2i) -> Dictionary:
 	var halaman := r.grow(1)
-	var titik: Array = [World.gerbang] + World.tempat.values() + World.bos.values() + World.crystals + (World.warga + World.npcs).map(func(w: Dictionary) -> Vector2: return w.pos)
-	for p: Vector2 in titik: if p != Vector2.ZERO and halaman.has_point(World.tile(p)): return _tolak("Tempat itu sudah dipakai orang")
+	for p: Vector2 in _titik(): if p != Vector2.ZERO and halaman.has_point(World.tile(p)): return _tolak("Tempat itu sudah dipakai orang")
 	for p: Node2D in Sekte.get_tree().get_nodes_in_group("player"): if r.has_point(World.tile(p.position)): return _tolak("Kamu sendiri berdiri di situ. Geser dulu")
 	var rendah := INF
 	var tinggi := -INF
@@ -172,26 +226,59 @@ func pasang() -> void:
 	s.spawn = [sp.x, sp.y]
 	var solid := World.solid
 	var obj := World.obj
-	var bersih: Array[Vector2i] = []
+	var ground := World.ground
+	var dulu := [obj.duplicate(), ground.duplicate()]
+	var tangan := {}      # halaman bangunan di luar denah: tidak dihias
 	for i in range(World.buildings.size() - 1, -1, -1):
 		if not World.buildings[i].has("no"): continue
 		_isi(solid, World.buildings[i].tapak, 0, false)
 		World.buildings.remove_at(i)
 	for b: Dictionary in s.b:
 		var r := _tapak(b.id, Vector2i(b.x, b.y))
-		var jadi: bool = b.lv > 0 and not b.pindah
+		var jadi: bool = b.lv > 0 and not b.pindah and not (b.no in s.rapi and b.id != "dermaga")      # Perahu Awan tetap bisa bersandar
 		World.buildings.append({"art": D.B[b.id][9] + ("_3" if b.lv >= 7 else "_2" if b.lv >= 4 else "") if jadi else "b_s_lahan", "pos": Vector2((r.position.x + r.size.x / 2.0) * World.T, r.end.y * World.T), "no": b.no, "tapak": r})
 		_isi(solid, r, 1, b.id == "tembok")
-		var h := r.grow(1)
-		for y in range(h.position.y, h.end.y):
-			for x in range(h.position.x, h.end.x):
-				var i := y * World.N + x
-				if obj[i] == World.O.NONE or obj[i] == World.O.CRYSTAL: continue
-				obj[i] = World.O.NONE
-				bersih.append(Vector2i(x, y))
+		var sesuai: bool = r.position in Denah.slot(b.id)
+		for t in Denah.isi(r.grow(1)):
+			var i := t.y * World.N + t.x
+			if not sesuai: tangan[t] = true
+			if obj[i] != World.O.CRYSTAL: obj[i] = World.O.NONE
+	_tata_halaman(solid, obj, ground, tangan)
 	World.solid = solid
 	World.obj = obj
-	for t in bersih: Bus.tile_changed.emit(t)
+	World.ground = ground
+	if dulu[0] != obj or dulu[1] != ground:
+		for i in obj.size(): if obj[i] != dulu[0][i] or ground[i] != dulu[1][i]: Bus.tile_changed.emit(Vector2i(i % World.N, i / World.N))
+	for p: Node2D in Sekte.get_tree().get_nodes_in_group("player"): if solid[World.idx(p.position)]: p.position = World.lapang(p.position)      # dibangun tepat di tempatnya berdiri
+
+## Penghalang di delapan petak sekelilingnya paling banyak satu gugus menyambung, jadi menutup petak ini tidak memutus jalan siapa pun.
+func _tidak_menyumbat(i: int, solid: PackedByteArray, obj: PackedByteArray) -> bool:
+	var gugus := 0
+	var dulu := true
+	for k in 9:
+		var j: int = i + [-World.N - 1, -World.N, -World.N + 1, 1, World.N + 1, World.N, World.N - 1, -1, -World.N - 1][k]
+		var tutup: bool = solid[j] == 1 or World.cliff[j] == 1 or World.ground[j] == World.G.LAVA or not obj[j] in [World.O.NONE, World.O.HERB, World.O.LOTUS, World.O.FLAMEFLOWER]
+		if k > 0 and tutup and not dulu: gugus += 1
+		dulu = tutup
+	return gugus < 2
+
+## Jalan, lentera, dan pohon persik denah muncul sejauh lahannya; jalan ke pintu menunggu bangunannya. Yang tidak berlaku lagi kembali jadi tanah asli.
+func _tata_halaman(solid: PackedByteArray, obj: PackedByteArray, ground: PackedByteArray, tangan: Dictionary) -> void:
+	var susun := Denah.susun()
+	var luas := float(jari()) if lv("aula") > 0 else 0.0
+	var ubin := func(t: Vector2i, ada: bool) -> void:
+		var i := t.y * World.N + t.x
+		if ada and not solid[i] and obj[i] != World.O.PUING:
+			ground[i] = World.G.PATH
+			if obj[i] != World.O.CRYSTAL: obj[i] = World.O.NONE
+		elif ground[i] == World.G.PATH: ground[i] = World.ground0[i]
+	for t: Vector2i in susun.jalan: ubin.call(t, susun.jalan[t] <= luas)
+	var ada := {}
+	for b: Dictionary in s.b: ada[[b.id, Vector2i(b.x, b.y)]] = true
+	for l: Array in susun.langkah: for t: Vector2i in l[2]: ubin.call(t, ada.has([l[0], l[1]]))
+	for t: Vector2i in susun.hias:
+		var i := t.y * World.N + t.x
+		if Denah.jauh(t) <= luas and not solid[i] and not tangan.has(t) and obj[i] != World.O.PUING and _tidak_menyumbat(i, solid, obj): obj[i] = World.O.LANTERN if susun.hias[t] else World.O.PEACH
 
 func _isi(solid: PackedByteArray, r: Rect2i, n: int, gerbang: bool) -> void:
 	for y in range(r.position.y, r.end.y):
@@ -217,9 +304,10 @@ func _kerjakan(b: Dictionary, hari: int) -> void:
 	b.sisa = hari
 	s.antre.append(b.no)
 
-func bangun(id: String, petak: Vector2i) -> bool:
+func bangun(id: String, petak := OTOMATIS) -> bool:
 	var c := boleh(id, petak)
 	if not c.ok: return _gagal(c.why)
+	if petak == OTOMATIS: petak = c.petak
 	if not Sekte.kas.bayar_bahan(D.biaya(id, 1), "bangun"): return _gagal("Bahannya belum cukup")
 	var b := {"no": s.no, "id": id, "x": petak.x, "y": petak.y, "lv": 0, "sisa": 0, "rusak": 0.0, "pindah": false}
 	s.no += 1
@@ -246,6 +334,35 @@ func naik(no: int) -> bool:
 	_kerjakan(satu(no), c.hari)
 	return _ubah()
 
+## Semua yang bisa dinaikkan sekaligus dengan bahan yang ada, dari yang termurah: {no: [..], biaya}. sisihkan = bahan Main Hall berikutnya tidak dipakai.
+## Main Hall sendiri tidak ikut; ia dinaikkan dengan tombolnya sendiri.
+func rencana_naik(sisihkan := true) -> Dictionary:
+	var total := {}
+	for b: Dictionary in s.b: if sisihkan and b.id == "aula" and b.lv < D.B.aula[3] and b.sisa == 0: total = D.biaya("aula", b.lv + 1)
+	var cadangan := total.duplicate()
+	var calon: Array = s.b.filter(func(b: Dictionary) -> bool: return b.id != "aula" and boleh_naik(b.no).ok).map(func(b: Dictionary) -> Array:
+		var c := D.biaya(b.id, b.lv + 1)
+		var harga := 0
+		for k: String in c: harga += c[k] * (1 if k == "stone" else Barang.harga(k))
+		return [harga, b.no, c])
+	calon.sort()
+	var out := {"no": [], "biaya": {}, "cadangan": cadangan}
+	for x: Array in calon:
+		var coba := total.duplicate()
+		for k: String in x[2]: coba[k] = coba.get(k, 0) + x[2][k]
+		if not Sekte.kas.cukup(x[2].keys().reduce(func(d: Dictionary, k: String) -> Dictionary: d[k] = coba[k]; return d, {})).ok: continue
+		total = coba
+		out.no.append(x[1])
+		for k: String in x[2]: out.biaya[k] = out.biaya.get(k, 0) + x[2][k]
+	return out
+
+func naik_semua(sisihkan := true) -> int:
+	var r := rencana_naik(sisihkan)
+	if r.no.is_empty() or not Sekte.kas.bayar_bahan(r.biaya, "bangun"): return 0
+	for no: int in r.no: _kerjakan(satu(no), boleh_naik(no).hari)
+	_ubah()
+	return r.no.size()
+
 func bongkar(no: int) -> bool:
 	var b := satu(no)
 	if b.is_empty(): return false
@@ -256,6 +373,7 @@ func bongkar(no: int) -> bool:
 		for k: String in c: kembali[k] = kembali.get(k, 0) + c[k]
 	s.b.erase(b)
 	s.antre.erase(no)
+	s.rapi.erase(no)
 	for m: Dictionary in Sekte.murid.semua().filter(func(m: Dictionary) -> bool: return m.tugas == "b:%d" % no): Sekte.murid.beri_tugas(m.no, "")
 	for k: String in kembali:
 		var n := int(kembali[k] * KEMBALI * (1.0 - b.rusak))
@@ -276,6 +394,47 @@ func pindah(no: int, petak: Vector2i) -> bool:
 	_kerjakan(b, 1)
 	return _ubah()
 
+## Letak baru tiap bangunan yang belum di petak denahnya: {ok, why, petak: {no: Vector2i}}. Yang tingkatnya tinggi dapat petak paling dekat.
+## Yang tidak kebagian petak karena lahannya belum luas tetap di tempatnya bila tidak mengganggu, atau ke tempat rapi terdekat.
+func rencana_rapi() -> Dictionary:
+	var isi: Array[Rect2i] = []
+	var bebas := {}
+	var pindah_ := {}
+	var urut: Array = s.b.filter(func(b: Dictionary) -> bool:
+		var p := Vector2i(b.x, b.y)
+		if not p in Denah.slot(b.id): return true
+		isi.append(_tapak(b.id, p))
+		return false)
+	urut.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.no < b.no if a.lv == b.lv else a.lv > b.lv)
+	var sisa: Array = []
+	for b: Dictionary in urut:
+		if not bebas.has(b.id): bebas[b.id] = Denah.slot(b.id).filter(func(p: Vector2i) -> bool: return butuh_aula(b.id, p) <= lv("aula") and not _tapak(b.id, p) in isi)
+		if bebas[b.id].is_empty(): sisa.append(b); continue
+		pindah_[b.no] = bebas[b.id].pop_front()
+		isi.append(_tapak(b.id, pindah_[b.no]))
+	var jalan: Dictionary = Denah.susun().jalan
+	for b: Dictionary in sisa:
+		var t := _tapak(b.id, Vector2i(b.x, b.y))
+		if isi.any(func(q: Rect2i) -> bool: return t.grow(1).intersects(q)) or Denah.isi(t).any(func(v: Vector2i) -> bool: return jalan.has(v)):
+			if not di_rumah(): return {"ok": false, "why": "Pulang dulu. Ada bangunan yang harus dicarikan tempat sambil melihat lahannya", "petak": {}}
+			var p := _dekat_rapi(b.id, isi)
+			if p == OTOMATIS: return {"ok": false, "why": "Lahannya terlalu penuh. Naikkan Main Hall dulu", "petak": {}}
+			pindah_[b.no] = p
+			t = _tapak(b.id, p)
+		isi.append(t)
+	return {"ok": not pindah_.is_empty(), "why": "" if pindah_ else "Semua bangunan sudah di tempatnya", "petak": pindah_}
+
+## Gratis dan tidak menyentuh antrean tukang, petugas, kerusakan, atau hasil: hanya letaknya yang berganti.
+func rapikan() -> bool:
+	var r := rencana_rapi()
+	if not r.ok: return _gagal(r.why)
+	for no: int in r.petak:
+		var b := satu(no)
+		b.x = r.petak[no].x
+		b.y = r.petak[no].y
+		if not no in s.rapi: s.rapi.append(no)
+	return _ubah()
+
 ## Serangan atau bencana: tiap bangunan rusak setengah sampai penuh dari bagian itu.
 func rusakkan(bagian: float) -> void:
 	for b: Dictionary in s.b: if b.lv > 0: b.rusak = clampf(b.rusak + bagian * Sekte.rng.randf_range(0.5, 1.0), 0.0, 0.9)
@@ -286,6 +445,9 @@ func rusakkan(bagian: float) -> void:
 func harian(_hari: int) -> void:
 	_lupa()
 	if s.b.is_empty(): return
+	if s.rapi:
+		s.rapi.clear()
+		_ubah()
 	_tukang_bekerja()
 	_rawat()
 	_ingat.erase("efek")      # kerusakan berubah, petugasnya tidak
@@ -425,6 +587,7 @@ func periksa() -> Array[String]:
 		if not is_finite(b.rusak) or b.rusak < 0.0 or b.rusak > 0.9: out.append(siapa + " rusaknya " + str(b.rusak))
 		if b.sisa < 0 or (b.sisa > 0) != (b.no in s.antre) or (b.lv == 0 and b.sisa == 0): out.append(siapa + " antreannya kacau")
 		for c: Dictionary in s.b: if c.no > b.no and _tapak(b.id, Vector2i(b.x, b.y)).intersects(_tapak(c.id, Vector2i(c.x, c.y))): out.append(siapa + " menimpa " + nama(c))
+	for no: int in s.rapi: if not nomor.has(no): out.append("rapi menunjuk bangunan yang tidak ada %d" % no)
 	for k: String in s.sisa: if s.sisa[k] < 0.0 or s.sisa[k] >= 1.0: out.append("pecahan %s %f" % [k, s.sisa[k]])
 	for p: Dictionary in s.pesan: if p.n < 1 or p.maju < 0.0 or p.maju > tenaga(p.id): out.append("pesanan kacau " + p.id)
 	return out

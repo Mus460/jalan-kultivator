@@ -39,7 +39,7 @@ func _murid() -> void:
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(info)
-	auto_ = K.button("Isi tugas otomatis", func() -> void: Sekte.murid.isi_otomatis(); _segar())
+	auto_ = K.button("Atur otomatis", func() -> void: Bus.toast.emit("%d murid mulai bertugas" % Sekte.murid.isi_otomatis()); _segar())
 	h.add_child(auto_)
 	body.add_child(h)
 	saring_ = K.hbox(8)

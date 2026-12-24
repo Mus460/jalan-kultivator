@@ -110,6 +110,7 @@ func boleh_buka(kota: String) -> Dictionary:
 func boleh_barang(kota: String, id: String, n: int, harga: int, gudang := false) -> Dictionary:
 	if not D.ITEMS.has(id) or not Barang.dagang(id) or not _tempat_ada(kota): return _tidak("Tidak ada yang mencari barang ini")
 	if gudang and not Sekte.berdiri: return _tidak("Kamu belum punya gudang sekte")
+	if GS.kunci.has(id): return _tidak(GS.tolak_jual(id))
 	if n < 1 or n > _punya(id, gudang): return _tidak("Barangnya tidak cukup")
 	if harga < 1: return _tidak("Pasang harganya dulu")
 	if harga > harga_atas(kota, id): return _tidak("Harga segitu cuma bikin orang kabur. Paling tinggi %d" % harga_atas(kota, id))
@@ -334,6 +335,7 @@ func boleh(aksi: String, arg: Variant = null) -> Dictionary:
 		"bonus":
 			if o.bonus: return _tidak("Dia sudah kamu beri bonus")
 			if not arg is String or not D.ITEMS.has(arg) or not Barang.dagang(arg): return _tidak("Pilih barang bonusnya")
+			if GS.kunci.has(arg): return _tidak(GS.tolak_jual(arg))
 			var n := bonus_n(arg)
 			if Barang.harga(arg) * n > maxf(2.0, 0.3 * o.tawar): return _tidak("Sayang, itu terlalu mahal untuk bonus")
 			if _punya_bonus(arg) < n: return _tidak("Butuh %d %s supaya terasa" % [n, _nama_barang(arg)])
@@ -626,6 +628,7 @@ func boleh_antar(no: int, gudang := false) -> Dictionary:
 	if x[0] == "" or not x[1].ambil: return _tidak("Kamu belum menyanggupi pesanan ini")
 	if GS.peta != x[0]: return _tidak("Antar ke %s, atau kirim lewat karavan" % Wil.nama(x[0]))
 	if Sekte.pasar.tertutup(x[0]): return _tidak("Kota ini menolak pedagang dari sektemu")
+	if GS.kunci.has(x[1].barang): return _tidak(GS.tolak_jual(x[1].barang))
 	if gudang and not Sekte.berdiri or _punya(x[1].barang, gudang) < x[1].n: return _tidak("Baru ada %d dari %d" % [_punya(x[1].barang, gudang), x[1].n])
 	return _ya()
 func antar(no: int, gudang := false) -> Dictionary:
@@ -757,6 +760,7 @@ func boleh_titip(kota: String, id: String, n: int, dasar: int, gudang := false) 
 	var c := boleh_lelang(kota)
 	if not c.ok: return c
 	if not D.ITEMS.has(id) or not Barang.dagang(id) or Barang.tk(id) < 3: return _tidak("Balai lelang hanya menerima barang langka")
+	if GS.kunci.has(id): return _tidak(GS.tolak_jual(id))
 	if s.titip.filter(func(t: Dictionary) -> bool: return t.kota == kota).size() >= 2: return _tidak("Sudah ada dua titipanmu untuk lelang berikutnya")
 	if gudang and not Sekte.berdiri or n < 1 or n > _punya(id, gudang): return _tidak("Barangnya tidak cukup")
 	var nilai: float = Sekte.pasar.umum(kota, id) * n

@@ -42,6 +42,7 @@ func run() -> void:
 	test_simpanan()
 	ok(selesai == 10, "semua uji sampai akhir: %d dari 10" % selesai)
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(gs.save_path + x)
+	DirAccess.remove_absolute(gs.save_path.trim_suffix(".json") + "_v2.5.json")
 	print("test_ranah: ", "LULUS" if fails == 0 else "%d GAGAL" % fails)
 	quit(1 if fails else 0)
 

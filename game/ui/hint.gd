@@ -1,6 +1,6 @@
 extends Control
 ## Petunjuk untuk pemain baru: satu baris tombol di atas jurus, muncul saat dibutuhkan dan hilang begitu dilakukan,
-## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST; babak dua hanya punya empat petunjuk, sekali seumur simpanan.
+## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST; babak dua hanya punya lima petunjuk, sekali seumur simpanan.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const LAST := 5
@@ -19,6 +19,7 @@ var _herb: Variant = null
 var _herb_t := 0.0
 var _fresh := 0.0            # detik tanda dunia tetap tampil sesudah misi berganti
 var _tick := 0.0
+var _dermaga_t := 0.0        # lama petunjuk Cloud Dock sudah tampil
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -77,6 +78,10 @@ func _babak_dua() -> String:
 	var belum := func(k: String) -> bool: return not GS.bendera.has("kenalan_" + k)
 	if belum.call("peta_benua"): return "benua"
 	if Sekte.berdiri and belum.call("sekte"): return "sekte"
+	if belum.call("dermaga") and Sekte.bangunan.lv("aula") >= 2 and Sekte.bangunan.lv("dermaga") == 0:
+		_dermaga_t += 0.15
+		if _dermaga_t > 25.0: GS.bendera["kenalan_dermaga"] = true
+		return "dermaga"
 	if D.Wil.kota(World.peta) and belum.call("pasar"): return "pasar"
 	return "agung" if belum.call("agung") and GS.agung_terbuka("aura") else ""
 
@@ -84,20 +89,21 @@ func _show(id: String, pl: Node2D) -> void:
 	var keys := []
 	var text := ""
 	match id:
-		"jalan": keys = ["W", "A", "S", "D"]; text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
-		"serang": keys = ["Klik kiri", "J"]; text = "Menebas ke arah kursor"
-		"jurus": keys = [str(hud.SKILL_ORDER.find(GS.root_element) + 1)]; text = "%s ke arah kursor" % GS.skill_name(GS.root_element)
-		"hindar": keys = ["Spasi"]; text = "Menghindar, kebal sesaat"
-		"sembuh": keys = ["H"]; text = "Telan Healing Pill"
-		"duduk": keys = ["Q"]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"
+		"jalan": keys = ["up", "left", "down", "right"].map(Bus.tombol); text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
+		"serang": keys = ["Klik kiri", Bus.tombol("attack")]; text = "Menebas ke arah kursor"
+		"jurus": keys = [Bus.tombol("skill%d" % (hud.SKILL_ORDER.find(GS.root_element) + 1))]; text = "%s ke arah kursor" % GS.skill_name(GS.root_element)
+		"hindar": keys = [Bus.tombol("dash")]; text = "Menghindar, kebal sesaat"
+		"sembuh": keys = [Bus.tombol("heal")]; text = "Telan Healing Pill"
+		"duduk": keys = [Bus.tombol("meditate")]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"
 		"diam": text = "Tetap duduk sampai Cultivation penuh, sekitar %d detik" % hud.full_in(pl)
-		"berdiri": keys = ["Q"]; text = "Berdiri, lalu temui Elder Ruan"
-		"terobos": keys = ["B"]; text = "Cultivation penuh. Terobos ke lapis berikutnya"
-		"petik": keys = ["E"]; text = "Petik Spirit Dew Grass di padang sekitar sekte"
-		"benua": keys = ["M"]; text = "Lihat peta benua. Jalan terus sampai tepi untuk masuk ke daerah sebelah"
-		"sekte": keys = ["G"]; text = "Buka halaman sektemu"
-		"pasar": keys = ["E"]; text = "Bicara dengan pedagang kota untuk jual beli atau menggelar lapak"
-		"agung": keys = [hud.agung[0].key]; text = "Aura Pressure, jurus agung pertamamu"
+		"berdiri": keys = [Bus.tombol("meditate")]; text = "Berdiri, lalu temui Elder Ruan"
+		"terobos": keys = [Bus.tombol("breakthrough")]; text = "Cultivation penuh. Terobos ke lapis berikutnya"
+		"petik": keys = [Bus.tombol("interact")]; text = "Petik Spirit Dew Grass di padang sekitar sekte"
+		"benua": keys = [Bus.tombol("map")]; text = "Lihat peta benua. Jalan terus sampai tepi untuk masuk ke daerah sebelah"
+		"sekte": keys = [Bus.tombol("sekte")]; text = "Buka halaman sektemu"
+		"dermaga": keys = [Bus.tombol("sekte")]; text = "Cloud Dock sudah bisa dibangun. Nanti Cloud Boat bisa dipanggil dari mana saja lewat peta (%s)" % Bus.tombol("map")
+		"pasar": keys = [Bus.tombol("interact")]; text = "Bicara dengan pedagang kota untuk jual beli atau menggelar lapak"
+		"agung": keys = [Bus.tombol("agung1")]; text = "Aura Pressure, jurus agung pertamamu"
 	cur = id
 	var sig := "%s%s" % [keys, text]
 	if sig == _shown: return

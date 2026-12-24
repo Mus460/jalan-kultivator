@@ -410,6 +410,7 @@ func harian(hari: int) -> void:
 	_tagih_misi()
 	_perampok(hari)
 
+func upah_harian() -> int: return (s.prajurit + _di_luar()) * UPAH
 func _upah() -> void:
 	var n: int = s.prajurit + _di_luar()
 	if n == 0: return

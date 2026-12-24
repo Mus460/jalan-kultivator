@@ -185,6 +185,7 @@ func jual(kota: String, id: String, n: int, dari_gudang := false) -> bool:
 	if tertutup(kota): return _tolak("Pedagang di sini dilarang melayani sektemu")
 	var h := harga_jual(kota, id, n)
 	if h < 1: return _tolak("Terlalu murah kalau dijual sedikit-sedikit")
+	if GS.kunci.has(id): return _tolak(GS.tolak_jual(id))
 	if h > kas_kota(kota): return _tolak("Uang pedagang di sini tinggal %d hari ini" % kas_kota(kota))
 	if dari_gudang:
 		if not Sekte.kas.ambil_barang(id, n): return _tolak("Barangnya tidak ada di gudang")
@@ -266,6 +267,7 @@ func atur_kios(no: int, id: String, n: int, harga: int) -> bool:
 	if harga > _batas_jual(id): return _tolak("Segitu orang lebih pilih beli di toko Boss Qian")
 	var ambil: int = n - (lama.sisa if lama.barang == id else 0)
 	var kembali: int = maxi(0, -ambil) if lama.barang == id else lama.sisa
+	if ambil > 0 and GS.kunci.has(id): return _tolak(GS.tolak_jual(id))
 	if ambil > Sekte.kas.gudang(id): return _tolak("Barang di gudang tidak cukup")
 	if kembali > Sekte.kas.ruang() + maxi(0, ambil): return _tolak("Gudang sekte penuh")
 	if ambil > 0: Sekte.kas.ambil_barang(id, ambil)
@@ -357,6 +359,7 @@ func perkiraan(tujuan: String, muatan: Dictionary, regu := []) -> Dictionary:
 		for id: Variant in muatan:
 			if not id is String or not muatan[id] is int or muatan[id] < 1 or muatan[id] > MUATAN: out.why = "Muatannya tidak masuk akal"
 			elif not _dijual(tujuan, id) and not Sekte.lapak.dipesan(tujuan, id): out.why = "Kota itu tidak membeli barang ini"
+			elif GS.kunci.has(id): out.why = GS.tolak_jual(id)
 			else: jumlah += muatan[id]
 			if out.why != "": break
 		if out.why == "" and jumlah > MUATAN: out.why = "Satu karavan paling banyak membawa %d barang" % MUATAN

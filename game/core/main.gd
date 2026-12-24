@@ -35,6 +35,7 @@ var container: SubViewportContainer
 var view: SubViewport
 var root: Node2D
 var ui: Node
+var jalan: Node               # logic/perjalanan.gd
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
@@ -49,6 +50,7 @@ func _ready() -> void:
 	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	view.snap_2d_transforms_to_pixel = true
 	container.add_child(view)
+	jalan = _mod("Jalan", "res://logic/perjalanan.gd", self)
 	ui = _mod("Ui", "res://ui/ui.gd", self)
 	Bus.new_game.connect(func(r): start(r, false))
 	Bus.continue_game.connect(func(): start("", true))
@@ -70,11 +72,19 @@ func start(element: String, resume: bool) -> void:
 	if not resume and _arg(OS.get_cmdline_user_args(), "peta") != "": GS.peta = _arg(OS.get_cmdline_user_args(), "peta")
 	_bangun()
 
-## Perahu Awan bersandar di pulau lama yang sudah terbuka dan Nine Veins Port; di daerah sekte sendiri hanya sesudah Cloud Dock berdiri.
+## Perahu Awan bersandar di pulau lama yang sudah terbuka dan Nine Veins Port; sesudah Cloud Dock berdiri juga di rumah, daerah sendiri, dan daerah yang pernah didatangi.
 func boleh_berlabuh(id: String) -> bool:
 	if not Wil.ada(id) or id == Wil.PELABUHAN: return GS.peta_terbuka(id)
-	return Sekte.bangunan.lv("dermaga") > 0 and (id == Wil.RUMAH or Sekte.wilayah.pemilik(id) == "kita")
-func _berlayar(id: String) -> void: pergi(Wil.PELABUHAN if Wil.ada(id) and not boleh_berlabuh(id) else id)
+	return Sekte.bangunan.lv("dermaga") > 0 and (id == Wil.RUMAH or Sekte.wilayah.pemilik(id) == "kita" or jalan.pernah(id))
+func _berlayar(id: String) -> void:
+	if Wil.ada(id) and not boleh_berlabuh(id): id = Wil.PELABUHAN
+	jalan.bayar(World.peta, id)
+	pergi(id)
+
+## Pulang ke sekte: gratis, sekali sehari.
+func pulang() -> void:
+	GS.counts["hari_pulang"] = World.day
+	pergi(Wil.RUMAH)
 
 func _process(_dt: float) -> void:
 	if root == null or get_tree().paused or not Wil.ada(World.peta): return
@@ -154,7 +164,7 @@ func _seberang(id: String, sisi: String, pl: Node2D) -> void:
 ## Keadaan pemain yang diteruskan ke dunia baru; tanpa jeda jurus, melangkahi batas mengisi ulang jurus agung.
 func _bekal(pl: Node2D) -> Dictionary:
 	var b := {}
-	for k: String in ["vel", "facing", "flying", "z", "cooldowns"]: b[k] = pl.get(k)
+	for k: String in ["vel", "facing", "flying", "z", "cooldowns", "_lari"]: b[k] = pl.get(k)
 	return b
 
 ## Pindah peta: simpan, bongkar dunia lama, bangun yang baru.
@@ -200,7 +210,10 @@ func _bangun(datang := Vector2.INF, kering := true) -> void:
 			World.terima(_dunia)
 			Benua.selesai()
 		else: Benua.new().generate(GS.world_seed)
-		if datang == Vector2.INF and GS.pos == Vector2.ZERO and World.gerbang != Vector2.ZERO: datang = World.gerbang      # turun dari perahu
+		if datang == Vector2.INF and GS.pos == Vector2.ZERO:      # turun dari perahu; bila bosnya bersarang di alun-alun, turun di luar jangkauannya
+			if World.gerbang != Vector2.ZERO: datang = World.gerbang
+			elif World.bos.values().any(func(b: Vector2) -> bool: return b.distance_to(World.spawn) < 260.0): datang = World.luar_arena()
+		GS.counts["kunjung_" + GS.peta] = 1
 		_ukuran(info)
 	else: load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
 	_buang_calon()

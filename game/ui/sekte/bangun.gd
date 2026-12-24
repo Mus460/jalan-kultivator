@@ -1,6 +1,6 @@
 extends "res://ui/sekte/sekte.gd"
 ## Membangun, menaikkan, memindah, membongkar, mengisi petugas, dan antrean tukang. arg = id jenis bangunan, atau nomor bangunan yang sudah ada.
-## Menaruh dilakukan di dunia: panel disembunyikan, actors/tata_letak.gd mengurus bayangannya, papan petunjuk `papan` tetap di layar.
+## Letak bangunan baru dipilihkan denah (logic/sekte/data/denah.gd). Memilih sendiri dilakukan di dunia: panel disembunyikan, actors/tata_letak.gd mengurus bayangannya, papan petunjuk `papan` tetap di layar.
 const Tata := preload("res://actors/tata_letak.gd")
 const KEL := {"inti": "Inti", "pangan": "Pangan", "produksi": "Produksi", "latihan": "Latihan", "dagang": "Dagang", "pertahanan": "Pertahanan", "kehidupan": "Kehidupan", "agung": "Agung"}
 ## efek -> [keterangan, kali, akhiran]
@@ -17,6 +17,9 @@ var bagian := "baru"          # baru | punya | antre
 var kel := "inti"
 var tabs := {}
 var saring: HBoxContainer
+var alat: HBoxContainer       # tombol untuk semua bangunan sekaligus, hanya di "punya"
+var _rencana := ""            # "" | "naik" | "rapi": rincian diganti rencana yang menunggu kepastian
+var _sisihkan := true         # bahan Main Hall berikutnya tidak ikut dipakai "Naikkan semua"
 var tata: Node2D
 var papan: PanelContainer
 var alasan: Label
@@ -32,7 +35,7 @@ func _bangun() -> void:
 	var h := K.hbox(10)
 	var g := ButtonGroup.new()
 	for p: String in ["baru", "punya", "antre"]:
-		tabs[p] = _tab("", g, p == bagian, func() -> void: bagian = p; sel = 0; _bongkar = -1; _segar(), 260.0)
+		tabs[p] = _tab("", g, p == bagian, func() -> void: bagian = p; sel = 0; _bongkar = -1; _rencana = ""; _segar(), 260.0)
 		h.add_child(tabs[p])
 	h.add_child(K.gap())
 	h.add_child(K.pic(Art.tex("b_s_gudang"), Vector2(44, 44)))
@@ -46,6 +49,8 @@ func _bangun() -> void:
 		t.custom_minimum_size.y = 46
 		saring.add_child(t)
 	body.add_child(saring)
+	alat = K.hbox(12)
+	body.add_child(alat)
 	_split()
 	_buat_papan()
 	_segar()
@@ -58,6 +63,8 @@ func _segar(to_action := false) -> void:
 	tabs.antre.text = "Antrean tukang (%d)" % B.s.antre.size()
 	(tabs.antre.get_parent().get_child(-1) as Label).text = "Kas %s" % K.num(Sekte.kas.isi())
 	saring.visible = bagian == "baru"
+	alat.visible = bagian == "punya"
+	if alat.visible: _isi_alat()
 	_fill(call("_daftar_" + bagian), {"baru": "", "punya": "Belum ada bangunan. Mulai dari Main Hall di Bangun baru.", "antre": "Tukang sedang menganggur."}[bagian], to_action)
 
 func _daftar_baru() -> Array:
@@ -68,8 +75,9 @@ func _daftar_baru() -> Array:
 
 func _pendek(why: String) -> String: return "Bahan kurang" if why.begins_with("Bahannya") else why
 func _lengkap(why: String) -> String: return "Bahannya belum cukup. Yang kurang tertulis merah di atas." if why.begins_with("Bahannya") else why + "." if why else ""
-## Alasan selain letak; "" = tinggal memilih tempat. boleh() memeriksa letak paling akhir, jadi alasannya sama dengan boleh_tempat bila yang lain beres.
-func _kenapa(id: String) -> String:
+func _kenapa(id: String) -> String: return Sekte.bangunan.boleh(id).why
+## Sama, untuk yang ditaruh sendiri: alasan selain letak. boleh() memeriksa letak paling akhir, jadi alasannya sama dengan boleh_tempat bila yang lain beres.
+func _kenapa_sendiri(id: String) -> String:
 	var B: RefCounted = Sekte.bangunan
 	var c: Dictionary = B.boleh(id, Vector2i.ZERO)
 	if not c.ok and c.why != B.boleh_tempat(id, Vector2i.ZERO).why: return c.why
@@ -107,7 +115,8 @@ func _kapan(no: int) -> int:
 
 # ---------- rincian ----------
 func _detail_bangun(id: Variant) -> void:
-	if id is String: _rinci_baru(id)
+	if _rencana != "": _rinci_rencana()
+	elif id is String: _rinci_baru(id)
 	else: _rinci_punya(id)
 
 func _judul(gambar: Texture2D, nama_: String, sub: String, ket: String) -> void:
@@ -137,14 +146,90 @@ func _rinci_baru(id: String) -> void:
 	_guna(id, 1, false)
 	if x[8] > 0: _stat("Petugas yang dibutuhkan", "%d murid" % x[8])
 	_stat("Lama membangun", "%d hari" % Bgn.hari(id, 1))
+	var letak: Dictionary = Sekte.bangunan.letak(id)
+	if letak.ok: _stat("Letaknya", _arah(id, letak.petak))
 	_bahan(Bgn.biaya(id, 1), true)
 	var why := _kenapa(id)
-	_act("Pilih tempatnya", why == "", _lengkap(why), func() -> void: _mulai(id, -1))
+	if Sekte.berdiri and not why.ends_with("sudah sebanyak yang boleh"):
+		var h := K.hbox(12)
+		var tolak := _kenapa_sendiri(id)
+		h.add_child(_tombol_alasan("Pilih tempat sendiri", _pendek(tolak) if tolak != why else "", tolak == "", func() -> void: _mulai(id, -1)))
+		h.add_child(_tombol_kejar(id))
+		detail.add_child(h)
+	_act("Bangun", why == "", _lengkap(why), func() -> void:
+		if Sekte.bangunan.bangun(id):
+			Sfx.play("palu")
+			Bus.toast.emit("%s mulai dibangun" % x[0])
+		_segar(true))
+
+## Letak petak itu dilihat dari alun-alun, menurut arah peta.
+func _arah(id: String, petak: Vector2i) -> String:
+	var d := Vector2(petak) + Vector2(Bgn.B[id][2][0], Bgn.B[id][2][1]) * 0.5 - Vector2(World.tile(World.spawn) if Sekte.bangunan.di_rumah() else Sekte.bangunan.Denah.PUSAT)
+	return "%d langkah di %s alun-alun" % [roundi(d.length()), ["timur", "tenggara", "selatan", "barat daya", "barat", "barat laut", "utara", "timur laut"][posmod(roundi(d.angle() / (PI / 4.0)), 8)]]
+
+## Tombol selebar jatahnya dengan alasan di bawahnya bila mati.
+func _tombol_alasan(t: String, why: String, hidup: bool, cb: Callable) -> Control:
+	var v := K.vbox(2)
+	v.size_flags_horizontal = SIZE_EXPAND_FILL
+	var b := K.button(t, cb)
+	b.disabled = not hidup
+	b.focus_mode = FOCUS_ALL if hidup else FOCUS_NONE
+	v.add_child(b)
+	if why != "": v.add_child(K.para(why, 20, K.MUTED))
+	return v
+
+# ---------- semua sekaligus ----------
+func _isi_alat() -> void:
+	for c in alat.get_children(): alat.remove_child(c); c.queue_free()
+	var B: RefCounted = Sekte.bangunan
+	var kosong := "Belum ada bangunan" if B.daftar().is_empty() else ""
+	var kurang: bool = B.daftar().any(func(b: Dictionary) -> bool: return b.id != "aula" and B.boleh_naik(b.no).why.begins_with("Bahannya"))
+	var naik := kosong if kosong or B.rencana_naik(false).no else "Bahannya belum cukup" if kurang else "Tidak ada yang bisa dinaikkan selain Main Hall"
+	var rapi: String = kosong if kosong else B.rencana_rapi().why
+	for x: Array in [["Naikkan semua yang bisa", naik, "naik"], ["Rapikan sekte", rapi, "rapi"]]:
+		alat.add_child(_tombol_alasan(x[0], x[1], x[1] == "", func() -> void: _rencana = x[2]; _bongkar = -1; _sisihkan = true; _select(sel); K.focus(body.find_child("jangan", true, false))))
+
+func _rinci_rencana() -> void:
+	var B: RefCounted = Sekte.bangunan
+	detail.add_theme_constant_override("separation", 10)
+	var n := 0
+	if _rencana == "rapi":
+		n = B.rencana_rapi().petak.size()
+		detail.add_child(K.label("Rapikan sekte", 34, K.PAPER, "judul"))
+		detail.add_child(K.para("%d bangunan dipindah ke tempatnya menurut denah: Main Hall di utara alun-alun, asrama berderet, bengkel satu gang, pasar dekat gerbang." % n, 25))
+		detail.add_child(K.para("Gratis dan selesai besok. Tingkat, petugas, kerusakan, dan pekerjaan tukang tidak berubah. Sesudah ini letak yang lama tidak bisa dikembalikan sekaligus.", 23, K.MUTED))
+	else:
+		var r: Dictionary = B.rencana_naik(_sisihkan)
+		n = r.no.size()
+		detail.add_child(K.label("Naikkan %d bangunan" % n, 34, K.PAPER, "judul"))
+		if n: detail.add_child(K.para(", ".join(r.no.slice(0, 6).map(func(no: int) -> String: return "%s ke %d" % [Bgn.B[B.satu(no).id][0], B.satu(no).lv + 1])) + (", dan %d lagi" % (n - 6) if n > 6 else ""), 22, K.MUTED))
+		else: detail.add_child(K.para("Bahannya hanya cukup kalau jatah Main Hall ikut dipakai.", 23, MERAH))
+		if n: detail.add_child(K.label("Biaya semuanya", 24, K.JADE))
+		_bahan(r.biaya, true)
+		if B.rencana_naik().cadangan:
+			detail.add_child(K.para("Bahan untuk Main Hall berikutnya disisihkan." if _sisihkan else "Bahan untuk Main Hall berikutnya ikut terpakai.", 22, K.MUTED if _sisihkan else K.GOLD))
+			var b := K.button("Pakai juga jatah Main Hall" if _sisihkan else "Sisihkan jatah Main Hall", func() -> void: _sisihkan = not _sisihkan; _ulang("jatah"))
+			b.name = "jatah"
+			detail.add_child(b)
+	detail.add_child(K.gap())
+	var h := K.hbox(12)
+	var tidak := K.button("Jangan", func() -> void: _rencana = ""; _select(sel); K.focus(list.get_child(sel)))
+	tidak.name = "jangan"
+	h.add_child(tidak)
+	action = K.button("Ya, rapikan" if _rencana == "rapi" else "Naikkan %d bangunan" % n, func() -> void:
+		if B.rapikan() if _rencana == "rapi" else B.naik_semua(_sisihkan) > 0: Sfx.play("palu")
+		_rencana = ""
+		_segar(), true)
+	action.disabled = n == 0
+	action.focus_mode = FOCUS_ALL if n else FOCUS_NONE
+	h.add_child(action)
+	for b: Button in h.get_children(): b.size_flags_horizontal = SIZE_EXPAND_FILL
+	detail.add_child(h)
 
 func _rinci_punya(no: int) -> void:
 	var B: RefCounted = Sekte.bangunan
 	var b: Dictionary = B.satu(no)
-	detail.add_theme_constant_override("separation", 8)
+	detail.add_theme_constant_override("separation", 6)      # Sky Palace yang rusak punya baris paling banyak
 	var x: Array = Bgn.B[b.id]
 	_judul(_rupa(b), x[0], "Tingkat %d dari %d" % [b.lv, x[3]] if b.lv > 0 else "Belum jadi", x[11])
 	if _bongkar == no:
@@ -163,17 +248,11 @@ func _rinci_punya(no: int) -> void:
 		_bahan(c.biaya, true)
 	elif b.sisa == 0: _guna(b.id, b.lv, false)
 	var h := K.hbox(12)
-	var tolak_pindah := "Masih dikerjakan tukang" if b.sisa > 0 else "" if B.di_rumah() else "Pulang dulu untuk memindah"
+	var tolak_pindah := "Masih dikerjakan tukang" if b.sisa > 0 else "" if B.di_rumah() else "Pulang dulu"
 	var tolak_bongkar := "Main Hall tidak bisa dibongkar" if b.id == "aula" and b.lv > 0 else ""
 	for t: Array in [["Pindahkan", tolak_pindah, func() -> void: _mulai(b.id, no)], ["Batalkan" if b.lv == 0 else "Bongkar", tolak_bongkar, func() -> void: _bongkar = no; _select(sel); K.focus(body.find_child("jangan", true, false))]]:
-		var v := K.vbox(2)
-		v.size_flags_horizontal = SIZE_EXPAND_FILL
-		var t_ := K.button(t[0], t[2])
-		t_.disabled = t[1] != ""
-		t_.focus_mode = FOCUS_NONE if t_.disabled else FOCUS_ALL
-		v.add_child(t_)
-		if t[1] != "": v.add_child(K.label(t[1], 20, K.MUTED))
-		h.add_child(v)
+		h.add_child(_tombol_alasan(t[0], t[1], t[1] == "", t[2]))
+	if b.sisa == 0 and b.lv < x[3]: h.add_child(_tombol_kejar(b.id, no))
 	detail.add_child(K.gap())
 	detail.add_child(h)
 	if bagian == "antre": return
@@ -195,9 +274,13 @@ func _petugas_(no: int, butuh: int) -> void:
 			if di: M.beri_tugas(di[-1].no, "")
 		else: for m: Dictionary in luang.slice(0, mini(d, butuh - di.size())): M.beri_tugas(m.no, "b:%d" % no)
 		_segar_baris())
-	if di: detail.add_child(K.para(", ".join(di.slice(0, 6).map(func(m: Dictionary) -> String: return m.nama)) + ("" if di.size() <= 6 else ", dan %d lagi" % (di.size() - 6)), 20, K.MUTED))
 	var sakit: int = di.size() - Sekte.bangunan.petugas(no)
-	if sakit > 0: detail.add_child(K.para("%d di antaranya masih terluka, jadi belum bisa bekerja." % sakit, 20, K.GOLD))
+	if di.is_empty(): return
+	# satu baris saja: rincian Sky Palace yang rusak pas setinggi panel
+	var l := K.para("%d petugas masih terluka, jadi belum bisa bekerja." % sakit if sakit > 0 else ", ".join(di.slice(0, 6).map(func(m: Dictionary) -> String: return m.nama)) + ("" if di.size() <= 6 else ", dan %d lagi" % (di.size() - 6)), 20, K.GOLD if sakit > 0 else K.MUTED)
+	l.max_lines_visible = 1
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	detail.add_child(l)
 
 ## Yang bakatnya kecil bekerja dulu, sama seperti isi_otomatis().
 func _luang() -> Array:
@@ -229,7 +312,9 @@ func _pasti(no: int, b: Dictionary) -> void:
 	detail.add_child(h)
 
 func _select(i: int) -> void:
-	if i != sel: _bongkar = -1
+	if i != sel:
+		_bongkar = -1
+		_rencana = ""
 	super(i)
 
 # ---------- menaruh di dunia ----------
@@ -251,9 +336,9 @@ func _buat_papan() -> void:
 	var t := K.para("Tetikus atau panah untuk menggeser. Tahan klik kanan untuk melihat sekeliling.", 21, K.MUTED)
 	t.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(t)
-	taruh_ = K.button("E  Taruh", _taruh, true)
+	taruh_ = K.button(Bus.tombol("interact") + "  Taruh", _taruh, true)
 	h.add_child(taruh_)
-	h.add_child(K.button("Esc  Kembali", _selesai))
+	h.add_child(K.button(Bus.tombol("menu") + "  Kembali", _selesai))
 	for b in [h.get_child(1), h.get_child(2)]: b.focus_mode = FOCUS_NONE      # papan tombol dipakai menggeser bayangan
 	v.add_child(h)
 
@@ -283,7 +368,7 @@ func _taruh() -> void:
 	var baru: bool = tata.no < 0
 	if not (B.bangun(tata.id, tata.petak) if baru else B.pindah(tata.no, tata.petak)): return
 	Sfx.play("palu")
-	if baru and _kenapa(tata.id) == "": tata.periksa()      # masih boleh dan sanggup: langsung taruh satu lagi
+	if baru and _kenapa_sendiri(tata.id) == "": tata.periksa()      # masih boleh dan sanggup: langsung taruh satu lagi
 	else: _selesai(true)
 
 func _selesai(jadi := false) -> void:

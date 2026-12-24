@@ -593,14 +593,6 @@ func bangun(id: String, lv := 1) -> bool:
 	if not punya.is_empty():
 		if not await aksi(p): lapor("%s tidak bisa dinaikkan: %s" % [id, B.boleh_naik(punya[0].no).why])
 	elif not await aksi(p): lapor("%s tidak bisa dibangun: %s" % [id, p._kenapa(id)])
-	else:
-		for k in 200:
-			if p.tata == null or p.tata.cek.ok: break
-			p.tata.langkah([Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN][k / 12 % 4])
-			clock += 0.2
-		if p.tata and p.tata.cek.ok: p._taruh(); clock += 3.0
-		else: lapor("tidak menemukan tempat untuk %s: %s" % [id, p.tata.cek.why if p.tata else "-"])
-		if p.tata: p._selesai()
 	await tutup()
 	return false
 
@@ -617,7 +609,7 @@ func urus() -> void:
 			while p and S.murid.boleh_terima().ok and not S.murid.calon().is_empty() and await tekan(p, "terima"): pass
 	if S.murid.jumlah() > 0:
 		var p := await buka("murid")
-		if p: await klik(p, "Isi tugas otomatis")
+		if p: await klik(p, "Atur otomatis")
 		await misi_luar()
 	var sehari: int = S.murid.biaya_harian().gaji + S.murid.biaya_harian().porsi * 5 + S.perang.prajurit() + S.bangunan.perawatan()
 	if S.kas.isi() < sehari * 4: await setor(mini(GS.stones / 2, sehari * 8))

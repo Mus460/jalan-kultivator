@@ -4,20 +4,35 @@ const SEBAB := {"hasil": "Hasil rumah", "dagang": "Dagang", "pajak": "Pajak daer
 	"rawat": "Perawatan", "perang": "Perang", "hadiah": "Hadiah", "cerita": "Peristiwa", "setor": "Setoranmu", "tarik": "Kamu tarik", "curi": "Dicuri"}
 const JENIS_BARANG := {"pangan": "Bahan makan", "bahan": "Bahan", "khas": "Bahan khas daerah", "inti": "Inti siluman", "pil": "Pil", "terobosan": "Pil terobosan", "senjata": "Senjata", "jubah": "Jubah", "jimat": "Jimat", "mewah": "Barang mewah", "khusus": "Barang khusus"}
 const KELUAR := Color("ff8a70")
+## urusan otomatis -> [gambar, nama, kapan, keterangan]
+const URUS := {
+	"setor": ["b_s_gudang", "Setor bahan saat pulang", "Tiap tiba di Cloudrest Peak", "Begitu kamu sampai di rumah, semua bahan di tasmu langsung masuk gudang. Pil, alat, bahan pil terobosanmu, dan barang yang diminta misi tetap di tas."],
+	"petugas": ["b_s_asrama", "Old Gu mengatur petugas", "Tiap pagi", "Old Gu mengisi bangunan yang kurang petugas dengan murid yang menganggur, mulai dari yang bakatnya kecil. Yang sudah punya tugas tidak dipindah."],
+	"beras": ["b_s_sawah", "Old Gu membeli beras", "Tiap pagi, bila kurang dari 5 hari", "Kalau makanan di gudang kurang dari 5 hari, Old Gu membeli beras di kota dekat rumah yang paling murah, dibayar dari kas. Harganya harga pasar ditambah sedikit upah angkut."],
+}
 var bagian := "kas"
 var n := 0
 var _di := ""
 var strip: HBoxContainer
+var setor_: Button
+var masuk := {}               # yang baru saja disetor sekaligus
 
 func _gudang() -> void:
 	_frame(Vector2(1600, 940), "Kas & Gudang", "庫")
-	if arg in ["kas", "titip", "ambil", "laporan"]: bagian = arg
+	if arg in ["kas", "titip", "ambil", "laporan", "urus"]: bagian = arg
 	strip = K.hbox(40)
 	body.add_child(strip)
 	var h := K.hbox(10)
 	var g := ButtonGroup.new()
-	for x: Array in [["kas", "Kas"], ["titip", "Titip barang"], ["ambil", "Ambil barang"], ["laporan", "Laporan"]]:
+	for x: Array in [["kas", "Kas"], ["titip", "Titip barang"], ["ambil", "Ambil barang"], ["laporan", "Laporan"], ["urus", "Urusan harian"]]:
 		h.add_child(_tab(x[1], g, x[0] == bagian, func() -> void: bagian = x[0]; sel = 0; _segar(), 200.0))
+	h.add_child(K.gap())
+	setor_ = K.button("", func() -> void:
+		masuk = Sekte.kas.setor_bahan()
+		Sfx.play("pickup")
+		for t: Button in g.get_buttons(): t.set_pressed_no_signal(false)
+		bagian = "masuk"; sel = 0; _segar())
+	h.add_child(setor_)
 	body.add_child(h)
 	_split()
 	_segar()
@@ -31,7 +46,8 @@ func _segar(to_action := false) -> void:
 		h.add_child(K.label(x[0], 22, K.MUTED)); h.add_child(K.label(x[1], 24, K.JADE))
 		strip.add_child(h)
 	_di = ""
-	_fill(call("_daftar_" + bagian), {"kas": "", "titip": "Tasmu kosong.", "ambil": "Gudang sekte masih kosong. Hasil sawah, tambang, dan bengkel masuk ke sini.", "laporan": "Belum ada uang masuk atau keluar."}[bagian], to_action)
+	_tombol_setor(setor_)
+	_fill(call("_daftar_" + bagian), {"kas": "", "masuk": "", "urus": "", "titip": "Tasmu kosong.", "ambil": "Gudang sekte masih kosong. Hasil sawah, tambang, dan bengkel masuk ke sini.", "laporan": "Belum ada uang masuk atau keluar."}[bagian], to_action)
 
 func _daftar_kas() -> Array:
 	return [{"id": "setor", "icon": "stone", "name": "Setor ke kas", "sub": "Dari uangmu ke sekte", "right": K.num(GS.stones)},
@@ -42,6 +58,13 @@ func _baris_barang(isi: Dictionary) -> Array:
 		return {"id": id, "icon": id, "name": _nama(id), "sub": JENIS_BARANG.get(D.ITEMS[id].kind, "Barang"), "right": "×%s" % K.num(isi[id])})
 func _daftar_titip() -> Array: return _baris_barang(GS.inv)
 func _daftar_ambil() -> Array: return _baris_barang(Sekte.kas.isi_gudang())
+
+func _daftar_masuk() -> Array:
+	return [{"id": "", "icon": Art.tex("b_s_gudang"), "name": "Baru disetor", "sub": "%d macam bahan" % masuk.size(), "right": "×%s" % K.num(_jumlahkan(masuk))}] + _baris_barang(masuk)
+
+func _daftar_urus() -> Array:
+	return ["setor", "petugas", "beras"].map(func(id: String) -> Dictionary:
+		return {"id": id, "icon": Art.tex(URUS[id][0]), "name": URUS[id][1], "sub": URUS[id][2], "right": "Nyala" if Sekte.kas.s.auto[id] else "Mati", "right_col": K.JADE if Sekte.kas.s.auto[id] else K.MUTED})
 
 func _daftar_laporan() -> Array:
 	var masuk := {}
@@ -94,6 +117,35 @@ func _rinci_titip(id: String) -> void:
 	_stat("Sisa ruang gudang", K.num(ruang))
 	_act("Titip %d" % n, maks > 0, "Gudang sekte penuh. Bangun atau naikkan Storehouse.", func() -> void:
 		if Sekte.kas.titip(id, n): Sfx.play("pickup")
+		_segar(true))
+
+func _rinci_masuk(id: String) -> void:
+	if id != "":
+		_title_block(id, _nama(id), "Baru disetor %d" % masuk[id], D.ITEMS[id].desc)
+		_stat("Sekarang di gudang", K.num(Sekte.kas.gudang(id)))
+		_stat("Masih di tas", K.num(GS.item_count(id)))
+		return
+	detail.add_child(K.label("Bahan sudah masuk gudang", 34, K.PAPER, "judul"))
+	detail.add_child(K.para("Bahan di gudang dipakai membangun dan membuat pesanan bengkel. Kalau perlu lagi, ambil lewat Ambil barang.", 23, K.MUTED))
+	var tinggal: Dictionary = Sekte.kas.bahan_di_tas()
+	if tinggal: detail.add_child(K.para("Gudang penuh. Masih di tas: %s. Bangun atau naikkan Storehouse." % Sekte.kas.daftar_teks(tinggal), 23, KELUAR))
+	var simpan := {}
+	var perlu: Dictionary = Sekte.kas.disisakan()
+	for x: String in perlu: if GS.item_count(x) > 0: simpan[x] = mini(perlu[x], GS.item_count(x))
+	if simpan: detail.add_child(K.para("Sengaja ditinggal di tas (terkunci, untuk misi, atau pil terobosanmu): %s." % Sekte.kas.daftar_teks(simpan), 23, K.GOLD))
+
+func _rinci_urus(id: String) -> void:
+	var nyala: bool = Sekte.kas.s.auto[id]
+	detail.add_child(K.label(URUS[id][1], 34, K.PAPER, "judul"))
+	detail.add_child(K.para(URUS[id][3], 24))
+	if id == "beras":
+		var makan := int(Sekte.murid.biaya_harian().porsi)
+		if makan > 0: _stat("Makanan di gudang", "%d hari" % (Sekte.kas.bekal() / makan))
+		_setel("batas", "Belanja paling banyak sehari", K.num(Sekte.kas.s.auto.batas), [["-500", -500], ["-50", -50], ["+50", 50], ["+500", 500]], func(d: int) -> void: Sekte.kas.atur("batas", Sekte.kas.s.auto.batas + d))
+		detail.add_child(K.para("Uang gaji dan perawatan besok selalu disisihkan dulu.", 21, K.MUTED))
+		if Sekte.kas.s.auto.ket != "": detail.add_child(K.para("Terakhir: " + Sekte.kas.s.auto.ket, 22, K.GOLD))
+	_act("Matikan" if nyala else "Nyalakan", true, "", func() -> void:
+		Sekte.kas.atur(id, not nyala)
 		_segar(true))
 
 func _rinci_ambil(id: String) -> void:

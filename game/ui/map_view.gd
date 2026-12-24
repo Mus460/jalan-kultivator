@@ -116,6 +116,9 @@ func _at(p: Vector2, clamp_edge: bool) -> Vector2:
 		d = d.limit_length(lim)
 	return size * 0.5 + d
 
+## Kebalikannya, untuk peta besar.
+func titik(q: Vector2) -> Vector2: return (q / size).clamp(Vector2.ZERO, Vector2.ONE) * World.N * World.T
+
 func _draw_over() -> void:
 	var o := _over
 	var k := 1.0 if round_view else 1.5

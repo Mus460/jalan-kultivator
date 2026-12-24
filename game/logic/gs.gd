@@ -13,6 +13,9 @@ static func _major() -> Dictionary:
 	for i in range(1, Ranah.R.size()): out[Ranah.awal(i)] = [Ranah.R[i][3], Ranah.R[i][4]]
 	return out
 const AUTOSAVE := 20.0
+const VERSI := "3.1"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
+const SLOT := 3
+const LUKA := {"santai": 0.6, "biasa": 1.0, "berat": 1.4}      # tingkat kesulitan -> pengali luka yang diterima pemain
 
 var world_seed := 1
 var root_element := "api"
@@ -22,6 +25,7 @@ var hp := 100.0
 var qi := 60.0
 var stones := 0
 var inv := {}
+var kunci := {}             # id barang -> true: tidak bisa dijual dan tidak ikut disetor sekaligus
 var skills := {}
 var sword := 0
 var alat := {"senjata": "", "jubah": "", "jimat": ""}      # perlengkapan yang sedang dipakai, tidak ikut dihitung di tas
@@ -43,7 +47,10 @@ var tunda := ""             # id misi atau kisah sampingan yang adegan selesainy
 const HATI_MAX := 10
 
 var playing := false
-var save_path := "user://save.json"
+var save_path := "user://save.json"      # berkas slot 1; slot lain memakai jalur()
+var slot := 1
+var dari_cadangan := false  # berkas utama tidak terbaca, yang dipakai .bak
+var kesulitan := "biasa"
 var _autosave := 0.0
 var _menulis := -1      # tugas simpan otomatis di WorkerThreadPool
 var _cek := 0.0
@@ -82,12 +89,13 @@ func new_game(el: String, s: int) -> void:
 	world_seed = s
 	root_element = el if D.SKILLS.has(el) else "api"
 	stage = 0; xp = 0.0; stones = 0; sword = 0; quest = 0; play_time = 0.0
-	inv = {"p_heal": 2}
+	inv = {"p_heal": 2}; kunci = {}
 	skills = {root_element: 1}
 	counts = {"base": 0}
 	alat = {"senjata": "", "jubah": "", "jimat": ""}
 	peta = "embun"; bendera = {}; hati = {"laras": 0, "bayu": 0, "kirana": 0, "lian": 0, "shuo": 0}; pasangan = ""; teman = ""
-	sampingan = {}; hadiah = {}; tunda = ""
+	sampingan = {}; hadiah = {}; tunda = ""; kesulitan = "biasa"
+	dari_cadangan = false
 	tribulation = false
 	pos = Vector2.ZERO
 	World.tod = 0.35
@@ -106,15 +114,17 @@ func _begin() -> void:
 	playing = true
 	Bus.quest_changed.emit()
 
+func jalur(n := slot) -> String: return save_path if n == 1 else save_path.trim_suffix(".json") + "_%d.json" % n
+
 func save_game() -> bool:
 	_tunggu_tulis()
-	return _simpan(_data(), save_path) or _save_failed()
+	return _simpan(_data(), jalur()) or _save_failed()
 
 ## Simpan sambil bermain: menulis sekte besar memakan 60 ms, jadi dikerjakan utas lain dari salinannya.
 func save_nanti() -> void:
 	_tunggu_tulis()
 	var data := _data().duplicate(true)
-	var path := save_path
+	var path := jalur()
 	_menulis = WorkerThreadPool.add_task(func() -> void: if not _simpan(data, path): _save_failed.call_deferred(), false, "menyimpan")
 func _tunggu_tulis() -> void:
 	if _menulis >= 0: WorkerThreadPool.wait_for_task_completion(_menulis)
@@ -129,9 +139,9 @@ func _data() -> Dictionary:
 	if tribulation: # keluar di tengah petir: pil dikembalikan
 		var pill: String = MAJOR[stage + 1][0]
 		bag[pill] = bag.get(pill, 0) + 1
-	return {"v": 2, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
+	return {"v": 2, "versi": VERSI, "waktu": Time.get_unix_time_from_system(), "kesulitan": kesulitan, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
 		"teman": teman, "sampingan": sampingan, "hadiah": hadiah, "tunda": tunda, "seed": world_seed, "root": root_element, "stage": stage, "xp": xp, "hp": hp, "qi": qi,
-		"stones": stones, "inv": bag, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
+		"stones": stones, "inv": bag, "kunci": kunci, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
 		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan()}
 
 func _simpan(data: Dictionary, path: String) -> bool:
@@ -143,9 +153,46 @@ func _simpan(data: Dictionary, path: String) -> bool:
 	var err := f.get_error()
 	f.close()
 	if err != OK: return false
+	return _ganti(tmp, path)
+
+func _ganti(tmp: String, path: String) -> bool:
 	# Simpanan lama yang rusak tidak boleh menggantikan cadangan yang masih baik.
-	if not _read(path).is_empty(): DirAccess.rename_absolute(path, path + ".bak")
+	var lama := _read(path)
+	var utuh := not lama.is_empty()
+	if not utuh: lama = _read(path + ".bak")
+	# Simpanan buatan versi sebelumnya disalin sekali sebelum ditulis ulang.
+	var salinan := "%s_v%s.json" % [path.trim_suffix(".json"), _versi(lama)]
+	if not lama.is_empty() and _versi(lama) != VERSI and not FileAccess.file_exists(salinan): DirAccess.copy_absolute(path if utuh else path + ".bak", salinan)
+	if utuh: DirAccess.rename_absolute(path, path + ".bak")
 	return DirAccess.rename_absolute(tmp, path) == OK
+
+## Sebelum 3.1 versinya tidak ditulis: dikenali dari isinya.
+func _versi(d: Dictionary) -> String: return str(d.get("versi", "3.0" if d.has("babak2") else "2.5" if d.get("v", 0) == 2 else "1")).validate_filename()
+
+func salin_slot(dari: int, ke: int) -> bool:
+	_tunggu_tulis()
+	var asal := jalur(dari) if not _read(jalur(dari)).is_empty() else jalur(dari) + ".bak"
+	if dari == ke or _read(asal).is_empty(): return false
+	return DirAccess.copy_absolute(asal, jalur(ke) + ".tmp") == OK and _ganti(jalur(ke) + ".tmp", jalur(ke))
+
+func hapus_slot(n: int) -> void:
+	_tunggu_tulis()
+	for x: String in ["", ".bak", ".tmp"]: if FileAccess.file_exists(jalur(n) + x): DirAccess.remove_absolute(jalur(n) + x)
+
+## Isi slot untuk layar judul. Kosong = belum dipakai; {"rusak": true} = ada berkasnya tetapi tidak satu pun terbaca.
+func ringkas(n: int) -> Dictionary:
+	var d := _read_any(n)
+	if d.is_empty(): return {"rusak": true} if FileAccess.file_exists(jalur(n)) or FileAccess.file_exists(jalur(n) + ".bak") else {}
+	var q := _misi_simpanan(d)
+	return {"rusak": false, "cadangan": dari_cadangan, "ranah": Ranah.nama_tahap(clampi(int(d.stage), 0, MAX_STAGE)), "bab": "Bab %d: %s" % [D.QUESTS[q].bab, D.BAB[D.QUESTS[q].bab - 1].JUDUL] if q < D.QUESTS.size() else "Tamat",
+		"tempat": D.PETA[d.get("peta", "embun") if D.PETA.has(d.get("peta", "embun")) else "embun"].nama, "hari": maxi(1, int(_num(d, "day", 1.0))), "lama": _num(d, "play_time", 0.0),
+		"waktu": _num(d, "waktu", FileAccess.get_modified_time(jalur(n)))}
+
+## Slot yang terakhir dimainkan dari daftar ringkas(); 1 bila semuanya kosong. Salinan membawa waktu aslinya, jadi tidak menggeser yang disalin.
+func slot_terakhir(isi: Array) -> int:
+	var n := 1
+	for i in isi.size(): if isi[i].get("waktu", 0.0) > isi[n - 1].get("waktu", 0.0): n = i + 1
+	return n
 
 func _save_failed() -> bool:
 	Bus.toast.emit("Gagal menyimpan permainan")
@@ -162,12 +209,21 @@ func _read(path: String) -> Dictionary:
 		if not d.get(k) is Dictionary: return {}
 	return d if D.SKILLS.has(d.get("root")) else {}
 
-func _read_any() -> Dictionary:
+func _read_any(n := slot) -> Dictionary:
 	_tunggu_tulis()
-	var d := _read(save_path)
-	return d if not d.is_empty() else _read(save_path + ".bak")
+	var d := _read(jalur(n))
+	dari_cadangan = d.is_empty()
+	return d if not dari_cadangan else _read(jalur(n) + ".bak")
 
-func has_save() -> bool: return not _read_any().is_empty()
+func has_save(n := slot) -> bool: return not _read_any(n).is_empty()
+
+## Nomor misi di simpanan: misi boleh bertambah atau berpindah antar versi.
+func _misi_simpanan(d: Dictionary) -> int:
+	var q := clampi(int(d.quest), 0, D.QUESTS.size())
+	var id: Variant = d.get("misi", D.URUTAN_LAMA[q] if q < D.URUTAN_LAMA.size() else D.BAB[4].QUESTS[-1].id)
+	if id is String and D.misi(id) >= 0: q = D.misi(id)
+	if id is String and id == "" and not _kamus(d, "bendera").has("tamat2"): q = D.awal_babak_dua()      # tamat babak satu: langsung ke bab 9
+	return q
 
 func load_game() -> bool:
 	var d := _read_any()
@@ -176,10 +232,8 @@ func load_game() -> bool:
 	root_element = d.root
 	stage = clampi(int(d.stage), 0, MAX_STAGE)
 	sword = clampi(int(d.sword), 0, D.SWORD_MAX)
-	quest = clampi(int(d.quest), 0, D.QUESTS.size())
-	var id: Variant = d.get("misi", D.URUTAN_LAMA[quest] if quest < D.URUTAN_LAMA.size() else D.BAB[4].QUESTS[-1].id)      # misi boleh bertambah atau berpindah antar versi
-	if id is String and D.misi(id) >= 0: quest = D.misi(id)
-	if id is String and id == "" and not _kamus(d, "bendera").has("tamat2"): quest = D.awal_babak_dua()      # tamat babak satu: langsung ke bab 9
+	quest = _misi_simpanan(d)
+	kesulitan = d.get("kesulitan", "biasa") if LUKA.has(d.get("kesulitan", "biasa")) else "biasa"
 	peta = d.get("peta", "embun") if D.PETA.has(d.get("peta", "embun")) else "embun"
 	bendera = {}
 	for k in _kamus(d, "bendera"): bendera[k] = true
@@ -196,6 +250,8 @@ func load_game() -> bool:
 	tunda = d.get("tunda", "") if d.get("tunda", "") is String and (D.misi(d.get("tunda", "")) >= 0 or D.SIDE.has(d.get("tunda", ""))) else ""
 	stones = maxi(0, int(d.stones))
 	inv = _ints(d.inv, D.ITEMS, 1 << 30)
+	kunci = {}
+	for k in _kamus(d, "kunci"): if D.ITEMS.has(k) and k != "stone": kunci[k] = true
 	skills = _ints(d.skills, D.SKILLS, D.SKILL_MAX)
 	if not skills.has(root_element): skills[root_element] = 1
 	counts = _ints(d.counts, {}, 1 << 30)
@@ -280,7 +336,7 @@ func gain_xp(n: float) -> void:
 	if n <= 0.0 or stage >= MAX_STAGE: return
 	var was := xp
 	xp = maxf(xp, minf(xp + n, xp_need() * 2.0))
-	if was < xp_need() and xp >= xp_need(): Bus.toast.emit("Qi-mu penuh. Tekan B untuk menerobos")
+	if was < xp_need() and xp >= xp_need(): Bus.toast.emit("Qi-mu penuh. Tekan %s untuk menerobos" % Bus.tombol("breakthrough"))
 
 func can_breakthrough() -> Dictionary:
 	var r := {"ok": false, "major": MAJOR.has(stage + 1), "need_item": "", "why": ""}
@@ -313,7 +369,7 @@ func finish_tribulation(ok: bool) -> void:
 	if ok:
 		_advance(true)
 	else:
-		xp = minf(xp, xp_need()) * 0.7
+		if kesulitan != "santai": xp = minf(xp, xp_need()) * 0.7
 		Bus.toast.emit("Terobosan gagal. Pil hancur, tetapi jalannya masih ada")
 	Bus.tribulation_ended.emit(ok)
 
@@ -328,7 +384,7 @@ func _advance(major: bool) -> void:
 
 func _on_died() -> void:
 	if tribulation: finish_tribulation(false)
-	else: xp = maxf(0.0, xp - xp_need() * 0.1)
+	elif kesulitan != "santai": xp = maxf(0.0, xp - xp_need() * 0.1)
 
 func _deny(why: String) -> bool:
 	Bus.toast.emit(why)
@@ -355,6 +411,13 @@ func take_item(id: String, n := 1) -> bool:
 	_quest_touch("collect", id)
 	return true
 
+func ubah_kunci(id: String) -> void:
+	if D.ITEMS.has(id) and id != "stone" and not kunci.erase(id): kunci[id] = true
+## Harga untuk mengurutkan tas: harga umum benua, atau harga jual ke Boss Qian selama pemain masih di pulau.
+func harga_umum(id: String) -> int: return D.Barang.harga(id) if bendera.has("benua") and D.Barang.dagang(id) else D.ITEMS[id].sell
+## Alasan barang ini tidak boleh dijual lewat jalur mana pun; kosong = boleh.
+func tolak_jual(id: String) -> String: return "%s terkunci. Buka kuncinya di Tas dulu" % D.ITEMS[id].name if kunci.has(id) else ""
+
 ## Alasan sebuah pil belum bisa ditelan sekarang; kosong = boleh. Dipakai juga oleh layar tas.
 func tolak_pil(id: String) -> String:
 	match id:
@@ -365,7 +428,7 @@ func tolak_pil(id: String) -> String:
 			if xp >= xp_need(): return "Qi-mu sudah penuh. Menerobos dulu"
 			return "Meridianmu masih panas. Besok lagi" if counts.get("hari_latih", 0) == World.day else ""
 	var jenis: String = D.ITEMS.get(id, {}).get("kind", "")
-	return "Pil ini ditelan saat menerobos (B)" if jenis == "terobosan" else "Pil ini untuk muridmu" if jenis == "pil" else "Tidak bisa ditelan"
+	return "Pil ini ditelan saat menerobos (%s)" % Bus.tombol("breakthrough") if jenis == "terobosan" else "Pil ini untuk muridmu" if jenis == "pil" else "Tidak bisa ditelan"
 
 func use_pill(id: String) -> bool:
 	if hp <= 0.0: return false
@@ -416,16 +479,38 @@ func resep_kurang(id: String) -> String:
 	if not D.RECIPES[id].has("tahap"): return "Madam Su belum mau membagi resep ini"
 	return "Resep ini dari benua seberang. Lanjutkan cerita dulu" if quest < D.RECIPES[id].quest else "Baru bisa dibuat di " + Ranah.nama_tahap(D.RECIPES[id].tahap)
 
-func craft(id: String) -> bool:
-	if not D.RECIPES.has(id): return false
+## Resep yang namanya sudah boleh dilihat pemain; yang dari benua seberang baru sesudah ia sampai di sana.
+func resep_dikenal(id: String) -> bool: return recipe_open(id) or D.RECIPES[id].has("tahap") and bendera.has("benua")
+
+## Kegunaan barang, sebatas yang sudah diketahui pemain. Cara mendapatkannya: Sekte.kas.sumber().
+func guna(id: String) -> Array[String]:
+	var out: Array[String] = []
+	var tulis := func(awal: String, isi: Array) -> void:
+		if isi: out.append("%s %s%s" % [awal, ", ".join(isi.slice(0, 3)), ", dan %d lagi" % (isi.size() - 3) if isi.size() > 3 else ""])
+	var nama_ := func(k: String) -> String: return D.ITEMS[k].name
+	tulis.call("Racik", D.RECIPES.keys().filter(func(k: String) -> bool: return D.RECIPES[k].need.has(id) and resep_dikenal(k)).map(nama_))
+	if id == "ore" or sword_price().has(id): out.append("Tempa pedang")
+	if Sekte.berdiri:
+		var B: Dictionary = Sekte.bangunan.D.B
+		tulis.call("Bangun", B.keys().filter(func(b: String) -> bool: return B[b][6].has(id)).map(func(b: String) -> String: return B[b][0]))
+		tulis.call("Pesanan", Sekte.bangunan.RESEP.keys().filter(func(k: String) -> bool: return Sekte.bangunan.RESEP[k][1].has(id) and not (D.RECIPES.has(k) and D.RECIPES[k].need.has(id))).map(nama_))
+		if Sekte.murid.PORSI.has(id): out.append("Makanan murid")
+	tulis.call("Hadiah untuk", hati.keys().filter(func(n: String) -> bool: return hadiah.has(n) and D.NPCS[n].get("suka", {}).has(id)).map(func(n: String) -> String: return D.NPCS[n].name))
+	return out
+
+func craft_maks(id: String) -> int:
+	return D.RECIPES[id].need.keys().reduce(func(n: int, k: String) -> int: return mini(n, item_count(k) / int(D.RECIPES[id].need[k])), BELI_MAKS)
+
+func craft(id: String, n := 1) -> bool:
+	if n < 1 or n > BELI_MAKS or not D.RECIPES.has(id): return false
 	if not recipe_open(id): return _deny(resep_kurang(id))
 	var need: Dictionary = D.RECIPES[id].need
 	for k in need:
-		if item_count(k) < need[k]: return _deny("Kurang %d %s" % [need[k] - item_count(k), D.ITEMS[k].name])
-	for k in need: take_item(k, need[k])
-	counts["craft_" + id] = counts.get("craft_" + id, 0) + 1
+		if item_count(k) < need[k] * n: return _deny("Kurang %d %s" % [need[k] * n - item_count(k), D.ITEMS[k].name])
+	for k in need: take_item(k, need[k] * n)
+	counts["craft_" + id] = counts.get("craft_" + id, 0) + n
 	Sfx.play("forge" if alat.has(_jenis(id)) else "craft")
-	add_item(id, 1)
+	add_item(id, n)
 	return true
 
 const BELI_MAKS := 9999      # di atas ini perkalian harga bisa meluap jadi gratis
@@ -439,6 +524,7 @@ func buy(id: String, n := 1) -> bool:
 
 func sell(id: String, n := 1) -> bool:
 	if n < 1 or not D.ITEMS.has(id) or D.ITEMS[id].sell <= 0: return false
+	if kunci.has(id): return _deny(tolak_jual(id))
 	if not take_item(id, n): return _deny("Barangnya tidak ada")
 	Sekte.pasar.lepas_modal(id, n)
 	add_item("stone", D.ITEMS[id].sell * n)
@@ -629,7 +715,7 @@ func quest_info() -> Dictionary:
 	if q.is_empty():
 		return {"title": "Jalan Tanpa Ujung", "desc": "Kisah ini telah selesai. Sembilan nadi tetap terbuka.", "progress": 1, "goal": 1, "target": null, "ready": false}
 	var ready := quest_ready()
-	var desc: String = q.desc
+	var desc: String = Bus.isi_tombol(q.desc)
 	if ready and q.type != "talk" and q.npc != "": desc = "Selesai. Temui %s." % D.NPCS[q.npc].name
 	var di := _tempat_misi(q, ready)
 	var jauh := di != "" and di != World.peta

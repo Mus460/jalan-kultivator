@@ -38,9 +38,11 @@ func run() -> void:
 	test_sampingan()
 	test_save()
 	test_migrasi()
+	test_slot()
+	test_kesulitan()
 	test_habitat()
 	for el in D.SKILLS: simulate(el)
-	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(gs.save_path + x)
+	bersih()
 	print("test_logic: ", "LULUS" if fails == 0 else "%d GAGAL" % fails)
 	quit(1 if fails else 0)
 
@@ -323,6 +325,77 @@ func test_save() -> void:
 	put(gs.save_path + ".bak", "rusak")
 	gs.new_game("angin", 9)
 	ok(not gs.has_save() and not gs.load_game() and gs.world_seed == 9, "rusak semua: false, keadaan utuh")
+
+func bersih() -> void:
+	var awal: String = gs.save_path.get_file().trim_suffix(".json")
+	for f in DirAccess.get_files_at("user://"): if f.begins_with(awal): DirAccess.remove_absolute("user://" + f)
+
+## Tiga slot, salin, hapus, cadangan, dan salinan sekali sebelum simpanan versi lama ditulis ulang.
+func test_slot() -> void:
+	bersih()
+	gs.slot = 1
+	ok(gs.jalur(1) == gs.save_path and gs.ringkas(1).is_empty() and gs.slot_terakhir([{}, {}, {}]) == 1, "slot kosong, slot 1 memakai berkas lama")
+	gs.new_game("es", 11); gs.stones = 5; gs.play_time = 3700.0; gs.save_game()
+	var satu := FileAccess.get_file_as_string(gs.jalur(1))
+	gs.slot = 2
+	gs.new_game("api", 22); gs.stage = 10; gs.stones = 9; gs.save_game()
+	ok(FileAccess.get_file_as_string(gs.jalur(1)) == satu and gs.has_save(1) and gs.has_save(2) and not gs.has_save(3), "slot 2 tidak menyentuh slot 1")
+	var r: Dictionary = gs.ringkas(1)
+	ok(r.lama == 3700.0 and r.hari == 1 and r.bab.begins_with("Bab 1") and r.ranah == gs.Ranah.nama_tahap(0) and r.tempat == D.PETA.embun.nama and not r.cadangan, "ringkasan %s" % r)
+	ok(not gs.salin_slot(3, 1) and not gs.salin_slot(1, 1) and FileAccess.get_file_as_string(gs.jalur(1)) == satu, "menyalin yang kosong ditolak")
+	ok(gs.salin_slot(1, 3) and FileAccess.get_file_as_string(gs.jalur(3)) == satu, "salin ke slot kosong")
+	ok(gs.salin_slot(2, 3) and gs._read(gs.jalur(3)).seed == 22 and gs._read(gs.jalur(3) + ".bak").seed == 11, "salin menimpa, isi lama jadi cadangan")
+	ok(gs.slot_terakhir([1, 2, 3].map(gs.ringkas)) == 2, "salinan tidak dihitung lebih baru dari aslinya")
+	put(gs.jalur(3), "rusak")
+	r = gs.ringkas(3)
+	ok(r.cadangan and not r.rusak, "cadangan dipakai dan disebut")
+	gs.slot = 3
+	ok(gs.load_game() and gs.world_seed == 11 and gs.dari_cadangan, "memuat dari cadangan ditandai")
+	gs.save_game()
+	ok(gs.load_game() and not gs.dari_cadangan, "sesudah disimpan lagi utuh")
+	put(gs.jalur(3), "rusak"); put(gs.jalur(3) + ".bak", "rusak")
+	ok(gs.ringkas(3) == {"rusak": true}, "rusak semua tidak disebut kosong")
+	gs.hapus_slot(3)
+	ok(gs.ringkas(3).is_empty() and gs.has_save(1) and gs.has_save(2), "hapus hanya satu slot")
+	# versi lama
+	var tua: Dictionary = JSON.parse_string(satu)
+	tua.erase("versi")
+	var isi := JSON.stringify(tua)
+	put(gs.jalur(2), isi)
+	gs.slot = 2
+	ok(gs.load_game() and not FileAccess.file_exists(gs.jalur(2).trim_suffix(".json") + "_v3.0.json"), "memuat saja tidak menyalin")
+	gs.save_game(); gs.stones = 77; gs.save_game()
+	ok(FileAccess.get_file_as_string(gs.jalur(2).trim_suffix(".json") + "_v3.0.json") == isi and gs._read(gs.jalur(2)).versi == gs.VERSI, "salinan v3.0 persis aslinya")
+	put(gs.jalur(2), isi.replace("\"seed\":11", "\"seed\":12"))
+	gs.save_game()
+	ok(FileAccess.get_file_as_string(gs.jalur(2).trim_suffix(".json") + "_v3.0.json") == isi, "salinannya sekali saja")
+	tua.erase("babak2")
+	ok(gs._versi(tua) == "2.5" and gs._versi({"v": 1.0}) == "1" and not "/" in gs._versi({"versi": "../x"}), "versi lama dikenali")
+	gs.slot = 1
+	bersih()
+
+func test_kesulitan() -> void:
+	var pl: Node2D = load("res://actors/player.gd").new()
+	var mati := func(k: String) -> float:
+		gs.new_game("api", 1); gs.kesulitan = k; gs.xp = gs.xp_need()
+		bus.player_died.emit()
+		return gs.xp / gs.xp_need()
+	ok(mati.call("santai") == 1.0 and is_equal_approx(mati.call("biasa"), 0.9) and is_equal_approx(mati.call("berat"), 0.9), "hukuman mati")
+	for k: String in gs.LUKA:
+		gs.new_game("api", 1); gs.kesulitan = k
+		gs.hp = 100.0
+		pl._lose(10.0, "phys")
+		ok(is_equal_approx(gs.hp, 100.0 - 10.0 * {"santai": 0.6, "biasa": 1.0, "berat": 1.4}[k]), "luka %s" % k)
+	pl.free()
+	gs.kesulitan = "santai"
+	gs.stage = 8; gs.xp = gs.xp_need(); gs.add_item("p_fondasi", 1)
+	gs.try_breakthrough(); bus.player_died.emit()
+	ok(gs.xp == gs.xp_need() and gs.stage == 8 and gs.item_count("p_fondasi") == 0, "santai: gagal petir, kultivasi utuh, pil tetap habis")
+	gs.save_game(); gs.kesulitan = "berat"
+	ok(gs.load_game() and gs.kesulitan == "santai", "kesulitan tersimpan")
+	var d: Dictionary = gs._read(gs.save_path)
+	d.kesulitan = "dewa"; put(gs.save_path, JSON.stringify(d))
+	ok(gs.load_game() and gs.kesulitan == "biasa", "kesulitan tak dikenal jadi biasa")
 
 func put(p: String, s: String) -> void:
 	var f := FileAccess.open(p, FileAccess.WRITE)

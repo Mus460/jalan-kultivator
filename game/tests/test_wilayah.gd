@@ -186,7 +186,7 @@ func _medan_sungguhan() -> void:
 		b.pasang()
 	var kini := _capai()
 	var putus := 0
-	for i in 65536: if dulu[i] and not kini[i] and not World.solid[i]: putus += 1
+	for i in 65536: if dulu[i] and not kini[i] and not World.solid[i] and not World.obj[i] in [World.O.LANTERN, World.O.PEACH]: putus += 1      # hiasan denah sendiri bukan petak terkurung
 	var buntu := 0
 	for x: Dictionary in b.s.b: if x.id != "aula" and not kini[(x.y + DB.B[x.id][2][1]) * 256 + x.x + DB.B[x.id][2][0] / 2]: buntu += 1
 	print("medan sungguhan: %d bangunan, boleh_tempat paling lama %.1f ms, %d petak terputus, %d pintu buntu, %d macam penolakan" % [b.s.b.size(), lama / 1000.0, putus, buntu, salah.size()])
