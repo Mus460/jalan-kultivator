@@ -17,7 +17,7 @@ func _ready() -> void:
 
 func _tenaga() -> float:
 	var m: Dictionary = Sekte.murid.satu(no)
-	return 0.12 * clampf((m.get("tahap", 0) + 6.0) / (GS.stage + 6.0), 0.3, 1.3)
+	return 0.12 * (1.0 + GS.dao.n("murid_daya")) * clampf((m.get("tahap", 0) + 6.0) / (GS.stage + 6.0), 0.3, 1.3)
 
 func _bicara(_dt: float) -> void: pass
 

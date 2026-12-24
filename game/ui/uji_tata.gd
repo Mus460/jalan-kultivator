@@ -18,6 +18,9 @@ func _initialize() -> void:
 		if a.begins_with("--ukuran="): sizes = [Vector2i(int(a.get_slice("=", 1).get_slice("x", 0)), int(a.get_slice("x", 1)))]
 	_run()
 
+## Sifat musuh yang dibaca jurus Dao dari musuh mana pun, juga dari tiruan di uji ini.
+const SIFAT := "var dead := false\nvar state := 0\nvar atk := \"\"\nvar face := Vector2.RIGHT\nvar burn_t := 0.0\nvar freeze_t := 0.0\nvar stun_t := 0.0\nvar wet_t := 0.0\nvar fear_t := 0.0\n"
+
 func bad(what: String) -> void:
 	fails += 1
 	print("GAGAL %s: %s" % [tag, what])
@@ -169,7 +172,7 @@ func newbie(pl: Node2D) -> void:
 	pl.position = home
 	var w := Node2D.new()
 	var s := GDScript.new()
-	s.source_code = "extends Node2D\nvar kind := 'wolf'\nvar level := 1\nvar hp := 40.0\nvar max_hp := 40.0\nvar is_boss := false\nvar radius := 8.0\nfunc hit_dist(p: Vector2) -> float: return p.distance_to(position) - 8.0\nfunc hurt(_a, _b, _c): pass\nfunc apply_status(_a, _b): pass\n"
+	s.source_code = "extends Node2D\n" + SIFAT + "var kind := 'wolf'\nvar level := 1\nvar hp := 40.0\nvar max_hp := 40.0\nvar is_boss := false\nvar radius := 8.0\nfunc hit_dist(p: Vector2) -> float: return p.distance_to(position) - 8.0\nfunc hurt(_a, _b, _c): pass\nfunc apply_status(_a, _b): pass\n"
 	s.reload(); w.set_script(s); w.add_to_group("enemies"); w.position = pl.position + Vector2(70, 0)
 	current_scene.root.add_child(w)
 	await hint("serang")
@@ -326,7 +329,7 @@ func _run() -> void:
 	for id in ["p_heal", "scale", "stone"]: bus.item_gained.emit(id, 120)
 	var b := Node2D.new()
 	var bs := GDScript.new()
-	bs.source_code = "extends Node2D\nvar kind := 'wolfking'\nvar level := 15\nvar hp := 7200.0\nvar max_hp := 11000.0\nvar is_boss := true\nvar radius := 18.0\n"
+	bs.source_code = "extends Node2D\n" + SIFAT + "var kind := 'wolfking'\nvar level := 15\nvar hp := 7200.0\nvar max_hp := 11000.0\nvar is_boss := true\nvar radius := 18.0\n"
 	bs.reload(); b.set_script(bs); b.add_to_group("enemies"); b.position = pl.position + Vector2(90, 0)
 	main.root.add_child(b)
 	ui.hud.banner("Foundation Establishment Middle", "9 sambaran. Hindari lingkaran cahaya, jauhi air.")

@@ -67,7 +67,7 @@ func _ada(t: Dictionary) -> bool:
 		"fly": return GS.realm() >= 1
 		"ganti": return GS.boleh_siaga() and GS.alat.senjata != GS.alat.siaga
 		"heal", "qi": return true
-	if t.aksi.begins_with("skill"): return GS.skills.has(t.slot.id)
+	if t.aksi.begins_with("skill"): return t.slot.id != "" and not t.slot.locked
 	if t.aksi.begins_with("agung"): return GS.agung_terbuka(t.slot.id)
 	return true
 

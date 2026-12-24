@@ -163,6 +163,8 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if freeze_t > 0.0 and element in ["phys", "tanah"]: amount *= 1.5
 	# satu jurus menyapu belasan orang sekaligus: tanpa jatah ini barisan ratusan orang habis dalam sedetik dan pasukan sendiri tidak sempat maju
 	amount *= mgr.tumpul
+	var ak := _dao()
+	if ak: amount *= ak.pengali(self, element)
 	var liat := 0.3 if kelas == "jago" else 1.0      # robohnya jago mematahkan barisan, jadi ia harus dilawan dulu
 	if element == "phys": amount = minf(amount, max_hp * 0.5 * liat)
 	else:
@@ -182,6 +184,7 @@ func apply_status(s: String, sec: float) -> void:
 		"burn": burn_t = maxf(burn_t, sec)
 		"freeze": freeze_t = maxf(freeze_t, sec)
 		"stun": stun_t = maxf(stun_t, sec)
+		_: super(s, sec)
 
 func kena(n: float) -> void:
 	oleh_pemain = false
@@ -203,6 +206,8 @@ func die(_loot := true) -> void:
 	remove_from_group("bayang")
 	queue_redraw()
 	mgr.roboh(self)
+	var ak := _dao()
+	if ak and oleh_pemain: ak.mati(self)
 
 # ---------------------------------------------------------------- gambar
 func _baris() -> int:

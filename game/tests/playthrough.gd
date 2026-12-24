@@ -214,7 +214,7 @@ func _run() -> void:
 		await wait(1.6)
 	await until(func() -> bool: return GS.item_count("herb") >= 5, 5.0)      # rumput yang dipetik melayang dulu ke pemain
 	ok(GS.item_count("herb") >= 5, "memetik rumput sungguhan (%d kali)" % got)
-	await talk("alkemis"); ok(GS.quest == D.misi("atap_bocor") and GS.item_count("herb") == 0, "rumput diserahkan")
+	await talk("alkemis"); ok(GS.quest == D.misi("atap_bocor") and GS.item_count("herb") == D.QUESTS[D.misi("sumur")].reward.get("herb", 0), "rumput diserahkan")
 	for k in 6:      # dapur yang bocor: berjalan ke tapaknya, membangun lewat API yang sama dengan layarnya
 		if GS.quest != D.misi("atap_bocor") or GS.quest_ready(): break
 		if k == 0: ok(await walk(W.tempat.rintis_dapur, 24.0), "berjalan ke dapur yang bocor")
@@ -323,7 +323,7 @@ func _run() -> void:
 	for k in ["world_seed", "root_element", "stage", "stones", "inv", "skills", "sword", "quest", "counts", "peta", "bendera", "hati"]:
 		before[k] = GS.get(k).duplicate() if GS.get(k) is Dictionary else GS.get(k)
 	var pos: Vector2 = pl.position
-	var land: int = hash(W.height)
+	var land: PackedFloat32Array = W.height.duplicate()
 	ui.to_title()
 	await wait(0.6)
 	main = current_scene; ui = main.ui
@@ -334,7 +334,10 @@ func _run() -> void:
 	bind()
 	for k in before.counts.keys(): if before.counts[k] == 0: before.counts.erase(k)      # nol tidak disimpan
 	for k in before: ok(GS.get(k) == before[k], "%s pulih" % k)
-	ok(pl.position.distance_to(pos) < 4.0 and hash(W.height) == land, "tempat dan pulau yang sama")
+	var beda := 0      # tembok dan tenda Morning Dew berganti menurut cerita, jadi tapaknya boleh berbeda
+	for i in land.size(): if land[i] != W.height[i]: beda += 1
+	ok(beda < land.size() / 50, "pulau yang sama (%d dari %d petak berbeda)" % [beda, land.size()])
+	ok(pl.position.distance_to(pos) < 4.0, "tempat yang sama (geser %.0f dari %s)" % [pl.position.distance_to(pos), pos])
 	ok(mgr._boss.naga > 0.0, "bos yang sudah kalah belum muncul lagi")
 
 	print("Tamat")

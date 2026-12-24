@@ -27,7 +27,9 @@ var qi := 60.0
 var stones := 0
 var inv := {}
 var kunci := {}             # id barang -> true: tidak bisa dijual dan tidak ikut disetor sekaligus
+const PETAK := ["api", "es", "petir", "angin", "tanah"]
 var skills := {}
+var petak: Array = PETAK.duplicate()      # isi tombol jurus 1 sampai 5; "" = kosong. Diatur di ui/pohon.gd
 var sword := 0
 var alat := {"senjata": "", "siaga": "", "jubah": "", "jimat": ""}      # siaga = senjata kedua, ditukar lewat tukar_senjata(); perlengkapan yang sedang dipakai, tidak ikut dihitung di tas
 var quest := 0
@@ -35,6 +37,7 @@ var counts := {}            # jenis musuh -> jumlah dibunuh; "craft_<id>" -> jum
 var tribulation := false
 var pos := Vector2.ZERO     # ZERO = belum pernah disimpan, pakai World.spawn
 var play_time := 0.0
+var dao: RefCounted         # pohon jurus, logic/jurus/pohon.gd
 
 # Cerita. Format di CERITA.md.
 var peta := "embun"
@@ -60,6 +63,7 @@ var _said := {}             # npc -> ucapan percakapan terakhir
 var _talk_key := []         # [npc, frame], supaya on_talk ganda dalam satu frame tidak menyelesaikan dua quest
 
 func _ready() -> void:
+	dao = load("res://logic/jurus/pohon.gd").new()
 	# Uji otomatis tidak boleh menimpa simpanan pengguna.
 	if "--auto" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless" or get_tree().get_script() != null:
 		save_path = "user://save_uji.json"
@@ -94,6 +98,7 @@ func new_game(el: String, s: int) -> void:
 	stage = 0; xp = 0.0; stones = 0; sword = 0; quest = 0; play_time = 0.0
 	inv = {"p_heal": 2}; kunci = {}
 	skills = {root_element: 1}
+	petak = PETAK.duplicate()
 	counts = {"base": 0}
 	alat = {"senjata": "", "siaga": "", "jubah": "", "jimat": ""}
 	peta = "embun"; bendera = {}; hati = {"laras": 0, "bayu": 0, "kirana": 0, "lian": 0, "shuo": 0}; pasangan = ""; teman = ""
@@ -104,6 +109,7 @@ func new_game(el: String, s: int) -> void:
 	World.tod = 0.35
 	World.day = 1
 	Sekte.baru()
+	dao.baru()
 	_begin()
 
 func _begin() -> void:
@@ -144,8 +150,8 @@ func _data() -> Dictionary:
 		bag[pill] = bag.get(pill, 0) + 1
 	return {"v": 2, "versi": VERSI, "waktu": Time.get_unix_time_from_system(), "kesulitan": kesulitan, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
 		"teman": teman, "sampingan": sampingan, "hadiah": hadiah, "tunda": tunda, "seed": world_seed, "root": root_element, "stage": stage, "xp": xp, "hp": hp, "qi": qi,
-		"stones": stones, "inv": bag, "kunci": kunci, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
-		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan()}
+		"stones": stones, "inv": bag, "kunci": kunci, "petak": petak, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
+		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan(), "dao": dao.simpan()}
 
 func _simpan(data: Dictionary, path: String) -> bool:
 	var tmp := path + ".tmp"
@@ -258,7 +264,11 @@ func load_game() -> bool:
 	for k in _kamus(d, "kunci"): if D.ITEMS.has(k) and k != "stone": kunci[k] = true
 	skills = _ints(d.skills, D.SKILLS, D.SKILL_MAX)
 	if not skills.has(root_element): skills[root_element] = 1
+	petak = PETAK.duplicate()
+	var isi: Variant = d.get("petak")
+	if isi is Array and isi.size() == 5 and isi.all(func(x: Variant) -> bool: return x is String and (x == "" or D.SKILLS.has(x) or preload("res://logic/jurus/aktif.gd").AKTIF.has(x))): petak = isi
 	counts = _ints(d.counts, {}, 1 << 30)
+	dao.muat(d.get("dao"))
 	h = _kamus(d, "alat")
 	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == ("senjata" if k == "siaga" else k) else ""
 	tribulation = false
@@ -286,9 +296,9 @@ func _ints(src: Dictionary, known: Dictionary, top: int) -> Dictionary:
 	return out
 
 # ---------- Angka ----------
-func max_hp() -> float: return 100.0 * pow(1.2, stage) * (1.0 + bonus_alat("jubah")) * (1.0 + Sekte.dewa.anugerah().darah)
-func max_qi() -> float: return (60.0 + 12.0 * stage) * (1.0 + bonus_alat("jimat")) * (1.0 + Sekte.dewa.anugerah().qi)
-func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword) * (1.0 + bonus_alat("senjata")) * (1.0 + Sekte.dewa.anugerah().serang)
+func max_hp() -> float: return 100.0 * pow(1.2, stage) * (1.0 + bonus_alat("jubah")) * (1.0 + Sekte.dewa.anugerah().darah) * (1.0 + dao.n("darah"))
+func max_qi() -> float: return (60.0 + 12.0 * stage) * (1.0 + bonus_alat("jimat")) * (1.0 + Sekte.dewa.anugerah().qi) * (1.0 + dao.n("qi"))
+func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword) * (1.0 + bonus_alat("senjata")) * (1.0 + Sekte.dewa.anugerah().serang) * (1.0 + dao.n("serang"))
 ## Babak dua tumbuh 1,205: di antara meditasi (1,18) dan xp musuh setingkat (1,22), supaya tiap tahap tetap 6 sampai 12 menit (test_ranah.gd).
 func xp_need() -> float: return 80.0 * pow(1.33, mini(stage, 18)) * pow(1.15, clampi(stage - 18, 0, 6)) * pow(1.205, maxi(0, stage - 24))
 func realm() -> int: return Ranah.ranah(stage)
@@ -300,7 +310,7 @@ const KEPADATAN_MAX := 6.0
 func meditation_rate(density: float) -> float:
 	if peta == Wil.RUMAH and Sekte.berdiri: density += Sekte.bangunan.efek("qi")
 	else: density += Sekte.rintis.qi()
-	return 1.5 * pow(1.18, stage) * minf(density, KEPADATAN_MAX)
+	return 1.5 * pow(1.18, stage) * minf(density, KEPADATAN_MAX) * (1.0 + dao.n("semedi"))
 
 ## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah. Sekitar seperlima tahap: dengan 240, menunggu lima karavan saja menaikkan 18 tahap dan meloncati tiga bab.
 const SEMEDI_DETIK := 90.0
@@ -437,6 +447,7 @@ func tolak_pil(id: String) -> String:
 
 func use_pill(id: String) -> bool:
 	if hp <= 0.0: return false
+	if dao.dilarang("pil"): return _deny("Dao yang kamu pilih melarangmu menelan pil")
 	if id in ["p_heal", "p_qi"] and item_count(id) == 0 and item_count(id + "2") > 0: id += "2"      # tombol cepat tidak bilang habis selagi yang besar masih ada
 	var why := tolak_pil(id)
 	if why != "": return _deny(why)
@@ -452,6 +463,7 @@ func use_pill(id: String) -> bool:
 	if id.begins_with("p_heal"): jeda_pil = JEDA_PIL
 	Sekte.pasar.lepas_modal(id, 1)
 	Sfx.play("heal")
+	dao.picu("pil")
 	return true
 
 func _jenis(id: String) -> String: return D.ITEMS.get(id, {}).get("kind", "")
@@ -605,7 +617,7 @@ func kill_xp(kind: String, level: int) -> float:
 
 func _on_kill(kind: String, level: int, _at: Vector2) -> void:
 	counts[kind] = counts.get(kind, 0) + 1
-	gain_xp(kill_xp(kind, level))
+	gain_xp(kill_xp(kind, level) * (1.0 + dao.n("xp")))
 	_quest_touch("kill", kind)
 
 # ---------- Cerita: syarat, efek, warga ----------

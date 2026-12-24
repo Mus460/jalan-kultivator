@@ -7,7 +7,7 @@ const Panels := preload("res://ui/panels.gd")
 const Screens := preload("res://ui/screens.gd")
 const MapView := preload("res://ui/map_view.gd")
 const Adegan := preload("res://ui/adegan.gd")
-const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah", "bangunan", "semedi"]
+const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah", "bangunan", "semedi", "pohon"]
 const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending", "bab", "tombol", "bantuan", "sejauh"]
 var cfg_path := "user://settings.cfg"
 ## Gedung sekte -> layar. Lebih dari satu kegunaan: [[tulisan, layar], ...] ditawarkan lewat panel "bangunan". Yang tidak disebut membuka "bangun".
@@ -119,7 +119,7 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	back = back_to
 	_resume += 1
 	get_tree().paused = playing and k != "dead"   # pemain perlu waktu berjalan untuk bangkit
-	panel = (Adegan if k == "talk" else load("res://ui/sekte/%s.gd" % k) if _sekte(k) else Panels if k in PANEL_KINDS else Screens).new()
+	panel = (Adegan if k == "talk" else load("res://ui/sekte/%s.gd" % k) if _sekte(k) else load("res://ui/pohon.gd") if k == "pohon" else Panels if k in PANEL_KINDS else Screens).new()
 	panel.ui = self
 	panel.kind = k
 	panel.arg = arg
@@ -269,6 +269,9 @@ func _input(e: InputEvent) -> void:
 		elif kind == "": open(k)
 	elif kind in ["", "jurnal"] and e.is_action("jurnal"):
 		if kind == "": open("jurnal")
+		else: close()
+	elif kind in ["", "pohon"] and e.is_action("pohon"):
+		if kind == "": open("pohon")
 		else: close()
 	elif e.is_action("sekte") and kind in ["", "sekte", "rintis"] and layar_sekte() != "":
 		if kind == "": open(layar_sekte())

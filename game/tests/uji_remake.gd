@@ -245,7 +245,7 @@ func _simpan() -> void:
 			var d: Dictionary = semua[n]
 			FileAccess.open(GS.save_path, FileAccess.WRITE).store_string(JSON.stringify(d))
 			if not cek(GS.load_game(), "%s %s tidak bisa dimuat" % [v, n]): continue
-			cek((d.misi == "" or GS.quest == D.misi(d.misi)) and GS.stage == d.stage and GS.stones == d.stones, "%s %s: jadi misi %d" % [v, n, GS.quest])
+			cek((v == "v25" and d.misi == "" or GS.quest == (D.misi(d.misi) if d.misi != "" else D.QUESTS.size())) and GS.stage == d.stage and GS.stones == d.stones, "%s %s: jadi misi %d" % [v, n, GS.quest])
 			if R == null: continue
 			for id: String in BARU:      # yang sudah lewat dianggap selesai
 				if BARU[id][0] == "sekte" and D.misi(id) >= 0 and D.misi(id) < GS.quest: cek(S.hitung(BARU[id][1]) >= BARU[id][2], "%s %s: %s baru %d" % [v, n, BARU[id][1], S.hitung(BARU[id][1])])

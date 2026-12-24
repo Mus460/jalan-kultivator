@@ -255,10 +255,10 @@ func test_sampingan() -> void:
 		var s: Dictionary = D.SIDE[id]
 		gs.new_game("api", 1)
 		gs.bendera.tamat = true
+		for x in D.SIDE: if x != id: gs.sampingan[x] = -1
 		gs.quest = D.QUESTS.size()      # misi terjauh yang membuka kisah ini, dan yang pelapornya tidak menyela
 		while gs.quest > 0 and (not gs.syarat(s.buka) or gs._q().get("npc", "") in [s.dari, s.npc]): gs.quest -= 1
 		gs.counts[s.what] = 50      # hitungan lama tidak ikut
-		for x in D.SIDE: if x != id: gs.sampingan[x] = -1
 		ok(gs.sampingan_status(id) == "tawar", id + " ditawarkan")
 		gs._talk_key = []
 		gs.on_talk(s.dari)

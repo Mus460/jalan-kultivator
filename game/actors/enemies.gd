@@ -290,7 +290,7 @@ func drop_loot(e: Base) -> void:
 	if e.is_boss:
 		_boss[e.kind] = BOSS_RESPAWN
 		GS.counts["mati_" + e.kind] = maxi(1, int(GS.play_time))
-	var st: int = roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * randf_range(0.7, 1.3))
+	var st: int = roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * randf_range(0.7, 1.3) * (1.0 + GS.dao.n("untung_jatuhan")))
 	_give("stone", maxi(1, st), e.global_position)
 	for id: String in e.d.get("jatuh", {}):      # bahan misi: {barang: peluang}
 		GS.add_item(id, _acak(e.d.jatuh[id]))      # langsung masuk tas: barang misi tidak boleh hanyut atau tertinggal

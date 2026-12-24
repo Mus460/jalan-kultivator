@@ -6,7 +6,7 @@ const Ringkas := preload("res://logic/cerita/ringkas.gd")
 const MERAH := Color("ff8a70")
 ## Cara main: [judul, [[tombol atau tempat, penjelasan], ...]]. "[attack]" diganti tombol yang berlaku.
 const BANTUAN := [
-	["Bertarung", [["[up] [left] [down] [right]", "Berjalan. Panah juga bisa."], ["Klik kiri / [attack]", "Menebas ke arah kursor. Tebasan ketiga paling keras, dan boleh ditahan."], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus api, es, petir, angin, dan tanah, ke arah kursor."],
+	["Bertarung", [["[up] [left] [down] [right]", "Berjalan. Panah juga bisa."], ["Klik kiri / [attack]", "Menebas ke arah kursor. Tebasan ketiga paling keras, dan boleh ditahan."], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Lima petak jurus, ke arah kursor. Awalnya api, es, petir, angin, dan tanah. Isinya bisa kamu ganti di Dao Tree."],
 		["[dash]", "Menghindar, kebal sesaat. Keluar dari lingkaran atau jalur merah di tanah."], ["[heal] / [qi]", "Menelan Healing Pill atau Qi Pill."], ["[meditate]", "Bermeditasi sampai Cultivation penuh. Dekat kristal biru jauh lebih cepat."],
 		["[breakthrough]", "Menerobos ke lapis berikutnya. Ranah besar butuh pil dan bertahan dari petir."], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung, terbuka lewat ranah dan Scripture Pavilion."], ["Unsur", "Hujan memadamkan api, angin membesarkannya. Petir merambat di air, jadi jangan berdiri di sana."]]],
 	["Sekte", [["[sekte]", "Halaman sekte: semua urusan dari satu tempat. Di pulau untuk Morning Dew, sejak bab 9 untuk sektemu sendiri."], ["Langkah berikutnya", "Saran di kiri halaman sekte. Ikuti ini kalau bingung."], ["Bangunan", "Main Hall dulu. Biayanya dari gudang sekte, jadi setor uang dan bahan ke sana."],
@@ -315,6 +315,7 @@ func _menu() -> void:
 		get_viewport().gui_get_focus_owner().text = "Tersimpan")
 	save.disabled = GS.tribulation
 	l.add_child(save)
+	l.add_child(K.button("Pohon jurus", func(): ui.open("pohon", null, "menu")))
 	l.add_child(K.button("Cara main", func(): ui.open("bantuan", null, "menu")))
 	l.add_child(K.button("Pengaturan", func(): ui.open("settings", null, "menu")))
 	l.add_child(K.button("Simpan, lalu ke layar judul", ui.to_title))

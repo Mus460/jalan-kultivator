@@ -229,7 +229,7 @@ func _initialize() -> void:
 	await foto("16c_hud_tombol")
 	# pilihan bertahan di setelan; yang bentrok dan yang aneh kembali ke bawaan; setelan v3.0 terbawa
 	var f := ConfigFile.new()
-	ok(f.load(ui.cfg_path) == OK and f.get_value("ui", "tombol") == {"agung1": KEY_M, "map": KEY_U, "menu": KEY_P, "interact": KEY_K}, "tersimpan di setelan")
+	ok(f.load(ui.cfg_path) == OK and f.get_value("ui", "tombol") == {"agung1": KEY_M, "map": KEY_U, "menu": KEY_P, "interact": KEY_K, "ganti": KEY_E}, "tersimpan di setelan %s" % [f.get_value("ui", "tombol", {})])
 	ok(B.pasang({"bag": KEY_M, "tak_ada": KEY_P, "fly": KEY_ENTER, "heal": "x"}).is_empty() and B.kode("map") == KEY_M, "pilihan rusak dibuang")
 	f.clear(); f.set_value("ui", "agung", [KEY_U, KEY_X, KEY_C, KEY_V]); f.save(ui.cfg_path)
 	ui.cfg.tombol = {}

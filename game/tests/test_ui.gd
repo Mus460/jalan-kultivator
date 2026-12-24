@@ -302,13 +302,8 @@ func _run() -> void:
 	await mouse(btn.get_global_rect().get_center(), true)
 	ok(gs.stage == s0 + 1, "klik tombol terobosan menaikkan lapis")
 	await shot("15_lapis_naik", 0.5)
-	var b := Node2D.new()
-	var bs := GDScript.new()
-	bs.source_code = "extends Node2D\nvar kind := 'naga'\nvar level := 15\nvar hp := 7200.0\nvar max_hp := 11000.0\nvar is_boss := true\nvar radius := 18.0\n"
-	bs.reload(); b.set_script(bs)
-	b.position = pl.position + Vector2(90, 0)
-	b.add_to_group("enemies")
-	main.root.add_child(b)
+	var b: Node2D = main.root.get_node("Entities/Enemies").spawn("naga", pl.position + Vector2(90, 0), 15)
+	b.process_mode = Node.PROCESS_MODE_DISABLED
 	await mouse(Vector2(960, 700))
 	await shot("16_bos", 0.5)
 	ok(ui.hud.boss_box.visible, "bar bos muncul")

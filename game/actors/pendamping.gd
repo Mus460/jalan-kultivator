@@ -297,7 +297,7 @@ func _cari_musuh() -> Node2D:
 			out = e
 	return out
 
-func _tenaga() -> float: return KUAT
+func _tenaga() -> float: return KUAT * (1.0 + GS.dao.n("pendamping_daya"))
 
 func _serang() -> void:
 	var cb := get_tree().get_first_node_in_group("combat")
@@ -307,6 +307,7 @@ func _serang() -> void:
 	facing = arah
 	_jeda = float(GAYA[id].jeda) * randf_range(0.9, 1.15)
 	_atk_t = 0.3
+	cb.sumber = {"kawan": true}      # ikut ke peluru dan pewaktunya
 	match id:
 		"bayu":
 			Sfx.play("swing_1", position, -7.0)
@@ -346,6 +347,8 @@ func _serang() -> void:
 							kena[e] = true
 							e.hurt(dmg, "api", arah * 60.0)
 							if e.hp > 0.0 and not e.is_boss: e.apply_status("burn", 0.5))      # satu denyut; pada bos persen darahnya melebihi tenaga teman jalan lain
+
+	cb.sumber = {}
 
 ## combat.shoot mewariskan tinggi dan laju pemain; ini tembakan orang lain.
 func _lepaskan(cb: Node, arah: Vector2) -> void:

@@ -243,8 +243,17 @@ func _move(delta: Vector2) -> Vector2: return World.move(position, delta, clampf
 func _landed() -> void: pass
 
 # ---------------------------------------------------------------- status & kerusakan
+func _dao() -> Node2D: return get_tree().get_first_node_in_group("dao_aksi") if is_inside_tree() else null      # status baru hidup di actors/dao_aksi.gd
+func punya_status(s: String) -> bool:
+	var ak := _dao()
+	return ak != null and ak.punya(self, s)
+
 func apply_status(s: String, sec: float) -> void:
 	if dead: return
+	var ak := _dao()
+	if ak:
+		if ak.STATUS.has(s): return ak.status(self, s, sec)
+		sec *= ak.lama(s)
 	if is_boss and (s == "freeze" or s == "stun"):
 		if _guard > 0.0: return      # bos kebal sejenak setelah dilumpuhkan, supaya tak bisa dikunci
 		_guard = 7.0
@@ -276,11 +285,13 @@ func _status(dt: float) -> void:
 		apply_status("burn", 2.5)
 	if burn_t > 0.0:
 		burn_t -= 0.5
-		_damage(maxf(1.0, max_hp * (0.002 if is_boss else 0.025)) * float(d.res.get("api", 1.0)), "api")
+		_damage(maxf(1.0, max_hp * (0.002 if is_boss else 0.025)) * float(d.res.get("api", 1.0)) * (1.0 + GS.dao.n("terbakar_daya")), "api")
 
 func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if dead: return
 	var m: float = d.res.get(element, 1.0)
+	var ak := _dao()
+	if ak: m *= ak.pengali(self, element)
 	if freeze_t > 0.0 and (element == "phys" or element == "tanah"):
 		m *= 1.5                       # es pecah
 		freeze_t = minf(freeze_t, 0.15)
@@ -331,6 +342,8 @@ func die(loot := true) -> void:
 	Bus.enemy_killed.emit(kind, level, global_position)
 	if loot: mgr.drop_loot(self)
 	_on_death()
+	var ak := _dao()
+	if ak and loot: ak.mati(self)
 
 func _on_death() -> void: pass
 func _death_step(_dt: float) -> void: pass

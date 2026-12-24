@@ -100,7 +100,7 @@ func _show(id: String, pl: Node2D) -> void:
 	match id:
 		"jalan": keys = ["Tongkat kiri"] if Bus.sentuh else ["up", "left", "down", "right"].map(Bus.tombol); text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
 		"serang": keys = [Bus.tombol("attack")] if Bus.sentuh else ["Klik kiri", Bus.tombol("attack")]; text = Bus.isi_tombol("Menebas ke arah kursor")
-		"jurus": keys = [Bus.tombol("skill%d" % (hud.SKILL_ORDER.find(GS.root_element) + 1))]; text = Bus.isi_tombol("%s ke arah kursor") % GS.skill_name(GS.root_element)
+		"jurus": keys = [Bus.tombol("skill%d" % (maxi(0, GS.petak.find(GS.root_element)) + 1))]; text = Bus.isi_tombol("%s ke arah kursor") % GS.skill_name(GS.root_element)
 		"hindar": keys = [Bus.tombol("dash")]; text = "Menghindar, kebal sesaat"
 		"sembuh": keys = [Bus.tombol("heal")]; text = "Telan Healing Pill"
 		"duduk": keys = [Bus.tombol("meditate")]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"

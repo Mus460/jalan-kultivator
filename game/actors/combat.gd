@@ -29,6 +29,7 @@ class Shot:
 	var z := 10.0
 	var dmg := 1.0
 	var own := "player"
+	var sumber := {}
 	var t := 0.0
 	var graze := 0         # langkah berturut-turut di dalam tebing
 	var fly := false       # ditembakkan dari udara: lewat di atas pohon & tebing
@@ -56,6 +57,9 @@ var _slashes: Array[Dictionary] = []  # dibaca dan dikosongkan render/vfx/pantau
 var _timers: Array[Array] = []       # [sisa detik, Callable]
 var senjata: Node2D = preload("res://actors/senjata_aksi.gd").new()      # serangan delapan jenis senjata; senjata.kini = konteks {senjata, langkah} selama _deal
 var _own_bolt := false
+var jurus: Node2D                    # actors/jurus_aksi.gd
+var sumber := {}                    # asal pukulan yang sedang mendarat: {jurus, kawan, tingkat, asal}; ikut ke peluru dan pewaktu
+var dao: Node2D                      # actors/dao_aksi.gd
 var medan: Array[Dictionary] = []    # wilayah yang masih berlaku: {jenis, p, r, t, tick, dmg}
 var _icons := {}
 var _ground := Node2D.new()          # di bawah pemain & musuh
@@ -67,6 +71,10 @@ func _ready() -> void:
 	z_index = 15
 	add_child(senjata)
 	_items.y_sort_enabled = true
+	jurus = load("res://actors/jurus_aksi.gd").new()
+	add_child(jurus)
+	dao = load("res://actors/dao_aksi.gd").new()
+	add_child(dao)
 	_ground.draw.connect(_paint_ground)
 	var ents := get_node_or_null("../Entities")
 	if ents:
@@ -92,10 +100,15 @@ func _sim(fn: String, args: Array) -> Variant:
 	var s := get_tree().get_first_node_in_group("sim")
 	return s.callv(fn, args) if s else null
 
-func later(sec: float, f: Callable) -> void: _timers.append([sec, f])
+func later(sec: float, f: Callable) -> void: _timers.append([sec, f, sumber])
 
 # ---------------------------------------------------------------- API
 func cast(id: String, from: Vector2, target: Vector2, dmg: float, own: String) -> void:
+	var n0 := shots.size()
+	_cast(id, from, target, dmg, own)
+	if own == "player": jurus.susul(id, n0, from, target, dmg)      # bentuk dari pohon: jumlah, tembus, pantul, pecah, kejar, status, jejak
+
+func _cast(id: String, from: Vector2, target: Vector2, dmg: float, own: String) -> void:
 	var dir := from.direction_to(target)
 	if dir == Vector2.ZERO: dir = Vector2.RIGHT
 	var g: int = GS.evo(id) if own == "player" else 1
@@ -149,6 +162,7 @@ func shoot(kind: String, from: Vector2, dir: Vector2, dmg: float, own: String, m
 	s.v = dir.normalized() * float(s.d.speed)
 	s.dmg = dmg
 	s.own = own
+	s.sumber = sumber
 	var pl := _player()
 	if own == "player" and pl:
 		s.z = 10.0 + float(pl.get("z"))
@@ -181,6 +195,7 @@ func melee(from: Vector2, dir: Vector2, dmg: float, reach: float, heavy := false
 			s.t = 0.0
 		else: _pop(s)
 		Sfx.play("parry", s.p)
+		if not sumber.has("kawan"): GS.dao.picu("tangkis", {"at": from})
 	if n > 0: Bus.shake.emit(2.6 if heavy else 1.2)
 	return n
 
@@ -189,7 +204,10 @@ func strike(at: Vector2, r: float, dmg: float, own: String, power := 0.6) -> voi
 	_own_bolt = true
 	Bus.lightning.emit(at, power)
 	_own_bolt = false
+	var asal := sumber
+	if own != "player": sumber = {"kawan": true}
 	_zap(at, r, dmg, own)
+	sumber = asal
 
 ## Lingkaran peringatan di tanah. Kamus yang dikembalikan boleh diubah pemanggil (p, r).
 func mark(at: Vector2, r: float, sec: float, col := Color(1.0, 0.3, 0.2)) -> Dictionary:
@@ -257,6 +275,8 @@ func _dist(e: Node2D, p: Vector2) -> float:
 	return e.hit_dist(p) if e.is_in_group("enemies") else maxf(0.0, p.distance_to(e.global_position) - 5.0)
 
 func _in_radius(p: Vector2, r: float, own: String) -> Array[Node]:
+	if own == "player" and GS.D.SKILLS.has(sumber.get("jurus", "")): r *= 1.0 + GS.dao.n(sumber.jurus + "_luas")      # jurus baru menghitung luasnya sendiri
+	if own == "player" and sumber.get("jurus", "") in ["es", "petir", "tanah"]: r *= 1.0 + float(GS.dao.bentuk(sumber.jurus).get("luas", 0.0))      # api dan angin: di pelurunya, lihat jurus_aksi.susul
 	return _targets(own).filter(func(e: Node) -> bool: return _dist(e, p) <= r)
 
 static func airborne(e: Node) -> bool:
@@ -270,7 +290,9 @@ func _deal(e: Node, dmg: float, el: String, knock: Vector2, src: Vector2) -> voi
 		e.hurt(dmg, el, src)          # pengali basah dihitung pemain sendiri
 		return
 	if el == "petir" and is_wet(e): dmg *= 1.5
+	dmg = dao.sebelum(e, dmg, el, src)
 	e.hurt(dmg, el, knock)
+	dao.sesudah(e, dmg, el)
 	if not _alive(e): return
 	match el:
 		"api": e.apply_status("burn", 3.0)
@@ -294,7 +316,10 @@ func _zap(at: Vector2, r: float, dmg: float, own: String) -> void:
 ## Petir alam dari cuaca juga melukai.
 func _on_lightning(at: Vector2, _power: float) -> void:
 	if _own_bolt: return
+	var asal := sumber
+	sumber = {"kawan": true}
 	_zap(at, 20.0, GS.max_hp() * 0.2, "sky")
+	sumber = asal
 
 func _snap(at: Vector2, r: float) -> Vector2:
 	var best := r
@@ -315,7 +340,7 @@ func _palm(from: Vector2, dir: Vector2, dmg: float, own: String, g := 1) -> void
 	var pl := _player()
 	var up := own == "player" and pl != null and airborne(pl)
 	if g >= 2: Bus.jurus.emit("teratai_es", from if g >= 3 else from + dir * 70.0, Vector2(g, 0))
-	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][mini(g, 3) - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * mini(g, 3), 1.6 if g >= 3 else 1.0)
+	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][mini(g, 3) - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * mini(g, 3) + (float(GS.dao.bentuk("es").get("lama", 0.0)) if own == "player" else 0.0), 1.6 if g >= 3 else 1.0)
 	if g < 3: return
 	later(0.95, func() -> void:
 		for e in hit:
@@ -635,7 +660,7 @@ func _step_medan(dt: float) -> void:
 				if pl and GS.hp > 0.0 and pl.global_position.distance_to(m.p) < m.r:      # hukum pemiliknya: pulih, dan jurus dasar kembali dua kali lebih cepat
 					GS.hp = minf(GS.max_hp(), GS.hp + GS.max_hp() * 0.02 * dt)
 					GS.qi = minf(GS.max_qi(), GS.qi + GS.max_qi() * 0.06 * dt)
-					for k: String in pl.cooldowns: if GS.D.SKILLS.has(k): pl.cooldowns[k] -= dt
+					for k: String in pl.cooldowns: if GS.D.SKILLS.has(k) or jurus.Aktif.AKTIF.has(k): pl.cooldowns[k] -= dt
 				if m.t <= 0.0:
 					_bunyi("domain_tutup", "meditate_end", m.p)
 					Bus.jurus.emit("domain_tutup", m.p, Vector2(m.r, 0))
@@ -649,7 +674,10 @@ func _wall(from: Vector2, dir: Vector2, dist: float, dmg: float, own: String) ->
 	var mid := from + dir * clampf(dist, 26.0, 120.0)
 	var side := dir.orthogonal()
 	var tiles: Array[Vector2i] = []
-	for k in range(-40, 41, 5):
+	var b: Dictionary = GS.dao.bentuk("tanah") if own == "player" else {}
+	var sec := WALL_SEC + float(b.get("lama", 0.0))
+	var sisi := int(8.0 * (1.0 + float(b.get("luas", 0.0)))) * 5
+	for k in range(-sisi, sisi + 1, 5):
 		var t := World.tile(mid + side * k)
 		if not tiles.is_empty() and t == tiles[-1]: continue
 		# sambungan menyudut ditutup supaya air tidak bocor
@@ -659,14 +687,14 @@ func _wall(from: Vector2, dir: Vector2, dist: float, dmg: float, own: String) ->
 	if _player(): keep[World.tile(_player().position)] = true
 	for n in World.npcs: keep[World.tile(n.pos)] = true
 	Sfx.play("quake", mid)
-	later(WALL_SEC, func() -> void: Sfx.play("wall_crumble", mid, -3.0))
+	later(sec, func() -> void: Sfx.play("wall_crumble", mid, -3.0))
 	Bus.shake.emit(3.5)
 	var hit := {}
 	for t in tiles:
 		if keep.has(t): continue
 		var c := World.center(t)
 		later(c.distance_to(mid) * 0.0035, func() -> void:
-			if _sim("raise_wall", [t, WALL_SEC]) != true: return
+			if _sim("raise_wall", [t, sec]) != true: return
 			Bus.explosion.emit(c, 12.0, "tanah")
 			for e in _in_radius(c, 11.0, own):
 				if hit.has(e): continue
@@ -687,7 +715,10 @@ func _physics_process(dt: float) -> void:
 	for i in range(_timers.size() - 1, -1, -1): _timers[i][0] -= dt
 	var due := _timers.filter(func(x: Array) -> bool: return x[0] <= 0.0)
 	_timers = _timers.filter(func(x: Array) -> bool: return x[0] > 0.0)
-	for x in due: (x[1] as Callable).call()
+	for x in due:
+		sumber = x[2]
+		(x[1] as Callable).call()
+	sumber = {}
 	for m in marks: m.t -= dt
 	marks = marks.filter(func(m: Dictionary) -> bool: return m.t > 0.0)
 	for s in _slashes: s.t += dt
@@ -703,6 +734,7 @@ func _step_shots(dt: float) -> void:
 	for s in shots:
 		if s.dead: continue
 		s.t += dt
+		sumber = s.sumber
 		s.v += World.wind_at(s.p) * float(s.d.wind) * dt
 		if s.kind == "orb" and s.own == "enemy" and pl and s.t < 1.4:    # bola qi menoleh mengikuti korban
 			var a := s.v.angle_to(pl.global_position - s.p)
@@ -721,6 +753,7 @@ func _step_shots(dt: float) -> void:
 				if s.dead: break
 				if not s.hit.has(e) and _alive(e) and e.hit_dist(s.p) <= float(s.d.r): _touch(s, e)
 		elif pl and GS.hp > 0.0 and not s.hit.has(pl) and pl.global_position.distance_to(s.p) <= float(s.d.r) + 6.0: _touch(s, pl)
+	sumber = {}
 	_clash()
 	shots = shots.filter(func(s: Shot) -> bool: return not s.dead)
 

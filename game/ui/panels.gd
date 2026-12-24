@@ -313,6 +313,8 @@ func _bag() -> void:
 		var h := K.hbox(10)
 		h.add_child(K.label(p[0], 22, K.MUTED)); h.add_child(K.label(p[1], 24, K.JADE))
 		strip.add_child(h)
+	strip.add_child(K.gap())
+	strip.add_child(K.button("Pohon jurus%s" % (" (%d)" % GS.dao.poin() if GS.dao.poin() > 0 else ""), func() -> void: ui.open("pohon", null, "bag")))
 	body.add_child(strip)
 	_split(true)
 	_fill_bag()
@@ -522,7 +524,7 @@ func _detail_learn(id: String) -> void:
 		return
 	var s: Dictionary = D.SKILLS[id]
 	var lv: int = GS.skills.get(id, 0)
-	_title_block(id, GS.skill_name(id), "Tombol %s, unsur %s" % [Bus.tombol("skill%d" % (SKILL_ORDER.find(id) + 1)), EL_NAME[s.element].to_lower()], GS.skill_desc(id))
+	_title_block(id, GS.skill_name(id), "%s, unsur %s" % ["Tombol " + Bus.tombol("skill%d" % (GS.petak.find(id) + 1)) if id in GS.petak else "Belum dipasang di petak jurus", EL_NAME[s.element].to_lower()], GS.skill_desc(id))
 	_stat("Biaya Qi", str(s.qi))
 	_stat("Jeda", "%s detik" % str(s.cd).replace(".", ","))
 	if lv > 0: _stat("Kekuatan", "×%s serangan" % ("%.1f" % GS.skill_mult(id)).replace(".", ","))

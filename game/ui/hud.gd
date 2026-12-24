@@ -5,7 +5,7 @@ const MapView := preload("res://ui/map_view.gd")
 const D := preload("res://logic/data.gd")
 const Hint := preload("res://ui/hint.gd")
 const Kejar := preload("res://ui/sekte/kejar.gd")
-const SKILL_ORDER := ["api", "es", "petir", "angin", "tanah"]
+const Aktif := preload("res://logic/jurus/aktif.gd")
 const WEATHER := {"cerah": "Cerah", "berawan": "Berawan", "hujan": "Hujan", "badai": "Badai petir", "kabut": "Berkabut", "salju": "Bersalju", "debu": "Badai debu"}
 const HOURS := ["Tikus", "Kerbau", "Macan", "Kelinci", "Naga", "Ular", "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"]
 
@@ -62,14 +62,14 @@ class Slot extends Control:
 		var s := "%s%s%d%d%s%s%.2f%.2f" % [id, key, count, level, locked, starved, left, flash]
 		if s != _sig: _sig = s; queue_redraw()
 	func _draw() -> void:
-		var el: Color = K.EL_COLOR.get(id, K.JADE)
+		var el: Color = K.EL_COLOR.get(id.get_slice("_", 0), K.JADE)
 		var edge := el if not locked and left <= 0.0 else K.LINE
 		draw_texture_rect(_alas, Rect2(Vector2.ZERO, size), false)
 		var pad := size.x * 0.125
 		var tint := Color.WHITE
 		if locked: tint = Color(0.42, 0.42, 0.5)
 		elif count == 0 or starved: tint = Color(0.5, 0.55, 0.65)
-		draw_texture_rect(K.icon(K.AGUNG_IKON.get(id, id)), Rect2(pad, pad, size.x - pad * 2, size.y - pad * 2), false, tint)
+		if id != "": draw_texture_rect(K.icon(K.AGUNG_IKON.get(id, id)), Rect2(pad, pad, size.x - pad * 2, size.y - pad * 2), false, tint)
 		if left > 0.0 and not locked:
 			var c := size * 0.5
 			var frac := clampf(left / maxf(total, 0.01), 0.0, 1.0)
@@ -114,6 +114,7 @@ var g_btn: Button
 var kalender: Label
 var langit: Control              # bilah jam
 var samar_btn: Button
+var dao_btn: Button
 var ancam_btn: Button
 var kabar_btn: Button
 var _kabar: Array = []           # [teks, jenis] yang belum tampil
@@ -234,6 +235,7 @@ func _build_vitals() -> void:
 	_place(kiri, self, PRESET_TOP_LEFT, Vector2(20, 286), Vector2(430, 0))
 	samar_btn = _pesan(kiri, "samar", Color("c9a6ff"))
 	ancam_btn = _pesan(kiri, "perang", K.CIN)
+	dao_btn = _pesan(kiri, "pohon", K.GOLD)
 	kabar_btn = _pesan(kiri, "kabar", K.JADE)
 	var kejar := Kejar.new()
 	kejar.ui = ui
@@ -317,9 +319,9 @@ func _build_bottom() -> void:
 	var row := K.hbox(14)
 	_place(row, self, PRESET_CENTER_BOTTOM, Vector2(-350, -118), Vector2(694, 88))
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for i in SKILL_ORDER.size():
+	for i in GS.petak.size():
 		var s := Slot.new()
-		s.id = SKILL_ORDER[i]
+		s.id = GS.petak[i]
 		s.custom_minimum_size = Vector2(88, 88)
 		s.mouse_filter = MOUSE_FILTER_IGNORE
 		slots.append(s)
@@ -549,10 +551,18 @@ func _slow(pl: Node2D) -> void:
 	brk.text = Bus.awalan("breakthrough") + ("Hadapi tribulation" if c.get("major", false) else "Terobos ranah")
 	brk_note.visible = not _ready_brk and (full or GS.tribulation)
 	brk_note.text = "Bertahanlah dari heavenly tribulation!" if GS.tribulation else str(c.get("why", "")) + ("" if c.need_item == "" or GS.item_count(c.need_item) > 0 else ".\nRacik di kuali %s" % ("Madam Su atau Alchemy Pavilion" if Sekte.berdiri else "Madam Su") if GS.recipe_open(c.need_item) else ".\n" + GS.resep_kurang(c.need_item))
-	for s in slots:
-		s.level = mini(int(GS.skills.get(s.id, 0)), D.SKILL_MAX)
-		s.locked = not GS.skills.has(s.id)
-		s.starved = GS.qi < float(D.SKILLS.get(s.id, {}).get("qi", 0))
+	var terbuka: Array = GS.dao.jurus_terbuka()
+	for i in slots.size():
+		var s := slots[i]
+		if s.id != GS.petak[i]:
+			s.id = GS.petak[i]
+			s.left = 0.0
+			s.flash = 0.0
+		var baru: bool = Aktif.AKTIF.has(s.id)
+		var hemat: float = 1.0 - GS.dao.n("ongkos") - GS.dao.n(s.id.get_slice("_", 0) + "_ongkos")
+		s.level = Aktif.tingkat(s.id, GS) if baru else mini(int(GS.skills.get(s.id, 0)), D.SKILL_MAX)
+		s.locked = s.id != "" and not (s.id in terbuka if baru else GS.skills.has(s.id))
+		s.starved = GS.qi < float((Aktif.AKTIF[s.id] if baru else D.SKILLS.get(s.id, {})).get("qi", 0)) * hemat or baru and not Aktif.senjata(s.id) in ["", GS.dao.senjata()]      # senjata lain di tangan: ikut redup
 	g_btn.visible = ui.layar_sekte() != ""
 	var terkunci := false
 	for i in 4:      # yang sudah terbuka dan satu sasaran berikutnya
@@ -641,6 +651,8 @@ func _pesan_sekte(pl: Node2D) -> void:
 	if a:
 		a.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.tiba < y.tiba)
 		ancam_btn.text = "%s%s" % [Sekte.perang.kalimat(a[0]), "\ndan %d pasukan lain" % (a.size() - 1) if a.size() > 1 else ""]
+	dao_btn.visible = pl != null and GS.dao.poin() > 0 and not bertarung()
+	if dao_btn.visible: dao_btn.text = "%d poin Dao belum dipakai\n%sbuka pohon jurus" % [GS.dao.poin(), "Ketuk untuk " if Bus.sentuh else Bus.awalan("pohon")]
 	_kabar_t -= 0.12
 	if _kabar_t > 0.0: return
 	kabar_btn.hide()

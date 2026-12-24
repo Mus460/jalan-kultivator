@@ -3,7 +3,7 @@ extends Node2D
 const D := preload("res://logic/data.gd")
 const Gerak := preload("res://actors/gerak.gd")
 const Aura := preload("res://render/aura.gd")
-const SKILL_KEYS := ["api", "es", "petir", "angin", "tanah"]
+const Aktif := preload("res://logic/jurus/aktif.gd")
 const AGUNG_KEYS := {"aura": KEY_Z, "pedang": KEY_X, "dharma": KEY_C, "domain": KEY_V}      # aksi "agung1".."agung4"
 const SPEED := 98.0
 const FLY_SPEED := 172.0
@@ -72,6 +72,7 @@ var _aura := 0.0
 var _deny_t := 0.0
 var _buf := ""                       # jurus atau "dash" yang ditekan sesaat terlalu dini
 var _buf_t := 0.0
+var _muatan := {}                    # jurus bermuatan (bentuk "isi"): id -> [sisa, detik terisi penuh lagi]
 var _no_slip := 0.0                 # jeda setelah celah tidak ditemukan (pencariannya 0,4 md)
 var _puffs: Array[Dictionary] = []
 var _sash: Array[PackedVector2Array] = []
@@ -133,9 +134,17 @@ func _incar() -> Vector2:
 		if d < dekat and float(e.get("hp")) > 0.0: dekat = d; at = e.position
 	return at
 
+func _dao() -> Node2D: return get_tree().get_first_node_in_group("dao_aksi")
 func hurt(dmg: float, element: String, from: Vector2) -> void:
+	var ak := _dao()
+	if ak and _dash_t > 0.0 and not dead and dmg > 0.0: ak.nyaris(from)
 	if dead or _inv > 0.0 or dmg <= 0.0: return
 	if element == "petir" and is_wet(): dmg *= 1.5
+	var cb := _combat()
+	if cb: dmg = cb.jurus.serap(dmg, element, from)
+	if dmg <= 0.0:      # tertahan perisai jurus
+		_inv = 0.2
+		return
 	_stop_meditation()
 	_inv = 0.45
 	_hurt_t = 0.22
@@ -144,8 +153,12 @@ func hurt(dmg: float, element: String, from: Vector2) -> void:
 		vel += from.direction_to(position) * (150.0 if element != "petir" else 40.0) * (0.6 if flying else 1.0)
 	Sfx.play("hurt", position)
 	Bus.shake.emit(clampf(dmg / GS.max_hp() * 22.0, 1.5, 6.0))
-	_lose(dmg, element)
-	if dead: return
+	var lalu := GS.hp / GS.max_hp()
+	if ak: dmg = ak.terluka(dmg, element, from)
+	if dmg > 0.0:
+		_lose(dmg, element)
+		if dead: return
+		if ak: ak.usai_luka(lalu, element, from)
 	match element:
 		"api": apply_status("burn", 2.5)
 		"es": apply_status("freeze", 1.8)
@@ -224,8 +237,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_released("meditate"):
 		if meditating and _med_t > 0.6: _stop_meditation()    # ditahan = lepas berhenti; ketuk = tetap duduk
 	else:
-		for i in SKILL_KEYS.size():
-			if e.is_action_pressed("skill%d" % (i + 1)): _press(SKILL_KEYS[i])
+		for i in GS.petak.size():
+			if GS.petak[i] != "" and e.is_action_pressed("skill%d" % (i + 1)): _press(GS.petak[i])
 		for i in 4:
 			if e.is_action_pressed("agung%d" % (i + 1)): _press(AGUNG_KEYS.keys()[i])
 
@@ -298,17 +311,42 @@ func _pasang_senjata() -> void:
 
 func cast(id: String) -> void:
 	if dead or _stun > 0.0 or _combat() == null: return
-	if not GS.skills.has(id): return _deny("%s belum kamu pelajari. Temui Wen Yu" % D.SKILLS[id].name)
+	var baru: bool = Aktif.AKTIF.has(id)
+	if baru:
+		var alat := Aktif.senjata(id)
+		if not id in GS.dao.jurus_terbuka(): return _deny("%s belum terbuka di Dao Tree" % Aktif.AKTIF[id].n)
+		if alat != "" and alat != GS.dao.senjata(): return _deny("%s butuh %s di tangan" % [Aktif.AKTIF[id].n, preload("res://logic/jurus/senjata.gd").SENJATA[alat].n])
+	elif not GS.skills.has(id): return _deny("%s belum kamu pelajari. Temui Wen Yu" % D.SKILLS[id].name)
+	var a: Dictionary = Aktif.AKTIF[id] if baru else D.SKILLS[id]
+	var cabang := Aktif.cabang(id)
 	if cooldowns.get(id, 0.0) > 0.0: return
-	if not GS.spend_qi(D.SKILLS[id].qi): return _deny("Qi tidak cukup")
+	if GS.dao.dilarang(id): return _deny("Dao yang kamu pilih menutup jurus ini")
+	if not GS.spend_qi(a.qi * (1.0 - GS.dao.n("ongkos") - GS.dao.n(cabang + "_ongkos"))): return _deny("Qi tidak cukup")
 	_stop_meditation()
-	cooldowns[id] = float(D.SKILLS[id].cd)
+	var jeda: float = float(a.cd) * (1.0 - GS.dao.n("jeda") - GS.dao.n(cabang + "_jeda"))
+	cooldowns[id] = jeda
+	var isi := int(GS.dao.bentuk(id).get("isi", 0))
+	if isi > 0:      # isi + 1 rapalan tiap satu jeda
+		var m: Array = _muatan.get(id, [0, 0.0])
+		if GS.play_time >= m[1]: m = [isi + 1, GS.play_time + jeda]
+		m[0] -= 1
+		cooldowns[id] = 0.3 if m[0] > 0 else maxf(0.3, m[1] - GS.play_time)
+		_muatan[id] = m
 	var at := aim_pos()
 	if at.distance_to(position) < 2.0: at = position + facing * 20.0
 	facing = position.direction_to(at)
 	_cast_t = 0.24
 	_atk_t = 0.0
-	_combat().cast(id, position, at, GS.atk() * GS.skill_mult(id), "player")
+	var cb := _combat()
+	cb.sumber = {"jurus": id}
+	if baru: cb.jurus.rapal(id, position, at, GS.atk(), "player")
+	else:
+		var dmg: float = GS.atk() * GS.skill_mult(id)
+		cb.cast(id, position, at, dmg, "player")
+		var ulang := float(GS.dao.bentuk(id).get("ulang", 0.0))
+		if ulang > 0.0: cb.later(ulang, func() -> void: cb.cast(id, position, at, dmg, "player"))
+	cb.sumber = {}
+	if cb.dao: cb.dao.rapal_usai(id, id if not baru else GS.root_element if cabang == "qi" else Aktif.unsur(id), at)
 
 ## Jurus agung: kebal selama ancang-ancang, dan topeng apa pun pasti terbuka sesudahnya.
 func agung(id: String) -> void:
@@ -316,17 +354,20 @@ func agung(id: String) -> void:
 	if dead or _stun > 0.0 or cb == null or cooldowns.get(id, 0.0) > 0.0: return
 	var kurang := GS.agung_kurang(id)
 	if kurang != "": return _deny("%s terkunci. %s" % [D.AGUNG[id].name, kurang])
-	if not GS.spend_qi(GS.agung_qi(id)): return _deny("Qi tidak cukup")
+	if not GS.spend_qi(GS.agung_qi(id) * (1.0 - GS.dao.n("ongkos"))): return _deny("Qi tidak cukup")
 	_stop_meditation()
 	if not Sekte.samar.topeng().is_empty(): Sekte.samar.lepas(true)
-	cooldowns[id] = float(D.AGUNG[id].cd)
+	cooldowns[id] = float(D.AGUNG[id].cd) * (1.0 - GS.dao.n("jeda"))
 	var at := aim_pos()
 	if at.distance_to(position) > 2.0: facing = position.direction_to(at)
 	var siap: float = cb.AGUNG[id].kena
 	_cast_t = siap
 	_atk_t = 0.0
 	_inv = maxf(_inv, siap + 0.15)
+	cb.sumber = {"jurus": id}
 	cb.agung(id, position, at, GS.atk())
+	cb.sumber = {}
+	if cb.dao: cb.dao.rapal_usai(id, "phys", at)
 
 ## Dicek tiap langkah karena tahap bisa berubah dari banyak jalan: terobosan, topeng, atau simpanan yang dimuat.
 func _pasang_aura() -> void:
@@ -342,10 +383,10 @@ func dash() -> void:
 	var i := _move_input()
 	_dash_dir = i.normalized() if i != Vector2.ZERO else facing.normalized()
 	facing = _dash_dir
-	_dash_t = DASH_SEC
-	_inv = maxf(_inv, DASH_SEC + 0.08)
+	_dash_t = DASH_SEC * maxf(0.4, 1.0 + GS.dao.n("hindar_jauh"))
+	_inv = maxf(_inv, _dash_t + 0.08)
 	_atk_t = 0.0
-	cooldowns["dash"] = DASH_CD
+	cooldowns["dash"] = DASH_CD * maxf(0.4, 1.0 - GS.dao.n("hindar_jeda"))
 	Sfx.play("dash", position)
 	for k in 5: _puffs.append({"p": position + Vector2(randf_range(-7, 7), randf_range(-3, 3) - z), "v": -_dash_dir * randf_range(10, 40), "t": randf_range(-0.06, 0.0)})
 	if _in_water: Bus.splash.emit(position, 0.8)
@@ -375,6 +416,7 @@ func toggle_fly() -> void:
 		flying = false
 		Sfx.play("fly_end", position)
 		return
+	if GS.dao.dilarang("terbang"): return _deny("Dao yang kamu pilih mengikat kakimu ke tanah")
 	if GS.realm() < 1: return _deny("Terbang di atas pedang butuh ranah Foundation Establishment")
 	if GS.qi < 8.0: return _deny("Qi tidak cukup")
 	_stop_meditation()
@@ -486,7 +528,7 @@ func _regen(dt: float) -> void:
 		GS.qi = minf(mq, GS.qi + mq * 0.10 * sqrt(q) * dt)
 		GS.hp = minf(mh, GS.hp + mh * 0.04 * dt)
 	elif flying:
-		GS.qi -= FLY_QI * dt
+		GS.qi -= FLY_QI * maxf(0.2, 1.0 - GS.dao.n("terbang_ongkos")) * dt
 		if GS.qi <= 0.0:
 			GS.qi = 0.0
 			_forced_landing()
@@ -578,6 +620,7 @@ func _locomotion(dt: float) -> void:
 				World.G.GRASS, World.G.FOREST, World.G.BURNT, World.G.ASH, World.G.BAMBOO:
 					if is_mud(position): top *= 0.78; grip = 5.0
 			top *= 1.0 + LARI * _lari
+		top *= clampf(1.0 + GS.dao.n("lari"), 0.5, 1.6)
 		if _chill > 0.0: top *= 0.55
 		if _atk_t > 0.0: top *= 0.35
 		elif _tarik >= 0.0: top *= 0.55
