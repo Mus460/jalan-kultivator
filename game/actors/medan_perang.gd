@@ -2,6 +2,7 @@ extends Node2D
 ## Pertempuran nyata (Bus.pertempuran, RANCANGAN bagian 3): dua barisan bertemu di jalan, semangat turun, yang patah lari, hasilnya dikirim sekali.
 ## Keadaan dicatat tiap detik ke Sekte.perang (p.nyata), jadi menutup permainan atau berganti gaya melanjutkan pertempuran yang sama,
 ## dan meninggalkan daerah atau barisan menyerahkannya ke undian dengan pasukan yang masih tersisa.
+## Serbuan di Morning Dew (Bus.serbuan_pulau) memakai barisan yang sama tanpa Sekte.perang: diulang dari awal sampai menang, juga sesudah dimuat atau pulang dari peta lain.
 const Prajurit := preload("res://actors/prajurit.gd")
 const Perang := preload("res://logic/sekte/perang.gd")
 const Ranah := preload("res://logic/sekte/data/ranah.gd")
@@ -18,6 +19,11 @@ const LAMA := 150.0              # sesudah ini kedua pihak mulai kelelahan
 const SERBU := 6.0
 const JEDA_SERBU := 24.0
 const JATUH := 35.0              # semangat hilang saat ketua roboh
+const PULAU := -7                # nomor pertempuran pulau; perang.gd tidak mengenalnya
+const JEDA_ULANG := 25.0
+## tingkat -> [misi terakhir yang masih menunggunya, nama lawan, nama jago, prajurit, daya lawan dibanding daya pemain, warga yang ikut]
+const SERBUAN := [[], ["obor_di_pantai", "Perompak Laut Timur", ["Captain Salt Beard"], 18, 1.6, 3], ["serbuan", "Void Robes", ["Hollow Bell", "Grey Candle"], 44, 3.0, 5]]
+const SEKUTU := {"lentera": ["Pelaut Lantern Harbor", "o_pedagang1"], "kabut": ["Murid Moon Sword", "o_inti_l"], "pasir": ["Pengawal kafilah", "o_pemanah"], "puncak": ["Penjaga Nine Snows", "o_inti_p"]}
 const TINT := "shader_type canvas_item; uniform vec3 warna; varying vec4 v; void vertex(){ v = COLOR; } void fragment(){ vec4 c = texture(TEXTURE, UV); if (c.r == c.g && c.g == c.b && c.r < 0.98 && c.r > 0.1) c.rgb *= warna; COLOR = c * v; }"
 const UCAP := {"rajin": "Halaman belum kusapu...", "malas": "Akhirnya... boleh tidur.", "polos": "Kita menang, kan?", "ceroboh": "Maaf. Aku kurang lihat.", "berani": "Jangan mundur karena aku.",
 	"nekat": "Rencanaku... hampir berhasil.", "penakut": "Aku tidak lari. Lihat, kan?", "setiakawan": "Jaga yang lain, ya.", "sombong": "Bilang ke mereka aku hebat.", "rakus": "Jatah makanku buat yang lain saja.",
@@ -65,6 +71,8 @@ var _momen_t := 0.0
 var _jalur_sisa := 0
 var _udara: Node2D
 var _pl: Node2D
+static var _pulau_beradu := false      # serbuan pulau yang ditinggal bersama dunianya masih harus dinyatakan bubar
+var _ulang := 0.0                # detik sampai penyerang pulau yang tadi menang datang lagi
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -75,6 +83,9 @@ func _ready() -> void:
 	get_parent().get_parent().add_child.call_deferred(_udara)
 	Bus.pertempuran.connect(_mulai)
 	Bus.pertempuran_usai.connect(_diputuskan)
+	Bus.serbuan_pulau.connect(func(tingkat: int) -> void:
+		GS.counts["serbuan_pulau"] = tingkat
+		_serbuan())
 	Bus.player_died.connect(_ketua_jatuh)
 	Bus.hari_baru.connect(func(_h: int) -> void: if Sekte.sedang_semedi() and fase in ["siap", "tempur"]: _tinggalkan())
 	_lanjutkan.call_deferred()
@@ -90,10 +101,27 @@ func _exit_tree() -> void:
 ## Dunia baru dibangun: pertempuran di daerah ini diteruskan, yang ditinggal di daerah lain diputuskan.
 func _lanjutkan() -> void:
 	if not GS.playing: return
+	if _pulau_beradu:
+		_pulau_beradu = false
+		Bus.pertempuran_usai.emit({"no": PULAU, "pemain_ikut": false})
 	for p: Dictionary in Sekte.perang.jalan():
 		if p.tempur <= 0 or fase != "" and info.no == p.no: continue
 		if p.wilayah == World.peta and fase == "": _mulai(Sekte.perang.nyata(p.no))
 		else: _undi(p)
+	_serbuan()
+
+## Serbuan pulau yang belum dimenangkan. Yang misinya sudah lewat dianggap selesai.
+func _serbuan() -> void:
+	var k := clampi(GS.counts.get("serbuan_pulau", 0), 0, 2)
+	var q: Dictionary = GS.D.QUESTS[GS.quest] if GS.quest < GS.D.QUESTS.size() else {}
+	if k == 0 and q.get("what", "") == "rintis:bertahan" and not GS.quest_ready(): k = clampi(q.goal, 1, 2)      # simpanan yang kehilangan tandanya
+	if k == 0 or World.peta != "embun" or fase != "": return
+	var s: Array = SERBUAN[k]
+	if GS.D.misi(s[0]) >= 0 and GS.quest > GS.D.misi(s[0]):
+		GS.counts.erase("serbuan_pulau")
+		return
+	_mulai({"no": PULAU, "tingkat": k, "wilayah": "embun", "menyerang": false, "faksi": "", "kita": {"prajurit": 0, "murid": []}, "tujuan": "Pertahankan Morning Dew Isle dari " + s[1], "nama": ["Morning Dew Sect", s[1]],
+		"lawan": {"prajurit": s[3], "jago": s[2].map(func(n: String) -> Dictionary: return {"nama": n, "tahap": GS.stage + 1, "elemen": "phys" if k == 1 else "angin"})}})
 
 func pemain() -> Node2D:
 	if not is_instance_valid(_pl): _pl = get_tree().get_first_node_in_group("player") as Node2D
@@ -110,7 +138,7 @@ func jago_tegak() -> int: return pasukan[LAWAN].filter(func(u: Prajurit) -> bool
 
 # ---------------------------------------------------------------- mulai
 func _mulai(i: Dictionary) -> void:
-	if i.is_empty() or i.wilayah != World.peta or not World.ready_data() or pemain() == null: return
+	if i.is_empty() or i.wilayah != World.peta or not World.ready_data() or pemain() == null or i.no == PULAU and fase != "": return
 	_bersih()
 	info = i
 	fase = "siap"
@@ -131,15 +159,19 @@ func _mulai(i: Dictionary) -> void:
 	warna[LAWAN] = Color(Sekte.faksi.F[info.faksi].warna) if Sekte.faksi.F.has(info.faksi) else Color("b5493c")
 	if absf(warna[LAWAN].h - warna[KITA].h) < 0.08 and warna[LAWAN].s > 0.25: warna[LAWAN] = warna[LAWAN].darkened(0.45)      # dua sekte hijau tetap bisa dibedakan
 	_pilih_medan()
-	_susun()
-	var en := _musuh_liar()
-	if en:
-		en.auto = false
-		for e: Node2D in en.list.duplicate(): if is_instance_valid(e) and not e.is_boss and e.position.distance_to(tengah) < 520.0: e.queue_free()
+	if info.no == PULAU: _susun_pulau()
+	else:
+		_susun()
+		_usir_liar()
 	_pasang_papan()
 	kata("%s. Pergilah ke barisan." % info.tujuan, 6.0)
 	_simpan()
 
+func _usir_liar() -> void:
+	var en := _musuh_liar()
+	if en == null: return
+	en.auto = false
+	for e: Node2D in en.list.duplicate(): if is_instance_valid(e) and not e.is_boss and e.position.distance_to(tengah) < 520.0: e.queue_free()
 func _musuh_liar() -> Node2D: return get_node_or_null("../Enemies") as Node2D
 func _ui() -> Node:
 	var c := get_viewport().get_parent()
@@ -159,6 +191,7 @@ func _pilih_medan() -> void:
 	var pusat: Vector2 = World.medan.get("pusat", World.spawn)
 	var dari: Array = World.medan.get("serang", []).duplicate()
 	if dari.is_empty(): dari = World.masuk.values()
+	if info.no == PULAU: dari = [World.tempat.get("pantai_timur", World.lapang(pusat + Vector2(560, 0)))]
 	if dari.is_empty(): dari = [World.lapang(pusat + Vector2(560, 0))]
 	var pp := pemain().position
 	dari.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(pp) < b.distance_to(pp))
@@ -170,17 +203,19 @@ func _pilih_medan() -> void:
 		var jauh := s
 		for m: Vector2 in World.masuk.values(): if jauh == s or m.distance_to(s) < jauh.distance_to(s): jauh = m
 		var j: Array = en.path(pusat, jauh) if en else []
-		for k in range(12, mini(j.size() - 6, 90), 3):
+		var dekat: Vector2 = pusat if info.get("tingkat", 0) == 2 else s
+		for k in range(12, j.size() - 6 if info.no == PULAU else mini(j.size() - 6, 90), 3):
 			var c := World.center(j[k])
-			if c.distance_to(pusat) < 200.0: continue
+			if c.distance_to(pusat) < 200.0 or info.no == PULAU and c.distance_to(dekat) > 300.0: continue      # di pulau: di tempat ceritanya menyuruh pemain pergi
 			var n := 0
 			for y in range(-9, 10, 2): for x in range(-9, 10, 2): n += int(_pijak(j[k] + Vector2i(x, y)))
-			var nilai := n - c.distance_to(s) * 0.045 - (25.0 if _di_tembok(c) else 0.0)
+			var nilai := n - c.distance_to(dekat) * 0.045 - (25.0 if _di_tembok(c) else 0.0)
 			if nilai <= best: continue
 			best = nilai
 			tengah = c
 			ke_luar = World.center(j[k - 6]).direction_to(World.center(j[k + 6]))
 	arah = -ke_luar if info.menyerang else ke_luar
+	if info.no == PULAU: World.tempat["serbuan"] = tengah
 	_lantai = {World.tile(tengah): true}
 	var antre: Array[Vector2i] = [World.tile(tengah)]
 	var a := 0
@@ -216,16 +251,45 @@ func _bahan(c: Color) -> ShaderMaterial:
 	m.set_shader_parameter("warna", Vector3(c.r, c.g, c.b) * 1.25)
 	return m
 
+func _ukuran_luka(pemain_daya: float) -> void:
+	_hp = 10.0 * pow(1.2, GS.stage) * TAHAN_PEMAIN / (pemain_daya * LAJU_LUKA)
+	# Ukuran di atas untuk pemain tanpa pedang berjurus tingkat 3. Pedang, senjata, dan jurus tinggi melipatkan luka 5 sampai 10 kali, jadi tanpa ini
+	# satu orang menghabisi 157 lawan dalam sedetik; sebagian kelebihannya disisakan supaya tetap terasa menolong.
+	tumpul = pow(maxf(1.0, GS.atk() / (10.0 * pow(1.2, GS.stage)) * (1.0 + 0.2 * (GS.skills.values().reduce(func(a: int, b: int) -> int: return maxi(a, b), 1) - 1)) / 1.4), -0.8)
+
+## Murid pulau, warga, dan sekutu melawan serbuan. Tiap kekalahan membuat serbuan berikutnya sedikit lebih ringan, supaya ceritanya tidak pernah buntu.
+func _susun_pulau() -> void:
+	var s: Array = SERBUAN[info.tingkat]
+	var pemain_daya := Ranah.daya(GS.stage) * Perang.PEMAIN
+	_ukuran_luka(pemain_daya)
+	_nasib = 1.0
+	var bahan := [_bahan(warna[KITA]), _bahan(warna[LAWAN])]
+	var regu: Array = []
+	for m: Dictionary in Sekte.rintis.murid():
+		regu.append({"kelas": "murid", "tex": "laku_" + m.id if Art.has("laku_" + m.id) else "o_murid_p2" if m.id == "qiaoqiao" else "o_murid_l1", "level": maxi(0, GS.stage - 3), "elemen": "tanah" if m.id == "qiaoqiao" else "angin", "nama": m.nama, "orang": [-1], "bahan": bahan[KITA]})
+	_murid_awal = regu.size()
+	for id: String in SEKUTU:
+		if Sekte.rintis.sekutu(id): for k in 3: regu.append({"kelas": "panah" if id == "pasir" else "tombak", "tex": SEKUTU[id][1], "level": maxi(0, GS.stage - 5), "nama": SEKUTU[id][0] if k == 0 else "", "bahan": bahan[KITA]})
+	for k: int in s[5]: regu.append({"kelas": "warga", "tex": "o_warga%d" % (k + 1), "level": 3})
+	var kita := pemain_daya * (0.25 + clampf(Sekte.rintis.kekuatan() / 100.0, 0.0, 1.0))
+	var berat := {"murid": 2.5, "warga": 0.6}
+	var jumlah: float = regu.reduce(func(n: float, x: Dictionary) -> float: return n + berat.get(x.kelas, 1.0), 0.0)
+	for x: Dictionary in regu: x.daya = kita * berat.get(x.kelas, 1.0) / jumlah
+	var lawan_daya: float = pemain_daya * s[4] * pow(0.85, GS.counts.get("kalah_pulau", 0))
+	var jago: Array = info.lawan.jago
+	var lawan: Array = _regu_prajurit(info.lawan.prajurit, 1, lawan_daya * 0.7 / s[3], "rogue", "rogue", null)
+	for k in jago.size(): lawan.append({"kelas": "jago", "tex": "rogue", "daya": lawan_daya * 0.3 / jago.size(), "level": jago[k].tahap, "elemen": jago[k].elemen if jago[k].elemen != "phys" else "", "nama": jago[k].nama, "orang": [k]})
+	_awal = [_jumlah_daya(regu), _jumlah_daya(lawan)]
+	_tempatkan(KITA, regu)
+	_tempatkan(LAWAN, lawan)
+
 func _susun() -> void:
 	var P: RefCounted = Sekte.perang
 	var asli: Dictionary = P._satu(info.no)
 	var lama: Dictionary = asli.get("nyata", {})
 	var pemain_daya := Ranah.daya(GS.stage) * Perang.PEMAIN
 	var dua: Array = P._daya_dua(asli)
-	_hp = 10.0 * pow(1.2, GS.stage) * TAHAN_PEMAIN / (pemain_daya * LAJU_LUKA)
-	# Ukuran di atas untuk pemain tanpa pedang berjurus tingkat 3. Pedang, senjata, dan jurus tinggi melipatkan luka 5 sampai 10 kali, jadi tanpa ini
-	# satu orang menghabisi 157 lawan dalam sedetik; sebagian kelebihannya disisakan supaya tetap terasa menolong.
-	tumpul = pow(maxf(1.0, GS.atk() / (10.0 * pow(1.2, GS.stage)) * (1.0 + 0.2 * (GS.skills.values().reduce(func(a: int, b: int) -> int: return maxi(a, b), 1) - 1)) / 1.4), -0.8)
+	_ukuran_luka(pemain_daya)
 	_murid_awal = info.kita.murid.size()
 	if lama.is_empty():
 		var u := clampf(Sekte.rng.randf(), 0.02, 0.98)
@@ -324,6 +388,9 @@ func _tempatkan(s: int, regu: Array) -> void:
 
 # ---------------------------------------------------------------- putaran utama
 func _physics_process(dt: float) -> void:
+	if fase == "" and _ulang > 0.0:
+		_ulang -= dt
+		if _ulang <= 0.0: _serbuan()
 	if fase == "" or pemain() == null: return
 	_waktu += dt
 	_jalur_sisa = 1
@@ -361,8 +428,13 @@ func _physics_process(dt: float) -> void:
 			_simpan()
 
 func _siap(dt: float) -> void:
-	if _menghilang(dt): return
-	if pemain().position.distance_to(tengah) > 330.0 and _waktu < 60.0 or _waktu < 7.0: return
+	if info.no == PULAU:      # menunggu pemain, selama apa pun; siluman tetap ada sampai barisan beradu
+		if _waktu < 5.0 or pemain().dead or pemain().position.distance_to(tengah) > 330.0: return
+		_usir_liar()
+		_pulau_beradu = true
+		Bus.pertempuran.emit(info)
+	elif _menghilang(dt): return
+	elif pemain().position.distance_to(tengah) > 330.0 and _waktu < 60.0 or _waktu < 7.0: return
 	fase = "tempur"
 	_waktu = 0.0
 	serbukan(KITA if info.menyerang else LAWAN)
@@ -590,6 +662,9 @@ func roboh(u: Prajurit) -> void:
 
 ## Peluang di sini sepadan dengan undian perang.gd; di sana yang sekarat masih diberi satu peluang selamat lagi.
 func _nasib_murid(u: Prajurit, no: int) -> void:
+	if info.no == PULAU:
+		if is_instance_valid(papan): papan.catat("%s terluka, diseret ke belakang" % u.nama, false)
+		return
 	var m: Dictionary = Sekte.murid.satu(no)
 	if m.is_empty(): return
 	semangat[KITA] -= 3.0 / maxf(1.0, _murid_awal / 10.0)
@@ -638,6 +713,7 @@ func _putus(menang: bool, mundur := false) -> void:
 	_kirimkan(h, "Mundur" if mundur else "Menang" if menang else "Kalah")
 
 func _tinggalkan() -> void:
+	if info.no == PULAU: return _putus(false)
 	_simpan()
 	var p: Dictionary = Sekte.perang._satu(info.no)
 	if p.is_empty(): return _bersih()
@@ -672,6 +748,7 @@ func _kirimkan(h: Dictionary, judul: String) -> void:
 	for no: int in h.gugur + h.luka: nama[no] = Sekte.murid.satu(no).get("nama", "Murid")
 	hasil = h.merged({"judul": judul if judul != "" else "Menang tanpamu" if h.menang else "Kalah tanpamu", "awal_kita": info.kita.prajurit, "awal_lawan": info.lawan.prajurit})
 	Bus.pertempuran_usai.emit(h)
+	if info.no == PULAU: _usai_pulau(h.menang)
 	# yang disangka gugur kadang masih bernapas: perang.gd yang memutuskan, papan menyebut keadaan sebenarnya
 	hasil.nama_gugur = h.gugur.filter(func(no: int) -> bool: return Sekte.murid.satu(no).is_empty()).map(func(no: int) -> String: return nama[no])
 	hasil.selamat = h.gugur.filter(func(no: int) -> bool: return not Sekte.murid.satu(no).is_empty()).map(func(no: int) -> String: return nama[no])
@@ -686,6 +763,15 @@ func _kirimkan(h: Dictionary, judul: String) -> void:
 		u._ayun = 0.0
 	for u: Prajurit in pasukan[LAWAN]: u.remove_from_group("enemies")      # yang lari tidak lagi jadi buruan
 	if is_instance_valid(papan): papan.usai()
+
+func _usai_pulau(menang: bool) -> void:
+	_pulau_beradu = false
+	for k: String in ["serbuan_pulau", "kalah_pulau"] if menang else []: GS.counts.erase(k)
+	if not menang:
+		GS.counts["kalah_pulau"] = GS.counts.get("kalah_pulau", 0) + 1
+		_ulang = JEDA_ULANG
+		Bus.toast.emit("%s mundur dulu, tapi pasti kembali. Pulihkan dirimu, lalu datangi barisan lagi." % info.nama[1])
+	Sekte.rintis.catat_bertahan(menang)
 
 ## Diputuskan pihak lain: hari berganti, semedi, atau perangnya batal.
 func _diputuskan(h: Dictionary) -> void:
@@ -754,6 +840,8 @@ class Papan extends Control:
 		if _baris.size() > 6: _baris.pop_front()
 	func momen(nama: String, kata_: String) -> void: _momen = {"nama": nama, "kata": kata_, "t": 4.2}
 	func usai() -> void: _hasil_t = 9.0
+	## Barisan pulau menunggu pemain yang masih mengurus hal lain: cukup penunjuk arahnya.
+	func menunggu() -> bool: return medan.info.no == medan.PULAU and medan.fase == "siap" and medan.pemain().position.distance_to(medan.tengah) > 330.0
 
 	func _process(dt: float) -> void:
 		pesan_t -= dt
@@ -766,14 +854,13 @@ class Papan extends Control:
 		for k in 2: _hantu[k] = maxf(medan.semangat[k] / 100.0, _hantu[k] - dt * 0.25)
 		for p: String in tombol:
 			var nyala: bool = medan.ragu > 0.0 if p == "mundur" else medan.perintah[0] == p
-			tombol[p].visible = medan.fase in ["siap", "tempur"] and (p == "mundur" or not medan.pasukan[0].is_empty())
+			tombol[p].visible = medan.fase in ["siap", "tempur"] and not menunggu() and (p == "mundur" or not medan.pasukan[0].is_empty())
 			tombol[p].modulate = Color(1.3, 1.25, 0.95) if nyala else Color(0.72, 0.74, 0.85)
 		queue_redraw()
 
 	func _draw() -> void:
 		if medan.fase in ["siap", "tempur"]:
-			_nama()
-			_semangat()
+			if not menunggu(): _nama(); _semangat()
 			if medan.fase == "tempur" or medan._waktu > 4.0: _petunjuk()      # nama daerah tampil di tempat yang sama saat baru tiba
 		var y := 812.0
 		for b: Array in _baris:
@@ -791,8 +878,9 @@ class Papan extends Control:
 		var x := size.x * 0.5 - W * 0.5
 		draw_rect(Rect2(x, 18, W, 98), Color(K.INK, 0.8))
 		var i: Dictionary = medan.info
-		var nama := [Sekte.nama, Sekte.perang.nama_faksi(i.faksi)]
+		var nama: Array = i.nama if i.has("nama") else [Sekte.nama, Sekte.perang.nama_faksi(i.faksi)]
 		var isi := ["%d prajurit   %d murid" % [medan.orang(0), medan.murid_tegak()] if medan.orang(0) + medan.murid_tegak() > 0 else "%d penduduk membantu" % medan.pasukan[0].size() if medan.pasukan[0] else "Kamu sendirian", "%d jagoan   %d prajurit" % [medan.jago_tegak(), medan.orang(1)]]
+		if i.no == medan.PULAU and medan.pasukan[0]: isi[0] = "%d orang menjaga pulau" % medan.pasukan[0].size()
 		for k in 2:
 			var kiri := x + 14.0 if k == 0 else size.x * 0.5 + 34.0
 			var w := W * 0.5 - 48.0
@@ -820,7 +908,7 @@ class Papan extends Control:
 		if jauh:
 			t = "Barisan menunggumu, %d langkah lagi" % (ke.length() / 16.0)
 			if medan.tunggu > 0.0: t += ". Tanpa kamu mereka bertempur dalam %d detik" % ceili(medan.TUNGGU - medan.tunggu)
-		elif t == "" and medan.sendiri(): t = "Tinggal kamu yang berdiri. Kalau roboh, daerah ini hilang"
+		elif t == "" and medan.sendiri(): t = "Tinggal kamu yang berdiri. Kalau roboh, %s" % ("mereka menang" if medan.info.no == medan.PULAU else "daerah ini hilang")
 		elif t == "" and medan.fase == "siap": t = "Barisan bersiap..."
 		if t == "": return
 		var w := K.font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x

@@ -337,6 +337,7 @@ func _layanan(role: String) -> Array:
 	if not LAYANAN.has(role): return []
 	if role == "toko" and D.Wil.ada(World.peta) and D.Wil.kota(World.peta): return [["Lihat pasar", "pasar", World.peta], ["Gelar lapak", "lapak", World.peta]]
 	var out := [LAYANAN[role] + [_id]]
+	if role == "toko" and D.Wil.PULAU.has(World.peta) and Sekte.dagang(): out = [["Lihat pasar", "pasar", World.peta], ["Gelar lapak", "lapak", World.peta]] + out
 	if role == "racik" and D.Wil.ada(World.peta): out.append(["Tempa pedang", "shop", _id])
 	return out
 

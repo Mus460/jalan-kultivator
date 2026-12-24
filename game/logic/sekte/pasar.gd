@@ -14,6 +14,8 @@ const JAUH := 1.3                  # bahan khas di provinsi lain
 const PULIH := 0.08
 const N_MAKS := 9999
 const KAS_TK: Array[int] = [0, 250, 350, 500, 700, 900, 1100, 1300, 1500, 1700]      # belanja kota sehari menurut tingkat daerah
+const KAS_PULAU := 120               # belanja sehari satu kota pulau
+const FAKTOR_PULAU := 0.8           # x JUAL harus di bawah harga beli termurah di benua (0,6 x beli pedagang bertopeng), supaya pulau dan benua tidak saling memompa
 const PERAJIN := {"senjata": "gunung", "jubah": "sungai", "pil": "api", "jimat": "bintang", "inti": "rimba"}   # barang buatan: provinsi yang terkenal membuatnya
 const BELANJA := 8.0                # spirit stone yang dibawa satu pendatang ke kios sekte
 const KIOS_MAKS := 2.0               # di atas dua kali harga wajar tidak ada yang mau beli
@@ -39,13 +41,14 @@ func _tolak(t: String) -> bool:
 	return false
 
 # ---------- Harga ----------
-static func _kota_ada(kota: String) -> bool: return Wil.ada(kota) and Wil.kota(kota)
+static func _kota_ada(kota: String) -> bool: return Wil.kota(kota)
 
 static func _sumber(id: String) -> Array:
 	var prov: String = PERAJIN.get(D.ITEMS[id].kind, "")
 	return Wil.W.keys().filter(func(w: String) -> bool: return Wil.hasil(w).has(id) or Wil.provinsi(w) == prov)
 
 static func faktor(daerah: String, id: String) -> float:
+	if Wil.PULAU.has(daerah): return FAKTOR_PULAU
 	var k := daerah + "|" + id
 	if not _faktor.has(k):
 		var f := 1.0
@@ -64,7 +67,7 @@ static func _tabel(kota: String) -> Dictionary:
 	if not _kota_ada(kota): return out
 	var ibukota := Wil.punya(kota, "ibukota")
 	var besar := 1.0 + Wil.tingkat(kota) / 3.0 + (2.0 if ibukota else 0.0)
-	for id: String in Barang.LAMA.keys() + Barang.B.keys():
+	for id: String in Barang.LAMA.keys() + ([] if Wil.PULAU.has(kota) else Barang.B.keys()):
 		if not Barang.dagang(id) or not ibukota and Barang.tk(id) > Wil.tingkat(kota) + 3: continue
 		if D.ITEMS[id].kind == "khas" and Wil.PROVINSI[Wil.provinsi(kota)].khas != id: continue
 		out[id] = maxi(2, roundi(besar * 400.0 / pow(Barang.harga(id), 0.75) * (1.5 if faktor(kota, id) < 1.0 else 1.0)))
@@ -113,6 +116,7 @@ func _menyamar() -> bool: return not Sekte.samar.topeng().is_empty()
 
 ## Bagian harga yang diterima penjual. Dengan topeng, orang tidak tahu harus ramah atau benci.
 func _bagian_jual(kota: String) -> float:
+	if Wil.PULAU.has(kota): return JUAL      # orang pulau tidak kenal faksi maupun topeng benua
 	var p: String = Sekte.wilayah.pemilik(kota)
 	var f: float = JUAL
 	if p != "": f -= 0.02 * Sekte.wilayah.info(kota).pajak
@@ -131,8 +135,9 @@ func harga_beli(kota: String, id: String, n := 1) -> int:
 	if n < 1 or n > stok(kota, id): return 0
 	var st := stok(kota, id)
 	var tg := target(kota, id)
-	var dasar: float = (BELI + Sekte.samar.efek("beli")) * _dasar(kota, id)
-	var bawah := 1.1 * float(D.ITEMS[id].sell)
+	var pulau := Wil.PULAU.has(kota)
+	var dasar: float = (BELI + (0.0 if pulau else Sekte.samar.efek("beli"))) * _dasar(kota, id)
+	var bawah := _batas_jual(id) if pulau else 1.1 * float(D.ITEMS[id].sell)      # kota mana pun membayar paling banyak batas ini
 	var total := 0.0
 	for i in n: total += maxf(dasar * _kurva(st - i - 0.5, tg), bawah)
 	return ceili(total)
@@ -157,6 +162,7 @@ func serap(kota: String, id: String, n: int, dana := (1 << 60)) -> Vector2i:
 func _skala() -> float: return pow(1.05, maxi(0, GS.stage - 24))
 func kas_penuh(kota: String) -> int:
 	if not _kota_ada(kota): return 0
+	if Wil.PULAU.has(kota): return KAS_PULAU
 	return int(KAS_TK[Wil.tingkat(kota)] * (2.5 if Wil.punya(kota, "ibukota") else 1.0) * (1.0 + 0.05 * Sekte.wilayah.info(kota).kemajuan) * _skala())
 func kas_kota(kota: String) -> int: return maxi(0, kas_penuh(kota) - s.belanja.get(kota, 0))
 
@@ -231,6 +237,7 @@ func berita(kota: String) -> Array:
 
 func _berita_baru(hari: int) -> void:
 	s.berita = s.berita.filter(func(b: Dictionary) -> bool: return b.sampai >= hari)
+	if not Sekte.aktif(): return
 	if Sekte.rng.randf() >= PELUANG_BERITA: return
 	var bebas := Wil.W.keys().filter(func(w: String) -> bool: return Wil.kota(w) and berita(w).is_empty())
 	if bebas.is_empty(): return
@@ -353,7 +360,8 @@ func _risiko(jalan: Array[String], regu: Array) -> float:
 func perkiraan(tujuan: String, muatan: Dictionary, regu := []) -> Dictionary:
 	var out := {"untung": 0, "risiko": 1.0, "hari": 0, "hasil": 0, "biaya": 0, "laku": 0, "why": ""}
 	var jumlah := 0
-	if not _kota_ada(tujuan) or muatan.is_empty(): out.why = "Pilih kota dan muatannya dulu"
+	if Wil.PULAU.has(tujuan): out.why = "Karavan ini jalan darat. Ke pulau lewat halaman Morning Dew"
+	elif not _kota_ada(tujuan) or muatan.is_empty(): out.why = "Pilih kota dan muatannya dulu"
 	elif tertutup_karavan(tujuan): out.why = "%s menutup gerbang untuk sektemu" % Wil.nama(tujuan)
 	else:
 		for id: Variant in muatan:

@@ -109,10 +109,10 @@ func _shape() -> void:
 			h[i] = lerpf(t, e * 0.9, smoothstep(0.2, 0.45, gap.get_noise_2d(x, y)))
 
 # ---------- air ----------
+var telaga: Array = [[72, 134, 12.0], [172, 78, 8.5], [206, 150, 7.0], [84, 186, 8.0]]      # barat (teratai), timur laut (telaga gunung), bambu, barat daya
 func _lakes() -> void:
 	var wob := _noise(5, 0.07, 2)
-	# barat (teratai), timur laut (telaga gunung), bambu, barat daya
-	for spec: Array in [[72, 134, 12.0], [172, 78, 8.5], [206, 150, 7.0], [84, 186, 8.0]]:
+	for spec: Array in telaga:
 		var c := Vector2(spec[0] + rng.randf_range(-7, 7), spec[1] + rng.randf_range(-8, 8))
 		var r: float = spec[2]
 		var ry := r * rng.randf_range(0.7, 0.95)
@@ -740,6 +740,7 @@ func _ring_open(i: int) -> bool:
 		if not reach[i + st]: return false
 	return true
 
+var bukan_naga := Rect2i()      # laut yang ramai orang: naga tidak bersarang di sini
 func _places() -> void:
 	var spawn := Vector2(CX, CY)
 	var best := 1e9
@@ -764,7 +765,7 @@ func _places() -> void:
 				if sc < best:
 					best = sc
 					wolf = Vector2i(x, y)
-			elif fill[i] < 0.0 and water[i] > 1.5 and x > 20 and y > 20 and x < N - 20 and y < N - 20:
+			elif fill[i] < 0.0 and water[i] > 1.5 and x > 20 and y > 20 and x < N - 20 and y < N - 20 and not bukan_naga.has_point(Vector2i(x, y)):
 				# dekat darat, ruang berenang luas, lebih suka selatan-timur yang jauh dari salju
 				var near := 99
 				var room := 0

@@ -1,11 +1,15 @@
 extends Control
 ## Petunjuk untuk pemain baru: satu baris tombol di atas jurus, muncul saat dibutuhkan dan hilang begitu dilakukan,
-## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST; babak dua hanya punya lima petunjuk, sekali seumur simpanan.
+## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST; sesudah itu satu petunjuk per fitur baru, sekali seumur simpanan.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
-const LAST := 5
+const LAST := 6
 const NEAR := 150.0          # px dunia: musuh cukup dekat untuk mengajari bertarung
 const ACTIONS := {"serang": ["attack"], "jurus": ["skill1", "skill2", "skill3", "skill4", "skill5"], "hindar": ["dash"], "sembuh": ["heal"]}
+
+## Fitur pulau (Sekte.rintis.terbuka) -> kalimatnya. Hilang begitu layarnya dibuka.
+const PULAU := {"bangun": "Perbaiki dapur dan bangunan Morning Dew dari sini", "murid": "Beri tugas Fang Yu dan Qiao Qiao di tab Murid", "menyamar": "Pasang topeng dari halaman Morning Dew",
+	"karavan": "Kirim barang ke pulau lain lewat tab Karavan", "sekutu": "Akrabkan diri dengan pulau lain lewat tab Sekutu"}
 
 var hud: Control
 var box: PanelContainer
@@ -51,7 +55,7 @@ func _process(dt: float) -> void:
 	if _last != Vector2.INF and pl.position.distance_to(_last) < 20.0: _walked += pl.position.distance_to(_last)
 	_last = pl.position
 	_tick -= dt
-	if _tick <= 0.0:
+	if _tick <= 0.0 or cur != "" and hud.ui.kind != "":      # layar baru terbuka: petunjuk langsung hilang, jangan menimpanya
 		_tick = 0.15
 		_show(_pick(pl), pl)
 	queue_redraw()
@@ -70,10 +74,16 @@ func _pick(pl: Node2D) -> String:
 	if GS.quest == 1 and GS.stage == 0: return "diam" if pl.get("meditating") else "duduk"
 	if GS.quest == 1 and pl.get("meditating"): return "berdiri"
 	if GS.quest == 2 and GS.item_count("herb") == 0: return "petik"
-	return ""
+	return _pulau()
+
+func _pulau() -> String:
+	if Sekte.aktif() or hud.ui.kind != "" or hud.bertarung(): return ""
+	for f: String in PULAU: if Sekte.rintis.terbuka(f) and not GS.bendera.has("kenalan_rintis_" + f): return "rintis_" + f
+	return "pasar" if Sekte.dagang() and D.Wil.PULAU.has(World.peta) and not GS.bendera.has("kenalan_pasar") else ""
 
 func _babak_dua() -> String:
-	if not Sekte.aktif() or not D.Wil.ada(World.peta) or hud.ui.kind != "" or hud.bertarung(): return ""
+	if not Sekte.aktif(): return _pulau()
+	if not D.Wil.ada(World.peta) or hud.ui.kind != "" or hud.bertarung(): return ""
 	var belum := func(k: String) -> bool: return not GS.bendera.has("kenalan_" + k)
 	if belum.call("peta_benua"): return "benua"
 	if Sekte.berdiri and belum.call("sekte"): return "sekte"
@@ -103,6 +113,7 @@ func _show(id: String, pl: Node2D) -> void:
 		"dermaga": keys = [Bus.tombol("sekte")]; text = "Cloud Dock sudah bisa dibangun. Nanti Cloud Boat bisa dipanggil dari mana saja lewat peta (%s)" % Bus.tombol("map")
 		"pasar": keys = [Bus.tombol("interact")]; text = "Bicara dengan pedagang kota untuk jual beli atau menggelar lapak"
 		"agung": keys = [Bus.tombol("agung1")]; text = "Aura Pressure, jurus agung pertamamu"
+	if id.begins_with("rintis_"): keys = [Bus.tombol("sekte")]; text = PULAU[id.trim_prefix("rintis_")]
 	cur = id
 	var sig := "%s%s" % [keys, text]
 	if sig == _shown: return

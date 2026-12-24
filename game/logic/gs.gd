@@ -14,7 +14,7 @@ static func _major() -> Dictionary:
 	for i in range(1, Ranah.R.size()): out[Ranah.awal(i)] = [Ranah.R[i][3], Ranah.R[i][4]]
 	return out
 const AUTOSAVE := 20.0
-const VERSI := "3.3"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
+const VERSI := "4.0"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
 const SLOT := 3
 const LUKA := {"santai": 0.6, "biasa": 1.0, "berat": 1.4}      # tingkat kesulitan -> pengali luka yang diterima pemain
 
@@ -29,7 +29,7 @@ var inv := {}
 var kunci := {}             # id barang -> true: tidak bisa dijual dan tidak ikut disetor sekaligus
 var skills := {}
 var sword := 0
-var alat := {"senjata": "", "jubah": "", "jimat": ""}      # perlengkapan yang sedang dipakai, tidak ikut dihitung di tas
+var alat := {"senjata": "", "siaga": "", "jubah": "", "jimat": ""}      # siaga = senjata kedua, ditukar lewat tukar_senjata(); perlengkapan yang sedang dipakai, tidak ikut dihitung di tas
 var quest := 0
 var counts := {}            # jenis musuh -> jumlah dibunuh; "craft_<id>" -> jumlah diracik; "base" -> hitungan saat quest mulai
 var tribulation := false
@@ -95,7 +95,7 @@ func new_game(el: String, s: int) -> void:
 	inv = {"p_heal": 2}; kunci = {}
 	skills = {root_element: 1}
 	counts = {"base": 0}
-	alat = {"senjata": "", "jubah": "", "jimat": ""}
+	alat = {"senjata": "", "siaga": "", "jubah": "", "jimat": ""}
 	peta = "embun"; bendera = {}; hati = {"laras": 0, "bayu": 0, "kirana": 0, "lian": 0, "shuo": 0}; pasangan = ""; teman = ""
 	sampingan = {}; hadiah = {}; tunda = ""; kesulitan = "biasa"
 	dari_cadangan = false
@@ -260,7 +260,7 @@ func load_game() -> bool:
 	if not skills.has(root_element): skills[root_element] = 1
 	counts = _ints(d.counts, {}, 1 << 30)
 	h = _kamus(d, "alat")
-	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == k else ""
+	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == ("senjata" if k == "siaga" else k) else ""
 	tribulation = false
 	xp = clampf(d.xp, 0.0, xp_need() * 2.0)
 	play_time = _num(d, "play_time", 0.0)
@@ -268,7 +268,7 @@ func load_game() -> bool:
 	World.day = maxi(1, int(_num(d, "day", 1.0)))
 	var a: Variant = d.get("pos")
 	pos = Vector2(a[0], a[1]) if a is Array and a.size() == 2 and a[0] is float and a[1] is float else Vector2.ZERO
-	if d.hp <= 0.0 or not d.has("babak2"): pos = Vector2.ZERO      # simpanan sebelum v3: mulai di titik datang, bukan di sebelah bos yang ditinggal
+	if d.hp <= 0.0 or _versi(d) != VERSI and not Wil.ada(peta): pos = Vector2.ZERO      # pulaunya dibangun ulang di 4.0: titik lama bisa jatuh di laut
 	Sekte.muat(_kamus(d, "babak2"))
 	hp = clampf(d.hp, 0.0, max_hp())      # sesudah Sekte.muat: anugerah kuil ikut menentukan batasnya
 	qi = clampf(d.qi, 0.0, max_qi())
@@ -299,6 +299,7 @@ func stage_name() -> String: return Ranah.nama_tahap(stage)
 const KEPADATAN_MAX := 6.0
 func meditation_rate(density: float) -> float:
 	if peta == Wil.RUMAH and Sekte.berdiri: density += Sekte.bangunan.efek("qi")
+	else: density += Sekte.rintis.qi()
 	return 1.5 * pow(1.18, stage) * minf(density, KEPADATAN_MAX)
 
 ## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah. Sekitar seperlima tahap: dengan 240, menunggu lima karavan saja menaikkan 18 tahap dan meloncati tiga bab.
@@ -312,7 +313,7 @@ func semedi_sehari() -> void:
 func skill_mult(id: String) -> float:
 	var lv: int = skills.get(id, 0)
 	if lv == 0: return 0.0
-	return D.SKILLS[id].power * (1.0 + 0.2 * (lv - 1)) * (1.5 if id == root_element else 1.0)
+	return D.SKILLS[id].power * (1.0 + 0.2 * (lv - 1)) * (1.5 if id == root_element else 1.0) * (1.0 + D.Senjata.angka(jenis_senjata(), id + "_daya"))
 
 ## Wujud jurus: 1 dasar, 2 sampai 5 sesudah berevolusi.
 func evo(id: String) -> int: return 1 + D.EVO_LV.filter(func(lv: int) -> bool: return skills.get(id, 0) >= lv).size()
@@ -417,8 +418,8 @@ func take_item(id: String, n := 1) -> bool:
 
 func ubah_kunci(id: String) -> void:
 	if D.ITEMS.has(id) and id != "stone" and not kunci.erase(id): kunci[id] = true
-## Harga untuk mengurutkan tas: harga umum benua, atau harga jual ke Boss Qian selama pemain masih di pulau.
-func harga_umum(id: String) -> int: return D.Barang.harga(id) if bendera.has("benua") and D.Barang.dagang(id) else D.ITEMS[id].sell
+## Harga untuk mengurutkan tas: harga umum pasar, atau harga jual ke Boss Qian selama pemain belum berdagang.
+func harga_umum(id: String) -> int: return D.Barang.harga(id) if Sekte.dagang() and D.Barang.dagang(id) else D.ITEMS[id].sell
 ## Alasan barang ini tidak boleh dijual lewat jalur mana pun; kosong = boleh.
 func tolak_jual(id: String) -> String: return "%s terkunci. Buka kuncinya di Tas dulu" % D.ITEMS[id].name if kunci.has(id) else ""
 
@@ -463,6 +464,9 @@ func pakai_alat(id: String) -> bool:
 	var slot := _jenis(id)
 	if not alat.has(slot): return _deny("Tidak bisa dipakai")
 	if not take_item(id, 1): return _deny("Barangnya tidak ada")
+	if slot == "senjata" and alat.senjata != "" and alat.siaga == "" and boleh_siaga() and D.Senjata.jenis(id) != jenis_senjata():
+		alat.siaga = alat.senjata
+		alat.senjata = ""
 	_ganti_alat(slot, id)
 	Bus.toast.emit("%s dipakai" % D.ITEMS[id].name)
 	return true
@@ -478,6 +482,21 @@ func _ganti_alat(slot: String, id: String) -> void:
 	alat[slot] = id
 	hp = minf(hp, max_hp())
 	qi = minf(qi, max_qi())
+
+## Jenis senjata di tangan: pedang golok tombak palu kipas busur belati kecapi.
+func jenis_senjata() -> String: return D.Senjata.jenis(alat.senjata)
+
+## Dua senjata siaga sejak bab 4. Slot kosong = jian latihan, jadi menukar dengan slot kosong tetap berarti.
+func boleh_siaga() -> bool: return syarat("misi:bara")
+func tukar_senjata() -> bool:
+	if not boleh_siaga(): return _deny("Dua senjata siaga baru bisa mulai bab 4. Untuk sekarang, ganti lewat Tas")
+	if alat.senjata == alat.siaga: return _deny("Belum ada senjata siaga. Pakai senjata jenis lain dari Tas")
+	var s: String = alat.senjata
+	alat.senjata = alat.siaga
+	alat.siaga = s
+	Sfx.play("rogue_draw")
+	Bus.toast.emit(D.ITEMS[alat.senjata].name if alat.senjata != "" else "Jian latihan")
+	return true
 
 func recipe_open(id: String) -> bool: return D.RECIPES.has(id) and quest >= D.RECIPES[id].quest and stage >= D.RECIPES[id].get("tahap", 0)
 func resep_kurang(id: String) -> String:
@@ -521,7 +540,7 @@ func craft(id: String, n := 1) -> bool:
 
 const BELI_MAKS := 9999      # di atas ini perkalian harga bisa meluap jadi gratis
 func buy(id: String, n := 1) -> bool:
-	if n < 1 or n > BELI_MAKS or not D.ITEMS.has(id) or D.ITEMS[id].buy <= 0: return false
+	if n < 1 or n > BELI_MAKS or not D.ITEMS.has(id) or D.ITEMS[id].buy <= 0 or not syarat(D.ITEMS[id].get("jual", "")): return false
 	if not take_item("stone", D.ITEMS[id].buy * n): return _deny("Spirit stone tidak cukup")
 	Sfx.play("coin")
 	add_item(id, n)
@@ -738,7 +757,9 @@ func _tempat_misi(q: Dictionary, ready: bool) -> String:
 	match q.type:
 		"go": return q.what
 		"stage": return ""
-		"sekte": return q.peta if q.what.get_slice(":", 0) in ["bangunan", "jumlah", "bangunan_total", "murid", "murid_inti"] else ""
+		"sekte":
+			if q.what.begins_with("rintis:"): return Sekte.rintis.tujuan(q.what.trim_prefix("rintis:"), q.peta)[0]
+			return q.peta if q.what.get_slice(":", 0) in ["bangunan", "jumlah", "bangunan_total", "murid", "murid_inti"] else ""
 		"collect": return _daerah_khas(q.what) if q.what in KHAS else q.peta
 	return q.peta
 
@@ -789,6 +810,7 @@ func _gerbang() -> Variant: return null if World.gerbang == Vector2.ZERO else Wo
 func _target(q: Dictionary, ready: bool) -> Variant:
 	if q.type == "tempat": return World.tempat.get(q.what)
 	if ready or q.type in ["sword", "learn"]: return _npc_pos(q.npc)
+	if q.type == "sekte" and q.what.begins_with("rintis:"): return World.tempat.get(Sekte.rintis.tujuan(q.what.trim_prefix("rintis:"), q.peta)[1])
 	if q.type == "stage":
 		if MAJOR.has(stage + 1) and item_count(MAJOR[stage + 1][0]) == 0: return _tempat_racik()
 		return _nearest(World.crystals)

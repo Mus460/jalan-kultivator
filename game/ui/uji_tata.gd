@@ -40,7 +40,7 @@ func walk(c: Control, view: Rect2) -> void:
 	var p := c.get_parent() as Control
 	if c is Label and c.text != "":
 		if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
-			var w: float = c.get_theme_font("font").get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+			var w: float = c.get_theme_font("font").get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
 			if w > c.size.x + 1.0: bad("%s teks %d px di kotak %d" % [name_, w, c.size.x])
 		elif c.max_lines_visible < 0 and c.get_line_count() * c.get_line_height() > c.size.y + 2.0: bad("%s %d baris melebihi kotaknya" % [name_, c.get_line_count()])
 	if p and not ui.hud.is_ancestor_of(c) and not p is ScrollContainer and p.size.x > 0.0 and p.size.y > 0.0 and not p.get_parent() is ScrollContainer and not p.get_global_rect().grow(4.0).encloses(r):

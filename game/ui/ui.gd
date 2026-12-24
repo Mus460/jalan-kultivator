@@ -28,6 +28,7 @@ const KENALAN := {
 	"benua": "Daerah milikmu diurus dari sini: pajak, benteng, dan penjaganya.", "faksi": "Sekte lain bisa jadi kawan, lawan, atau pembeli. Lihat wataknya sebelum menawar.",
 	"perang": "Lihat dulu perkiraan menangnya sebelum berangkat. Yang gugur tidak kembali.", "leluhur": "Nama mereka yang sudah pergi ada di sini.", "keluarga": "Luangkan waktu untuk orang rumah. Sebentar saja cukup.",
 	"samar": "Topeng membuatmu diremehkan. Kadang itu justru untung.", "dewa": "Iman datang dari orang yang kamu lindungi, dan habis dipakai untuk mukjizat.", "kabar": "Semua kejadian di sekte dan benua tercatat di sini.",
+	"rintis": "Ini urusan Morning Dew. Bahannya dari tasmu, dan hasilnya terasa di seluruh pulau.",
 	"semedi": "Satu kali duduk bisa melompati banyak hari. Pastikan gudang dan kas cukup.",
 }
 
@@ -179,6 +180,9 @@ func _kenalkan(t: String) -> void:
 		if not is_instance_valid(tip): return
 	tip.position = Vector2(r.position.x, r.get_center().y - tip.size.y * 0.5)
 
+## Halaman sekte yang berlaku: Cloudrest sesudah berdiri, sebelumnya Morning Dew di pulau; "" = belum ada.
+func layar_sekte() -> String: return "sekte" if Sekte.berdiri else "rintis" if Sekte.rintis.terbuka("bangun") else ""
+
 func buka_gedung(b: Dictionary) -> void:
 	var g: Variant = GEDUNG.get(b.id, "bangun") if b.lv > 0 else "bangun"
 	if g is Array: open("bangunan", b.no)
@@ -266,13 +270,14 @@ func _input(e: InputEvent) -> void:
 	elif kind in ["", "jurnal"] and e.is_action("jurnal"):
 		if kind == "": open("jurnal")
 		else: close()
-	elif e.is_action("sekte") and (kind in ["", "sekte"]) and Sekte.berdiri:
-		if kind == "": open("sekte")
+	elif e.is_action("sekte") and kind in ["", "sekte", "rintis"] and layar_sekte() != "":
+		if kind == "": open(layar_sekte())
 		else: close()
-	elif e.is_action("kabar") and kind in ["", "kabar"] and Sekte.aktif():
+	elif e.is_action("kabar") and kind in ["", "kabar"] and (Sekte.aktif() or layar_sekte() != ""):
 		if kind == "": open("kabar")
 		else: close()
 	elif kind == "" and e.is_action("interact") and not hud.gedung.is_empty(): buka_gedung(hud.gedung)
+	elif kind == "" and e.is_action("interact") and not hud.titik.is_empty(): open(hud.titik[0], hud.titik[1])
 	elif kind == "" and e.is_action("qi"): quick_pill("p_qi")
 	else: done = false
 	if done: get_viewport().set_input_as_handled()

@@ -204,4 +204,13 @@ const P := {
 			{"t": "Kecil saja. Yang mau datang bawa lentera sendiri.", "nama": 2, "setia": 1, "isi": ["Lenteranya tidak ada yang sama. Ada yang bentuknya labu, ada yang bentuknya sandal. Dari puncak, jalan pasar itu kelihatan seperti langit yang sedang coba-coba."]},
 			{"t": "Setiap lapak bayar sewa tempat.", "uang": 170, "resah": 2, "isi": ["Pasarnya jadi, sewanya masuk, dan semua harga naik sekeping. Anak-anak menghitung uang jajannya di pinggir, lalu memutuskan naik turun tangga saja."]},
 			{"t": "Aku mau lihat naganya.", "setia": 4, "resah": 3, "isi": ["Naganya terbuat dari kain, enam orang, dan satu petasan yang terlalu besar. Tidak ada yang terluka. Kepalanya ditemukan besok pagi di atap aula, masih tersenyum."]}]}]},
+
+	"hitungan_baoshan": {"judul": "Harga Pulang", "jika": "sekte:tokoh:fangyu:1 & sesudah:lelang", "di": "kota", "siapa": "baoshan", "sekali": true, "isi": [
+		{"w": "", "t": "Bao Shan berdiri di tengah pasar sambil memegang sempoa, tapi manik-maniknya diam. Di depannya ada gerobak penjual ubi, dan antreannya sudah tiga kali melewatinya."},
+		"Dulu ubi di gerobak ini dua keping. Sebelas tahun di pulau aku menghitung harganya sekarang, naik sekian tiap tahun. Hitunganku enam keping. Ternyata masih dua.",
+		"Penjualnya anak dari penjual yang dulu. Dia bilang, 'Bapak berpesan jangan dinaikkan, nanti Paman Sempoa tidak kenal.' Itu... tidak ada rumusnya.",
+		{"pilih": [
+			{"t": "Beli dua ubi. Makan bareng dia.", "uang": -10, "nama": 4, "isi": ["Dua ubi, dua orang. Hasilnya pas.", {"w": "", "t": "Dia makan pelan-pelan sampai ke kulitnya. Sempoanya baru dipakai lagi sesudah habis, dan yang dia hitung jumlah hari sejak pulang."}]},
+			{"t": "Ajak dia memeriksa harga satu pasar ini, seperti dulu.", "uang": 70, "isi": ["Tujuh belas lapak, empat yang timbangannya miring, dan satu yang tidak tahu garamnya berharga.", {"w": "", "t": "Kamu mengambil garam itu dan menjualnya lagi sebelum sore. Dia tidak bilang terima kasih. Dia bilang, 'Efisien,' dengan mata yang agak merah."}]},
+			{"t": "Bilang ke penjualnya: harganya boleh naik, Pamannya sudah pulang.", "nama": 6, "uang": -30, "isi": [{"w": "", "t": "Penjual itu mengganti papannya jadi tiga keping, dan kamu memborong dagangannya hari itu supaya yang antre kebagian gratis."}, "Kenaikan lima puluh persen. ...Aku setuju. Aku setuju sekali."]}]}]},
 }

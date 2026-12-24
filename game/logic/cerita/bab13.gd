@@ -27,6 +27,7 @@ const QUESTS := [
 	{"id": "ke_zhaojing", "title": "Kota yang Tidak Pernah Gelap", "desc": "Pergi ke Zhaojing, ibu kota Great Zhao, tiga daerah di sebelah barat Cloudrest Peak.", "type": "go", "what": "w33", "npc": "", "peta": "w33",
 		"reward": {"stone": 2000, "p_heal2": 3, "xp": 70000},
 		"say": {
+			"baoshan": ["Ke Zhaojing? Dari sini sebelas ribu empat ratus langkah ke gerbang baratnya, dan antreannya kira-kira dua jam. Bawa bekal. Aku pernah tidak bawa, dan aku membayar bakpao empat kali harga. Aku masih kesal."],
 			"gutao": ["Ke barat terus, Ketua, tiga daerah. Kalau ada yang bertanya kita sekte dari mana, jawab saja yang benar. Kalau mereka tertawa, catat namanya. Aku mau tahu berapa orang.", "Pertama kali memang harus jalan kaki. Tapi kalau Cloud Dock sudah berdiri, kota yang pernah Ketua datangi bisa didatangi lagi naik Cloud Boat, dari mana saja, lewat peta."],
 			"liusan": ["Lewat jembatanku saja, Tetangga! Buat peserta turnamen ada potongan. Yang menang kugratiskan. Yang kalah kuberi kue."],
 			"yuze": ["Hati-hati dengan yang duduk di tribun selatan. Kalau mereka tersenyum, lebih hati-hati lagi."]},
@@ -163,6 +164,8 @@ const QUESTS := [
 			{"w": "", "t": "Sore harinya datang surat setebal batu bata dari seberang laut. Tulisannya kecil-kecil, banyak coretannya, dan ada jejak kaki bebek di halaman enam."},
 			{"w": "kitab", "t": "'Eh, anu, kudengar kamu sekarang punya sekutu. Kami juga mau! Ini rancangan perjanjiannya, sembilan belas halaman. Kalau kepanjangan, baca halaman terakhir saja.'"},
 			{"w": "", "t": "Halaman terakhir isinya cuma satu kalimat: 'Kalau ada apa-apa, kami pasti takut, tapi kami pasti datang.' Di bawahnya ada cap sekte Morning Dew, terbalik."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di sebelah cap itu ada cap-cap lain yang berebut tempat: lentera dari Lantern Harbor, bulan sabit dari Moon Hall, cap jempol berpasir dari gurun, dan satu noda basah. Di bawah noda itu Wen Yu menulis, 'Ini tanda tangan Lord Snow. Tadinya bagus.'"}]},
 			{"pilih": [
 				{"t": "Gantung surat Wen Yu di sebelah piagam. Setinggi piagamnya.", "sekte": {"setia": 2}, "isi": ["Yang satu ditulis di atas sutra, yang satu ada bekas bebeknya. ...Ya. Setinggi piagamnya."]},
 				{"t": "Balas: 'Sudah kubaca semuanya.' (Kamu baru membaca halaman terakhir.)", "isi": ["Kalau dia bertanya soal halaman sebelas?", {"w": "kau", "t": "Ada apa di halaman sebelas?"}, "Aku juga cuma baca yang terakhir, Ketua."]}]},

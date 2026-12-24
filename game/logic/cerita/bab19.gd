@@ -34,6 +34,8 @@ const QUESTS := [
 	{"id": "kuil", "title": "Hidung yang Terlalu Mancung", "desc": "Orang mulai berdatangan ke Cloudrest Peak untuk berdoa, dan mereka berlutut di halaman dapur. Bangun Temple of the Living God lewat panel sekte. Main Hall harus tingkat 6. Biayanya 30.000 spirit stone dari kas, 400 Cloud Stone, dan 80 Raw Jade. Setelah jadi, temui Old Gu.", "type": "sekte", "what": "bangunan:kuil_dewa", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 36000, "giok": 30, "xp": 60000000},
 		"say": {
+			"qiaoqiao": ["Mereka minta patung Master untuk kuil. Kubuat. Katanya kurang gagah. Kubilang itu sudah mirip. Mereka lihat Master, lihat patungnya, terus setuju. Maaf, ya."],
+			"fangyu": ["Bapakku kirim surat, Master. Sekarang di Lantern Harbor orang berdoa dulu ke Master sebelum melaut. Bapakku nggak. Dia bilang, 'Aku kan pernah lihat dia jatuh ke air.'"],
 			"gutao": ["Tadi pagi ada tujuh puluh orang berlutut menghadap tempat cucian. Mereka kira itu kuilnya. Tolong, Ketua, bangun yang sungguhan. Piring kita sudah ada yang dicium.", "Main Hall tingkat enam dulu. Cloud Stone empat ratus, Raw Jade delapan puluh. Tukangnya butuh beberapa hari. Kalau kas kurang, tunggu, jangan pinjam. Dewa yang punya utang itu tidak meyakinkan."],
 			"xiaoman": ["Master, ada yang jualan jimat gambar muka Master di bawah gunung. Mukanya nggak mirip sama sekali. Aku beli tiga. Buat bukti, ya! Buat bukti!"],
 			"heshi": ["Ada yang berlutut ke aku. Salah orang. Kubantu berdiri. Dia berlutut lagi."],

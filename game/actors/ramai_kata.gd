@@ -170,3 +170,44 @@ const SAMAR := {
 	"tabib": ["Tabib, tolong lihat jempolku. Bukan yang ini, yang satunya.", "Obatmu pahit tidak? Kalau tidak pahit, aku tidak percaya."],
 	"bangsawan": ["Jubahnya sutra, tapi tambalannya lebih banyak dari sutranya.", "Dulu keluarganya kaya, katanya. Dulu."],
 }
+## Orang pulau, sebelum dan sesudah benua terbuka. BADAI menurut tebal Storm Wall: 0 = sudah hilang, 3 = masih utuh.
+const BADAI := [
+	["Kemarin pagi aku lihat ke timur, dan tidak ada apa-apa di sana. Langit saja. Aku sampai duduk.", "Storm Wall sudah bubar! Empat ratus tahun, lho. Kakeknya kakekku saja tidak pernah lihat laut timur."],
+	["Badainya tinggal tipis. Semalam aku lihat bintang di baliknya.", "Kalau Storm Wall jadi hilang, orang pertama yang ke sana pasti bukan aku. Aku yang kedua."],
+	["Storm Wall kok rasanya makin tipis, ya? Atau mataku yang makin rabun.", "Ada peti hanyut lagi dari timur. Isinya sendok semua. Orang di sana makannya apa, ya?", "Burung dari timur hinggap di atapku. Kakinya diikat surat, tapi tulisannya sudah luntur."],
+	["Jangan berlayar terlalu ke timur. Storm Wall tidak pernah mengembalikan perahu.", "Kata nenekku, di balik Storm Wall dulu ada daratan. Namanya Nine Provinces. Entah masih ada, entah tidak.", "Kalau malam sepi, gemuruh Storm Wall kedengaran sampai sini. Anakku malah tidak bisa tidur kalau tidak ada."],
+]
+const ANAK_PULAU := ["Kejar aku kalau bisa!", "Aku mau berlayar sampai Storm Wall! ...Tapi Ibu bilang pulangnya sebelum makan malam.", "Kakak, pedangnya asli? Boleh pegang? Sedikit saja?", "Tadi aku lihat kepiting sebesar meja! Meja kecil, sih."]
+const PEDAGANG_PULAU := ["Mari, mari! Lihat dulu, menawar belakangan!", "Barangnya baru turun dari perahu, masih ada pasirnya!", "Murah, Kak! Kalau lebih murah lagi, aku yang menangis!", "Kalau mau jualan juga, tikarnya jangan di depan tikarku, ya."]
+const WARGA_PULAU := ["Permisi, permisi! Berat nih!", "Lututku ngilu. Sebentar lagi pasti hujan.", "Hari ini ramai, ya. Biasanya jam segini cuma ada aku sama kucing.", "Sudah makan? Kalau belum, jangan bilang aku yang tanya. Aku cuma masak pas."]
+## peta -> [syarat, ucapan]: baris pertama keseharian, yang terakhir terpenuhi adalah kabar terbaru.
+const PULAU := {
+	"embun": [
+		["", ["Hujan lagi. Di Morning Dew itu hujan bukan cuaca, tapi tetangga.", "Atap dapur sekte bocornya tujuh. Aku tahu karena ember yang dipinjam punyaku semua."]],
+		["sesudah:raja", ["Serigala besar di hutan sudah kamu kalahkan, ya? Pantas ayamku bertelur lagi."]],
+		["sesudah:naga", ["Air lautnya surut! Kebunku kelihatan lagi. Isinya ikan semua, tapi tetap kebunku."]],
+		["misi:asap & sebelum:serbuan", ["Orang berjubah hitam di mana-mana! Aku sembunyi di belakang kuali Madam Su, tapi sudah penuh."]],
+		["sesudah:serbuan", ["Tiap lewat gerbang, aku masih suka menengok ke bangkunya Elder Ruan. Kebiasaan.", "Bangku itu tidak ada yang berani memindah. Tetap basah, tetap di situ."]],
+	],
+	"lentera": [
+		["", ["Di Lantern Harbor lentera tidak boleh padam. Kalau padam, tetangga yang cerewet, bukan arwahnya.", "Mi Uncle Lu enak kalau malam. Kalau siang juga enak, tapi dia belum bangun."]],
+		["misi:arwah & sebelum:karam", ["Semalam ada yang mengetuk pintuku. Basah kuyup, tidak ada kakinya. Kubilang salah alamat."]],
+		["sesudah:festival", ["Lentera festivalku nyangkut di tiang kapal Captain Meng. Sampai sekarang belum berani kuminta."]],
+		["sesudah:karam", ["Sejak kapten yang tenggelam itu pergi, nelayan berani melaut malam lagi. Ikannya yang sekarang takut.", "Suamiku pulang sebelum gelap, padahal tidak ada arwah lagi. Katanya sudah biasa. Ya sudah."]],
+	],
+	"kabut": [
+		["", ["Kalau kabutnya turun, jalan saja pelan-pelan sambil batuk. Biar yang di depan tahu ada orang.", "Bambu di sini tumbuhnya cepat. Jemuranku kemarin sekarang ada di atap."]],
+		["misi:boneka & sebelum:makam", ["Boneka pedangnya jalan sendiri lagi. Yang satu kemarin menyapu halamanku. Kuberi teh, tidak diminum."]],
+		["sesudah:wulung", ["Katanya Master Yun akhirnya mau bicara soal nadi itu. Berat, ya, minta maaf ke satu lembah sekaligus."]],
+		["sesudah:ambar", ["Lady Hu sekarang suka duduk di jembatan. Kalau dia menyapa, jawab saja. Kalau dia memuji, jangan percaya."]],
+	],
+	"pasir": [
+		["", ["Dulu di sini laut, kata Old Man Zhong. Pantas keringatku asin.", "Kalau haus, minum dulu, baru menawar. Kalau menawar dulu, harganya ikut haus."]],
+		["misi:terkubur & sebelum:cacing", ["Kemarin tanahnya bergetar tiga kali. Untaku duduk dan tidak mau bangun. Aku juga."]],
+		["sesudah:cacing", ["Sumur tua di belakang rumahku berair lagi! Sedikit, dan asin. Tapi berair!", "Sejak cacing besar itu tidak ada, kafilah lewat jalur garam lagi. Akhirnya ada yang bisa kuajak menawar."]],
+	],
+	"puncak": [
+		["", ["Jangan berdiri diam terlalu lama di sini. Kemarin tetanggaku dikira patung, sampai diberi topi."]],
+		["sesudah:permaisuri", ["Atap rumahku menetes! Esnya mencair! Aku belum pernah senang waktu atap bocor."]],
+	],
+}

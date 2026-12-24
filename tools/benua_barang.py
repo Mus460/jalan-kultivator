@@ -342,7 +342,7 @@ _pil("p_abadi", "fire", _dua(_b(([(4, 14), (20, 14), (18, 18), (12, 20), (6, 18)
 
 def ids():
     t = (Path(__file__).resolve().parent.parent / "game/logic/sekte/data/barang.gd").read_text("utf8")
-    return re.findall(r'"(\w+)": \["', t[:t.index("const LAMA")]) + ["p_hampa", "p_abadi"]
+    return [n for n in re.findall(r'"(\w+)": \["', t[:t.index("const LAMA")]) if n[:3] not in ("gol", "tom", "pal", "kip", "bus", "bel", "kec") or not n[3:].isdigit()] + ["p_hampa", "p_abadi"]      # senjata lain: senjata_gambar.py
 
 
 def buat(n):

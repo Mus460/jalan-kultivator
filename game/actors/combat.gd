@@ -54,6 +54,7 @@ var drops: Array[Drop] = []
 var marks: Array[Dictionary] = []    # {p, r, t, m, c} lingkaran peringatan, digambar render/vfx; p boleh digeser pemiliknya
 var _slashes: Array[Dictionary] = []  # dibaca dan dikosongkan render/vfx/pantau.gd
 var _timers: Array[Array] = []       # [sisa detik, Callable]
+var senjata: Node2D = preload("res://actors/senjata_aksi.gd").new()      # serangan delapan jenis senjata; senjata.kini = konteks {senjata, langkah} selama _deal
 var _own_bolt := false
 var medan: Array[Dictionary] = []    # wilayah yang masih berlaku: {jenis, p, r, t, tick, dmg}
 var _icons := {}
@@ -64,6 +65,7 @@ var _foes: Array[Node] = []
 func _ready() -> void:
 	add_to_group("combat")
 	z_index = 15
+	add_child(senjata)
 	_items.y_sort_enabled = true
 	_ground.draw.connect(_paint_ground)
 	var ents := get_node_or_null("../Entities")

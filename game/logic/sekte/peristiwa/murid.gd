@@ -110,4 +110,13 @@ const P := {
 			{"t": "Beri dia tempat khusus dan pil terbaik.", "barang": {"p_latih": -1}, "orang": {"bakat": 6, "setia": 4, "riwayat": "Dimanja sebagai jenius bulan ini."}, "setia": -5, "isi": ["Kemajuannya makin cepat. Meja makannya juga makin sepi."]},
 			{"t": "Suruh dia mengajari murid paling lambat.", "orang": {"setia": 6, "jasa": 10, "riwayat": "Mengajar murid paling lambat sampai suaranya habis."}, "setia": 2, "isi": ["Hari pertama dia berteriak. Hari kelima dia menggaruk kepala. Hari kesepuluh muridnya berhasil, dan {murid} melompat lebih tinggi daripada waktu dia sendiri yang naik lapis."]},
 			{"t": "Lawan aku. Kalau menang, bebas mengepel selamanya.", "nama": 2, "orang": {"setia": -6, "luka": 1}, "isi": ["Arena jadi mengilap sekali. Dia mengepelnya dua kali, supaya tidak ada yang melihat dia menangis di putaran pertama."]}]}]},
+
+	"boneka_qiaoqiao": {"judul": "Boneka yang Terlalu Mirip", "jika": "sekte:tokoh:fangyu:1 & sesudah:papan_absen", "di": "rumah", "siapa": "qiaoqiao", "sekali": true, "isi": [
+		{"w": "", "t": "Lima murid menggiring Qiao Qiao ke mejamu. Masing-masing memegang boneka bambu dirinya sendiri, dan masing-masing tersinggung."},
+		{"w": "gutao", "t": "Keluhannya sudah kudata. Hidung kebesaran, dua. Kelihatan malas, dua. Yang satu lagi protes karena bonekanya sedang tidur waktu jaga."},
+		"Dia memang tidur waktu jaga.",
+		{"pilih": [
+			{"t": "Lain kali tanya dulu orangnya mau dibuat seperti apa.", "setia": 3, "isi": ["Sudah kutanya. Katanya, 'Yang mirip.'", {"w": "", "t": "Tidak ada yang bisa membantah. Besoknya antrean pemesan boneka lebih panjang daripada antrean makan."}]},
+			{"t": "Pajang semuanya di kios. Orang luar pasti suka.", "uang": 90, "setia": -2, "isi": [{"w": "", "t": "Laku sebelum siang. Sejak itu orang di Dewmarket menyapa para murid dengan 'Oh, yang hidungnya besar, ya?'"}]},
+			{"t": "Buatkan bonekaku juga, sejujur-jujurnya.", "nama": -1, "setia": 5, "isi": ["Sudah lama jadi. Aku menunggu diminta.", {"w": "", "t": "Bonekanya sedang bersemedi dengan nasi menempel di pipi. Lima orang yang tadi tersinggung tertawa sampai harus berpegangan pada meja."}]}]}]},
 }

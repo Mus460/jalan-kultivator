@@ -4,12 +4,15 @@ extends SceneTree
 ## Sesi panjang: --lanjut=nama menyimpan sebelum batas waktu run.sh (kode keluar 9); jalankan lagi dengan argumen sama sampai "SELESAI".
 ## Sesi berjendela: WAKTU=400 ./run.sh win -s res://tests/bot_jujur.gd -- --pantau --menit=5   (gambar hidup; fps dan memori dicetak tiap 15 detik)
 ## Mulai di tengah cerita: --dari=<id misi> [--sampai=<id misi>] memberi ranah, pedang, dan jurus yang wajar untuk titik itu.
+## Satu bab saja: --bab=1..8, dari keadaan wajar di awal bab itu; bab yang berbeda boleh berjalan bersamaan. Bab 9: main_babak2.gd -- --bab=9 --sampai=9.
+## Misi rintis (dapur, lapak, tugas, serbuan, topeng, karavan, sekutu) dijalankan rintis() lewat API Sekte yang sama dengan layarnya.
 ## Kemampuannya sengaja sedang: bidikan digoyang, ada waktu reaksi, sebagian serangan tidak dihindari (--elak=0.6).
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 const HABITAT := {"wolf": [1, 2], "boar": [1, 2], "snake": [], "rogue": [2, 4, 11, 5], "icewolf": [3], "firespirit": [5], "golem": [4, 3]}
 const DEEP_HUNT := 260.0
 var W: Node
 var GS: Node
+var S: Node
 var main: Node
 var ui: Node
 var pl: Node2D
@@ -20,6 +23,7 @@ var clock := 0.0
 var limit := 2100.0
 var dodge := 0.6
 var over := false
+var lompat := 0.0              # detik yang dilompati menunggu hari berganti
 var deaths := 0
 var pills := 0
 var hits := {}
@@ -48,9 +52,12 @@ func _initialize() -> void: _run()
 func _run() -> void:
 	await process_frame
 	D = load("res://logic/data.gd")
-	W = root.get_node("World"); GS = root.get_node("GS")
+	W = root.get_node("World"); GS = root.get_node("GS"); S = root.get_node("Sekte")
 	var bus: Node = root.get_node("Bus")
-	var id: String = arg("lanjut", str(OS.get_process_id()))
+	var bab := int(arg("bab", "0"))
+	var isi: Array = D.QUESTS.filter(func(q: Dictionary) -> bool: return q.bab == bab).map(func(q: Dictionary) -> String: return q.id)
+	var dari: String = arg("dari", isi[0] if bab > 1 else "")
+	var id: String = arg("lanjut", str(OS.get_process_id())) + ("_bab%d" % bab if bab else "")
 	GS.save_path = "user://save_uji_jujur_%s.json" % id
 	var note := "user://save_uji_jujur_%s.catatan" % id
 	var resume: bool = FileAccess.file_exists(note)
@@ -65,14 +72,14 @@ func _run() -> void:
 	var old: Dictionary = {}
 	if resume:
 		old = str_to_var(FileAccess.get_file_as_string(note))
-		for k in ["clock", "deaths", "pills", "hits", "stuck", "talk_sec", "jam"]: set(k, old[k])
+		for k in ["clock", "deaths", "pills", "hits", "stuck", "talk_sec", "jam", "lompat"]: set(k, old[k])
 		seed(int(arg("seed", "7")) + int(clock))
 		ui.continue_game()
 	else: ui.begin(arg("root", "api"))
 	while not ui.playing: await process_frame
 	if "--pantau" in OS.get_cmdline_user_args(): process_frame.connect(_ukur)
 	else: ui.hud.process_mode = Node.PROCESS_MODE_DISABLED
-	if not resume and arg("dari", "") != "": _loncat(arg("dari", ""))
+	if not resume and dari != "": _loncat(dari)
 	_ikat()
 	bus.player_died.connect(func() -> void:
 		deaths += 1
@@ -83,7 +90,7 @@ func _run() -> void:
 		if me: hits[el] = hits.get(el, 0) + n; last_hit = "%s %d" % [el, n])
 	bus.enemy_killed.connect(func(k: String, _l: int, _p: Vector2) -> void: kills[k] = kills.get(k, 0) + 1)
 	if not resume: print("benih %d akar %s elak %.1f" % [GS.world_seed, GS.root_element, dodge])
-	var akhir: int = D.misi(arg("sampai", "")) if arg("sampai", "") != "" else D.awal_babak_dua() - 1
+	var akhir: int = D.misi(arg("sampai", "")) if arg("sampai", "") != "" else D.misi(isi[-1]) if bab else D.awal_babak_dua() - 1
 	while not over and GS.quest <= akhir:
 		var q: int = GS.quest
 		stat = {"t": clock, "d": deaths, "p": pills, "s": GS.stage, "talk": talk_sec}
@@ -95,7 +102,7 @@ func _run() -> void:
 				while paused: await process_frame
 				GS.save_game()
 				var f := FileAccess.open(note, FileAccess.WRITE)
-				f.store_string(var_to_str({"clock": clock, "deaths": deaths, "pills": pills, "hits": hits, "stuck": stuck, "talk_sec": talk_sec, "jam": jam, "stat": stat, "kills": kills, "modes": modes}))
+				f.store_string(var_to_str({"clock": clock, "deaths": deaths, "pills": pills, "hits": hits, "stuck": stuck, "talk_sec": talk_sec, "jam": jam, "lompat": lompat, "stat": stat, "kills": kills, "modes": modes}))
 				f.close()
 				GS.playing = false
 				quit(9)
@@ -106,14 +113,14 @@ func _run() -> void:
 	if not _semua.is_empty():
 		_semua.sort()
 		print("PANTAU total %d bingkai: median %.1f ms, p99 %.1f, p99,9 %.1f, terburuk %.1f" % [_semua.size(), _semua[_semua.size() / 2], _semua[int(_semua.size() * 0.99)], _semua[int(_semua.size() * 0.999)], _semua[-1]])
-	print("SELESAI %.1f mnt, mati %d, tertahan %d, baca %.0f dtk, macet %s, luka %s, tas %s jurus %s" % [clock / 60.0, deaths, stuck, talk_sec, jam, hits, GS.inv, GS.skills])
+	print("SELESAI misi %d, %.1f mnt (menunggu %.1f), mati %d, tertahan %d, baca %.0f dtk, macet %s, luka %s, tas %s jurus %s" % [GS.quest, clock / 60.0, lompat / 60.0, deaths, stuck, talk_sec, jam, hits, GS.inv, GS.skills])
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
 	DirAccess.remove_absolute(ui.cfg_path)
 	DirAccess.remove_absolute(note)
 	GS.playing = false
 	main.queue_free()
 	await process_frame
-	quit()
+	quit(int(over))
 
 # ---------------------------------------------------------------- waktu
 ## Dunia baru (mulai atau pindah peta): simpan simpul-simpulnya dan matikan yang hanya menggambar.
@@ -136,7 +143,17 @@ func _loncat(id: String) -> void:
 	GS.inv = {"p_heal": 5, "p_qi": 3}
 	GS.hp = GS.max_hp(); GS.qi = GS.max_qi()
 	for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu"]: GS.bendera[b] = true
+	isi_rintis(GS)
 	main.pergi("embun" if q0.type == "go" else q0.peta)
+
+## Hasil rintisan dari misi yang diloncati diisi dengan cara yang sama seperti simpanan versi lama.
+static func isi_rintis(GS: Node) -> void:
+	GS.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GS.save_path))
+	d.babak2.erase("rintis")
+	d.versi = "3.3"
+	FileAccess.open(GS.save_path, FileAccess.WRITE).store_string(JSON.stringify(d))
+	GS.load_game()
 
 func berlayar(id: String) -> void:
 	if W.peta == id: return
@@ -452,6 +469,7 @@ func step_quest() -> void:
 	var tujuan: String = GS.tujuan_peta()
 	if q.type == "stage" and not GS.quest_ready(): tujuan = "embun"
 	if tujuan != "" and tujuan != W.peta: await berlayar(tujuan); return
+	if q.type == "sekte" and not GS.quest_ready() or q.get("serbu", false) and _medan() != null and _medan().fase in ["siap", "tempur"]: await _rintis(q); return
 	if GS.quest_ready():
 		if q.npc == "": await rest_sec(0.5); return
 		await talk(q.npc)
@@ -515,3 +533,124 @@ func boss(kind: String) -> void:
 	var at: Vector2 = GS.quest_info().target
 	await path_to(at, 100.0, 120.0)
 	for e in foes(): if e.kind == kind and e.position.distance_to(pl.position) < 400.0: await fight(e); return
+
+# ---------------------------------------------------------------- rintis: Morning Dew sebelum benua terbuka
+## Satu langkah misi "sekte rintis:*". Dipakai juga tamat.gd, playthrough.gd, dan test_logic.gd. -> [apa yang harus terjadi dulu, ...]:
+## ok | tunggu (tiga menit) | hari (tunggu sehari) | barang, id, n (kumpulkan) | serbuan (menangkan) | tempat (datangi rintis_di) | tolak, alasan
+const RINTIS_BANGUN := ["dapur", "kebun", "bale", "gerbang"]
+static func rintis_di(q: Dictionary, S: Node) -> Array: return S.rintis.tujuan(q.what.get_slice(":", 1), q.peta)      # [peta, tempat]; "" = di mana saja
+
+static func rintis(q: Dictionary, GS: Node, S: Node) -> Array:
+	var R: RefCounted = S.rintis
+	var L: RefCounted = S.lapak
+	var apa: String = q.what.get_slice(":", 1)
+	var kota: String = rintis_di(q, S)[0]
+	if apa in RINTIS_BANGUN:
+		var o: Dictionary = R.ongkos(apa)
+		for id: String in o: if GS.item_count(id) < o[id]: return ["barang", id, o[id]]
+		return _hasil(R.bangun(apa))
+	match apa:
+		"laku":
+			var c: Dictionary = L.boleh_buka(kota)
+			if not c.ok: return ["hari", c.why]
+			var isi := []
+			var n := 0
+			for id: String in GS.inv:
+				var m: int = GS.item_count(id)
+				if isi.size() >= L.meja() or not L.boleh_barang(kota, id, m, L.pantas(kota, id)).ok: continue
+				isi.append({"id": id, "n": m, "harga": maxi(1, roundi(L.pantas(kota, id) * 0.8)), "gudang": false})
+				n += m
+			if n < q.goal: return ["barang", "herb", q.goal * 2]
+			c = L.buka(kota, isi)
+			if not c.ok: return ["tolak", c.why]
+			for i in 400:
+				if L.habis() or L.s.sesi.is_empty(): break
+				for no: int in L.antrean():
+					if not L.layani(no).ok: continue
+					for k in 12:      # menerima tawaran yang wajar, selain itu bertemu di tengah
+						var x: Dictionary = L.tampak(no)
+						if x.get("st", "") != "bicara": break
+						if k > 3 or x.tawar >= x.minta * 0.8 or not L.tawar(maxi(x.tawar + 1, (x.tawar + x.minta) / 2)).ok: L.setuju()
+				L.maju(2.0)
+			L.tutup()
+			return ["ok"]
+		"pesanan":
+			for p: Dictionary in L.sanggupan():
+				if p.kota == kota: return _hasil(L.antar(p.no)) if GS.item_count(p.barang) >= p.n else ["barang", p.barang, p.n]
+			var papan: Array = L.papan(kota).filter(func(p: Dictionary) -> bool: return L.boleh_sanggupi(p.no).ok)
+			papan.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.bayar < b.bayar)
+			return ["hari", "papan kosong"] if papan.is_empty() else _hasil(L.sanggupi(papan[0].no))
+		"tugas":
+			var gerak := false
+			for m: Dictionary in R.murid(): gerak = R.ambil(m.id).ok or gerak
+			for m: Dictionary in R.murid(): gerak = R.suruh(m.id, "ronda" if m.id == "fangyu" else "kebun").ok or gerak
+			return ["ok"] if gerak else ["tunggu"]
+		"bertahan": return ["serbuan"]
+		"menyamar":
+			R.samar_pulau(true)
+			return ["tempat"]
+		"karavan":
+			if R.karavan().size() >= 2: return ["tunggu"]
+			for r: Dictionary in R.rute():
+				if GS.item_count("herb") < 10: return ["barang", "herb", 10]
+				if R.kirim(r.id, "herb", 10).ok: return ["ok"]
+			return ["tunggu"]
+		"sekutu":
+			var dekat: Array = R.SUKA.keys().filter(func(f: String) -> bool: return not R.sekutu(f))
+			dekat.sort_custom(func(a: String, b: String) -> bool: return R.hubungan(a) > R.hubungan(b))
+			for f: String in dekat.slice(0, 2):
+				if GS.item_count(R.SUKA[f]) < 1: return ["barang", R.SUKA[f], 1]
+				if R.hadiah(f, R.SUKA[f]).ok: return ["ok"]
+			return ["hari", "hadiah hari ini sudah dikirim"]
+	return ["tolak", "misi rintis tidak dikenal " + q.what]
+static func _hasil(h: Dictionary) -> Array: return ["ok"] if h.ok else ["tolak", h.why]
+
+func _medan() -> Node: return main.root.get_node_or_null("Entities/Medan")
+
+func _rintis(q: Dictionary) -> void:
+	var di := rintis_di(q, S) if q.type == "sekte" else ["embun", ""]
+	if di[0] != "" and di[0] != W.peta: await berlayar(di[0]); return
+	if di[1] != "" and pl.position.distance_to(W.tempat[di[1]]) > 60.0:
+		mode = "jalan"
+		await path_to(W.tempat[di[1]], 30.0, 120.0)
+		return
+	var h: Array = rintis(q, GS, S) if q.type == "sekte" else ["serbuan"]
+	match h[0]:
+		"barang": await _cari_barang(h[1], h[2])
+		"hari", "tolak":
+			if h.size() > 1: print("    menunggu sehari: ", h[1])
+			mode = "tunggu"
+			GS.gain_xp(GS.meditation_rate(1.8) * 720.0 * (1.0 - W.tod))      # sisa hari dihabiskan semedi
+			lompat += 720.0 * (1.0 - W.tod); clock += 720.0 * (1.0 - W.tod)
+			W.day += 1; W.tod = 0.26
+			await rest_sec(1.0)
+		"tunggu":
+			mode = "tunggu"
+			GS.gain_xp(GS.meditation_rate(1.8) * 180.0)
+			lompat += 180.0; clock += 180.0
+			W.tod += 0.25
+			if W.tod >= 1.0: W.tod -= 1.0; W.day += 1
+			await rest_sec(1.0)
+		"serbuan":
+			mode = "perang"
+			var m := _medan()
+			if m == null or not m.fase in ["siap", "tempur"]: await rest_sec(1.0); return
+			await path_to(m.tengah, 120.0, 60.0, true, func() -> bool: return not threats().is_empty())
+			if threats().is_empty(): await rest_sec(1.0)
+			else: await fight()
+	await rest_sec(0.5)
+
+func _cari_barang(id: String, n: int) -> void:
+	if id in ["herb", "lotus", "flame", "ore"]:
+		if W.peta != "embun": await berlayar("embun")
+		await gather(id, n)
+	elif id == "stone": await hunt("wolf" if W.peta == "embun" else "")
+	elif D.ITEMS[id].get("buy", 0) > 0 and W.peta == "embun" and await visit("pedagang"): GS.buy(id, n - GS.item_count(id))
+	else:
+		for kota: String in ["lentera", "kabut", "pasir"]:
+			if S.pasar.stok(kota, id) < 1 or not GS.peta_terbuka(kota): continue
+			await berlayar(kota)
+			if await path_to(W.tempat.pasar, 30.0, 120.0): S.pasar.beli(kota, id, mini(n - GS.item_count(id), S.pasar.stok(kota, id)))
+			return
+		if W.peta != "embun": await berlayar("embun")
+		else: await hunt("")

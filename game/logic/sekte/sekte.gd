@@ -2,7 +2,8 @@ extends Node
 ## Babak dua: sekte pemain dan benua Nine Provinces. Autoload `Sekte`. Tiap sistem = satu modul di logic/sekte/<nama>.gd (modul.gd).
 ## Kontrak lengkap: RANCANGAN.md. Hari berganti = harian() semua modul menurut URUTAN.
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
-const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa"]
+const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa", "rintis"]
+const URUTAN_PULAU := ["pasar", "lapak", "rintis"]      # sebelum benua terbuka
 const KABAR_MAKS := 200
 const FAJAR := 0.25            # World.tod
 
@@ -18,6 +19,7 @@ var keluarga: RefCounted
 var samar: RefCounted
 var dewa: RefCounted
 var peristiwa: RefCounted
+var rintis: RefCounted
 
 var berdiri := false          # sekte sudah didirikan (misi "papan_nama")
 var nama := "Cloudrest Sect"
@@ -73,20 +75,23 @@ static func bulat(v: Variant) -> Variant:
 
 ## Benua sudah terbuka (bab 9 dimulai).
 func aktif() -> bool: return GS.bendera.has("benua")
+## Pasar, lapak, dan papan pesanan berjalan: sejak Bao Shan mengajari berjualan di pulau.
+func dagang() -> bool: return aktif() or GS.syarat("misi:juru_hitung")
 
 func _process(_dt: float) -> void:
-	if not GS.playing or not aktif() or get_tree().paused or _semedi: return
+	if not GS.playing or get_tree().paused or _semedi: return
 	if hari == 0: hari = World.day
+	rintis.tiba()
 	if _antre.is_empty() and hari < World.day:
 		hari += 1
-		_antre = URUTAN.duplicate()
+		_antre = (URUTAN if aktif() else URUTAN_PULAU).duplicate()
 	if not _antre.is_empty(): _satu_modul()      # satu modul per bingkai supaya pergantian hari tidak tersendat
 
 ## Undian ditentukan oleh hari dan urusannya saja, jadi memuat ulang lalu menyelipkan undian lain tidak mengganti nasib.
 func kocok(urusan: String) -> void: rng.seed = hash([GS.world_seed, hari, urusan])
 
 func _satu_hari() -> void:
-	_antre = URUTAN.duplicate()
+	_antre = (URUTAN if aktif() else URUTAN_PULAU).duplicate()
 	_tuntas()
 func _satu_modul() -> void:
 	var n: String = _antre.pop_front()

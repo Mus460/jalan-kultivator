@@ -40,7 +40,7 @@ func run() -> void:
 	gs.save_path = "user://save_test_curang_%d.json" % OS.get_process_id()
 	var pilih := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--uji="): pilih = a.trim_prefix("--uji=")
-	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna]:
+	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_pulau, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna]:
 		if pilih != "" and t.get_method() != "uji_" + pilih: continue
 		var t0 := Time.get_ticks_msec()
 		awal()
@@ -63,6 +63,7 @@ func awal(tahap := 40, benih := 11) -> void:
 	gs.peta = "w73"
 	sek.berdiri = true
 	sek.hari = 1
+	sek.rintis.siap()      # misinya diloncati, seperti memuat simpanan lama
 	world.day = 1
 	acak.seed = 7
 func esok(n := 1) -> void:
@@ -167,6 +168,23 @@ func uji_racik() -> void:
 		var ongkos := 0
 		for b: String in D.RECIPES[id].need: ongkos += D.ITEMS[b].buy * D.RECIPES[id].need[b]
 		for k: String in kota: ok(p.harga_jual(k, id, 1) <= ongkos, "%s dibayar %d di %s, bahannya %d di toko lama" % [id, p.harga_jual(k, id, 1), Wil.nama(k), ongkos])
+
+## Perahu ke pulau gratis, jadi pulau dan benua tidak boleh saling memompa lewat pasar, ke arah mana pun, juga dengan topeng dagang dan segala berita.
+func uji_pulau() -> void:
+	var p: RefCounted = sek.pasar
+	var benua: Array = Wil.W.keys().filter(func(w: String) -> bool: return Wil.kota(w))
+	for topeng: String in ["", "pedagang"]: for heboh: bool in [false, true]:
+		sek.samar.s.topeng = topeng
+		p.s.berita = []
+		if heboh: for k: String in benua: for j: String in p.BERITA: p.s.berita.append({"kota": k, "jenis": j, "sampai": 99})
+		for a: String in Wil.PULAU:
+			ok(p.barang(a).all(func(id: String) -> bool: return D.ITEMS[id].buy > 0), a + " menjual barang yang tidak ada di pulau")
+			for id: String in p.barang(a): for n: int in [1, 7]:
+				ok(p.harga_jual(a, id, n) <= D.ITEMS[id].buy * n and p.harga_jual(a, id, n) >= D.ITEMS[id].sell * n, "%s di %s dibayar %d" % [id, a, p.harga_jual(a, id, n)])
+				for k: String in benua:
+					ok(p.harga_beli(a, id, n) >= p.harga_jual(k, id, n), "%d %s: beli %d di %s, jual %d di %s" % [n, id, p.harga_beli(a, id, n), a, p.harga_jual(k, id, n), k])
+					if p.barang(k).has(id): ok(p.harga_beli(k, id, n) >= p.harga_jual(a, id, n), "%d %s: beli %d di %s, jual %d di %s" % [n, id, p.harga_beli(k, id, n), k, p.harga_jual(a, id, n), a])
+	sek.samar.s.topeng = ""
 
 ## Memuat ulang lalu menyelipkan undian lain tidak boleh mengganti nasib.
 func uji_muat_ulang() -> void:

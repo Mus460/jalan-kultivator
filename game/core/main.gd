@@ -14,6 +14,7 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Combat", "res://actors/combat.gd", "world"],
 	["Fx", "res://render/fx.gd", "world"],
 	["WeatherView", "res://render/weather_view.gd", "world"],
+	["StormWall", "res://render/badai.gd", "world"],
 	["Lighting", "res://render/lighting.gd", "world"],
 	["Vfx", "res://render/vfx/vfx.gd", "world"],
 	["Sim", "res://world/sim.gd", "world"],
@@ -218,6 +219,7 @@ func _bangun(datang := Vector2.INF, kering := true) -> void:
 	else: load(gen).new().generate(GS.world_seed + 7919 * GS.D.PETA.keys().find(GS.peta))
 	_buang_calon()
 	if datang != Vector2.INF: GS.pos = World.lapang(datang, kering)
+	World.pasang_rintis()
 	GS.segarkan_peta()
 	root = Node2D.new()
 	root.name = "WorldRoot"

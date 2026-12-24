@@ -16,7 +16,6 @@ const HARI := 720.0
 const TARGET := {9: 24, 10: 27, 11: 30, 12: 33, 13: 39, 14: 45}      # RANCANGAN bagian 7
 const CATAT := ["clock", "deaths", "pills", "stuck", "talk_sec", "lompat", "semedi_n", "sudah", "gagal", "catatan", "stat", "urus_hari", "jejak", "macet"]
 var log_ := Watch.new()
-var S: Node
 var Wil: GDScript
 var Bgn: GDScript
 var Ranah: GDScript
@@ -26,7 +25,6 @@ var gagal := 0
 var macet := 0                 # langkah berturut-turut tanpa kemajuan
 var jejak := ""
 var urus_hari := 0
-var lompat := 0.0              # menit yang dilompati menunggu hari
 var semedi_n := 0
 var sudah := {}                # kejutan yang sudah dilakukan
 var buntu := false
@@ -66,7 +64,7 @@ func _run() -> void:
 		ui.begin(arg("root", "api"))
 		while not ui.playing: await process_frame
 		_tamat_babak_satu()
-		GS.save_game()
+		isi_rintis(GS)
 	await _muat()
 	bus.player_died.connect(func() -> void:
 		deaths += 1

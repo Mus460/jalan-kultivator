@@ -5,6 +5,8 @@ const QUESTS := [
 	{"id": "dapur_kosong", "title": "Dapur Kosong", "desc": "Bangun Spirit Rice Field di Cloudrest Peak (150 spirit stone dari kas sekte dan 10 Ironwood), lalu tugaskan murid di sana lewat panel sekte supaya ada yang menanam. Setelah sawahnya jadi, temui Old Gu.", "type": "sekte", "what": "bangunan:sawah", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 500, "beras": 30, "garam": 5, "xp": 9000},
 		"say": {
+			"fangyu": ["Seumur hidup aku makan nasi, Master, tapi baru tahu nasi itu asalnya dari lumpur. Di pulau kan semuanya dari laut. Kutanya He Shi kapan padinya menggigit umpan. Dia nggak jawab."],
+			"qiaoqiao": ["Orang-orangan sawahnya sudah jadi. Mukanya kubuat mirip Master. Burungnya tidak takut. Mereka malah mendekat, kayaknya mau curhat."],
 			"gutao": ["Persediaan beras cukup untuk tujuh hari, Ketua. Kalau He Shi ikut makan, tiga hari. Kita harus punya sawah sendiri.", "Sawahnya butuh seratus lima puluh spirit stone dari kas dan sepuluh Ironwood. Jangan lupa beri petugas. Padi tidak menanam dirinya sendiri, sudah pernah kutunggu."],
 			"heshi": ["Lapar. Tapi bisa tahan."],
 			"yuze": ["Di tempat lamaku, nasi datang sendiri ke meja. Aku tidak pernah tahu ada orang yang menanamnya. Jangan bilang siapa-siapa aku baru tahu."],
@@ -14,6 +16,10 @@ const QUESTS := [
 			{"w": "yuze", "t": "Aku menguasai tujuh jurus api. Tujuh! Dan sekarang ada kodok di dalam sepatuku.", "r": "marah"},
 			{"w": "heshi", "t": "Kodoknya bagus. Tanda airnya bersih."},
 			{"w": "yuze", "t": "...Oh. Benarkah? Kalau begitu biar di situ dulu."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di sudut sawah, Qiao Qiao menurunkan pot kecil yang dia bawa dari pulau. Isinya bibit dari peti yang dulu terdampar bersama badai, yang tutupnya bercap gerbang Cloudrest."},
+				{"w": "qiaoqiao", "t": "Di pulau dia hidup, tapi kelihatan terpaksa. Baru tiga hari kena tanah sini, sudah keluar tunas baru. Aku tidak mau menyimpulkan apa-apa. Tapi dia kelihatan pulang."},
+				{"w": "gutao", "t": "Tunas, satu. ...Belum kucatat dulu. Nanti dia grogi."}]},
 			{"w": "gutao", "t": "Jadi beras aman. Tapi garam habis, kertas habis, dan teh tinggal cukup untuk satu orang yang tidak terlalu haus. Itu semua tidak tumbuh di sawah. Kita harus ke Dewmarket City."},
 			{"w": "", "t": "Bunyi mengunyah di dekat pintu berhenti. Xiaoman menaruh bakpaonya. Bakpao yang masih utuh."},
 			{"w": "xiaoman", "t": "Dewmarket? Aduh, kayaknya aku nggak enak badan. Uhuk. Master saja yang pergi sama Yuze. Dia kan belum pernah lihat pasar.", "r": "kaget"},
@@ -34,18 +40,25 @@ const QUESTS := [
 			{"w": "", "t": "Di papan pengumuman ada selebaran: 'DICARI, PENCOPET. HADIAH 12 SPIRIT STONE.' Gambarnya anak perempuan dengan mata juling dan hidung sebesar terong."},
 			{"w": "xiaoman", "t": "Dua belas?! Cuma DUA BELAS? Kambing itu saja harganya dua puluh! Terus hidungku nggak kayak gitu! Siapa yang gambar ini? Aku mau komplain!", "r": "marah"},
 			{"w": "", "t": "Semua orang menoleh. Xiaoman langsung bersembunyi di belakang jubahmu."},
-			{"w": "xiaoman", "t": "...Sudah pada nggak lihat? Oke. Master, sini, aku ajari cara baca pasar. Garam di sini murah, soalnya pantainya dekat. Di Bamboo Rain City nggak ada pantai yang bikin garam, jadi di sana mahal."},
-			{"w": "xiaoman", "t": "Jadi beli di tempat yang bikin, jual di tempat yang nggak punya. Tapi jangan borongan. Makin banyak Master beli, harganya makin naik, dan makin banyak Master jual, makin jatuh. Pasar itu kayak kambing tadi. Jangan ditarik sekaligus."},
+			{"w": "xiaoman", "t": "...Sudah pada nggak lihat? Oke. Dasarnya sama kayak pasar mana pun, Master: beli di tempat yang bikin, jual di tempat yang nggak punya. Garam di sini murah, di Bamboo Rain City mahal. Yang beda cuma ukurannya."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "xiaoman", "t": "Kata Fang Yu, di pulau Master jualan ke nelayan yang bawa receh. Di sini ada juragan yang beli segudang sebelum sarapan. Uangnya jauh lebih banyak, tapi satu kota pun bisa kehabisan uang kalau Master jual semua sekaligus."},
+				{"w": "xiaoman", "t": "Jadi bagi ke beberapa kota. Pasar sebesar ini kayak kambing tadi, Master. Bisa ditarik, asal jangan disentak."}],
+			"lain": [
+				{"w": "xiaoman", "t": "Tapi jangan borongan. Makin banyak Master beli, harganya makin naik, dan makin banyak Master jual, makin jatuh. Pasar itu kayak kambing tadi. Jangan ditarik sekaligus."}]},
 			{"w": "", "t": "Kamu mencoba membeli sekeranjang garam. Penjualnya melihat jubahmu, melihat auramu, lalu tersenyum lebar. Harga yang dia sebut cukup untuk membeli pantainya sekalian."},
 			{"w": "xiaoman", "t": "Tuh, kan. Jubah Master kelihatan mahal, jadi garamnya ikut mahal. Kalau mau tahu harga yang benar, Master harus berhenti kelihatan kayak Master.", "r": "senyum"}]},
 
-	{"id": "topeng", "title": "Pelajaran Jadi Bukan Siapa-siapa", "desc": "Menyamarlah satu kali. Buka panel sekte, pilih penyamaran, lalu pakai salah satu topeng. Penyamaran tidak bisa dipakai di tengah pertempuran.", "type": "sekte", "what": "menyamar", "goal": 1, "npc": "",
+	{"id": "topeng", "title": "Pelajaran Jadi Bukan Siapa-siapa", "desc": "Menyamarlah satu kali di benua. Buka panel sekte, pilih penyamaran, lalu pakai salah satu topeng. Tiap topeng mengubah harga dan sambutan orang.", "type": "sekte", "what": "menyamar", "goal": 1, "npc": "",
 		"reward": {"stone": 400, "xp": 9000},
 		"say": {
+			"fangyu": ["Aku mau ikut nyamar juga, Master! Kata Xiaoman aku cocoknya nyamar jadi nelayan. Aku kan memang nelayan. ...Oh. Dia ngejek, ya?"],
 			"xiaoman": ["Buka panel sekte, Master, cari bagian penyamaran, terus pilih mau jadi siapa. Buat pemula, jadi pengemis atau kuli panggul saja. Bangsawan itu susah, harus bisa jalan sambil kecewa."],
 			"gutao": ["Ketua mau berdandan jadi pengemis? Silakan. Dengan keadaan kas kita sekarang, itu bukan penyamaran."]},
 		"done": [
 			{"jam": 0.86}, {"gambar": "cg_b10_1"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "xiaoman", "t": "Kata Fang Yu, Master pernah menyusup ke kemah Void Robes? Itu sih gampang, mukanya ketutup kerudung. Di sini mukanya kelihatan semua, Master. Jadi yang harus nyamar itu mukanya sekalian."}]},
 			{"w": "", "t": "Malam itu Xiaoman mengitarimu tiga kali, seperti pembeli memeriksa kuda. Dia menarik kerahmu, mengusap abu ke pipimu, lalu mengerutkan kening."},
 			{"w": "xiaoman", "t": "Bajunya sudah cocok. Berdirinya belum. Master berdiri kayak orang yang yakin bakal diberi jalan. Coba berdiri kayak orang yang biasa minta maaf."},
 			{"w": "", "t": "Kamu membungkukkan bahu sedikit. Seketika itu juga seorang pelayan menabrakmu, tidak minta maaf, dan terus berjalan. Dia bahkan tidak menoleh."},
@@ -64,6 +77,8 @@ const QUESTS := [
 	{"id": "lapak", "title": "Uang yang Halal", "desc": "Kumpulkan laba dagang 1.500 spirit stone. Bawa hasil ladang sekte ke Dewmarket City atau Nine Veins Port, buka lapak dari layar pasar, dan jual sisanya ke pedagang. Mau antar kota? Beli di provinsi penghasilnya, jual di provinsi lain. Contohnya garam dari Nine Veins Port ke Bamboo Rain City.", "type": "sekte", "what": "untung", "goal": 1500, "npc": "",
 		"reward": {"stone": 700, "kertas": 20, "xp": 10000},
 		"say": {
+			"wei": ["Garam itu dagangan paling jujur, Nak. Dijilat sekali langsung ketahuan. Ambil dari sini, bawa ke kota yang jauh dari laut. Kalau ada yang bilang kemahalan, suruh dia makan sup tanpa garam tiga hari."],
+			"baoshan": ["Laba seribu lima ratus. Kalau untungmu dua per barang, itu tujuh ratus lima puluh barang, atau satu barang yang benar di kota yang benar. Aku menyarankan yang kedua. Yang pertama pegal."],
 			"xiaoman": ["Jangan jual di kota yang sama dengan tempat belinya, Master, pasti rugi. Kota tetangga yang masih satu provinsi juga sama saja harganya. Bawa ke provinsi lain. Kalau harganya sudah turun, ganti barang, atau tunggu besok.", "Barang kecil yang mahal enak dibawa. Beras murah, tapi semua orang butuh. Pelan-pelan saja."],
 			"gutao": ["Beras, teh, dan herba dari ladang kita juga boleh dijual, Ketua. Yang penting jangan sampai kuali kita ikut terjual."],
 			"bibisun": ["Mau cari untung? Beli garam di sini, bawa ke Bamboo Rain City atau Ledger City. Orang sana kalau lihat garam matanya sampai basah. Ya, habis itu asinnya jadi gratis."],
@@ -112,6 +127,9 @@ const QUESTS := [
 			{"gambar": ""},
 			{"w": "", "t": "Tidak ada yang tertawa lagi. Jin Fugui turun dari mimbar dan duduk di depanmu, di bangku belakang tiang itu. Dia menatapmu seperti menatap angka yang jawabannya tidak cocok."},
 			"Enam belas tahun aku menilai orang, dan aku mendudukkanmu di belakang tiang. Itu salah hitung. Aku tidak suka salah hitung. Jadi mari kubetulkan harganya.",
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "fugui", "t": "Padahal aku sudah diperingatkan. Juru hitungku, Bao Shan, pulang sesudah sebelas tahun hilang. Dia membawa buku dagang dari sebuah pulau, dan namamu ada di hampir tiap halaman. Di pinggirnya dia menulis, 'Yang ini timbangannya jujur.'"},
+				{"w": "fugui", "t": "Kukira dia masih mabuk laut. Jadi nama dagangmu sebenarnya sampai di sini lebih dulu daripada kamu. Aku saja yang salah menaruhnya di rak dongeng."}]},
 			"Aturan rumah lelangku: kalau penawar tertinggi gugur, barang dilepas sepuluh kali modal. Papan ini kami beli tiga tahun lalu, dari seorang anak perempuan yang kehujanan. Dia minta dua bakpao.",
 			{"w": "", "t": "Di sebelahmu, Xiaoman berhenti bernapas."},
 			"Berarti harganya dua puluh bakpao. Bayar di gerobak depan, yang isi kacang. Oh ya, anak itu sempat bertanya apakah papannya boleh ditebus nanti. Kucatat juga. Aku mencatat semuanya.",
@@ -135,6 +153,9 @@ const QUESTS := [
 		"done": [
 			{"w": "", "t": "Market Street dibuka pagi-pagi. Tukang bakpao Dewmarket pindah duluan, disusul penjual ijuk, lalu kambing yang harganya dua puluh itu, entah milik siapa. Untuk pertama kalinya sejak empat ratus tahun, Cloudrest berisik."},
 			{"w": "pedagang", "t": "Selamat, Bos! Aku jauh-jauh menyeberang cuma buat ini. Ingat, hari pertama jangan kasih diskon. Hari kedua juga. Kalau ada yang menawar, pura-pura sakit perut. Eh, itu siapa yang kasih bonus?! Berhenti!", "r": "senyum"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di kios paling pojok, Qiao Qiao menjual boneka bambu. Yang paling laku boneka seorang ketua sekte dengan kepala agak kebesaran."},
+				{"w": "qiaoqiao", "t": "Itu Master. Kepalanya besar supaya pikirannya muat. Harganya dua keping. Kalau pembelinya kenal Master, tiga."}]},
 			{"w": "", "t": "Di tengah keramaian itu, Xiaoman berdiri di depan Old Gu sambil memeluk papan nama tua. Dia sudah berlatih kalimatnya semalaman. Yang keluar cuma separuh."},
 			{"w": "xiaoman", "t": "Papannya... yang jual dulu... aku. Ditukar bakpao. Dua. Aku nggak tahu itu apa. Kamu nyariin ini tiga tahun, terus tiap hari aku makan bakpaomu dan aku nggak bilang...", "r": "sedih"},
 			{"w": "", "t": "Old Gu membuka bukunya. Dia membalik ke halaman tiga tahun lalu dan memutarnya supaya bisa dibaca. Yuze membacakannya dari balik bahu, pelan."},

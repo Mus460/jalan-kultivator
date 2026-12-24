@@ -497,6 +497,17 @@ def b_paviliun():
         return c.outline()
 
 
+def b_papan():
+    """Papan pesanan kota lereng: dua tiang bambu, atap genteng kecil, kertas tempelan."""
+    c = C(36, 40)
+    for x in (5, 28): c.rect(x, 12, 3, 27, "bilah", 3); c.rect(x, 12, 1, 27, "bilah", 4); c.rect(x + 2, 12, 1, 27, "bilah", 1)
+    c.rect(4, 14, 28, 17, "wood", 1); c.rect(5, 15, 26, 15, "wood", 3); c.rect(5, 15, 26, 1, "wood", 4)
+    for x, y, w, h, r in ((7, 17, 7, 8, "white"), (15, 16, 6, 6, "plaster"), (22, 18, 7, 9, "white"), (15, 24, 6, 5, "peach")):
+        c.rect(x, y, w, h, r, 4); c.rect(x + 1, y + 2, w - 2, 1, "wood", 2); c.rect(x + 1, y + 4, w - 3, 1, "wood", 2); c.rect(x + w // 2, y, 1, 1, "cloth_r", 3)
+    roof(c, 18, 3, 17, 3, 13, 3, ridge=False, rows=3, power=1.4)
+    return c.outline()
+
+
 def b_bengkel():
     """Bengkel boneka terbengkalai: atap jerami bolong, lengan-lengan kayu tergantung."""
     rng = np.random.default_rng(12)
@@ -898,7 +909,7 @@ MAKHLUK = {
     "ikon_benang_kabut": lambda n: _lembar(n, 24, 24, 1, ikon_benang_kabut),
 }
 MEDAN = {f.__name__: (f, "_kabut") for f in (ground, paving, emblem, cliff, tree_bamboo, tree_oak, tree_pine, tree_peach, rock, ore, tuft, reed, lantern, b_house, b_pagoda, b_forge)}
-MEDAN |= {f.__name__: (f, "") for f in (b_aula_bulan, b_gerbang_bulan, b_karst, b_karst_kecil, b_bambu, b_air_terjun, b_paviliun, b_bengkel, b_jangkar,
+MEDAN |= {f.__name__: (f, "") for f in (b_aula_bulan, b_gerbang_bulan, b_karst, b_karst_kecil, b_bambu, b_air_terjun, b_paviliun, b_papan, b_bengkel, b_jangkar,
                                         b_pedang_0, b_pedang_1, b_pedang_2, b_pedang_3, b_pedang_tara, b_boneka, b_rak_pedang)}
 
 

@@ -124,7 +124,7 @@ func cerita(pl: Node2D) -> void:
 	gs.quest = gs.D.misi("duel"); gs.bendera.erase("bab_3")
 	ok(not ui._sambut() and gs.bendera.has("bab_3"), "simpanan di tengah bab tidak disela")
 	ui.pembuka = false
-	gs.quest = 4
+	gs.quest = gs.D.misi("tempa")
 	gs.sampingan = {}
 
 ## Tiga slot di layar judul, memakai klik saja: menyalin, menghapus dua langkah, perjalanan baru di slot yang disebut.
@@ -244,7 +244,7 @@ func _run() -> void:
 	await key(KEY_ESCAPE)
 	await wait()
 	# racik lewat keyboard
-	gs.quest = 7
+	gs.quest = gs.D.misi("fondasi")
 	bus.ui_open.emit("craft")
 	await wait()
 	var n0: int = gs.item_count("p_heal")
@@ -278,7 +278,7 @@ func _run() -> void:
 	await wait()
 	# dialog
 	for id in ["tetua", "alkemis"]:
-		gs.quest = 0 if id == "tetua" else 4
+		gs.quest = 0 if id == "tetua" else gs.D.misi("tempa")
 		bus.talk.emit(id)
 		await shot("12_dialog_" + id, 0.8)
 		ok(ui.kind == "talk" and paused, "dialog " + id)
@@ -291,7 +291,7 @@ func _run() -> void:
 		ok(ui.kind == ("" if id == "tetua" else "craft"), "dialog %s berakhir di tempatnya" % id)
 		if ui.kind != "": await key(KEY_ESCAPE)
 		await wait()
-	ok(gs.quest == 4, "alkemis di luar gilirannya tidak memajukan quest")
+	ok(gs.quest == gs.D.misi("tempa"), "alkemis di luar gilirannya tidak memajukan quest")
 	await cerita(pl)
 	# terobosan, bos, mati, naik ranah, tamat
 	gs.xp = gs.xp_need()

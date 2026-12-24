@@ -22,6 +22,11 @@ func _sekte() -> void:
 	_frame(Vector2(1760, 980), Sekte.nama, "宗")
 	_purse.text = K.num(GS.stones)
 	if Sekte.berdiri: _kepala_nama()
+	if Sekte.rintis.terbuka("bangun"):
+		var b := K.button("Morning Dew", func() -> void: ui.open("rintis", null, "sekte"))
+		head.add_child(b)
+		head.move_child(b, head.get_child_count() - 2)
+		if Sekte.berdiri: b.focus_neighbor_left = b.get_path_to(head.get_node("ganti_nama"))
 	_keadaan()
 	if Sekte.berdiri: _cepat()
 	var h := K.hbox(28)
@@ -167,6 +172,8 @@ func _cepat() -> void:
 	for b: Button in [setor, atur, K.button("Urusan harian", func() -> void: _buka("gudang", "urus")), tunggu]:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		h.add_child(b)
+	var ganti := head.get_node("ganti_nama") as Button
+	ganti.focus_neighbor_bottom = ganti.get_path_to(setor)
 
 func _tombol_setor(b: Button) -> void:
 	var why: String = Sekte.kas.tolak_setor()
@@ -341,8 +348,8 @@ func kunci(p: String) -> String:
 	var B: RefCounted = Sekte.bangunan
 	match p:
 		"benua", "samar", "buku": return ""
-		"pasar": if Wil.ada(World.peta) and Wil.kota(World.peta): return ""
-		"lapak": return "" if Wil.ada(World.peta) and Wil.kota(World.peta) or B.lv("pasar") > 0 else "Buka di kota mana pun"
+		"pasar": if Wil.kota(World.peta): return ""
+		"lapak": return "" if Wil.kota(World.peta) or B.lv("pasar") > 0 else "Buka di kota mana pun"
 	if not Sekte.berdiri: return "Sektemu belum berdiri"
 	match p:
 		"misi": return "" if Sekte.murid.jumlah() > 0 else "Belum ada murid yang bisa dikirim"
@@ -360,7 +367,7 @@ func _ket(p: String) -> String:
 		"gudang": return "Sisa ruang %s" % K.num(Sekte.kas.ruang())
 		"murid": return "%d calon menunggu" % Sekte.murid.calon().size() if Sekte.murid.calon() else "%d orang" % Sekte.murid.jumlah()
 		"misi": return "%d sedang jalan" % Sekte.murid.misi_jalan().size() if Sekte.murid.misi_jalan() else "%d tersedia" % Sekte.murid.papan_misi().size()
-		"pasar": return Wil.nama(World.peta) if Wil.ada(World.peta) and Wil.kota(World.peta) else "Kios dan karavan" if Sekte.berdiri else ""
+		"pasar": return Wil.nama(World.peta) if Wil.kota(World.peta) else "Kios dan karavan" if Sekte.berdiri else ""
 		"lapak": return "Tawar-menawar sendiri"
 		"buku": return "Untung %s" % K.num(maxi(0, Sekte.pasar.s.laba))
 		"benua": return "%d daerah milikmu" % Sekte.wilayah.milik("kita").size()

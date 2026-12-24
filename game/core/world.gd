@@ -78,7 +78,18 @@ func naik(v: Vector2) -> Vector2: return MIRING.affine_inverse() * v if miring e
 ## Ukuran kotak dunia yang melingkupi satu layar.
 func luas(r: Rect2) -> Vector2: return (MIRING.affine_inverse() * r).size if miring else r.size
 
-func _ready() -> void: get_node("/root/Bus").bangunan_berubah.connect(rapikan_rumah)      # bukan Bus langsung: uji yang mem-preload data.gd gagal disusun
+func _ready() -> void:
+	for f: Callable in [rapikan_rumah, pasang_rintis]: get_node("/root/Bus").bangunan_berubah.connect(f)      # bukan Bus langsung: uji yang mem-preload data.gd gagal disusun
+
+## Bangunan rintis di Morning Dew, satu gambar per tingkat. Tapaknya sudah padat sejak tingkat 0, jadi jalan warga tidak pernah berubah.
+func pasang_rintis() -> void:
+	if peta != "embun": return
+	buildings.assign(buildings.filter(func(b: Dictionary) -> bool: return not b.has("rintis")))
+	for id: String in ["dapur", "kebun", "bale", "gerbang"]:
+		if not tempat.has("rintis_" + id): continue
+		var t := tile(tempat["rintis_" + id])
+		for y in range(t.y - 2, t.y + 1): for x in range(t.x - 2, t.x + 3): solid[y * N + x] = 1
+		buildings.append({"art": "rintis_%s_%d" % [id, get_node("/root/Sekte").rintis.lv(id)], "pos": Vector2(t.x * T + 8, t.y * T + T), "rintis": id, "tapak": Rect2i(t.x - 2, t.y - 2, 5, 3)})
 
 ## Lahan sekte sesudah susunan bangunannya berubah. Puing hanya mengisi petaknya dengan O.PUING, jadi boleh ditimpa bangunan;
 ## begitu satu petaknya terpakai, sisa puing itu ikut diangkut. Dermaga sekte jadi tempat naik Perahu Awan.

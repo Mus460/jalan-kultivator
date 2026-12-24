@@ -6,6 +6,7 @@ func muat(d: Dictionary) -> void:                 # d sudah dibulatkan Sekte.bul
 	baru()
 	s.merge(d, true)
 func siap() -> void: pass                         # sesudah semua modul termuat; boleh menyentuh modul lain
+func tiba() -> void: pass                         # tiap bingkai selama bermain, juga di tengah hari; hanya rintis yang memakainya
 func harian(_hari: int) -> void: pass             # satu hari berlalu
 func periksa() -> Array[String]: return []        # invarian yang dilanggar; [] = sehat. Dipanggil uji tiap hari simulasi
 func hitung(_apa: String) -> int: return -1       # angka untuk syarat dan misi; -1 = bukan urusan modul ini

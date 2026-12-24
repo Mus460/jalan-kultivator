@@ -7,6 +7,8 @@ const QUESTS := [
 	{"id": "tangga", "title": "Tangga yang Diturunkan", "desc": "Tangga putih itu turun sedikit demi sedikit, tapi baru bisa diinjak kalau ranahmu sudah World Sovereign Early. Racik Star Moving Pill dan Nine Provinces Pill di Alchemy Pavilion untuk menerobos. Bahannya dari kota dan kebun di sembilan provinsi. Setelah itu temui Old Gu di Cloudrest Peak.", "type": "stage", "goal": 81, "npc": "gutao",
 		"reward": {"stone": 45000, "p_heal2": 10, "p_qi2": 10, "xp": 200000000},
 		"say": {
+			"fangyu": ["Talinya kubawakan yang paling panjang. Kalau tangganya hilang pas Master di atas, ikat saja di awan, terus turun. Awan bisa diikat, nggak? ...Aku belum pernah coba. Pokoknya bawa."],
+			"qiaoqiao": ["Aku membuat boneka orang satu sekte, kecil-kecil, sebesar jari. Bawa. Kalau di atas tidak ada yang bisa diajak bicara, mereka pendengar yang baik. Yang ada ayamnya jangan sampai hilang."],
 			"gutao": ["Kuukur tiap pagi, Ketua. Tangganya turun satu jengkal sehari. Siapa pun yang di atas, dia menurunkannya diam-diam, seperti orang yang takut ketahuan.", "Nine Provinces Pill butuh bahan dari hampir semua provinsi. Kalau kurang satu, tanya sekte yang jadi kawan kita. Sejak sidang itu mereka senang sekali dimintai tolong."],
 			"xiaoman": ["Aku nggak sedih, ya, Master. Aku cuma lagi banyak kerjaan. Nggak usah dilihatin begitu. Sana, latihan."],
 			"heshi": ["Aku bikin sesuatu. Jangan intip."],
@@ -229,6 +231,8 @@ const QUESTS := [
 			"Jangan bilang Boss Qian. Nanti dia menjual sesuatu kepadaku. ...Sini, Ketua. Ada yang mau ditunjukkan. Mereka tidak tidur semalaman gara-gara ini.",
 			{"gambar": "cg_b20_6"}, {"musik": "romansa"},
 			{"w": "", "t": "Di depan aula, di tempat empat lubang kecil itu, sekarang ada bangku. Panjang sekali, dari ujung pelataran ke ujung yang lain. Kayunya macam-macam: daun pintu, papan perahu, tiang panji, peti beras. Setiap sekte menyumbang sepotong."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Pulau juga menyumbang: papan dermaga Lantern Harbor, sebatang bambu Misty Valley, dan sepotong tulang naga dari gurun. Fang Yu yang mengikat semua sambungannya. Di ujung, pohon dari peti itu sudah lebih tinggi dari atap, dan bunganya jatuh ke bangku satu-satu."}]},
 			{"jika": "heshi_gugur", "isi": [
 				{"w": "xiaoman", "t": "Kami bikinnya dari gambar di buku He Shi. Kami bertiga nggak ada yang bisa pakai palu, Master. Yuze memukul jempolnya sebelas kali. Jadi kalau miring, ya... itu gaya dia juga, kan?", "r": "sedih"},
 				{"w": "", "t": "Di tengah bangku itu, satu tempat lebih lebar daripada yang lain. Cukup untuk orang yang besar sekali. Jenderal tidur di situ. Tidak ada yang memindahkannya."},
@@ -254,6 +258,9 @@ const QUESTS := [
 				{"w": "gutao", "t": "Empat ratus tahun. Di mana-mana itu namanya bolos. Tiga ratus orang menunggumu. Leluhurku sampai matinya masih marah.", "r": "marah"},
 				{"w": "yuncang", "t": "Aku tahu. Maaf."},
 				{"w": "gutao", "t": "...Aku juga masih marah. Marahku akan kuteruskan besok. Sekarang kamu lapar tidak? Masuk. Lap dulu sepatunya."}]},
+			{"jika": "akhir_bangku & sekte:tokoh:fangyu:1", "isi": [
+				{"w": "gutao", "t": "Mangkukmu sudah ada di meja. Tidak usah kaget. Di daftar dapur, baris paling bawah: 'Siapa saja yang datang, satu mangkuk.' Aku menyalinnya empat puluh kali. Ternyata itu kamu."},
+				{"w": "", "t": "Yun Cang berhenti di sebelah pohon dari peti itu. Dia memandangi bunganya, lalu ukiran di tiang gerbang, lalu mengelap sepatunya lama sekali, padahal sudah bersih."}]},
 			{"jika": "akhir_pilar", "isi": [
 				{"w": "gutao", "t": "Jadwal menahan langit sudah kupasang di sebelah jadwal cuci piring. Kemarin ada yang salah baca. Selama satu jam ada orang dari Nine Crane menahan piring sambil minta maaf."},
 				{"w": "yuze", "t": "Giliranku tadi pagi. Aku menahan langit. LANGIT. Aku tidak akan pernah berhenti membicarakannya, jadi sebaiknya kalian terbiasa.", "r": "senyum"}]},

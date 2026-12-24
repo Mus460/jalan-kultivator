@@ -7,7 +7,7 @@ const TONGKAT := 120.0       # jari-jari tongkat jalan
 const GESER := 34.0          # sejauh ini jari dianggap menggeser, bukan mengetuk
 ## [aksi, tulisan, letak dari sudut kanan bawah, jari-jari]
 const TOMBOL := [["attack", "", Vector2(-170, -170), 105.0], ["interact", "", Vector2(-600, -66), 60.0], ["sapa", "Sapa", Vector2(-600, -200), 44.0],
-	["meditate", "Semedi", Vector2(-732, -60), 52.0], ["fly", "Terbang", Vector2(-852, -60), 52.0]]
+	["meditate", "Semedi", Vector2(-732, -60), 52.0], ["fly", "Terbang", Vector2(-852, -60), 52.0], ["ganti", "Ganti", Vector2(-964, -60), 48.0]]
 
 var ui: Node
 var hud: Control
@@ -63,8 +63,9 @@ func _pusat(t: Dictionary) -> Vector2: return size + t.letak * k
 func _ada(t: Dictionary) -> bool:
 	match t.aksi:
 		"interact": return hud.prompt.visible or _orang() != null
-		"sapa": return hud.prompt.visible and not hud.gedung.is_empty() and _orang() != null
+		"sapa": return hud.prompt.visible and not (hud.gedung.is_empty() and hud.titik.is_empty()) and _orang() != null
 		"fly": return GS.realm() >= 1
+		"ganti": return GS.boleh_siaga() and GS.alat.senjata != GS.alat.siaga
 		"heal", "qi": return true
 	if t.aksi.begins_with("skill"): return GS.skills.has(t.slot.id)
 	if t.aksi.begins_with("agung"): return GS.agung_terbuka(t.slot.id)

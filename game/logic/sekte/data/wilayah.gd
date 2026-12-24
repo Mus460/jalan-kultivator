@@ -91,18 +91,21 @@ const W := {
 	"w86": ["Mudlotus Estuary", "sungai", 2, "mudlotus", ["markas:mudlotus"], {"lotus": 5, "ikan": 4}, "Muara lumpur dan sekte yang tidak peduli penampilan"],
 }
 
+## Kota di pulau lama: tingkat 1, berpasar sebelum benua terbuka, dan dari benua dihitung lewat Nine Veins Port. Bukan daerah, jadi ada() tetap salah.
+const PULAU := {"lentera": "Thousand Lantern Harbor", "kabut": "Misty Valley", "pasir": "Dragonbone Desert"}
+
 static func ada(id: String) -> bool: return W.has(id)
-static func sel(id: String) -> Vector2i: return Vector2i(int(id[1]), int(id[2]))
+static func sel(id: String) -> Vector2i: return sel(PELABUHAN) if PULAU.has(id) else Vector2i(int(id[1]), int(id[2]))
 static func di(v: Vector2i) -> String:
 	return "w%d%d" % [v.x, v.y] if v.x >= 0 and v.y >= 0 and v.x < LEBAR and v.y < TINGGI else ""
-static func nama(id: String) -> String: return W[id][0]
-static func provinsi(id: String) -> String: return W[id][1]
-static func tingkat(id: String) -> int: return W[id][2]
+static func nama(id: String) -> String: return PULAU[id] if PULAU.has(id) else W[id][0]
+static func provinsi(id: String) -> String: return "awan" if PULAU.has(id) else W[id][1]
+static func tingkat(id: String) -> int: return 1 if PULAU.has(id) else W[id][2]
 static func bioma(id: String) -> String: return PROVINSI[W[id][1]].bioma
 static func situs(id: String) -> Array: return W[id][4]
 static func hasil(id: String) -> Dictionary: return W[id][5]
-static func punya(id: String, jenis: String) -> bool: return W[id][4].any(func(s: String) -> bool: return s == jenis or s.begins_with(jenis + ":"))
-static func kota(id: String) -> bool: return punya(id, "kota") or punya(id, "ibukota") or punya(id, "pelabuhan")
+static func punya(id: String, jenis: String) -> bool: return W.has(id) and W[id][4].any(func(s: String) -> bool: return s == jenis or s.begins_with(jenis + ":"))
+static func kota(id: String) -> bool: return PULAU.has(id) or punya(id, "kota") or punya(id, "ibukota") or punya(id, "pelabuhan")
 static func markas(faksi: String) -> String:
 	for id: String in W: if "markas:" + faksi in W[id][4]: return id
 	return ""

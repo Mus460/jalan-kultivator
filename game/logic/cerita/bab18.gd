@@ -38,6 +38,8 @@ const QUESTS := [
 	{"id": "sidang", "title": "Sidang Tiga Hari", "desc": "Semua ketua sekte sudah berkumpul di Main Hall. Temui Old Gu di Cloudrest Peak untuk membuka sidang.", "type": "talk", "npc": "gutao",
 		"reward": {"stone": 26000, "sutra": 20, "p_qi2": 5, "xp": 14000000},
 		"say": {
+			"fangyu": ["Semua kapal ketua sekte aku yang tambatkan, Master. Kapal Red Kite kuikat dua kali. Dia kapal terbang, dan dia genit."],
+			"baoshan": ["Ketua Jin berangkat sidang dan meninggalkan aku menjaga dua ratus timbangan. Aku titip satu angka untuk sidangnya: perang tahun ini memakan ongkos sembilan kali lipat harga berdamai. Tolong dibacakan keras-keras. Kalau perlu dua kali."],
 			"xiaoman": ["Master, di dalam ada orang-orang paling kuat sebenua, dan mereka lagi rebutan bantal duduk. Beneran. Aku kira kalau sudah jadi ketua, orang berhenti begitu."],
 			"heshi": ["Pintunya kujaga. Senjata ditaruh di rak. Yang tidak mau, kupandangi. Lama-lama mau."],
 			"yuze": ["Aku hafal semua sopan santun meja besar. Garpu mana, cawan mana, siapa duluan. Jangan khawatir, aku tidak akan bilang siapa-siapa kalau kamu salah."],
@@ -167,6 +169,7 @@ const QUESTS := [
 	{"id": "satu_atap", "title": "Satu Atap", "desc": "Naikkan ranahmu sampai Dao Ancestor Early. Kumpulkan Qi dengan bermeditasi dan bertarung, lalu racik Four Seasons Pill dan sesudahnya Unborn Name Pill di Alchemy Pavilion saat harus menerobos ranah besar. Setelah itu temui Old Gu di Cloudrest Peak.", "type": "stage", "goal": 69, "npc": "gutao",
 		"reward": {"stone": 32000, "core4": 3, "p_heal2": 6, "xp": 35000000},
 		"say": {
+			"wei": ["Dulu tiga puluh orangku menyeberang laut karena tidak punya tempat makan bersama. Sekarang disuruh makan malam sama seribu orang. Aku bawa garam. Masakan untuk seribu orang pasti kurang garam, percaya sama Nenek."],
 			"gutao": ["Ketua fokus berlatih saja dulu. Aku sedang menyiapkan makan malam untuk semua sekte. Bukan pesta. Pesta itu mahal. Ini makan malam, cuma orangnya seribu.", "Four Seasons Pill dulu: Jade Root, Sun Ember, Cloud Dew, Frost Marrow, dan Cloud Mist Tea dua puluh. Empat musim, empat penjuru. Tehnya boleh yang encer.", "Sesudah itu Unborn Name Pill. Itu butuh Dune Bone, Primeval Fang, dan Dragon Vein Ink. Kalau malas mencari sendiri, kota di provinsinya biasanya menjual. Murid juga bisa disuruh."],
 			"xiaoman": ["Aku panitia tempat duduk, Master. Aku taruh Azure di sebelah Golden Crow, Crimson di sebelah Frost. Sengaja. Kalau ribut, aku taruhan sama Lu Heizi."],
 			"heshi": ["Atapnya kuperpanjang. Tiga kali. Biar semua di dalam."],
@@ -187,6 +190,8 @@ const QUESTS := [
 			{"w": "", "t": "Seorang anak dari Little School, umur enam atau tujuh, berdiri. Dia berjalan ke tepi atap, mengulurkan mangkuknya ke luar, menunggu sampai penuh, lalu meminumnya. 'Kurang manis,' katanya."},
 			{"w": "", "t": "Tidak terjadi apa-apa. Anak itu mengulurkan mangkuknya lagi, kali ini untuk ibunya."},
 			{"w": "bibisun", "t": "Tujuh belas turunan keluargaku lari dari ini. ...Mana mangkukku? Aku tidak mau kalah sama bocah!"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "wei", "t": "Tunggu aku, Sun! Aku yang larinya paling jauh, sampai pulau! Jadi aku yang berhak basah duluan!"}]},
 			{"w": "", "t": "Yang pertama keluar Auntie Sun, sambil mengomel. Sesudah itu tidak bisa dihentikan lagi. Orang berdiri di tengah hujan dengan muka menengadah, tertawa, menjerit karena dingin, mendorong temannya ke genangan. Banyak yang menangis. Dalam hujan, itu tidak kelihatan."},
 			{"w": "kitab", "t": "Waktu kecil aku diajari sekte kita didirikan orang-orang yang takut hujan. Kukira itu cerita lucu. Terus sekarang aku melihat seribu orang berhenti takut, dalam satu malam, di rumah yang dulu mereka tinggalkan. Aku... kuasku basah. Nggak bisa ditulis.", "r": "sedih"},
 			{"pilih": [

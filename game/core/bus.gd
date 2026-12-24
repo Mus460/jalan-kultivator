@@ -34,18 +34,19 @@ signal wilayah_berubah(id: String)           # pemilik daerah berganti
 signal murid_gugur(id: int)
 signal pertempuran(info: Dictionary)         # minta pertempuran nyata di peta ini; lihat RANCANGAN.md
 signal pertempuran_usai(info: Dictionary)
+signal serbuan_pulau(tingkat: int)            # pertempuran bertahan di pulau (1 kecil, 2 besar), sebelum benua terbuka
 signal topeng_berubah                        # pemain mulai atau berhenti menyamar
 
 const KEYS := {      # tombol pertama bisa diganti pemain (pasang), sisanya tetap; daftar di Pengaturan dibuat dari sini
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
-	"attack": [KEY_J], "dash": [KEY_SPACE], "skill1": [KEY_1], "skill2": [KEY_2], "skill3": [KEY_3],
+	"attack": [KEY_J], "ganti": [KEY_K], "dash": [KEY_SPACE], "skill1": [KEY_1], "skill2": [KEY_2], "skill3": [KEY_3],
 	"skill4": [KEY_4], "skill5": [KEY_5], "meditate": [KEY_Q], "breakthrough": [KEY_B], "interact": [KEY_E], "sapa": [KEY_T],
 	"fly": [KEY_F], "bag": [KEY_I], "map": [KEY_M], "jalan": [KEY_O], "jurnal": [KEY_L], "heal": [KEY_H], "qi": [KEY_R], "menu": [KEY_ESCAPE],
 	"agung1": [KEY_Z], "agung2": [KEY_X], "agung3": [KEY_C], "agung4": [KEY_V], "sekte": [KEY_G], "kabar": [KEY_N],
 	"perintah1": [KEY_6], "perintah2": [KEY_7], "perintah3": [KEY_8],
 }
 const NAMA := {
-	"left": "Jalan ke kiri", "right": "Jalan ke kanan", "up": "Jalan ke atas", "down": "Jalan ke bawah", "attack": "Menebas", "dash": "Menghindar",
+	"left": "Jalan ke kiri", "right": "Jalan ke kanan", "up": "Jalan ke atas", "down": "Jalan ke bawah", "attack": "Menebas", "ganti": "Ganti senjata siaga", "dash": "Menghindar",
 	"skill1": "Jurus api", "skill2": "Jurus es", "skill3": "Jurus petir", "skill4": "Jurus angin", "skill5": "Jurus tanah", "meditate": "Bermeditasi", "breakthrough": "Menerobos",
 	"interact": "Bicara, petik, pilih", "sapa": "Sapa di depan gedung", "fly": "Terbang", "bag": "Tas", "map": "Peta", "jalan": "Jalan otomatis ke misi", "jurnal": "Jurnal", "heal": "Healing Pill", "qi": "Qi Pill", "menu": "Jeda, tutup panel",
 	"agung1": "Aura Pressure", "agung2": "Ten Thousand Swords", "agung3": "Dharma Colossus", "agung4": "Domain: Cloudrest", "sekte": "Halaman sekte", "kabar": "Kabar",
@@ -56,7 +57,7 @@ const TETAP := [KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_F11, KEY_CTRL, KEY_ALT, KE
 const HURUF := {KEY_SPACE: "Spasi", KEY_ESCAPE: "Esc", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
 	KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BACKSLASH: "\\", KEY_QUOTELEFT: "`"}
 ## Nama yang sama di layar sentuh; tombolnya digambar ui/sentuh.gd.
-const SENTUH := {"left": "tongkat kiri", "right": "tongkat kiri", "up": "tongkat kiri", "down": "tongkat kiri", "attack": "tombol pedang", "dash": "Hindar",
+const SENTUH := {"left": "tongkat kiri", "right": "tongkat kiri", "up": "tongkat kiri", "down": "tongkat kiri", "attack": "tombol pedang", "ganti": "Ganti", "dash": "Hindar",
 	"skill1": "ikon jurus", "skill2": "ikon jurus", "skill3": "ikon jurus", "skill4": "ikon jurus", "skill5": "ikon jurus", "meditate": "Semedi", "breakthrough": "Terobos ranah", "interact": "tombol hijau", "sapa": "Sapa",
 	"fly": "Terbang", "bag": "Tas", "map": "Peta", "jalan": "kotak misi", "jurnal": "Jurnal", "heal": "pil merah", "qi": "pil biru", "menu": "Jeda",
 	"agung1": "ikon jurus agung", "agung2": "ikon jurus agung", "agung3": "ikon jurus agung", "agung4": "ikon jurus agung", "sekte": "Sekte", "kabar": "Kabar", "perintah1": "Maju", "perintah2": "Bertahan", "perintah3": "Mundur"}

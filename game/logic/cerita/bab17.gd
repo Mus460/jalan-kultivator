@@ -6,6 +6,8 @@ const QUESTS := [
 	{"id": "tiga_panji", "title": "Tiga Utusan, Satu Gerbang", "desc": "Pagi ini ada tiga utusan mengantre di gerbang, dan tidak satu pun datang untuk belajar. Temui Old Gu di Cloudrest Peak.", "type": "talk", "npc": "gutao",
 		"reward": {"stone": 14000, "p_luka": 10, "p_heal2": 6, "xp": 3500000},
 		"say": {
+			"wei": ["Panji matahari itu yang membakar timbangan garamku, Nak. Gara-gara itu aku kabur menembus badai, mabuk laut, dan numpang di rumah orang. Umurku sudah tujuh puluh. Aku tidak mau kabur lagi. Lututku juga tidak mau."],
+			"qiaoqiao": ["Aku membuat boneka prajurit, dua ratus. Kutaruh di atas tembok. Dari jauh kelihatan sungguhan. Dari dekat kelihatan sedih, tapi yang dekat kan sudah terlanjur dekat."],
 			"xiaoman": ["Master, di gerbang ada antrean musuh. Antrean! Sudah kubagikan nomor. Satu keping per nomor. Yang bandit bayar lebih, soalnya dia mau kembalian."],
 			"yuze": ["Aku sudah berkemas. Lalu Qi An membongkarnya lagi. Sudah tiga kali. Dia melipat bajuku lebih rapi dari aku. Menyebalkan."],
 			"heshi": ["Tiga orang. Kusuruh lepas sepatu. Satu menurut."],
@@ -49,6 +51,7 @@ const QUESTS := [
 	{"id": "bertahan_dulu", "title": "Bertahan Dulu", "desc": "Tahan 3 serangan dari tiga panji ke Cloudrest Peak. Tunggu di rumah supaya kamu ikut bertempur, tambah prajurit, dan panggil pulang murid. Naikkan juga Healing Hall ke tingkat 4 (Main Hall minimal 4), karena luka terparah belum datang. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 3, "musuh": "crow", "npc": "gutao",
 		"reward": {"stone": 16000, "formasi": 4, "panji": 3, "xp": 4000000},
 		"say": {
+			"fangyu": ["Aku sudah kirim surat ke pulau, Master. Kutulis, 'Kami baik-baik saja.' Terus kucoret. Terus kutulis yang sebenarnya."],
 			"gutao": ["Healing Hall, Ketua. Aku sudah menghitung ranjangnya. Kalau belum tingkat empat, ada luka yang tidak bisa ditolong di sini. Aku tidak suka menulis kalimat itu, jadi tolong buat kalimat itu salah.", "Prajurit direkrut di bagian perang. Formation Hall dan Outer Gate & Wall membuat tiap orang kita terhitung lebih. Kalau kita kalah, mereka datang lagi, tapi capek. Kita juga capek. Bedanya kita punya sup."],
 			"xiaoman": ["Bandit yang topinya besar itu kemarin nyasar ke dapur. Dikasih makan sama Shuo. Sekarang dia nyuci piring. Aku nggak tahu dia tawanan atau karyawan."],
 			"yuze": ["Kalau mereka menyerang waktu siang, matahari di belakang mereka. Itu disengaja. Kasih orang kita topi lebar. Jelek, tapi hidup."],
@@ -63,6 +66,19 @@ const QUESTS := [
 			{"w": "xiaoman", "t": "Master, aku baru dari bawah. Aku ngitung tenda mereka. Terus aku berhenti ngitung. Yang tiga kali kemarin itu bukan serangan. Itu mereka lagi ngetes pintu.", "r": "sedih"},
 			{"w": "", "t": "Dari pelataran kamu bisa melihatnya. Tiga warna panji memenuhi lembah: emas, hitam, dan cokelat pasir. Di tengahnya ada sesuatu yang besar, ditutup kain, ditarik enam puluh ekor kerbau."},
 			{"w": "shuo", "t": "Itu Pendobrak Fajar. Kepalanya kepala gagak, dari emas. Aku pernah lihat dipakai. Sekali. Gerbang kotanya tidak roboh. Gerbangnya meleleh."},
+			{"w": "", "t": "Belum ada yang sempat menjawab waktu dari jalan timur terdengar terompet kapal. Sumbang, panjang, dan jelas bukan punya tiga panji itu. Seseorang berlari menaiki tangga belakang sambil memeluk buku."},
+			{"w": "kitab", "t": "Eh, anu, kami datang! Aku takut sekali! Tapi kan sudah kutulis di surat, kami pasti takut, tapi pasti datang! Bangkunya kutitip ke Madam Su. Yang di bawah itu... banyak, ya?", "r": "kaget"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di belakang Wen Yu, tangga itu penuh. Pelaut Lantern Harbor dengan pengait kapal. Murid Moon Sword Sect yang berbaris rapi sampai di anak tangga. Tukang air dari gurun. Lord Snow, membawa payung, memberi hormat kepada setiap orang yang diperban."},
+				{"w": "sumi", "t": "Lapor! Sebelas kapal lewat bekas badai, tidak ada yang lecet! Dulu kamu yang menyelamatkan pelabuhan kami, Nak. Masa kami cuma kirim ikan asin? Ikan asinnya kubawa juga, sih."},
+				{"w": "wei", "t": "Garamku dua karung. Satu buat sup, satu buat mata mereka. Orangku dua puluh dua. Kami berdiri di mana?"},
+				{"w": "fangyu", "t": "Itu bapakku! Yang hijau, yang mabuk laut, itu bapakku! Dia nelayan! ...Master, mereka beneran datang. Semuanya.", "r": "sedih"},
+				{"w": "gutao", "t": "Kawan dari seberang laut, delapan puluh. Tempat tidur, nol. ...Taruh mereka di mana saja. Kolom ini baru pertama kali kuisi, biar kutulis yang rapi."},
+				{"sekte": {"prajurit": 80}}],
+			"lain": [
+				{"w": "", "t": "Di belakang Wen Yu ada tiga puluh orang dari pulau: murid Morning Dew, beberapa nelayan, dan seorang pelaut berkaki kayu. Separuhnya masih hijau karena mabuk laut. Tidak ada yang kelihatan seperti pahlawan. Tidak ada juga yang menoleh ke arah kapal."},
+				{"w": "gutao", "t": "Kawan dari seberang laut, tiga puluh. Kolom ini baru pertama kali kuisi."},
+				{"sekte": {"prajurit": 30}}]},
 			"Rencananya, Ketua?",
 			{"w": "kau", "t": "Gerbang tidak akan tahan lama. Jadi aku turun lewat samping, ke tengah mereka, dan kurobohkan benda itu. Yang di sini cukup bertahan sampai aku selesai."},
 			{"w": "yuze", "t": "Berapa lama?"},
@@ -96,6 +112,8 @@ const QUESTS := [
 			{"gambar": "cg_b17_1"}, {"musik": "duka"},
 			{"w": "", "t": "Kepala gagak itu menghantam pertama kali. Palangnya patah dua. He Shi memungut potongan yang paling panjang, menaruhnya melintang di bahunya, dan menahannya dengan dua tangan. Punggungnya membelakangi rumah. Jenderal pindah ke atas palang supaya bisa melihat lebih jelas."},
 			{"w": "", "t": "Hantaman kedua. Ketiga. Kesepuluh. Kayu yang menempel di bahunya mulai berasap. Orang-orang di belakangnya mendorong dengan punggung, dengan tombak, dengan gerobak bakpao. Setiap kali gerbang itu mundur sejengkal, dia maju dua."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Fang Yu merangkak di antara kaki mereka dengan gulungan tali kapal, mengikat palang yang patah ke tiang. Itu simpul nelayan yang makin didorong makin kencang. Tangannya gemetar terus, dan simpulnya tidak salah satu pun."}]},
 			{"w": "", "t": "Di bawah, kamu menebas tali demi tali. Enam puluh kerbau berlarian bebas, dan yang paling besar menginjak-injak tenda jenderal. Tinggal satu rantai. Emasnya sudah menyala putih. Kamu memegangnya dengan tangan telanjang, dan menariknya sampai putus."},
 			{"efek": "kilat"},
 			{"w": "", "t": "Pendobrak Fajar miring, mengerang, lalu jatuh menimpa parit. Uapnya menutupi seluruh lembah. Panji-panji itu goyah, lalu mundur. Kamu tidak mengejar mereka. Kamu berlari ke atas."},
@@ -140,6 +158,7 @@ const QUESTS := [
 	{"id": "balik_menyerang", "title": "Kota Kecil yang Mulutnya Besar", "desc": "Balas menyerang. Perluas kekuasaanmu sampai 9 daerah, Cloudrest Peak ikut dihitung. Serang daerah yang bersebelahan dengan milikmu lewat peta benua, dan naikkan Main Hall kalau batas daerahmu penuh. Setelah itu temui Old Gu.", "type": "sekte", "what": "wilayah", "goal": 9, "npc": "gutao",
 		"reward": {"stone": 20000, "beras": 300, "inti_besi": 10, "xp": 5000000},
 		"say": {
+			"wei": ["Dewmarket itu pembeli garamku yang paling cerewet, Nak. Tidak boleh ada yang membakarnya selain aku. Aku ikut Sun. Dia pegang sendok sayur, aku pegang karung."],
 			"gutao": ["Dahulukan daerah Golden Crow yang menempel dengan kita, Ketua, atau yang tak bertuan. Kirim murid yang tahapnya tinggi, prajurit saja tidak cukup. Dan sisakan orang di rumah. Aku tidak mau menahan gerbang dengan sapu."],
 			"xiaoman": ["Aku sudah nyelinap ke Dewmarket semalam, Master. Aku ambil kunci gudang senjatanya. Sama kunci dapurnya. Sama celana komandannya. Yang terakhir itu urusan pribadi."],
 			"yuze": ["Banyak prajurit mereka yang umurnya sama dengan aku waktu kabur. Kalau ada yang menjatuhkan tombak, biarkan lari. Tunjukkan arah yang ada lampunya."],
@@ -148,6 +167,8 @@ const QUESTS := [
 			"fugui": ["Golden Crow memesan enam puluh ribu karung lagi. Kubatalkan. Alasan yang kutulis: 'Pembeli berisiko'. Alasan sebenarnya tidak kutulis. Tukang bakpao itu pernah memberiku kembalian yang benar."]},
 		"done": [
 			{"w": "", "t": "Merebut kembali Dewmarket cuma butuh satu malam. Xiaoman membuka gerbangnya dari dalam. Lalu penduduk kota itu pulang, semuanya sekaligus, membawa penggorengan, sendok sayur, dan dendam, dipimpin Auntie Sun yang sudah lama ingin memukul seseorang."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di sebelahnya, Granny Wei mengayunkan karung garam dan menolak disebut rombongan Auntie Sun. Kedua nenek itu bertengkar soal siapa yang memimpin dari gerbang sampai alun-alun. Pasukan garnisun yang terjepit di antara mereka memilih menyerah."}]},
 			{"w": "", "t": "Komandan garnisun Golden Crow menyerah tanpa celana. Dia minta dituliskan di laporan bahwa dia kalah oleh tiga ribu orang. Old Gu menulis: 'Dua ratus. Empat puluh di antaranya nenek-nenek.'"},
 			{"w": "xiaoman", "t": "Gerobaknya kubawa balik, Master. Kutaruh di tempatnya yang lama. Kutaruh satu bakpao di pinggirnya. Aku yang bikin. Bentuknya... ya, begitulah."},
 			{"w": "", "t": "Pagi harinya bakpao itu sudah tidak ada. Di dekat gerobak, seorang bocah kurus menengok ke belakang dengan pipi menggembung. Xiaoman melihatnya. Lalu dia buru-buru menghadap ke arah lain dan bersiul."},
@@ -235,7 +256,7 @@ const QUESTS := [
 			{"jam": 0.85}, {"musik": "duka"}, {"gambar": "cg_b17_3"},
 			{"w": "", "t": "Hujan turun di luar Ancestral Hall. Tidak ada yang bersembunyi di kolong meja lagi. Xiaoman duduk di depan altar, membelakangimu, jarinya penuh tinta dan plester. Papan-papan nama sudah berjajar, dan catnya yang baru masih basah."},
 			"Master jangan ngagetin. Tanganku lagi nggak stabil. Tulisanku memang jelek, tapi aku yang minta. Soalnya mereka semua pernah kucopet, dan nggak ada satu pun yang marah.",
-			"Yang ini Wei. Prajurit. Dompetnya isinya cuma daun, dia koleksi daun. Kubalikin, terus kutambahin satu. Yang ini Bibi Lan dari dapur umum. Dia tahu aku nyopet, jadi dompetnya diisi permen.",
+			"Yang ini Dong. Prajurit. Dompetnya isinya cuma daun, dia koleksi daun. Kubalikin, terus kutambahin satu. Yang ini Bibi Lan dari dapur umum. Dia tahu aku nyopet, jadi dompetnya diisi permen.",
 			"Yang ini Paman Geng. Pekerjaannya kutulis 'tukang bakpao'. Yuze tanya, kok bukan 'pahlawan'. Kubilang, dia bangga sama bakpaonya.",
 			{"jika": "heshi_gugur", "isi": [
 				{"w": "", "t": "Di depannya ada satu papan yang lebih besar dari yang lain. Belum ada tulisannya. Kayunya sudah dihaluskan sampai mengilap. Kuasnya sudah kering, dan sudah dicelupkan lagi, dan sudah kering lagi."},
@@ -290,6 +311,9 @@ const QUESTS := [
 			"lain": [
 				{"w": "", "t": "Di dekat gerbang yang baru, tiang kirinya tetap yang lama: batu hangus dengan satu bunga kecil yang utuh. He Shi duduk di bawahnya, mengajari dua anak pengungsi cara memegang ayam."},
 				{"w": "heshi", "t": "Pelan. Dia jenderal. Tapi pelan."}]},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "qiaoqiao", "t": "Pohon dari peti itu kupindah ke sebelah tiang waktu gerbangnya diperbaiki. Semalam dia berbunga. Lihat bunganya dulu, Master. Terus lihat ukiran di tiang."},
+				{"w": "", "t": "Sama. Kelopaknya kecil, dan yang satu agak miring. Siapa pun yang dulu mengukir tiang itu pelan-pelan, dia cuma menggambar apa yang tumbuh di sebelahnya. Empat ratus tahun ukirannya menunggu, dan sekarang ada temannya lagi."}]},
 			{"w": "", "t": "Di ujung meja, di antara orang-orang bekas Golden Crow, duduk seorang laki-laki kurus yang tidak berani mengambil lauk. Xiao Dou membawakan mangkuk ke sana, dan berhenti dua langkah sebelum sampai."},
 			{"w": "", "t": "\"Bapak kurusan,\" katanya akhirnya. Laki-laki itu berlutut supaya mata mereka sama tinggi. \"Tombaknya Bapak taruh di jalan, Nak. Terus Bapak jalan kaki. Di pelabuhan ada kertas ditempel: 'Xiao Dou di Cloudrest. Ada nasi.' Itu kamu yang tulis?\""},
 			{"w": "", "t": "Xiao Dou mengangguk, lalu tidak bisa berhenti mengangguk. Mangkuk itu tidak jatuh. Dia memegangnya sampai bapaknya memeluk dia beserta mangkuknya."},

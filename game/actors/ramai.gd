@@ -356,7 +356,7 @@ func _warna(f: String) -> Color: return KITA if f == "kita" else Color(F.F[f].wa
 ## Prajurit memakai warna pemilik daerah sekarang; murid tetap warna sektenya selama sekte itu masih berdiri.
 func _seragam(o: Orang, f: String) -> void:
 	if o.jenis == "prajurit" and _tuan != "" or o.jenis == "murid_lain" and f != "" and not f in Sekte.faksi.daftar(): f = _tuan
-	elif o.jenis == "murid_lain" and f == "": f = Sekte.faksi.daftar().pick_random() if not Sekte.faksi.daftar().is_empty() else ""
+	elif o.jenis == "murid_lain" and f == "" and Wil.ada(World.peta): f = Sekte.faksi.daftar().pick_random() if not Sekte.faksi.daftar().is_empty() else ""
 	o.warna = _warna(f)
 	o.kunci = -1
 
@@ -366,7 +366,7 @@ func _ganti_tuan() -> void:
 	_kotor = true
 
 func _isi_kota() -> void:
-	if World.peta == Wil.RUMAH or World.situs.is_empty(): return
+	if World.peta == Wil.RUMAH or World.situs.is_empty() and World.keramaian.is_empty(): return
 	var singgah: Array = []
 	for k: Dictionary in World.keramaian:
 		if k.has("titik"):
@@ -756,7 +756,7 @@ func _keluarga(o: Orang) -> void:
 
 # ---------------------------------------------------------------- langkah
 func _process(dt: float) -> void:
-	if not World.ready_data() or World.situs.is_empty(): return
+	if not World.ready_data() or World.situs.is_empty() and World.keramaian.is_empty(): return
 	_jatah = 2
 	if get_tree().paused:
 		if _tamu.is_empty() or not _siap: return
@@ -1013,6 +1013,7 @@ func sapa(o: Orang) -> void:
 	Sfx.play("talk", o.pos, -4.0)
 
 func _jawab(o: Orang) -> String:
+	if o.jenis != "keluarga" and not Wil.ada(World.peta): return _jawab_pulau(o)
 	match o.jenis:
 		"murid": return _jawab_murid(Sekte.murid.satu(o.id))
 		"keluarga": return _pilih(Kata.ANAKKU.get(Sekte.keluarga.satu(o.id).get("tahap_umur", ""), Kata.ANAKKU.kecil))
@@ -1033,6 +1034,18 @@ func _jawab(o: Orang) -> String:
 		for c: Array in Kata.CERITA: if GS.syarat(c[0]): cerita = c[1]
 		if not cerita.is_empty(): return _pilih(cerita)
 	return _pilih({"bangsawan": Kata.BANGSAWAN, "pedagang": Kata.PEDAGANG}.get(o.jenis, Kata.WARGA))
+
+## Orang pulau: badai di timur, kejadian terakhir di pulau mereka, lalu keseharian.
+func _jawab_pulau(o: Orang) -> String:
+	if o.jenis == "anak": return _pilih(Kata.ANAK_PULAU)
+	if _topeng != "" and randf() < 0.35: return _pilih(Kata.SAMAR[_topeng])
+	if _hujan and randf() < 0.4: return _pilih(Kata.BASAH)
+	if randf() < 0.3 and not GS.bendera.has("benua"): return _pilih(Kata.BADAI[clampi(ceili(Sekte.rintis.badai() * 3.0), 0, 3)])
+	if o.jenis == "prajurit": return _pilih(Kata.PRAJURIT)
+	if o.peran == "lapak" and randf() < 0.6: return _pilih(Kata.PEDAGANG_PULAU)
+	var isi: Array = Kata.PULAU.get(World.peta, []).filter(func(c: Array) -> bool: return GS.syarat(c[0]))
+	if not isi.is_empty() and randf() < 0.75: return _pilih(isi[-1][1] if randf() < 0.7 else isi[0][1])
+	return _pilih(Kata.TIDUR if World.is_night() else Kata.WARGA_PULAU)
 
 ## Luka dan kejadian yang masih baru didahulukan; selebihnya diundi antara watak, asal, tugas, dan kesetiaan.
 func _jawab_murid(m: Dictionary) -> String:

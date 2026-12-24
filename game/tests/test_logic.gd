@@ -1,5 +1,6 @@
 extends SceneTree
 ## ./run.sh headless -s res://tests/test_logic.gd
+const Bot := preload("res://tests/bot_jujur.gd")
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 var FOES: Dictionary # angka tempur & jatuhan yang sungguh dipakai
 var gs: Node
@@ -460,6 +461,7 @@ func simulate(el: String) -> void:
 				"kill": hunt(q.what, q.goal)
 				"sword": forge()
 				"learn": learn_any()
+				"sekte": rintis(q)
 				"go", "tempat":
 					t += 60.0
 					gs.peta = q.peta
@@ -552,6 +554,37 @@ func forge() -> void:
 	while gs.stones < c.stone: fight("wolf")
 	ok(gs.upgrade_sword(), "tempa")
 
+## Rintisan pulau lewat API-nya; menunggu sehari = 12 menit semedi.
+func rintis(q: Dictionary) -> void:
+	var sekte: Node = root.get_node("Sekte")
+	var di: Array = Bot.rintis_di(q, sekte)
+	if di[0] != "":
+		gs.peta = di[0]
+		world.peta = di[0]
+	t += 60.0
+	var h: Array = Bot.rintis(q, gs, sekte)
+	match h[0]:
+		"barang":
+			if h[1] == "stone": while gs.stones < h[2]: fight("wolf")
+			elif h[1] in ["herb", "lotus", "flame", "ore", "core", "scale"]: gather(h[1], h[2])
+			else: gs.add_item(h[1], h[2]); t += 60.0
+		"hari", "tolak":
+			t += 720.0
+			gs.gain_xp(gs.meditation_rate(1.8) * 720.0)
+			world.day += 1
+			sekte.hari += 1
+			sekte._satu_hari()
+		"tunggu":
+			t += 180.0
+			gs.gain_xp(gs.meditation_rate(1.8) * 180.0)
+			world.tod += 0.25
+			if world.tod >= 1.0: world.tod -= 1.0; world.day += 1
+		"serbuan":
+			t += 150.0
+			sekte.rintis.catat_bertahan(true)
+		"tempat": world.tempat = {"kemah_void": Vector2.ZERO}
+	sekte.rintis.tiba()
+
 func learn_any() -> void:
 	var id: String = "angin" if not gs.skills.has("angin") else "es"
 	while gs.stage < gs.skill_price(id).stage: minor()
@@ -559,7 +592,7 @@ func learn_any() -> void:
 	ok(gs.learn(id), "belajar")
 
 func spend() -> void:
-	if gs.quest < 6: return
+	if gs.quest < D.misi("pasang"): return
 	while true:
 		var c: Dictionary = gs.sword_price()
 		if c.is_empty() or c.size() > 2 or gs.stones < c.stone or gs.stage < gs.sword: break      # +11 ke atas butuh bahan benua

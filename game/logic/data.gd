@@ -13,6 +13,7 @@ const BAB_DUA := ["bab9", "bab10", "bab11", "bab12", "bab13", "bab14", "bab15", 
 const BENUA := ["res://logic/peta/benua_satwa.gd", "res://logic/peta/benua_tokoh.gd", "res://logic/peta/benua_kisah.gd", "res://logic/peta/benua_kisah2.gd", "res://logic/peta/surga.gd"]
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
+const Senjata := preload("res://logic/jurus/senjata.gd")
 const Ranah := preload("res://logic/sekte/data/ranah.gd")
 const URUTAN_LAMA := ["pagi", "napas", "sumur", "serigala", "tempa", "jurus", "pasang", "fondasi", "jubah", "raja", "teratai", "inti", "bara", "salju", "jiwa", "golem", "naga", "surat", "dewa"]   # indeks misi di simpanan v1
 
@@ -82,6 +83,8 @@ static func _resep() -> Dictionary:
 	for id: String in RESEP_BENUA:
 		var tahap := Ranah.awal(int(id.substr(3))) - 3 if id.begins_with("p_r") else 24 + 8 * maxi(0, Barang.tk(id) - 3)
 		out[id] = {"need": RESEP_BENUA[id], "buka": "seberang", "quest": seberang if seberang >= 0 else QUESTS.size(), "tahap": tahap}
+	for a: String in Senjata.AWALAN:      # semua jenis senjata: bahan sama dengan pedang setingkat
+		for i in range(1, 6): out[a + str(i)] = out["ped%d" % i].duplicate(true)
 	return out
 
 

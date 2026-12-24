@@ -6,6 +6,8 @@ const QUESTS := [
 	{"id": "absen_kurang", "title": "Absen yang Kurang", "desc": "Old Gu sudah dua malam tidak tidur. Dia menghitung ranjang asrama berulang-ulang dan hasilnya selalu kurang. Temui dia di Cloudrest Peak.", "type": "talk", "npc": "gutao",
 		"reward": {"stone": 8000, "kertas": 30, "xp": 1200000},
 		"say": {
+			"fangyu": ["Lampu lorong mati, Master, jadi tadi malam aku ikat tali dari kamar ke dapur biar nggak nyasar. Pagi tadi talinya sudah digulung rapi. Yang gulung siapa, ya? Rasanya aku pernah tahu."],
+			"qiaoqiao": ["Di buku pesananku tertulis: 'Boneka memegang teko, sudah diberikan.' Tulisanku sendiri. Aku tidak ingat kuberikan ke siapa. Aku tidak pernah lupa soal boneka."],
 			"xiaoman": ["Master, kemarin sepatuku di asrama dirapikan orang. Rapi banget, dijejer. Terus tadi pagi berantakan lagi. Aku mikir, siapa sih yang biasanya ngerapiin? Nggak ingat. Aneh, kan?"],
 			"yuze": ["Lampu lorong mati semua. Bukan masalah. Aku cuma berdiri di sini karena kebetulan di sini ada jendela."],
 			"heshi": ["Mangkuk lebih satu. Tiap malam. Aku cuci. Besoknya lebih lagi."]},

@@ -5,7 +5,7 @@ const INFO := {
 	"lv": [["", 21.0, 3.0]], "musik": "langit", "bangun": "Kelopak-kelopak putih menahan tubuhmu waktu jatuh. Kamu akan terbangun di tangga kota",
 	"cuaca": {"hujan": "berawan", "badai": "kabut", "salju": "cerah", "debu": "cerah"},
 	# laut awan: puncaknya putih gading, lembahnya lembayung
-	"air": [Vector3(1.0, 1.0, 0.97), Vector3(1.0, 0.98, 0.93), Vector3(1.0, 0.94, 0.85), Vector3(0.96, 0.86, 0.84), Vector3(0.84, 0.76, 0.87), Vector3(0.68, 0.63, 0.83)],
+	"air": [Vector3(1.0, 1.0, 0.97), Vector3(1.0, 0.98, 0.93), Vector3(1.0, 0.94, 0.85), Vector3(0.96, 0.86, 0.84), Vector3(0.84, 0.76, 0.87), Vector3(0.44, 0.40, 0.64)],
 	"gambar": {"b_langit_gerbang": Vector2i(144, 120), "b_langit_pilar": Vector2i(24, 72), "b_langit_pilar2": Vector2i(24, 48), "b_langit_pilar3": Vector2i(64, 32), "b_langit_pagoda": Vector2i(112, 144),
 		"b_langit_luka": Vector2i(192, 176), "b_langit_teh": Vector2i(48, 32), "b_langit_lonceng": Vector2i(64, 80), "b_langit_bola": Vector2i(96, 104)},
 }
@@ -14,8 +14,11 @@ const ITEMS := {
 }
 const NPCS := {
 	"melati": {"name": "Su Moli", "title": "Echo of Sky City", "art": "npc_melati", "role": "cerita", "ada": {"langit": "sebelum:arga"}, "suka": {"lotus": 1, "herb": 1}, "obrol": [
-		["", ["Selamat pagi. Di sini memang selalu pagi, tidak pernah siang. Lama-lama aku bosan juga melihat matahari yang itu-itu saja."]],
+		["", ["Selamat pagi. Di sini memang selalu pagi, tidak pernah siang. Lama-lama aku bosan juga melihat matahari yang itu-itu saja.",
+			"Untung ada Storm Wall di timur. Dua puluh sembilan tahun kulihat dia tebal terus, tapi belakangan menipis tiap ada nadi yang pulih. Itu ulahmu, ya? Terima kasih, aku jadi punya tontonan baru."]],
 		["sesudah:benang", ["Tadi aku mencoba duduk di bangku, tapi badanku malah tembus. Sudah dua puluh sembilan tahun jadi gema, aku masih suka lupa.", {"w": "", "t": "Selembar kelopak jatuh ke telapak tanganmu, lalu pelan-pelan menghilang."}]],
+		["sesudah:benang & sampingan:jemuran", ["Kalau kamu ke Balkon Timur, titip salam buat Nine Provinces, ya. Balkonnya di timur, di tengah jalan dari taman ini ke bola langit. Hati-hati, ujung lantainya sudah runtuh ke awan."]],
+		["sesudah:titik_api", ["Api di benua itu menyala lagi, lho. Setiap malam aku menebak-nebak siapa yang menjaganya. Menurutku orangnya sudah tua, keras kepala, dan tidak mau disuruh tidur.", "Di sini aku ditemani dia terus, padahal dia tidak tahu aku ada. Kalau nanti kamu sampai ke sana, bilang apinya kelihatan dari jauh, ya."]],
 		["sesudah:jembatan", ["Tanganmu kena cahaya formasi waktu di jembatan, ya? Pasti perih. Coba ditiup. Dulu kakakku selalu bilang meniup luka itu tidak ada gunanya, tapi lukaku tetap dia tiup."]],
 		["sesudah:jembatan & pasangan", ["Orang yang kamu selamatkan di jembatan itu mengomel terus sepanjang jalan pulang, sampai kedengaran dari sini. Aku senang mendengarnya. Dijaga baik-baik, ya."]],
 		["sesudah:abadi", ["Kalau nanti aku sudah bebas, aku ingin turun ke bumi jadi hujan. Gerimis saja, yang sopan, yang minta izin dulu sebelum turun.", "Kalau gerimis itu datang, jemurannya jangan buru-buru diangkat, ya. Aku kangen melihat jemuran."]],
@@ -24,13 +27,17 @@ const NPCS := {
 		["", ["Aku sedang belajar membuat teh encer, seperti yang disukai Su Moli. Hari ini sudah hampir berhasil. Mau mencoba?"]],
 		["paham_arga", ["Waktu di jembatan, kamu bilang aku cuma mengulang kesalahanku. Kata-katamu itu masih sering kupikirkan sambil mencuci cangkir. Kamu benar. Terima kasih sudah berani mengatakannya."]],
 		["catur_arga", ["Wen Yu menunjukkan papan catur Master Ruan. Tiga puluh tahun giliranku ditunggu. Kumajukan kudaku, dan ternyata seri. Beliau sengaja mengaturnya begitu, supaya aku tidak malu waktu pulang."]],
+		["sesudah:papan_nama", ["Dulu nadi-nadi itu kupotong supaya langit tetap terbuka. Aku tidak tahu Storm Wall ikut makan dari luka yang sama. Berarti selama aku menahan Su Moli, orang di Nine Provinces juga ikut terkurung.", "Aku tidak bisa menebusnya dengan minta maaf. Jadi kalau kamu mau berangkat ke sana, biar aku yang menambal perahumu. Aku lumayan rapi kalau soal menambal."]],
+		["sesudah:papan_nama & sampingan:jemuran", ["Su Moli cerita soal janji kami melihat Nine Provinces, ya? Waktu itu aku bilang tidak penasaran. Bohong. Aku sampai menggambar petanya sendiri, dan ternyata salah semua.", "Tolong lihatkan benua itu untuk kami berdua. Kalau pulang, ceritakan yang tidak penting saja. Dia paling suka cerita yang tidak penting."]],
 		["sampingan:layangan", ["Layang-layang murid kecil itu tersangkut di cerobong dapur. Aku yang disuruh naik mengambilnya. Katanya aku kan sudah berpengalaman mengurus benang.", {"w": "", "t": "Mo Chen tersenyum sedikit, lalu tampak kaget sendiri karena ternyata dia masih bisa tersenyum."}]],
 		["sampingan:layangan & sekar_tahu", ["Madam Su menyuruhku mengupas bawang tiga jam, dan selama itu dia tidak bicara sama sekali. Setelah selesai, dia menaruh semangkuk sup di depanku, lalu pergi.", "Kurasa itu caranya bilang aku boleh tinggal di sini. Supnya kuhabiskan."]],
 	]},
 	"murid": {"name": "New Disciple", "title": "Kaki kesemutan", "art": "npc_murid", "role": "cerita", "ada": {"embun": "tamat"}, "suka": {"p_qi": 1}, "obrol": [
 		["", ["Master, kakiku kesemutan habis duduk bersila. Ini tandanya aku sudah tercerahkan, ya?"]],
+		["sekte:rintis:kebun:1", ["Master, tadi aku disuruh menyiram kebun. Terus hujan. Kebunnya tetap kusiram, soalnya disuruhnya kan menyiram. Sekarang kebunnya jadi kolam. Maaf, ya."]],
 		["sampingan:kuali", ["Master, aku bilang ke Madam Su kalau supnya rasanya kayak air hujan. Eh, dia malah senang, katanya aku jujur. Sekarang aku disuruh bantu di dapur tiap hari."]],
 		["sampingan:layangan", ["Master, layang-layangku sudah bisa terbang waktu hujan! Tapi aku belum bisa menurunkannya. Besok ajari, ya?"]],
+		["sesudah:papan_nama", ["Master mau ke Nine Provinces? Kata Senior Wen, dulu di timur ada Storm Wall yang tingginya sampai ke langit. Sekarang aku lihat ke sana cuma ada laut. Aku telat lahir, ih.", "Kalau di sana ada bebek, bawakan satu, ya. Yang kecil saja, biar muat di perahu."]],
 	]},
 }
 const ENEMIES := {
@@ -83,6 +90,22 @@ const SIDE := {
 				{"t": "Tehnya kutuang ke rumput, seperti yang biasa dia lakukan.", "set": "tuang_teh", "isi": ["Terima kasih, ya. Berarti hari ini ada dua orang yang menuangkan teh untukku. Rumputnya pasti makin subur."]},
 				{"t": "Tidak kusentuh. Itu kan milik kalian berdua.", "set": "biar_teh", "isi": [{"w": "", "t": "Su Moli menunduk lama. Ujung rambutnya sempat memudar, lalu terlihat lagi."}, "Kamu sopan sekali. Pasti Master Ruan yang mengajarimu, ya? Aku jadi kangen beliau."]}]},
 			"Kalau nanti kamu membuatkan teh untuk orang yang kamu sayangi, tanyakan dulu dia suka yang encer atau pahit. Jangan ditunda, ya. Mo Chen tidak pernah sempat menanyakannya padaku."]},
+	"jemuran": {"title": "Jemuran yang Belum Diangkat", "desc": "Cari rumah lama Su Moli di pulau kecil sebelah barat jalan raya, lewat titian sempit dari pulau tengah. Setelah itu kembali ke Su Moli.", "type": "tempat", "what": "rumah_lama", "dari": "melati", "peta": "langit", "buka": "sesudah:benang",
+		"reward": {"stone": 2400, "p_heal": 2, "p_qi": 2, "xp": 16000},
+		"tawar": ["Aku baru ingat sesuatu, terus jadi kepikiran. Waktu berangkat menghadapi petir dulu, aku sedang menjemur baju. Jemurannya belum sempat kuangkat.",
+			{"w": "kau", "t": "Itu kan sudah hampir tiga puluh tahun yang lalu."},
+			"Iya, makanya aku malu. Rumah kami di pulau kecil sebelah barat jalan raya. Jalannya cuma titian sempit dari pulau tengah, di antara Alun-alun Pilar dan Heaven's Scar.",
+			"Tolong lihat jemurannya masih ada atau tidak. Kalau sudah terbang ke mana-mana, bilang saja. Aku siap, kok."],
+		"say": ["Dari pulau tengah di jalan raya, cari titian sempit ke arah barat. Rumahnya kecil, halamannya penuh kelopak. Titiannya jangan dilewati sambil lari, ya."],
+		"done": [{"w": "", "t": "Di halaman rumah itu masih ada tali jemuran, tapi sudah kosong. Bajunya kamu temukan di dalam, terlipat di atas tempat tidur. Lipatannya berantakan, satu lengannya bahkan terbalik. Di atasnya ada secarik kertas."},
+			{"w": "kau", "t": "Bajunya sudah diangkat Mo Chen. Ada catatannya juga. 'Sudah kulipat. Kalau salah, marahi aku kalau kamu pulang.'"},
+			{"w": "", "t": "Su Moli membuka mulut, siap mengomel, lalu tidak jadi. Beberapa kelopak jatuh bersamaan."},
+			"Lengannya terbalik, kan? Sudah kuajari berkali-kali, lengannya dulu, baru badannya. Dia bisa memotong gunung, tapi melipat baju tidak bisa.",
+			{"pilih": [
+				{"t": "Bajunya sudah kulipat ulang yang benar.", "isi": ["Lengannya dulu, baru badannya? Nah, begitu. Sekarang aku bisa berhenti kepikiran. Terima kasih, ya."]},
+				{"t": "Lipatannya kubiarkan. Yang berhak memarahinya kan kamu.", "isi": [{"w": "", "t": "Su Moli tertawa, lalu menyeka pipinya, padahal di sana tidak ada air mata."}, "Benar juga. Nanti kalau ketemu, itu yang pertama kali kubahas. Yang lain belakangan."]}]},
+			"Dari jendela rumah itu kelihatan Storm Wall. Dulu kami janji, kalau badainya reda, kami mau melihat Nine Provinces berdua. Mo Chen bilang dia tidak penasaran, tapi telinganya merah.",
+			"Aku sudah tidak bisa ke sana. Jadi kalau nanti badainya habis dan kamu yang sampai duluan, lihatlah baik-baik, ya. Anggap saja kamu punya tiga pasang mata."]},
 	"nama_jubah": {"title": "Nama di Balik Tudung", "desc": "Kalahkan 7 Void Robes dan ambil pita kabung mereka, lalu bawa ke Su Moli.", "type": "kill", "what": "jubah", "goal": 7, "dari": "melati", "peta": "langit", "buka": "sesudah:jembatan",
 		"reward": {"stone": 3500, "core": 2, "xp": 22000},
 		"tawar": ["Kamu lihat pita putih di pinggang para Void Robes? Itu pita kabung. Mereka semua pernah kehilangan orang yang disayangi.",
@@ -90,7 +113,8 @@ const SIDE := {
 			"Aku sudah mencoba memberi tahu, tapi mereka tidak mau mendengar suaraku. Tolong hentikan mereka dan bawakan pitanya padaku. Di bagian dalamnya tertulis nama orang yang mereka rindukan."],
 		"say": ["Aku butuh tujuh pita. Kalau ada yang lari, tidak usah dikejar jauh-jauh. Siapa tahu dia memang mau pulang ke rumahnya."],
 		"done": [{"w": "", "t": "Kamu menjajarkan tujuh pita di atas rumput. Tintanya sudah luntur, tapi masih bisa dibaca."},
-			"'Ibu.' 'Rui, 6 tahun.' 'Sersan Du, yang meminjamiku payung.' 'Ibu.' 'Kucing kami.' ...Jangan ditertawakan, ya. Tulisan yang soal kucing ini malah paling rapi.",
+			"'Ibu.' 'Rui, 6 tahun.' 'Sersan Du, yang meminjamiku payung.' 'Istriku, di balik Storm Wall.' 'Kucing kami.' ...Jangan ditertawakan, ya. Tulisan yang soal kucing ini malah paling rapi.",
+			"Yang di balik Storm Wall ini... dia terlempar ke sini dan tidak bisa pulang. Padahal istrinya belum tentu meninggal. Kalau badainya nanti benar-benar habis, mungkin masih ada yang menunggu dia di rumah.",
 			"Yang ini 'Ibu' lagi. Terus yang terakhir... kosong. Tidak ada namanya.",
 			{"w": "", "t": "Su Moli menyentuh pita-pita itu. Satu per satu tulisannya terlepas dari kain, melayang, lalu turun menembus awan, pulang ke rumah masing-masing."},
 			"Pita yang kosong ini tolong kamu simpan, ya. Mungkin pemiliknya sudah terlalu lama bersedih, sampai lupa siapa yang dia tangisi.",

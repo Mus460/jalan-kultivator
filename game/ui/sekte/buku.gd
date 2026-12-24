@@ -79,10 +79,10 @@ func _untung() -> void:
 	var r: Dictionary = L.s.rugi
 	if r:
 		_baris_barang(r.id, "%d %s" % [r.n, _nama(r.id)], K.num(r.laba), MERAH)
-		detail.add_child(K.para("Di %s, %s. Harga belinya waktu itu lebih mahal." % [Wil.nama(r.kota), L.kapan(r.hari)], 22, K.MUTED))
+		detail.add_child(K.para("Di %s, %s. Harga belinya waktu itu lebih mahal." % [_tempat(r.kota), L.kapan(r.hari)], 22, K.MUTED))
 	else: detail.add_child(K.para("Belum pernah rugi. Semoga begini terus.", 23, K.MUTED))
 	var ingat: Array = L.sanggupan()
-	if ingat: detail.add_child(K.para("Jangan lupa: %d %s untuk %s di %s." % [ingat[0].n, _nama(ingat[0].barang), ingat[0].pemesan, Wil.nama(ingat[0].kota)], 22, K.QI))
+	if ingat: detail.add_child(K.para("Jangan lupa: %d %s untuk %s di %s." % [ingat[0].n, _nama(ingat[0].barang), ingat[0].pemesan, _tempat(ingat[0].kota)], 22, K.QI))
 
 func _baris_barang(id: String, t: String, kanan: String, warna: Color) -> void:
 	var h := K.hbox(12)
@@ -139,12 +139,12 @@ func _daftar_harga() -> Array:
 func _detail_buku(id: Variant) -> void: call("_rinci_" + bagian, id)
 func _rinci_harga(id: String) -> void:
 	var h: Array = Sekte.lapak.ingat_harga(id)
-	_title_block(id, _nama(id), "Laku dijual paling mahal di " + Wil.nama(h[0].kota), D.ITEMS[id].desc)
+	_title_block(id, _nama(id), "Laku dijual paling mahal di " + _tempat(h[0].kota), D.ITEMS[id].desc)
 	var murah: Array = h.filter(func(x: Dictionary) -> bool: return x.beli > 0)
 	murah.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.beli < b.beli)
-	if murah and h[0].jual > murah[0].beli: detail.add_child(K.para("Beli di %s seharga %d, jual di %s seharga %d. Untung %d sebuah kalau harganya belum berubah." % [Wil.nama(murah[0].kota), murah[0].beli, Wil.nama(h[0].kota), h[0].jual, h[0].jual - murah[0].beli], 24, K.JADE))
+	if murah and h[0].jual > murah[0].beli: detail.add_child(K.para("Beli di %s seharga %d, jual di %s seharga %d. Untung %d sebuah kalau harganya belum berubah." % [_tempat(murah[0].kota), murah[0].beli, _tempat(h[0].kota), h[0].jual, h[0].jual - murah[0].beli], 24, K.JADE))
 	elif h.size() == 1: detail.add_child(K.para("Baru satu kota yang kamu catat. Bandingkan dengan kota lain supaya tahu harus dijual ke mana.", 23, K.MUTED))
-	for x: Dictionary in h.slice(0, 8): _stat("%s, %s" % [Wil.nama(x.kota), x.kapan], "beli %s   jual %d" % [str(x.beli) if x.beli > 0 else "habis", x.jual])
+	for x: Dictionary in h.slice(0, 8): _stat("%s, %s" % [_tempat(x.kota), x.kapan], "beli %s   jual %d" % [str(x.beli) if x.beli > 0 else "habis", x.jual])
 
 # ---------- langganan ----------
 func _daftar_langganan() -> Array:
@@ -163,7 +163,7 @@ func _rinci_langganan(l: Dictionary) -> void:
 	detail.add_child(h)
 	if l.watak != "": _stat("Sifatnya", l.watak)
 	if l.suka != "": _stat("Terakhir membeli", _nama(l.suka))
-	_stat("Sering lewat", ", ".join(l.kota.map(func(k: String) -> String: return Wil.nama(k)).slice(0, 3)))
+	_stat("Sering lewat", ", ".join(l.kota.map(func(k: String) -> String: return _tempat(k)).slice(0, 3)))
 	if l.tipu > 0: detail.add_child(K.para("Dia masih ingat kamu pernah membohonginya.", 23, MERAH))
 	if l.bantu > 0: detail.add_child(K.para("Dia tidak lupa kamu pernah menolongnya.", 23, K.JADE))
 	var cerita: Array = Data.LANGGANAN[l.id].kabar.slice(0, l.bab)
@@ -173,14 +173,14 @@ func _rinci_langganan(l: Dictionary) -> void:
 # ---------- nama dagang ----------
 func _daftar_nama() -> Array:
 	var L: RefCounted = Sekte.lapak
-	var r := [{"id": "", "icon": "token", "name": "Seluruh benua", "sub": L.gelar(), "right": K.num(L.nama_dagang())}]
+	var r := [{"id": "", "icon": "token", "name": "Semua kota", "sub": L.gelar(), "right": K.num(L.nama_dagang())}]
 	var k_: Array = ([Wil.RUMAH] + L.KOTA).filter(func(k: String) -> bool: return L.nama_dagang(k) > 0 or k == kota)
 	k_.sort_custom(func(a: String, b: String) -> bool: return L.nama_dagang(a) > L.nama_dagang(b))
-	for k: String in k_: r.append({"id": k, "icon": "stone", "name": Wil.nama(k), "sub": L.gelar(k), "right": K.num(L.nama_dagang(k))})
+	for k: String in k_: r.append({"id": k, "icon": "stone", "name": _tempat(k), "sub": L.gelar(k), "right": K.num(L.nama_dagang(k))})
 	return r
 func _rinci_nama(k: String) -> void:
 	var L: RefCounted = Sekte.lapak
-	detail.add_child(K.label("Seluruh benua" if k == "" else Wil.nama(k), 36, K.PAPER, "judul"))
+	detail.add_child(K.label("Semua kota" if k == "" else _tempat(k), 36, K.PAPER, "judul"))
 	var ke: int = L.menuju(k)
 	if ke > 0: _batang("Kamu dikenal sebagai " + L.gelar(k), float(L.nama_dagang(k)) / ke, "%d dari %d" % [L.nama_dagang(k), ke], K.JADE)
 	else: detail.add_child(K.para("Kamu dikenal sebagai %s. Tidak ada gelar yang lebih tinggi." % L.gelar(k), 25, K.GOLD))

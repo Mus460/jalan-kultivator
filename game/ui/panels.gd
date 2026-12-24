@@ -324,7 +324,7 @@ const PIL_MURID := ["p_akar", "p_umur", "p_luka"]
 func _fill_bag(to_action := false) -> void:
 	var r := []
 	for slot: String in GS.alat:
-		if GS.alat[slot] != "": r.append({"id": "pakai:" + slot, "icon": GS.alat[slot], "name": D.ITEMS[GS.alat[slot]].name, "sub": "Sedang dipakai", "right": _bonus_alat(GS.alat[slot]), "right_col": K.JADE, "n": 1, "h": GS.harga_umum(GS.alat[slot])})
+		if GS.alat[slot] != "": r.append({"id": "pakai:" + slot, "icon": GS.alat[slot], "name": D.ITEMS[GS.alat[slot]].name, "sub": "Senjata siaga" if slot == "siaga" else "Sedang dipakai", "right": _bonus_alat(GS.alat[slot]), "right_col": K.JADE, "n": 1, "h": GS.harga_umum(GS.alat[slot])})
 	for id in D.ITEMS:
 		var n: int = GS.item_count(id)
 		if (n > 0 or GS.kunci.has(id)) and id != "stone":
@@ -340,7 +340,7 @@ func _detail_bag(id: String) -> void:
 	var slot := id.trim_prefix("pakai:")
 	if slot != id:
 		var kini: Dictionary = D.ITEMS[GS.alat[slot]]
-		_title_block(GS.alat[slot], kini.name, "Sedang dipakai", kini.desc)
+		_title_block(GS.alat[slot], kini.name, "Senjata siaga, tukar dengan " + Bus.tombol("ganti") if slot == "siaga" else "Sedang dipakai", kini.desc)
 		_stat("Tambahan", _bonus_alat(GS.alat[slot]))
 		_act("Lepas", true, "", func() -> void:
 			GS.lepas_alat(slot)
@@ -361,6 +361,9 @@ func _detail_bag(id: String) -> void:
 	detail.add_child(K.para("Tidak bisa dijual dan tidak ikut disetor sekaligus. Memakai, meracik, membangun, misi, dan hadiah tetap bisa." if terkunci else "Dikunci supaya tidak terjual atau ikut disetor tanpa sengaja.", 20, K.GOLD if terkunci else K.MUTED))
 	if GS.item_count(id) == 0: return
 	if GS.alat.has(it.kind):
+		if it.kind == "senjata":
+			var s: Dictionary = D.Senjata.SENJATA[D.Senjata.jenis(id)]
+			detail.add_child(K.para("%s: %s Lemahnya: %s" % [s.n, s.sifat, s.lemah], 22, K.GOLD))
 		_stat("Tambahan", _bonus_alat(id))
 		if GS.alat[it.kind] != "": _stat("Yang dipakai sekarang", _bonus_alat(GS.alat[it.kind]))
 		_act("Pakai", true, "", func() -> void:
@@ -447,7 +450,7 @@ func _fill_shop(to_action := false) -> void:
 		for id in D.ITEMS:
 			var it: Dictionary = D.ITEMS[id]
 			var n: int = GS.item_count(id)
-			if tab == 0 and it.buy > 0: r.append({"id": id, "icon": id, "name": it.name, "sub": "Punya %d" % n, "right": "%d" % it.buy, "dim": GS.stones < it.buy})
+			if tab == 0 and it.buy > 0 and GS.syarat(it.get("jual", "")): r.append({"id": id, "icon": id, "name": it.name, "sub": "Punya %d" % n, "right": "%d" % it.buy, "dim": GS.stones < it.buy})
 			if tab == 1 and it.sell > 0 and n > 0: r.append({"id": id, "icon": id, "name": it.name, "sub": "Punya %d" % n, "right": "%d" % it.sell})
 	_fill(r, "Tidak ada yang bisa dijual. Yang diterima: bahan dan pil biasa.", to_action)
 
@@ -547,7 +550,7 @@ func _map() -> void:
 	if _lihat_benua and (PetaBenua.ada(World.peta) or arg is String): return _map_benua()
 	_frame(Vector2(1340, 970), D.PETA[World.peta].nama, "圖")
 	_purse.text = K.num(GS.stones)
-	if Sekte.aktif(): _tukar_peta("Tab  Peta benua")
+	_tukar_peta("Tab  Peta benua" if Sekte.aktif() else "Tab  Peta dunia")
 	var h := K.hbox(32)
 	body.add_child(h)
 	var m := MapView.new()
@@ -604,10 +607,13 @@ func _tukar_peta(t: String) -> void:
 	head.add_child(b)
 	head.move_child(b, head.get_child_count() - 2)
 
-func _tukar_ke() -> void: ui.open("map", "daerah" if arg == "benua" or arg == null and _lihat_benua and PetaBenua.ada(World.peta) else "benua")
+func _tukar_ke() -> void:
+	if kind == "map" and not Sekte.aktif(): return ui.open("layar", "lihat")      # dari jauh: hanya melihat peta dunia
+	if arg == "lihat": return ui.open("map")
+	ui.open("map", "daerah" if arg == "benua" or arg == null and _lihat_benua and PetaBenua.ada(World.peta) else "benua")
 
 func _input(e: InputEvent) -> void:
-	if (kind == "map" and Sekte.aktif() or kind == "layar" and Sekte.bangunan.lv("dermaga") > 0) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB:
+	if (kind == "map" or kind == "layar" and (arg == "lihat" or Sekte.bangunan.lv("dermaga") > 0)) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB:
 		get_viewport().set_input_as_handled()
 		_tukar_ke()
 
@@ -785,9 +791,20 @@ func _detail_semedi(n: int) -> void:
 		ui.hud.banner("%d hari berlalu" % h.hari, h.sebab if h.sebab != "" else "Kamu membuka mata. Tehmu sudah dingin."))
 
 # ---------- perjalanan ----------
-const DERMAGA_DI := {PetaBenua.PELABUHAN: Vector2(268, 212), PetaBenua.RUMAH: Vector2(372, 196)}      # daerah benua yang punya dermaga, di peta_dunia.png
+const DERMAGA_DI := {PetaBenua.PELABUHAN: Vector2(404, 184), PetaBenua.RUMAH: Vector2(438, 120)}      # daerah benua yang punya dermaga, di peta_dunia.png
+const PANTAI := [433, 422, 420, 422, 424, 412, 404, 404, 409, 411, 405, 395, 393, 396, 399, 399, 390, 385, 385, 381, 391, 386, 380, 381, 389, 396, 392, 388, 389, 391]      # tepi barat benua di peta_dunia.png: x tiap 6 baris mulai y 70
+
+## Sebelum benua terbuka orang pulau cuma tahu bentuknya; badainya menutupi, dan menipis tiap nadi sembuh.
+func _gambar_benua(m: Control) -> void:
+	if not Sekte.aktif():
+		var p := PackedVector2Array()
+		for i in PANTAI.size(): p.append(Vector2(PANTAI[i], 70 + 6 * i) * 2.0)
+		for q: Vector2 in [Vector2(398, 258), Vector2(462, 258), Vector2(467, 240), Vector2(467, 80), Vector2(454, 70)]: p.append(q * 2.0)
+		m.draw_colored_polygon(p, Color("21364a"))
+	if Art.has("peta_badai"): m.draw_texture_rect(Art.tex("peta_badai"), Rect2(Vector2.ZERO, m.size), false, Color(1, 1, 1, Sekte.rintis.badai()))
+
 func _layar() -> void:
-	_frame(Vector2(1560, 740), "Cloud Boat", "舟")
+	_frame(Vector2(1560, 740), "Peta dunia" if arg == "lihat" else "Cloud Boat", "舟")
 	_purse.text = K.num(GS.stones)
 	var h := K.hbox(28)
 	body.add_child(h)
@@ -796,6 +813,7 @@ func _layar() -> void:
 	m.draw.connect(func() -> void:
 		if Art.has("peta_dunia"): m.draw_texture_rect(Art.tex("peta_dunia"), Rect2(Vector2.ZERO, m.size), false)
 		else: m.draw_rect(Rect2(Vector2.ZERO, m.size), Color("24505c"))
+		_gambar_benua(m)
 		m.draw_rect(Rect2(Vector2.ZERO, m.size), K.JADE_DK, false, 4.0))
 	h.add_child(m)
 	detail = K.vbox(14)
@@ -803,7 +821,8 @@ func _layar() -> void:
 	h.add_child(detail)
 	var tuju: String = GS.tujuan_peta()
 	var awal: Button
-	if Sekte.bangunan.lv("dermaga") > 0: _tukar_peta("Tab  Daerah lain")
+	if arg == "lihat": _tukar_peta("Tab  Peta daerah")
+	elif Sekte.bangunan.lv("dermaga") > 0: _tukar_peta("Tab  Daerah lain")
 	for id: String in D.PETA:
 		var buka := GS.peta_terbuka(id)
 		if not buka and id == "surga" or PetaBenua.ada(id) and not (buka and DERMAGA_DI.has(id) and ui.get_parent().boleh_berlabuh(id)): continue
@@ -832,6 +851,8 @@ func _tujuan(id: String) -> void:
 	var kisah := GS.kisah_berjalan().filter(func(k: Dictionary) -> bool: return (GS.lapor_di(D.SIDE[k.id]) if k.ready else D.SIDE[k.id].peta) == id)
 	if not kisah.is_empty(): detail.add_child(K.para("Kisah di sini: " + ", ".join(kisah.map(func(k: Dictionary) -> String: return k.title)) + ".", 22, Color("ff9fc4")))
 	if id == GS.tujuan_peta(): detail.add_child(K.para("Misimu menunggu di sini.", 24, K.GOLD))
+	if not Sekte.aktif(): detail.add_child(K.para("Storm Wall di timur laut: %d dari 6 nadi sudah sembuh." % Sekte.rintis.nadi(), 22, K.QI))
+	if arg == "lihat": return
 	var why := "" if id == World.peta else "Tidak bisa berlayar di tengah petir." if GS.tribulation else "Uangmu kurang untuk ongkosnya." if GS.stones < ui.get_parent().jalan.biaya(World.peta, id).batu else ""
 	if id != World.peta: _ongkos(id)
 	_act("Kamu di sini" if id == World.peta else "Berlayar", id != World.peta and why == "", why, func() -> void: ui.berlayar(id))

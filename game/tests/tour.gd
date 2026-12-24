@@ -80,7 +80,7 @@ func _run() -> void:
 	var cb: Node = get_first_node_in_group("combat")
 	var sect: Vector2 = W.spawn
 	var G: Dictionary = W.G
-	GS.stage = 13; GS.hp = GS.max_hp(); GS.qi = GS.max_qi(); GS.xp = GS.xp_need() * 0.4; GS.stones = 342; GS.quest = 12
+	GS.stage = 13; GS.hp = GS.max_hp(); GS.qi = GS.max_qi(); GS.xp = GS.xp_need() * 0.4; GS.stones = 342; GS.quest = GS.D.misi("berlayar")
 	for s in ["api", "es", "petir", "angin", "tanah"]: GS.skills[s] = 3
 	pl.aim_override = pl.position
 	if want("siang"): sky("cerah", 0.45); go(sect); await snap("siang")
@@ -140,7 +140,7 @@ func _run() -> void:
 		await snap("naik_ranah", 1.0); ui.close(); await wait(0.3)
 	if want("panel"):
 		sky("cerah", 0.45); go(sect)
-		GS.stones = 900; GS.quest = 7; GS.inv.merge({"herb": 20, "lotus": 7, "core": 6, "ore": 9, "flame": 4, "scale": 2, "p_qi": 3})
+		GS.stones = 900; GS.quest = GS.D.misi("fondasi"); GS.inv.merge({"herb": 20, "lotus": 7, "core": 6, "ore": 9, "flame": 4, "scale": 2, "p_qi": 3})
 		for p in ["bag", "map", "craft", "shop", "learn", "menu", "settings"]: ui.open(p); await snap("panel_" + p, 0.4); ui.close(); await wait(0.15); if ui.kind != "": ui.close(); await wait(0.15)
 		B.talk.emit("tetua"); await snap("panel_talk", 1.5)
 	for t in tugas: WorkerThreadPool.wait_for_task_completion(t)

@@ -89,6 +89,8 @@ const QUESTS := [
 	{"id": "kafilah", "title": "Lima Gerobak yang Tepat Waktu", "desc": "Kirim kafilah dagang sampai 5 kafilah tiba dengan selamat di kota tujuan. Atur di bagian pasar panel sekte: pilih kota, isi muatan, lalu sertakan murid sebagai pengawal. Cloud Dock dan Spirit Beast Stable menambah jumlah kafilah. Yang dulu sudah sampai ikut dihitung. Setelah itu temui Old Gu.", "type": "sekte", "what": "karavan", "goal": 5, "npc": "gutao",
 		"reward": {"stone": 7000, "sutra": 15, "garam": 40, "xp": 550000},
 		"say": {
+			"fangyu": ["Dulu di pulau kita kirim satu gerobak garam dan aku sudah deg-degan semalaman, Master. Sekarang lima! Lintas provinsi! Ikatan muatannya semua kuperiksa dua kali. Kalau ada yang lepas, bukan simpulnya. Talinya."],
+			"baoshan": ["Kafilahmu yang kemarin tiba tujuh menit lebih cepat dari hitunganku. Aku terpaksa minum teh lebih awal. Tolong pertahankan. Maksudku kafilahnya."],
 			"gutao": ["Lihat perkiraan untung dan risikonya dulu sebelum memberangkatkan kafilah. Kota yang jauh untungnya besar, perampoknya juga. Kalau belum punya Cloud Dock, itu yang kita bangun duluan.", "Sebaiknya kirim makanan ke kota yang tidak punya sawah. Garam ke gunung, beras ke gurun. Orang membayar lebih untuk yang tidak bisa mereka tanam sendiri."],
 			"xiaoman": ["Aku tahu semua cara merampok kafilah, Master. Jadi aku juga tahu cara nggak dirampok. Kuncinya, gerobak yang paling bagus isinya jerami. Yang bau ikan, itu isinya uang."],
 			"nadira": ["Kudengar kamu butuh orang yang tahu jalan. Aku tahu jalan. Aku juga tahu di mana jalannya bohong. Kirim kafilahmu, nanti anak buahku menemani dari jauh."],
@@ -100,6 +102,8 @@ const QUESTS := [
 			{"w": "nadira", "t": "Kamu taruh rumahmu di atas. Sudah kuduga. Orang yang kukenal tidak ada yang tinggal di tempat datar."},
 			{"w": "kau", "t": "Duan Yan! Kamu menyeberangi laut?"},
 			{"w": "nadira", "t": "Gurunku sekarang sudah jadi laut lagi. Untaku tersinggung. Jadi kami cari pasir baru. Kafilahmu bagus, omong-omong. Lima berangkat, lima sampai. Yang luka cuma perasaan satu unta."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "nadira", "t": "Jalur garam yang kita buka di pulau dulu juga masih jalan. Kutitipkan ke Old Man Zhong. Dia bercerita tanpa berhenti sepanjang jalan, jadi perampoknya pada menyingkir sendiri."}]},
 			"Lima sampai. Berarti harga beras turun?",
 			{"w": "nadira", "t": "Naik."},
 			{"w": "", "t": "Old Gu berhenti menulis. Duan Yan menurunkan sebuah karung kosong dari untanya dan melemparkannya ke meja. Di sudut karung itu ada sulaman kecil gambar ayam, jahitannya miring."},
@@ -121,6 +125,7 @@ const QUESTS := [
 	{"id": "perang_harga", "title": "Perang Harga", "desc": "Lawan Heavenly Ledger Pavilion di pasar. Kumpulkan laba dagang sampai 40.000 spirit stone: beli di provinsi penghasil, lalu jual di kota yang kekurangan lewat pasar, kios, atau kafilah. Laba yang dulu ikut dihitung. Setelah itu temui Jin Fugui di Ledger City, di sebelah barat Willow Bridge.", "type": "sekte", "what": "untung", "goal": 40000, "npc": "fugui", "peta": "w43",
 		"reward": {"stone": 9000, "beras": 300, "lukisan": 2, "xp": 650000},
 		"say": {
+			"baoshan": ["Aku pegawai Ledger, jadi aku tidak boleh membantumu. Aku cuma boleh bicara sendiri sambil berjalan. 'Gudang timur sudah penuh sembilan puluh dua bagian dari seratus. Penjaganya minta naik gaji.' Nah. Aku sudah selesai bicara sendiri."],
 			"gutao": ["Jangan menjual semuanya di satu kota, Ketua. Makin banyak yang dijual, makin murah jadinya. Sebar ke beberapa kota, tunggu stoknya pulih, lalu ulangi. Sutra dari Bamboo Rain City laku mahal di tempat dingin.", "Barang mewah untungnya lebih besar per gerobak. Keramik, sutra, mutiara. Periksa juga berita pasar tiap kota, siapa tahu ada yang sedang dicari orang."],
 			"xiaoman": ["Kiosnya jangan lupa diisi, Master! Orang lewat tiap hari, tuh. Pajangannya sudah kuatur. Yang jelek di belakang, yang jelek banget di bawah meja."],
 			"nadira": ["Aku bawa garam ke gunung dan pulang bawa besi. Itu sudah kulakukan lima belas tahun, dan belum pernah ada orang gunung yang bilang, 'Wah, garamnya kebanyakan.'"],
@@ -132,6 +137,11 @@ const QUESTS := [
 			"Aku bangga pada rencana itu, supaya kamu tahu. Beli semua beras, tunggu orang takut, jual tiga kali lipat. Tapi beras yang kutimbun berkutu. Penjaga gudangku minta naik gaji. Dan kamu terus datang membawa gerobak. Tiap hari. Tepat waktu.",
 			"Lalu orang-orang kecil ikut-ikutan. Nine Crane menjual beras rawa sambil minta maaf. Granny Ou membarter beras dengan sepatu. Nenek-nenek di Dewmarket menjual segenggam, segenggam! Aku tidak punya tempat untuk membeli segenggam!",
 			"Kesimpulanku begini. Aku menimbun beras. Kamu menimbun orang yang percaya padamu. Barangmu tidak berkutu. Aku iri secara profesional.",
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Di meja pojok, Bao Shan menaruh penanya sejajar dengan tepi buku. Dari tadi dia yang mencatat kerugian itu, dan dia mencatatnya dengan tulisan yang bagus sekali."},
+				{"w": "baoshan", "t": "Izin melapor, Ketua Jin. Orang ini menggelar dagangan pertamanya di atas tikarku. Sebagai pegawai, aku rugi. Sebagai guru, aku untung. Kutulis seri.", "r": "senyum"},
+				{"w": "fugui", "t": "Kamu tahu dari awal dia akan menang?"},
+				{"w": "baoshan", "t": "Peluangnya enam puluh tiga banding seratus. Laporannya sudah kutaruh di meja Ketua. Di bawah laporan yang isinya memuji Ketua."}]},
 			{"w": "", "t": "Pintu terbuka. Old Gu masuk memakai topi yang umurnya empat puluh tahun. Dia berdiri di depan dua ratus timbangan itu dan membuka selembar daftar."},
 			{"w": "gutao", "t": "Bai Heng. Umur sembilan belas. Suka mencuri kue persembahan. Bai Ping, kembarannya, tidak pernah mengaku siapa yang lebih tua. Juru masak Tong. Kalau memasak sambil bernyanyi, sumbang."},
 			{"w": "", "t": "Dia membaca ketiga puluh tujuh nama itu, semuanya, tanpa mempercepat satu pun. Jin Fugui mendengarkan. Pada nama kesepuluh, jarinya berhenti memainkan sempoa. Pada nama kedua puluh, dia berdiri."},
@@ -154,6 +164,7 @@ const QUESTS := [
 	{"id": "lumbung_timur", "title": "Lumbung Tanpa Gembok", "desc": "Zhao Lian butuh lumbung yang jauh dari tangan istana dan Golden Crow. Kuasai 6 daerah, Cloudrest Peak ikut dihitung. Pilih daerah yang bersebelahan dengan daerahmu di peta benua, lalu kirim prajurit dan murid. Kalau batasnya penuh, naikkan Main Hall. Setelah itu temui Old Gu.", "type": "sekte", "what": "wilayah", "goal": 6, "npc": "gutao",
 		"reward": {"stone": 10000, "formasi": 2, "beras": 200, "xp": 750000},
 		"say": {
+			"wei": ["Kudengar kamu cari orang cerewet buat menjaga beras? Ambil orang-orangku! Dua puluh dua kepala, dan tidak ada satu pun yang bisa diam. Dulu kami menyeberangi badai tiga hari, dan yang paling ribut bukan badainya."],
 			"gutao": ["Daerah tak bertuan di sekitar sini masih ada, Ketua. Jade River Delta sawahnya bagus, Fogbell Coast ikannya. Yang sudah punya tuan jangan dipaksa kalau masih bisa diajak bicara.", "Sisakan penjaga di tiap daerah. Daerah yang tidak dijaga itu seperti kue di jendela."],
 			"lian": ["Aku butuh tempat yang kering, tinggi, dan penduduknya cerewet. Kalau penduduknya cerewet, beras tidak bisa hilang diam-diam."],
 			"xiaoman": ["Peta daerah kita sudah kugambar di dinding, Master. Yang gambar tengkorak itu bukan bahaya. Itu tempat aku pernah ditagih utang."],

@@ -33,7 +33,7 @@ var _goyang := 0.0
 var _gelar_lama := 0
 
 func _lapak() -> void:
-	kota = arg if arg is String and Wil.ada(arg) else World.peta
+	kota = arg if arg is String and D.PETA.has(arg) else World.peta
 	if Sekte.lapak.s.sesi:
 		if Sekte.lapak.s.sesi.kota == World.peta: return _buka_dunia()
 		Sekte.lapak.tutup()              # ditinggal pergi: barangnya kembali
@@ -55,7 +55,7 @@ func _bersih() -> void:
 func _siap() -> void:
 	fase = "siap"
 	_bersih()
-	_frame(Vector2(1640, 1030), "Gelar lapak di " + Wil.nama(kota), "攤")
+	_frame(Vector2(1640, 1030), "Gelar lapak di " + _tempat(kota), "攤")
 	body.add_theme_constant_override("separation", 14)
 	var L: RefCounted = Sekte.lapak
 	strip = K.hbox(34)
@@ -222,7 +222,7 @@ func _jaga() -> void:
 	dunia.bicara = -1
 	var v := _panel_bawah(330)
 	var atas := K.hbox(28)
-	atas.add_child(K.label(Wil.nama(kota), 32, K.PAPER, "judul"))
+	atas.add_child(K.label(_tempat(kota), 32, K.PAPER, "judul"))
 	var waktu := Control.new()
 	waktu.size_flags_horizontal = SIZE_EXPAND_FILL
 	waktu.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -789,11 +789,11 @@ func _usai(r: Dictionary) -> void:
 	detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(detail)
 	if r.saing != "": detail.add_child(K.para({"menang": "Hari ini lapakmu mengalahkan lapak sebelah.", "seri": "Melawan lapak sebelah, hari ini seri.", "kalah": "Hari ini lapak sebelah lebih ramai."}[r.saing], 25, {"menang": K.JADE, "seri": K.PAPER, "kalah": MERAH}[r.saing]))
-	_stat("Nama dagang di " + Wil.nama(kota), L.gelar(kota))
+	_stat("Nama dagang di " + _tempat(kota), L.gelar(kota))
 	var ke: int = L.menuju(kota)
 	if ke > 0: _batang("%s%d hari ini" % ["+" if r.nama >= 0 else "", r.nama], float(L.nama_dagang(kota)) / ke, "%d dari %d menuju %s" % [L.nama_dagang(kota), ke, L.TINGKAT[L.tingkat(kota) + 1]], K.JADE)
 	if _awal and L.tingkat(kota) > _awal.tingkat: detail.add_child(K.para("Di sini kamu sekarang dipanggil %s." % L.gelar(kota), 25, K.GOLD))
-	if _awal and L.tingkat() > _awal.total: detail.add_child(K.para("Seluruh benua mengenalmu sebagai %s. Tikarmu muat %d macam barang." % [L.gelar(), L.meja()], 25, K.GOLD))
+	if _awal and L.tingkat() > _awal.total: detail.add_child(K.para("Semua kota mengenalmu sebagai %s. Tikarmu muat %d macam barang." % [L.gelar(), L.meja()], 25, K.GOLD))
 	if _awal: for l: Dictionary in L.langganan():
 		var dulu: int = _awal.akrab.get(l.id, -1)
 		if dulu < 30 and l.akrab >= 30: detail.add_child(K.para("%s sekarang jadi langgananmu." % l.nama, 24, K.JADE))

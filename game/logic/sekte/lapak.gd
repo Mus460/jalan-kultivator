@@ -24,11 +24,12 @@ const LELANG := {"w33": 0, "w43": 3}      # kota: sisa bagi hari dengan 7
 const POTONGAN := 0.9               # yang diterima penitip di balai lelang
 const HARI_GRAFIK := 24
 const SKOR_SAING := 3
+const NAMA_PULAU := 60               # nama dagang pulau yang terbawa ke benua: cukup untuk satu tingkat
 static var KOTA: Array = Wil.W.keys().filter(func(w: String) -> bool: return Wil.kota(w))
 
 func baru() -> void:
 	s = {"sesi": {}, "terakhir": {}, "buka": 0, "belanja": {}, "nama": {}, "kenal": {}, "suasana": {}, "gosip": [], "buku": {}, "catat": [], "laris": {}, "rugi": {},
-		"pesanan": {}, "no": 0, "saing": {}, "lelang": {}, "titip": [], "jaga": {}, "jaga_kabar": {}, "jumlah": {"lapak": 0, "pesanan": 0, "lelang": 0, "saingan": 0}}
+		"pesanan": {}, "no": 0, "saing": {}, "lelang": {}, "titip": [], "jaga": {}, "jaga_kabar": {}, "jumlah": {"lapak": 0, "laku": 0, "pesanan": 0, "lelang": 0, "saingan": 0}}
 
 static func _tidak(why: String) -> Dictionary: return {"ok": false, "why": why}
 static func _ya() -> Dictionary: return {"ok": true, "why": ""}
@@ -57,8 +58,11 @@ static func _undak(n: int, batas: Array[int]) -> int:
 func nama_dagang(kota := "") -> int:
 	if kota != "": return s.nama.get(kota, 0)
 	var n := 0
-	for k: String in s.nama: n += s.nama[k]
-	return n
+	var pulau := 0
+	for k: String in s.nama:
+		if Wil.PULAU.has(k): pulau += s.nama[k]
+		else: n += s.nama[k]
+	return n + (mini(pulau, NAMA_PULAU) if Sekte.aktif() else pulau)
 ## 0..5; kota kosong = seluruh benua.
 func tingkat(kota := "") -> int: return _undak(nama_dagang(kota), NAMA_TOTAL if kota == "" else NAMA_KOTA)
 func gelar(kota := "") -> String: return TINGKAT[tingkat(kota)]
@@ -78,7 +82,7 @@ func _ubah_nama(kota: String, n: int) -> int:
 func suasana(kota: String) -> String: return s.suasana[kota][0] if s.suasana.has(kota) else ""
 
 # ---------- Uang belanja eceran ----------
-static func _tempat_ada(kota: String) -> bool: return kota == Wil.RUMAH or kota in KOTA
+static func _tempat_ada(kota: String) -> bool: return kota == Wil.RUMAH or Wil.kota(kota)
 func _jatah_dasar(kota: String) -> float:
 	return Sekte.bangunan.efek("pendatang") * Sekte.pasar.BELANJA * Sekte.pasar._skala() if kota == Wil.RUMAH else float(Sekte.pasar.kas_penuh(kota))
 func jatah(kota: String) -> int:
@@ -97,7 +101,7 @@ func sisa_rumah() -> float:
 # ---------- Buka lapak ----------
 func meja() -> int: return MEJA[tingkat()]
 func boleh_buka(kota: String) -> Dictionary:
-	if not Sekte.aktif() or not _tempat_ada(kota): return _tidak("Di sini bukan tempat berjualan")
+	if not Sekte.dagang() or not _tempat_ada(kota): return _tidak("Di sini bukan tempat berjualan")
 	if not s.sesi.is_empty(): return _tidak("Lapakmu masih buka di %s" % Wil.nama(s.sesi.kota))
 	if GS.peta != kota: return _tidak("Kamu harus datang sendiri ke %s" % Wil.nama(kota))
 	if GS.tribulation or Sekte.sedang_semedi(): return _tidak("Sekarang bukan waktunya berjualan")
@@ -272,9 +276,9 @@ func _dicari(o: Dictionary) -> String:
 	for i in suka.size():      # hanya yang sanggup ia beli dan bisa kamu dapat; kalau jenis ini terlalu mewah, coba kesukaannya yang lain
 		var k: String = _pilih(suka, o.pilih + i)
 		cocok = ([k] if D.ITEMS.has(k) else Barang.B.keys()).filter(func(id: String) -> bool:
-			return (id == k or D.ITEMS[id].kind == k) and Barang.dagang(id) and Barang.harga(id) <= o.dana * NABUNG and Barang.tk(id) <= Wil.tingkat(s.sesi.kota) + 3)
+			return (id == k or D.ITEMS[id].kind == k) and Barang.dagang(id) and Barang.harga(id) <= o.dana * NABUNG and Barang.tk(id) <= Wil.tingkat(s.sesi.kota) + 3 and (not Wil.PULAU.has(s.sesi.kota) or Barang.LAMA.has(id)))
 		if cocok: break
-	return _pilih(cocok, o.pilih / 7) if cocok else "beras"
+	return _pilih(cocok, o.pilih / 7) if cocok else "herb" if Wil.PULAU.has(s.sesi.kota) else "beras"
 
 static func _pita(o: Dictionary) -> int:
 	var r: float = float(o.minta) / o.maks
@@ -435,6 +439,7 @@ func _laku(o: Dictionary, harga: int, kunci: String) -> void:
 	o.st = "selesai"
 	if x.aktif == o.no: x.aktif = -1
 	b.laku += o.n
+	s.jumlah.laku = s.jumlah.get("laku", 0) + o.n
 	_terima_uang(harga, b.gudang)
 	s.belanja[x.kota] = s.belanja.get(x.kota, 0) + harga
 	x.laba += Sekte.pasar.catat_laba(b.id, o.n, harga, x.kota, "lapak")
@@ -491,7 +496,7 @@ func besok(kota: String) -> Array[String]:
 	if g and g.sampai > Sekte.hari: out.append("%s masih buka besok. Skor sekarang %d lawan %d, yang sampai %d duluan menang." % [g.nama, g.kita, g.dia, SKOR_SAING])
 	var cari: Array = s.terakhir.get("cari", []) if s.terakhir.get("kota", "") == kota else []
 	if cari: out.append("Tadi ada yang mencari %s, tapi tikarmu sudah kosong. Lain kali siapkan juga." % " dan ".join(cari.slice(0, 2).map(_nama_barang)))
-	if tingkat() >= 1: for j: Dictionary in jadwal_lelang(): if j.hari == Sekte.hari + 1: out.append("Besok ada lelang di %s." % Wil.nama(j.kota))
+	if tingkat() >= 1 and Sekte.aktif(): for j: Dictionary in jadwal_lelang(): if j.hari == Sekte.hari + 1: out.append("Besok ada lelang di %s." % Wil.nama(j.kota))
 	return out
 
 # ---------- Langganan ----------
@@ -547,7 +552,7 @@ func langganan() -> Array:
 # ---------- Buku dagang ----------
 ## Mencatat semua harga kota ini, sekali sehari. Dipanggil saat pemain sendiri ada di kota itu.
 func catat(kota: String) -> void:
-	if not kota in KOTA or s.buku.get(kota, {}).get("_", 0) == Sekte.hari: return
+	if not Wil.kota(kota) or s.buku.get(kota, {}).get("_", 0) == Sekte.hari: return
 	for id: String in Sekte.pasar.barang(kota): _tulis_harga(kota, id)
 	s.buku[kota]["_"] = Sekte.hari
 func _tulis_harga(kota: String, id: String) -> void:
@@ -561,7 +566,7 @@ func _dengar(kota: String) -> String:
 ## Harga satu barang yang pernah kamu lihat atau dengar, terbaik untuk dijual dulu. -> [{kota, hari, beli, jual, kapan}]; beli 0 = stoknya kosong waktu itu
 func ingat_harga(id: String) -> Array:
 	var out := []
-	for kota: String in KOTA:
+	for kota: String in KOTA + Wil.PULAU.keys():
 		if not s.buku.get(kota, {}).has(id): continue
 		var h: Array = s.buku[kota][id]
 		out.append({"kota": kota, "hari": h[0], "beli": h[1], "jual": h[2], "kapan": kapan(h[0])})
@@ -594,7 +599,15 @@ func terlaris() -> Array:
 
 # ---------- Pesanan kota ----------
 ## Papan satu kota. -> [{no, barang, n, bayar, jaminan, sampai, pemesan, teks, ambil}]
-func papan(kota: String) -> Array: return s.pesanan.get(kota, []).duplicate(true)
+func papan(kota: String) -> Array:
+	if Wil.PULAU.has(kota) and Sekte.dagang() and not s.pesanan.has(kota): _papan_pulau(kota)
+	return s.pesanan.get(kota, []).duplicate(true)
+## Papan pulau terisi begitu pertama dibaca, dan selalu ada satu yang bisa dipetik sendiri: misi pertamanya tidak boleh menunggu undian.
+func _papan_pulau(kota: String) -> void:
+	s.pesanan[kota] = []
+	Sekte.kocok("papan:" + kota)
+	_pesanan_baru(kota, Sekte.hari, ["herb"])
+	while s.pesanan[kota].size() < PAPAN: _pesanan_baru(kota, Sekte.hari)
 ## Pesanan yang sudah kamu sanggupi di semua kota, yang paling mendesak dulu.
 func sanggupan() -> Array:
 	var out := []
@@ -662,9 +675,9 @@ func antar_muatan(kota: String, muatan: Dictionary, sungguh: bool) -> int:
 	return uang
 func dipesan(kota: String, id: String) -> bool: return s.pesanan.get(kota, []).any(func(p: Dictionary) -> bool: return p.ambil and p.barang == id)
 
-func _pesanan_harian(hari: int) -> void:
-	var kosong: bool = s.pesanan.is_empty()
-	for kota: String in KOTA:
+func _pesanan_harian(hari: int, daftar: Array) -> void:
+	var kosong: bool = not daftar.any(func(k: String) -> bool: return s.pesanan.has(k))
+	for kota: String in daftar:
 		if not s.pesanan.has(kota): s.pesanan[kota] = []
 		for p: Dictionary in s.pesanan[kota].duplicate():
 			if p.ambil and p.sampai == hari + 1: Sekte.kabar("Pesanan %d %s untuk %s di %s ditunggu paling lambat besok." % [p.n, _nama_barang(p.barang), p.pemesan, Wil.nama(kota)], "dagang", true)
@@ -676,11 +689,13 @@ func _pesanan_harian(hari: int) -> void:
 		if s.pesanan[kota].size() < PAPAN and (kosong or Sekte.rng.randf() < 0.2): _pesanan_baru(kota, hari)
 
 ## Bayarannya di atas harga umum, tetapi tetap di bawah harga beli di kota yang sama; barang yang tidak dijual di kota itu dibayar lebih mahal lagi.
-func _pesanan_baru(kota: String, hari: int) -> void:
-	var dari: Dictionary = Data.PEMESAN[_acak(0, Data.PEMESAN.size() - 1)]
+func _pesanan_baru(kota: String, hari: int, hanya: Array = Barang.LAMA.keys() if Wil.PULAU.has(kota) else Barang.LAMA.keys() + Barang.B.keys()) -> void:
+	var orang: Array = Data.PEMESAN
+	if Wil.PULAU.has(kota): orang = orang.filter(func(o: Dictionary) -> bool: return hanya.any(func(id: String) -> bool: return Barang.dagang(id) and (id in o.suka or D.ITEMS[id].kind in o.suka)))
+	var dari: Dictionary = orang[_acak(0, orang.size() - 1)]
 	var nilai: float = Sekte.pasar.kas_penuh(kota) * Sekte.rng.randf_range(0.4, 0.9) * (1.0 + 0.1 * tingkat())
 	var calon := []
-	for id: String in Barang.LAMA.keys() + Barang.B.keys():
+	for id: String in hanya:
 		if Barang.dagang(id) and (id in dari.suka or D.ITEMS[id].kind in dari.suka) and Barang.harga(id) <= nilai and Barang.tk(id) <= Wil.tingkat(kota) + 3: calon.append(id)
 	if calon.is_empty(): return
 	var id: String = calon[_acak(0, calon.size() - 1)]
@@ -735,6 +750,7 @@ func _saing_harian(hari: int) -> void:
 		var umum: float = Sekte.pasar.umum(kota, g.barang)
 		if s.terakhir.get("kota", "") == kota and s.terakhir.hari == hari - 1 and g.barang in s.terakhir.barang.map(func(b: Dictionary) -> String: return b.id if b.laku > 0 else ""):
 			g.harga = maxi(ceili(0.7 * umum), g.harga - ceili(g.harga * Data.SAINGAN[g.id].langkah / 100.0))
+	if not Sekte.aktif(): return
 	if _perang_harga():      # bab 15: Ledger memborong beras di kota-kota besar pusat
 		for kota: String in ["w33", "w43", "w73"]: if not s.saing.has(kota): _saing_baru(kota, "ledger", "beras", hari)
 		return
@@ -784,6 +800,7 @@ func _lelang_harian(hari: int) -> void:
 	if not s.lelang.is_empty():      # yang tidak ditonton pemain tetap berlangsung sampai selesai
 		while not _lot().is_empty(): _tunggu()
 		s.lelang = {}
+	if not Sekte.aktif(): return
 	for kota: String in LELANG:
 		if posmod(hari, 7) == LELANG[kota]: _lelang_baru(kota, hari)
 
@@ -983,7 +1000,7 @@ func harian(hari: int) -> void:
 		if g.id != "": _tertipu(g.id)
 		Sekte.kabar("%s sadar %s yang kamu jual tidak sehebat ceritamu. Sekarang seisi pasar %s ikut tahu." % [g.nama, _nama_barang(g.barang), Wil.nama(g.kota)], "buruk", true)
 	s.gosip = []
-	_pesanan_harian(hari)
+	if Sekte.aktif(): _pesanan_harian(hari, KOTA)
 	_saing_harian(hari)
 	_lelang_harian(hari)
 	_jaga_harian()
@@ -992,6 +1009,10 @@ func harian(hari: int) -> void:
 	var dekat: Array = KOTA.filter(func(k: String) -> bool: return Wil.jarak(k, Wil.RUMAH) <= 2 + 2 * telinga) if telinga > 0 else []
 	for i in mini(4, telinga):
 		for j in 3: _dengar(dekat[_acak(0, dekat.size() - 1)])
+	if Sekte.dagang():      # paling akhir dan dengan undian sendiri, supaya urusan benua tidak bergeser
+		for k: String in Wil.PULAU: papan(k)
+		Sekte.kocok("pesanan pulau")
+		_pesanan_harian(hari, Wil.PULAU.keys())
 	while s.catat and s.catat[0].hari <= hari - HARI_GRAFIK: s.catat.remove_at(0)
 
 func terap(kunci: String, nilai: Variant) -> bool:

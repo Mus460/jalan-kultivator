@@ -235,6 +235,8 @@ const QUESTS := [
 	{"id": "lonceng_pagi", "title": "Lonceng Pagi", "desc": "Bangun Little School lewat panel sekte. Main Hall harus tingkat 2. Siapkan spirit stone di kas, Ironwood, dan Talisman Paper. Kalau sudah berdiri, temui Old Gu.", "type": "sekte", "what": "bangunan:sekolah", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 5000, "kertas": 20, "xp": 280000},
 		"say": {
+			"fangyu": ["Aku ngajar tali-temali, Master! Kemarin anak-anak kuajari simpul mati. Sekarang He Shi terikat di tiang jemuran. Dia bilang nggak apa-apa, sekalian istirahat."],
+			"qiaoqiao": ["Aku mengukir huruf dari bambu, supaya bisa dipegang. Anak-anak lebih cepat hafal kalau hurufnya punya muka. Huruf yang susah kuberi muka galak."],
 			"gutao": ["Anak pengungsi di dapur sekarang sebelas. Aku mengajari mereka menulis di atas tepung. Pelajarannya jalan, tapi rotinya jadi ada tulisannya. Kita perlu sekolah sungguhan, Ketua."],
 			"kitab": ["Aku datang mau bantu! Eh, anu, kapurnya kubawa sekotak, tapi separuhnya dimakan bebek. Jadi sekarang bebeknya bersinnya putih. Itu... itu normal nggak, ya?"],
 			"heshi": ["Sekolah. Buat anak kecil saja?", {"w": "", "t": "Dia bertanya sambil melihat ke arah lain, seolah jawabannya tidak penting."}],

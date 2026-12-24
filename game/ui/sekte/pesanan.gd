@@ -2,8 +2,8 @@ extends "res://ui/sekte/pasar.gd"
 ## Papan pesanan: kertas di papan kota ini, lalu pesanan yang sudah kamu sanggupi di kota lain. Aturannya di Sekte.lapak.
 
 func _pesanan() -> void:
-	kota = arg if arg is String and Wil.ada(arg) else World.peta
-	_frame(Vector2(1600, 940), "Papan pesanan " + Wil.nama(kota), "單")
+	kota = arg if arg is String and D.PETA.has(arg) else World.peta
+	_frame(Vector2(1600, 940), "Papan pesanan " + _tempat(kota), "單")
 	strip = K.hbox(34)
 	body.add_child(strip)
 	if Sekte.berdiri:
@@ -26,7 +26,7 @@ func _segar(to_action := false) -> void:
 	for p: Dictionary in Sekte.lapak.papan(kota).map(func(x: Dictionary) -> Dictionary: return x.merged({"kota": kota})) + janji.filter(func(x: Dictionary) -> bool: return x.kota != kota):
 		var sisa: int = p.sampai - Sekte.hari
 		r.append({"id": p, "icon": p.barang, "name": "%d %s" % [p.n, _nama(p.barang)], "right": K.num(p.bayar), "right_col": K.JADE if p.ambil else K.GOLD,
-			"sub": ("Kamu sanggupi. " if p.ambil else p.pemesan + ". ") + (Wil.nama(p.kota) + ", " if p.kota != kota else "") + _sisa(sisa)})
+			"sub": ("Kamu sanggupi. " if p.ambil else p.pemesan + ". ") + (_tempat(p.kota) + ", " if p.kota != kota else "") + _sisa(sisa)})
 	_fill(r, "Papannya kosong. Kertas baru biasanya ditempel beberapa hari sekali.", to_action)
 
 static func _sisa(n_: int) -> String: return "hari ini terakhir" if n_ <= 0 else "besok terakhir" if n_ == 1 else "%d hari lagi" % n_
@@ -47,7 +47,7 @@ func _detail_pesanan(p: Dictionary) -> void:
 	elif umum == 0: detail.add_child(K.para("Pedagang di kota itu tidak membeli barang ini, jadi hanya laku lewat pesanan atau lapak.", 21, K.MUTED))
 	_stat("Tenggat", _sisa(p.sampai - Sekte.hari))
 	_stat("Uang jaminan", K.num(p.jaminan))
-	detail.add_child(K.para("Jaminannya kembali saat barang diantar, dan hangus kalau lewat tenggat." if not p.ambil else "Antar sendiri ke %s, atau titipkan di karavan sekte yang menuju ke sana." % Wil.nama(p.kota), 21, K.MUTED))
+	detail.add_child(K.para("Jaminannya kembali saat barang diantar, dan hangus kalau lewat tenggat." if not p.ambil else "Antar sendiri ke %s, atau titipkan di karavan sekte yang menuju ke sana." % _tempat(p.kota), 21, K.MUTED))
 	_ingat(p.barang)
 	var c: Dictionary = L.boleh_antar(p.no, sekte_bayar) if p.ambil else L.boleh_sanggupi(p.no, sekte_bayar)
 	_act("Serahkan barang" if p.ambil else "Sanggupi", c.ok, c.why, func() -> void:

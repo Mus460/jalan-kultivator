@@ -109,6 +109,7 @@ var brk_note: Label
 var slots: Array[Slot] = []
 var agung: Array[Slot] = []      # Z X C V, muncul sesudah sekte berdiri
 var gedung := {}                 # bangunan sekte di dekat pemain; E dibaca ui.gd
+var titik := []                  # [layar, arg] di dekat pemain: bangunan pulau, pasar, papan pesanan
 var g_btn: Button
 var kalender: Label
 var langit: Control              # bilah jam
@@ -227,7 +228,7 @@ func _build_vitals() -> void:
 	_place(brk_note, back, PRESET_TOP_LEFT, Vector2(-8, 162), Vector2.ZERO)
 	state_lbl = K.label("", 22, K.JADE)
 	state_lbl.add_theme_stylebox_override("normal", K.box(Color(K.INK, 0.72), Color.TRANSPARENT, 0, Vector2(12, 3)))
-	_place(state_lbl, back, PRESET_TOP_LEFT, Vector2(-8, 222), Vector2.ZERO)
+	_place(state_lbl, back, PRESET_TOP_LEFT, Vector2(-8, 226), Vector2.ZERO)
 
 	kiri = K.vbox(8)
 	_place(kiri, self, PRESET_TOP_LEFT, Vector2(20, 286), Vector2(430, 0))
@@ -240,7 +241,7 @@ func _build_vitals() -> void:
 
 ## Pesan di kiri layar, di bawah bilah darah; diklik membuka layarnya.
 func _pesan(wadah: Control, layar: String, warna: Color) -> Button:
-	var b := _hud_button("", func() -> void: ui.open(layar))
+	var b := _hud_button("", func() -> void: ui.open("rintis" if layar == "samar" and Sekte.rintis.menyamar() else layar))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(430, 0)
@@ -354,7 +355,7 @@ func _build_bottom() -> void:
 	else: _place(teman_box, self, PRESET_BOTTOM_LEFT, Vector2(28, -112), Vector2(296, 84))
 	teman_box.draw.connect(_draw_teman)
 	bottom.assign([row, menu, besar] if Bus.sentuh else [row, menu, teman_box, besar])
-	for m in ["sekte", "bag", "map", "jurnal", "menu"]: menu.add_child(_hud_button("", func(): ui.open(m)))
+	for m in ["sekte", "bag", "map", "jurnal", "menu"]: menu.add_child(_hud_button("", func(): ui.open(ui.layar_sekte() if m == "sekte" else m)))
 	for b: Button in menu.get_children():      # lima tombol harus muat di kanan pil
 		b.add_theme_font_size_override("font_size", 21)
 		for k: String in ["normal", "hover", "pressed"]:
@@ -547,12 +548,12 @@ func _slow(pl: Node2D) -> void:
 	brk.visible = _ready_brk
 	brk.text = Bus.awalan("breakthrough") + ("Hadapi tribulation" if c.get("major", false) else "Terobos ranah")
 	brk_note.visible = not _ready_brk and (full or GS.tribulation)
-	brk_note.text = "Bertahanlah dari heavenly tribulation!" if GS.tribulation else str(c.get("why", "")) + ("" if c.need_item == "" or GS.item_count(c.need_item) > 0 else ". Racik di kuali %s" % ("Madam Su atau Alchemy Pavilion" if Sekte.berdiri else "Madam Su") if GS.recipe_open(c.need_item) else ". " + GS.resep_kurang(c.need_item))
+	brk_note.text = "Bertahanlah dari heavenly tribulation!" if GS.tribulation else str(c.get("why", "")) + ("" if c.need_item == "" or GS.item_count(c.need_item) > 0 else ".\nRacik di kuali %s" % ("Madam Su atau Alchemy Pavilion" if Sekte.berdiri else "Madam Su") if GS.recipe_open(c.need_item) else ".\n" + GS.resep_kurang(c.need_item))
 	for s in slots:
 		s.level = mini(int(GS.skills.get(s.id, 0)), D.SKILL_MAX)
 		s.locked = not GS.skills.has(s.id)
 		s.starved = GS.qi < float(D.SKILLS.get(s.id, {}).get("qi", 0))
-	g_btn.visible = Sekte.berdiri
+	g_btn.visible = ui.layar_sekte() != ""
 	var terkunci := false
 	for i in 4:      # yang sudah terbuka dan satu sasaran berikutnya
 		var s := agung[i]
@@ -632,7 +633,8 @@ func ada_spanduk() -> bool: return is_instance_valid(_banner)
 
 func _pesan_sekte(pl: Node2D) -> void:
 	var t: Dictionary = Sekte.samar.topeng()
-	samar_btn.visible = not t.is_empty()
+	samar_btn.visible = not t.is_empty() or Sekte.rintis.menyamar()
+	if t.is_empty(): samar_btn.text = "Memakai topeng. Orang di sini tidak mengenalimu"
 	if t: samar_btn.text = "Menyamar jadi %s%s" % [t.nama, "\nMereka meremehkanmu. %s untuk membuka topeng" % ("Ketuk" if Bus.sentuh else "Klik") if t.kisah != "" else ""]
 	var a: Array = Sekte.perang.ancaman().filter(func(x: Dictionary) -> bool: return not x.tempur)      # yang sudah bertempur punya papannya sendiri
 	ancam_btn.visible = not a.is_empty()
@@ -643,7 +645,7 @@ func _pesan_sekte(pl: Node2D) -> void:
 	if _kabar_t > 0.0: return
 	kabar_btn.hide()
 	if _kabar.is_empty() or pl == null or bertarung(): return
-	var k: Array = ["%d kabar baru dari sekte dan benua" % _kabar.size(), "dagang"] if _kabar.size() > 3 else _kabar.pop_front()
+	var k: Array = ["%d kabar baru%s" % [_kabar.size(), " dari sekte dan benua" if Sekte.aktif() else ""], "dagang"] if _kabar.size() > 3 else _kabar.pop_front()
 	if _kabar.size() > 3: _kabar.clear()      # menumpuk selama bertarung atau semedi: cukup diringkas
 	kabar_btn.text = k[0] + "\n%sbaca semua kabar" % ("Ketuk untuk " if Bus.sentuh else Bus.awalan("kabar"))
 	_warnai(kabar_btn, K.KABAR.get(k[1], K.KABAR.dunia)[1])
@@ -794,10 +796,23 @@ func _update_prompt(pl: Node2D) -> void:
 			gedung = Sekte.bangunan.satu(b.no)
 			at = pl.position + Vector2(0, -44)
 		if not gedung.is_empty(): txt = ("Buka " if gedung.lv > 0 else "Lihat pembangunan ") + Sekte.bangunan.nama(gedung)
+	titik = []
+	if txt == "" and pl and ui.kind == "" and not get_tree().paused:
+		bd = 44.0
+		for k: String in World.tempat:
+			if not _titik_buka(k) or not World.tempat[k] is Vector2 or pl.position.distance_to(World.tempat[k]) >= bd: continue
+			bd = pl.position.distance_to(World.tempat[k])
+			at = World.tempat[k] + Vector2(0, -40)
+			titik = ["rintis", k.trim_prefix("rintis_")] if k.begins_with("rintis_") else [{"papan": "pesanan"}.get(k, k), World.peta]
+			txt = {"pasar": "Lihat pasar", "papan": "Baca papan pesanan"}.get(k, "Urus " + Sekte.rintis.nama(k.trim_prefix("rintis_")) if k.begins_with("rintis_") else "")
 	prompt.visible = txt != ""
 	if txt == "": return
 	prompt.position = (world_to_ui(at) + Vector2(0, sin(Time.get_ticks_msec() * 0.005) * 3.0)).round()
 	if txt != prompt_text: prompt_text = txt; prompt.queue_redraw()
+
+## Kota benua sudah punya pedagang dan papannya sendiri, jadi hanya tempat di pulau.
+func _titik_buka(k: String) -> bool:
+	return Sekte.rintis.terbuka("bangun") if k.begins_with("rintis_") else k in ["pasar", "papan"] and D.Wil.PULAU.has(World.peta) and Sekte.dagang()
 
 func world_to_ui(p: Vector2) -> Vector2:
 	var vp := player().get_viewport()

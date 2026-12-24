@@ -128,4 +128,12 @@ const P := {
 			{"t": "Maaf, Madam. Tolong ajari kami.", "barang": {"garam": -10}, "setia": 5, "isi": ["Nah, begitu dong. Garamnya mana? Bukan segitu! Kamu mau masak apa mau nangis?", {"w": "", "t": "Tiga hari dia menguasai dapur. Waktu pulang, semua murid mengantarnya sampai dermaga sambil menggendong perut."}]},
 			{"t": "Tolong periksa ruang obat juga, sekalian.", "beri": {"p_heal": 4, "p_qi": 2}, "setia": -2, "isi": ["Baru datang sudah disuruh kerja. Untung aku sayang. Mana kualinya?", {"w": "", "t": "Pilnya jadi, mutunya bagus. Tapi enam murid yang disuruh jadi asisten sekarang berjalan pelan-pelan kalau mendengar suara panci."}]},
 			{"t": "Di sini aku ketuanya, Madam.", "nama": 2, "setia": -1, "isi": ["Oh, sudah jadi ketua sekarang? Ketua yang dulu minum obat saja harus kupencet hidungnya?", {"w": "", "t": "Seisi dapur mendengarnya. Kewibawaanmu di mata tamu naik, di mata murid turun, dan Madam Su tetap menambahkan garam."}]}]}]},
+
+	"ikan_fangyu": {"judul": "Ikan Asin untuk Seluruh Asrama", "jika": "sekte:tokoh:fangyu:1 & sesudah:dewmarket & sebelum:bertahan_dulu", "di": "rumah", "siapa": "fangyu", "sekali": true, "isi": [
+		{"w": "", "t": "Gerobak dari pelabuhan menurunkan enam gentong. Baunya sampai lebih dulu daripada gerobaknya. Di tutupnya ada tulisan: 'Untuk Fang Yu. Jangan dimakan sendiri. Bapak.'"},
+		"Kata Bapak ini buat seminggu, Master. Bapak kira aku makan segentong sehari. ...Dia belum pernah naik gunung, jadi dia kira di sini nggak ada apa-apa.",
+		{"pilih": [
+			{"t": "Bagi ke dapur. Malam ini semua makan ikan bapakmu.", "barang": {"ikan": 18}, "setia": 2, "isi": ["Semua? Aku bilang ke Bapak, ya! Aku tulis siapa saja yang nambah!", {"w": "", "t": "Yang nambah sebelas orang. He Shi ditulis tiga kali."}]},
+			{"t": "Jual sebagian di pasar, uangnya kirim ke bapakmu.", "uang": 60, "nama": 2, "isi": [{"w": "", "t": "Bapaknya mengembalikan uang itu bersama dua gentong lagi, dan satu kalimat: 'Bapak kirim ikan, bukan dagangan.' Uangnya akhirnya masuk kas."}]},
+			{"t": "Undang bapakmu ke sini, biar dia lihat sendiri.", "uang": -40, "setia": 5, "isi": ["Dia mabuk laut, Master. Nelayan, tapi mabuk laut. Jangan bilang siapa-siapa.", {"w": "", "t": "Dia datang seminggu kemudian, hijau dari kepala sampai kaki. Dia melihat asrama, dapur, dan ranjang anaknya. Lalu dia duduk di tangga gunung, lama, membelakangi semua orang."}]}]}]},
 }

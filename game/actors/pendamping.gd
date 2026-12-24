@@ -303,7 +303,7 @@ func _serang() -> void:
 	var cb := get_tree().get_first_node_in_group("combat")
 	if cb == null: return
 	var arah := position.direction_to(_musuh.position + Vector2(0, -4))
-	var dmg := GS.atk() * _tenaga()
+	var dmg: float = GS.atk() * _tenaga() * (1.0 + cb.senjata.semangat())
 	facing = arah
 	_jeda = float(GAYA[id].jeda) * randf_range(0.9, 1.15)
 	_atk_t = 0.3

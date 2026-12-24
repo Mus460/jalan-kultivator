@@ -295,7 +295,7 @@ func _initialize() -> void:
 	ok(ui.kind == "sekte", "benua dan faksi yang saling merujuk tidak menumpuk")
 	ui.hud.add_toast("Uji pesan singkat")
 	await foto("19_pesan_di_panel")
-	ok(ui.hud.toasts.get_child(-1).get_global_rect().end.y < 140.0, "pesan singkat di atas, bukan di tombol bawah")
+	ok(ui.hud.toasts.get_child(-1).get_global_rect().end.y < ui.panel.frame.get_global_rect().position.y + 90.0, "pesan singkat di atas, bukan di tombol bawah")
 	for k: String in ["sekte", "murid", "pasar", "lapak", "bag", "semedi"]:
 		GS.bendera.erase("kenalan_" + k)
 		ui.open(k)

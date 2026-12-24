@@ -1,5 +1,5 @@
 extends SceneTree
-## Simpanan: ukuran dan lamanya dengan sekte besar, berkas rusak pulih dari .bak, dan 55 simpanan buatan kode v2.5.0 (simpanan_v25.json: tiap misi bab 1 sampai 8 dan sesudah tamat) tetap jalan.
+## Simpanan: ukuran dan lamanya dengan sekte besar, berkas rusak pulih dari .bak, dan simpanan buatan kode v2.5.0 (simpanan_v25.json, 55 buah: tiap misi bab 1 sampai 8 dan sesudah tamat) serta v3.3.0 (simpanan_v33.json, 30 buah: awal dan akhir tiap bab 1 sampai 9, awal bab 10 sampai 20, tamat) tetap jalan.
 ## ./run.sh headless -s res://tests/uji_simpan.gd
 class Watch extends Logger:
 	var found: Array[String] = []
@@ -22,13 +22,13 @@ func _initialize() -> void:
 	GS = root.get_node("GS"); S = root.get_node("Sekte"); W = root.get_node("World")
 	GS.save_path = "user://save_uji_simpan_%d.json" % OS.get_process_id()
 	_besar()
-	await _lama()
+	for v in ["25", "33"]: await _lama(v)
 	_bersih()
 	ok(log_.found.is_empty(), "tanpa galat skrip %s" % [log_.found.slice(0, 5)])
 	print("LULUS" if gagal == 0 else "GAGAL %d" % gagal)
 	quit(mini(gagal, 1))
 func _bersih() -> void: for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
-func _salinan() -> String: return GS.save_path.trim_suffix(".json") + "_v2.5.json"
+func _salinan(v: String) -> String: return GS.save_path.trim_suffix(".json") + "_v%s.%s.json" % [v[0], v[1]]
 
 func _besar() -> void:
 	GS.new_game("api", 5)
@@ -91,22 +91,22 @@ func _besar() -> void:
 	tulis(GS.save_path, "{"); tulis(GS.save_path + ".bak", "{")
 	ok(not GS.has_save() and not GS.load_game(), "dua-duanya rusak: tidak ada tombol Lanjutkan, tidak macet")
 
-func _lama() -> void:
-	var semua: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/simpanan_v25.json"))
+func _lama(v: String) -> void:
+	var semua: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/simpanan_v%s.json" % v))
 	var hilang := {}
 	for n: String in semua:
 		var d: Dictionary = semua[n]
 		_bersih()
 		tulis(GS.save_path, JSON.stringify(d))
 		var c: bool = GS.load_game()
-		var id: String = GS.D.QUESTS[GS.quest].id
-		var harap: String = d.misi if d.misi != "" else GS.D.QUESTS[GS.D.awal_babak_dua()].id
+		var id: String = GS._q().get("id", "")
+		var harap: String = d.misi if d.misi != "" or v == "33" else GS.D.QUESTS[GS.D.awal_babak_dua()].id
 		for k: String in d.inv: if GS.inv.get(k, 0) != d.inv[k]: hilang[k] = GS.inv.get(k, 0)
 		c = c and id == harap and GS.stage == d.stage and GS.stones == d.stones and GS.sword == d.sword and GS.peta == d.peta and GS.pasangan == d.pasangan and GS.tunda == d.tunda and W.day == d.day \
-			and absf(GS.xp - d.xp) < 0.01 and d.sampingan.keys().all(func(q: String) -> bool: return GS.sampingan.has(q) or GS.D.SIDE[q].npc == "melati") and GS.hp > 0.0 and not S.berdiri and S.murid.jumlah() == 0
+			and absf(GS.xp - d.xp) < 0.01 and d.sampingan.keys().all(func(q: String) -> bool: return GS.sampingan.has(q) or GS.D.SIDE[q].npc == "melati") and GS.hp > 0.0 and (v == "33" and S.berdiri == d.babak2.berdiri or v == "25" and not S.berdiri and S.murid.jumlah() == 0)
 		if not c: ok(false, "%s: jadi misi %s tahap %d di %s" % [n, id, GS.stage, GS.peta])
 	ok(hilang.is_empty(), "tidak ada barang yang hilang %s" % hilang)
-	ok(semua.size() == 55, "%d simpanan v2.5 dimuat" % semua.size())
+	ok(semua.size() == {"25": 55, "33": 30}[v], "%d simpanan v%s dimuat" % [semua.size(), v])
 	# satu misi tiap bab dan tamat, dijalankan sungguhan
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main); current_scene = main
@@ -124,8 +124,8 @@ func _lama() -> void:
 		var di: String = W.peta
 		var layar: String = main.ui.kind
 		var lagi: bool = GS.save_game() and GS.load_game()
-		lagi = lagi and FileAccess.get_file_as_string(_salinan()) == JSON.stringify(semua[n])      # aslinya disalin sebelum ditulis ulang
-		DirAccess.remove_absolute(_salinan())
+		lagi = lagi and (GS.VERSI == "3.3" and v == "33" or FileAccess.get_file_as_string(_salinan(v)) == JSON.stringify(semua[n]))      # aslinya disalin sebelum ditulis ulang
+		DirAccess.remove_absolute(_salinan(v))
 		ok(di == semua[n].peta and lagi and get_first_node_in_group("player") != null, "%s dimainkan di %s, layar '%s'" % [n, di, layar])
 	main.queue_free()
 	await process_frame

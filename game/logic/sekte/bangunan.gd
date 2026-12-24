@@ -12,7 +12,7 @@ const LUPA_MAKS := 0.5        # kerusakan paling parah karena tidak dirawat; pro
 const PESANAN_MAKS := 12
 const JALUR := {"racik": "alkimia", "tempa": "tempa", "tenun": "tenun"}
 ## barang -> [jalur, bahan]. Harga jual paling banyak 1,8 x harga bahan (RANCANGAN bagian 4), dijaga test_wilayah.gd.
-const RESEP := {
+const RESEP_DASAR := {
 	"p_heal": ["racik", {"herb": 3}], "p_qi": ["racik", {"herb": 1, "lotus": 1}], "p_luka": ["racik", {"herb": 10, "lotus": 3}],
 	"p_heal2": ["racik", {"core": 1, "lotus": 4, "herb": 6}], "p_qi2": ["racik", {"core": 2, "lotus": 5}], "p_latih": ["racik", {"core2": 1, "herb": 8}],
 	"p_latih2": ["racik", {"core3": 2, "lotus": 10}], "p_akar": ["racik", {"core4": 1, "akar_giok": 2, "lotus": 10}], "p_umur": ["racik", {"core4": 1, "core3": 2, "embun_awan": 1}],
@@ -23,6 +23,12 @@ const RESEP := {
 	"jub1": ["tenun", {"kulit": 4}], "jub2": ["tenun", {"kulit": 13}], "jub3": ["tenun", {"sutra": 10}], "jub4": ["tenun", {"sutra": 20, "core4": 1}],
 	"jub5": ["tenun", {"sutra": 30, "core4": 1, "core5": 2}], "panji": ["tenun", {"sutra": 5, "kayu": 4}],
 }
+static var RESEP := _resep()
+static func _resep() -> Dictionary:
+	var out := RESEP_DASAR.duplicate(true)
+	for a: String in preload("res://logic/jurus/senjata.gd").AWALAN: for i in range(1, 6): out[a + str(i)] = RESEP_DASAR["ped%d" % i].duplicate(true)
+	return out
+
 var _ingat := {}              # hitungan efek; dibuang tiap ada yang berubah karena murid menanyakannya ratusan kali sehari
 
 func _init() -> void: Bus.sekte_berubah.connect(_lupa)

@@ -13,8 +13,6 @@ const LARI := 0.5               # tambahan laju bila berjalan lurus terus di lua
 const DASH_SPEED := 400.0
 const DASH_SEC := 0.16
 const DASH_CD := 0.75
-const COMBO := [ # lama, saat kena, pengali, jangkauan, terjangan
-	[0.24, 0.08, 1.0, 31.0, 95.0], [0.24, 0.08, 1.1, 33.0, 95.0], [0.38, 0.14, 2.0, 41.0, 210.0]]
 const RESPAWN_SEC := 3.2
 const SASH := {"api": Color("e2503c"), "es": Color("7cc8f0"), "petir": Color("a07cf0"), "angin": Color("58c890"), "tanah": Color("d8a04c")}
 const SASH_N := 8
@@ -47,6 +45,9 @@ var _atk_hit := false
 var _atk_queue := false
 var _combo_t := 0.0
 var _hold_attack := false
+var _jenis := "pedang"               # jenis senjata di tangan
+var _baris: Array = []               # baris combo yang sedang berjalan, lihat logic/jurus/senjata.gd
+var _tarik := -1.0                   # detik tali busur ditarik; -1 = tidak menarik
 var _cast_t := 0.0
 var _hurt_t := 0.0
 var _flash := 0.0
@@ -175,6 +176,7 @@ func _die() -> void:
 	_hold_attack = false
 	flying = false
 	_atk_t = 0.0
+	_tarik = -1.0
 	_dash_t = 0.0
 	_burn = 0.0
 	_trib = {}
@@ -214,6 +216,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("jalan"):
 		if _jalan: _jalan.saklar()
 	elif e.is_action_pressed("heal"): GS.use_pill("p_heal")
+	elif e.is_action_pressed("ganti"): GS.tukar_senjata()
 	elif e.is_action_pressed("breakthrough"): GS.try_breakthrough()
 	elif e.is_action_pressed("meditate"):
 		if meditating: _stop_meditation()
@@ -262,16 +265,36 @@ func attack() -> void:
 	if _atk_t > 0.0:
 		_atk_queue = true
 		return
-	_atk_i = (_atk_i + 1) % 3 if _combo_t > 0.0 else 0
-	var c: Array = COMBO[_atk_i]
-	_atk_t = c[0]
+	if _combat() == null: return
+	if _jenis != "busur": _pukul((_atk_i + 1) % D.Senjata.SENJATA[_jenis].combo.size() if _combo_t > 0.0 else 0)
+	elif not _hold_attack: _pukul(0)
+	elif _tarik < 0.0: _tarik = 0.0
+
+func _pukul(i: int) -> void:
+	_tarik = -1.0
+	_atk_i = i
+	_baris = _combat().senjata.baris(_jenis, i)
+	_atk_t = _baris[0]
 	_atk_hit = false
 	_atk_queue = false
 	_atk_dir = position.direction_to(aim_pos())
 	if _atk_dir == Vector2.ZERO: _atk_dir = facing
 	facing = _atk_dir
-	Sfx.play("swing_%d" % (_atk_i + 1), position)
-	if not swimming: vel += _atk_dir * float(c[4])
+	_combat().senjata.bunyi(_jenis, i, position)
+	if not swimming: vel += _atk_dir * float(_baris[4])
+
+## Senjata bisa berganti dari banyak jalan (Tas, tombol, simpanan dimuat), jadi dicek tiap langkah seperti aura.
+func _pasang_senjata() -> void:
+	var j := GS.jenis_senjata()
+	if j == _jenis: return
+	_jenis = j
+	_tex = Art.tex("player" if j == "pedang" else "player_" + j, Vector2i(192, 96))
+	var v := get_tree().get_first_node_in_group("vfx")
+	if v: for m: ShaderMaterial in [v._mat, v._tmat]: m.set_shader_parameter("pl_tex", _tex)      # bayangan lesatan ikut memegang senjata yang sama
+	_atk_t = 0.0
+	_atk_i = -1
+	_combo_t = 0.0
+	_tarik = -1.0
 
 func cast(id: String) -> void:
 	if dead or _stun > 0.0 or _combat() == null: return
@@ -429,6 +452,7 @@ func _physics_process(dt: float) -> void:
 	_step_sash(dt)
 	_camera(dt)
 	_pasang_aura()
+	_pasang_senjata()
 	queue_redraw()
 
 func _environment(dt: float) -> void:
@@ -487,17 +511,23 @@ func _settle() -> void:
 				return
 
 func _step_attack(dt: float) -> void:
+	if _tarik >= 0.0:
+		if _dash_t > 0.0 or _cast_t > 0.0 or _stun > 0.0 or meditating: _tarik = -1.0
+		elif _hold_attack:
+			_tarik += dt
+			if aim_pos().distance_to(position) > 2.0: facing = position.direction_to(aim_pos())
+		else: _pukul(_combat().senjata.tarikan(_tarik))
+		return
 	if _atk_t <= 0.0:
 		if _hold_attack and _dash_t <= 0.0 and _cast_t <= 0.0: attack()
 		return
-	var c: Array = COMBO[_atk_i]
 	_atk_t -= dt
-	if not _atk_hit and float(c[0]) - _atk_t >= float(c[1]):
+	if not _atk_hit and float(_baris[0]) - _atk_t >= float(_baris[1]):
 		_atk_hit = true
 		var cb := _combat()
-		if cb: cb.melee(position + World.naik(Vector2(0, -z)), _atk_dir, GS.atk() * float(c[2]), c[3], _atk_i == 2, _atk_i == 1)
+		if cb: cb.senjata.tebas(_jenis, _atk_i, position + World.naik(Vector2(0, -z)), _atk_dir, GS.atk())
 	if _atk_t <= 0.0:
-		_combo_t = 0.4 if _atk_i < 2 else 0.0
+		_combo_t = 0.4 if _atk_i < D.Senjata.SENJATA[_jenis].combo.size() - 1 else 0.0
 		if _atk_queue: attack()
 
 ## Berjalan lurus sebentar di luar pertarungan = lari. Begitu diburu, terluka, atau menyerang, lajunya kembali biasa supaya pertarungan tidak berubah.
@@ -550,6 +580,7 @@ func _locomotion(dt: float) -> void:
 			top *= 1.0 + LARI * _lari
 		if _chill > 0.0: top *= 0.55
 		if _atk_t > 0.0: top *= 0.35
+		elif _tarik >= 0.0: top *= 0.55
 		elif _cast_t > 0.0: top *= 0.6
 		if _hurt_t > 0.0: grip *= 0.4
 		vel = vel.lerp(inp * top + drift, 1.0 - exp(-grip * dt))
@@ -571,7 +602,7 @@ func _locomotion(dt: float) -> void:
 		if absf(got.y) < absf(want.y) * 0.3: vel.y *= 0.2
 	position = to
 	if z <= 0.0 and was_z > 0.0: _settle()
-	if inp.length() > 0.15 and _atk_t <= 0.0 and _cast_t <= 0.0: facing = inp.normalized()
+	if inp.length() > 0.15 and _atk_t <= 0.0 and _cast_t <= 0.0 and _tarik < 0.0: facing = inp.normalized()
 	_footsteps(dt, got.length(), inp != Vector2.ZERO)
 
 ## Tanah gembur becek saat hujan atau baru tergenang.
@@ -737,6 +768,7 @@ func _row() -> int:
 func _frame() -> int:
 	if meditating: return 6
 	if dead or _hurt_t > 0.0 or _dash_t > 0.0: return 7
+	if _tarik >= 0.0: return 4
 	if _atk_t > 0.0: return 5 if _atk_hit else 4
 	if _cast_t > 0.0: return 5
 	if z > 4.0: return 7

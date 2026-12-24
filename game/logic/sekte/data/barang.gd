@@ -42,6 +42,27 @@ const B := {
 	"ped1": ["Iron Sword", "senjata", 90, 1, "Pedang murid luar."], "ped2": ["Cold Steel Sword", "senjata", 320, 3, "Pedang yang tidak berkarat."],
 	"ped3": ["Spirit Sword", "senjata", 1100, 5, "Pedang yang mengenal pemiliknya."], "ped4": ["Immortal Sword", "senjata", 4000, 7, "Pedang yang memilih lawannya sendiri."],
 	"ped5": ["Heaven-Cleaving Sword", "senjata", 15000, 9, "Pedang yang membuat awan minggir."],
+	"gol1": ["Iron Saber", "senjata", 90, 1, "Golok berat. Dapur juga pakai yang begini, tapi lebih sopan."], "gol2": ["Cold Steel Saber", "senjata", 320, 3, "Golok dingin. Lukanya baru terasa belakangan."],
+	"gol3": ["Spirit Saber", "senjata", 1100, 5, "Golok roh yang bergetar kalau mencium darah."], "gol4": ["Immortal Saber", "senjata", 4000, 7, "Golok yang pernah membelah jembatan, lalu minta maaf."],
+	"gol5": ["Heaven-Splitting Saber", "senjata", 15000, 9, "Golok yang bekas tebasannya masih kelihatan di langit."],
+	"tom1": ["Iron Spear", "senjata", 90, 1, "Tombak panjang. Hati-hati kalau lewat pintu."], "tom2": ["Cold Steel Spear", "senjata", 320, 3, "Tombak ringan yang ujungnya tidak pernah tumpul."],
+	"tom3": ["Spirit Spear", "senjata", 1100, 5, "Tombak roh yang menunjuk musuh sebelum kamu melihatnya."], "tom4": ["Immortal Spear", "senjata", 4000, 7, "Tombak yang menembus zirah seperti menembus kabut."],
+	"tom5": ["Sky-Piercing Spear", "senjata", 15000, 9, "Tombak yang pernah dipakai menjemur awan."],
+	"pal1": ["Iron Hammer", "senjata", 90, 1, "Palu perang. Mengangkatnya saja sudah latihan."], "pal2": ["Cold Steel Hammer", "senjata", 320, 3, "Palu yang memecahkan batu sekali pukul."],
+	"pal3": ["Spirit Hammer", "senjata", 1100, 5, "Palu roh. Beratnya berubah tergantung siapa yang dipukul."], "pal4": ["Immortal Hammer", "senjata", 4000, 7, "Palu yang membuat gunung minggir sedikit."],
+	"pal5": ["Mountain-Crushing Hammer", "senjata", 15000, 9, "Palu yang bunyinya terdengar sampai provinsi sebelah."],
+	"kip1": ["Iron Fan", "senjata", 90, 1, "Kipas berusuk besi. Bisa juga dipakai kalau gerah."], "kip2": ["Cold Steel Fan", "senjata", 320, 3, "Kipas tajam yang anginnya terasa di seberang ruangan."],
+	"kip3": ["Spirit Fan", "senjata", 1100, 5, "Kipas roh. Sekali kibas, daun satu halaman pindah."], "kip4": ["Immortal Fan", "senjata", 4000, 7, "Kipas yang membuat badai memutar arah."],
+	"kip5": ["Nine Winds Fan", "senjata", 15000, 9, "Kipas yang menyimpan sembilan angin, dan semuanya tidak akur."],
+	"bus1": ["Hunting Bow", "senjata", 90, 1, "Busur pemburu. Tarik penuh sebelum dilepas."], "bus2": ["Cold Steel Bow", "senjata", 320, 3, "Busur bertulang baja. Talinya berdenging pelan."],
+	"bus3": ["Spirit Bow", "senjata", 1100, 5, "Busur roh yang anak panahnya tidak pernah habis."], "bus4": ["Immortal Bow", "senjata", 4000, 7, "Busur yang pernah memadamkan bintang jatuh."],
+	"bus5": ["Sun-Chasing Bow", "senjata", 15000, 9, "Busur yang konon dibuat untuk menembak matahari. Mataharinya masih ada."],
+	"bel1": ["Iron Daggers", "senjata", 90, 1, "Sepasang belati kecil. Satu untuk menipu, satu lagi untuk sungguhan."], "bel2": ["Cold Steel Daggers", "senjata", 320, 3, "Sepasang belati tipis berlapis getah beracun."],
+	"bel3": ["Spirit Daggers", "senjata", 1100, 5, "Belati roh yang saling mencari kalau terpisah."], "bel4": ["Immortal Daggers", "senjata", 4000, 7, "Belati yang sampai lebih dulu daripada suaranya."],
+	"bel5": ["Moonshadow Daggers", "senjata", 15000, 9, "Belati yang cuma kelihatan bayangannya."],
+	"kec1": ["Traveler's Guqin", "senjata", 90, 1, "Kecapi pengelana. Satu senarnya sumbang, tapi musuh tidak protes."], "kec2": ["Cold Jade Guqin", "senjata", 320, 3, "Kecapi bersenar dingin. Nadanya menggigit."],
+	"kec3": ["Spirit Guqin", "senjata", 1100, 5, "Kecapi roh yang ingat semua lagu yang pernah dimainkan."], "kec4": ["Immortal Guqin", "senjata", 4000, 7, "Kecapi yang membuat prajurit lupa lelah."],
+	"kec5": ["Heaven-Weeping Guqin", "senjata", 15000, 9, "Kecapi yang pernah membuat langit menangis tujuh hari."],
 	"jub1": ["Disciple Robe", "jubah", 70, 1, "Jubah murid. Lengannya selalu kepanjangan."], "jub2": ["Hide Armor", "jubah", 260, 3, "Zirah kulit siluman."],
 	"jub3": ["Spirit Silk Robe", "jubah", 900, 5, "Jubah sutra roh. Menolak noda dan tombak."], "jub4": ["Immortal Robe", "jubah", 3400, 7, "Jubah yang berkibar walau tidak ada angin."],
 	"jub5": ["Nine Heavens Robe", "jubah", 13000, 9, "Jubah bersulam sembilan langit."],
@@ -71,4 +92,5 @@ static func dagang(id: String) -> bool: return harga(id) > 0
 static func items() -> Dictionary:
 	var out := {}
 	for id: String in B: out[id] = {"name": B[id][0], "kind": B[id][1], "buy": 0, "sell": 0, "desc": B[id][4], "benua": true}
+	for id: String in ["bus1", "kip1"]: out[id].merge({"buy": B[id][2] * 2, "jual": "misi:juru_hitung"}, true)      # toko pulau menjualnya sejak bab 2; dua kali harga umum supaya tidak bisa diputar di benua
 	return out

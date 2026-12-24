@@ -172,7 +172,7 @@ func _gambar(n: String) -> Vector2i:
 	if im == null: im = Image.create(SIZE[n].x, SIZE[n].y, false, Image.FORMAT_RGBA8)   # headless
 	if im.is_compressed(): im.decompress()
 	im.convert(Image.FORMAT_RGBA8)
-	if n == "tree_oak" and World.miring and World.situs.is_empty():      # pohon benua sudah punya warna provinsinya
+	if n == "tree_oak" and World.miring and not Wil.ada(World.peta):      # pohon benua sudah punya warna provinsinya
 		im = _gugur(im)
 		_gugur_ek = true
 	_asli[n] = im

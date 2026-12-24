@@ -6,6 +6,8 @@ const QUESTS := [
 	{"id": "tujuh", "title": "Sandal yang Lebih Sepasang", "desc": "Kumpulkan 7 murid. Terima calon murid yang menunggu di gerbang lewat panel sekte. Satu Disciple Dormitory hanya muat 6 orang per tingkat, jadi naikkan tingkatnya atau bangun satu lagi. Setelah itu temui Old Gu.", "type": "sekte", "what": "murid", "goal": 7, "npc": "gutao",
 		"reward": {"stone": 1000, "beras": 50, "teh": 5, "xp": 13000},
 		"say": {
+			"fangyu": ["Bukan sandalku, Kek! Sandalku dari tali jaring, dan yang kiri sudah hanyut sejak Lantern Harbor. Aku ke mana-mana pakai satu."],
+			"qiaoqiao": ["Aku mengukir boneka tiap orang yang makan di meja ini. Jumlahnya selalu lebih satu dari yang duduk. Yang terakhir mukanya tenang. Aku tidak ingat itu siapa."],
 			"gutao": ["Kita perlu tujuh murid, Ketua. Periksa gerbang tiap hari, selalu ada yang datang. Kalau ranjangnya penuh, tambah asrama dulu.", "Soal sandal itu, sudah kuhitung empat kali. Tetap lebih sepasang. Aku mulai tidak suka sandal."],
 			"xiaoman": ["Ada yang tiap malam mengisi minyak lampu di lorong. Kukira Yuze. Kata Yuze bukan. Kukira He Shi. Kata He Shi, 'Bukan.' Jangan-jangan hantu, Master? Hantu kok rajin?"],
 			"yuze": ["Bukan aku yang mengisi lampu itu. Tapi siapa pun orangnya, dia yang terbaik di antara kalian semua."],
@@ -21,6 +23,9 @@ const QUESTS := [
 			{"w": "xiaoman", "t": "HANTU RAJIN!", "r": "kaget"},
 			{"w": "qian7", "t": "Bukan, kok. Aku Qi An. Aku sudah tiga hari di sini. Ranjangku yang di sebelah Xiaoman."},
 			{"w": "xiaoman", "t": "Sebelahku? Tapi tiap malam aku ngobrol sama... ya ampun. Itu kamu? Kukira aku ngobrol sama tembok yang ramah!", "r": "kaget"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "qiaoqiao", "t": "Oh. Berarti ini kamu."},
+				{"w": "", "t": "Qiao Qiao mengeluarkan sebuah boneka bambu dari sakunya: seorang gadis berwajah tenang, memegang teko. Qi An menerimanya dengan dua tangan, dan sejak itu boneka itu tidak pernah ada di tempat yang bisa hilang."}]},
 			{"w": "qian7", "t": "Nggak apa-apa. Ceritanya seru. Aku senang diajak ngobrol."},
 			{"w": "", "t": "Old Gu membalik bukunya dari depan ke belakang. Wajahnya memucat. Empat puluh tahun dia mencatat setiap daun yang jatuh, dan dia melewatkan satu orang utuh."},
 			"Kamu datang hari apa? Lewat gerbang? Siapa yang menerima?",
@@ -71,7 +76,8 @@ const QUESTS := [
 	{"id": "misi_pertama", "title": "Yang Berangkat dan yang Pulang", "desc": "Kirim murid menyelesaikan 3 misi luar. Buka papan misi di panel sekte, pilih misi yang peluangnya bagus, dan tunggu regunya pulang. Mission Hall menambah jumlah regu. Setelah itu temui Old Gu.", "type": "sekte", "what": "misi_selesai", "goal": 3, "npc": "gutao",
 		"reward": {"stone": 1200, "p_luka": 3, "ped1": 2, "xp": 15000},
 		"say": {
-			"gutao": ["Permintaan tolong dari desa-desa sudah menumpuk. Pilih yang ringan dulu, Ketua. Peluangnya tertulis di papan misi. Kalau di bawah separuh, jangan.", "Murid yang pergi butuh beberapa hari. Kalau tidak mau menunggu, bersemedilah.", {"jika": "!stage:30", "isi": ["Sambil menunggu regu, Ketua juga jangan diam di tempat. Naik ke Mystic Immortal butuh Mystic Dew Pill. Teh dan bunga teratai kita punya, Jade Root-nya dari Jade River."]}],
+			"fangyu": ["Kirim aku, Master! Aku sudah sering mengantar titipan di pulau. Paling jauh setengah hari, sih. Kalau jalannya lewat laut dalam, nah, itu, anu, Qiao Qiao saja."],
+			"gutao": [{"jika": "sekte:tokoh:fangyu:1", "isi": ["Ini bukan ronda kebun seperti di pulau, Ketua. Perginya berhari-hari, dan yang pulang bisa saja luka. Jadi pilih orangnya pelan-pelan."]}, "Permintaan tolong dari desa-desa sudah menumpuk. Pilih yang ringan dulu, Ketua. Peluangnya tertulis di papan misi. Kalau di bawah separuh, jangan.", "Murid yang pergi butuh beberapa hari. Kalau tidak mau menunggu, bersemedilah.", {"jika": "!stage:30", "isi": ["Sambil menunggu regu, Ketua juga jangan diam di tempat. Naik ke Mystic Immortal butuh Mystic Dew Pill. Teh dan bunga teratai kita punya, Jade Root-nya dari Jade River."]}],
 			"xiaoman": ["Kirim aku, kirim aku! Aku janji pulang bawa oleh-oleh. Yang dibeli!"],
 			"yuze": ["Aku siap berangkat. Asalkan siang. Bukan karena apa-apa. Pencahayaannya lebih bagus untuk gerakanku."],
 			"heshi": ["Bekal sudah. Jenderal ikut?"],
@@ -99,6 +105,7 @@ const QUESTS := [
 	{"id": "hilang_di_kabut", "title": "Hilang di Kabut", "desc": "Cari Qi An di Gua Kabut, Fogbell Coast. Letaknya di utara Nine Veins Port, dan bisa juga dicapai dari Dewmarket City lewat Red Kite Hills.", "type": "tempat", "what": "gua_kabut", "npc": "", "peta": "w82",
 		"reward": {"stone": 800, "p_heal2": 2, "xp": 16000},
 		"say": {
+			"wei": ["Fogbell? Aku lahir di sebelah pantai itu, Nak. Loncengnya tidak pernah diam seumur hidupku. Kalau sekarang diam, berarti ada yang sengaja. Cepat ke sana. Kalau ketemu anakmu itu, bilang supnya sudah kupanaskan."],
 			"gutao": ["Fogbell Coast itu di utara Nine Veins Port. Dengarkan loncengnya, biasanya bunyi terus di situ. Kalau tidak bunyi... itu juga perlu dicatat."],
 			"xiaoman": ["Cepat, Master! Aku jaga lampunya. Aku sudah tulis namanya di tangan, di kaki, sama di jidat Yuze."],
 			"yuze": ["Ada tulisan di dahiku. Biarkan. Aku yang minta.", {"w": "", "t": "Tulisannya: 'QI AN'. Hurufnya miring, tapi besar sekali."}],
@@ -161,6 +168,10 @@ const QUESTS := [
 			"qian7": ["Aku nggak apa-apa kok kalau nggak ada di papan. Eh, salah. Master bilang jangan begitu. Aku ulang. Aku mau ada di papan."]},
 		"done": [
 			{"w": "", "t": "Papan absen dipasang di dinding aula yang baru: deretan lembar kayu kecil bertulisan nama, tergantung di paku. Yang ada di rumah menghadap depan. Yang pergi, dibalik. Jadi siapa pun yang lewat tahu siapa yang sedang ditunggu."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Lembar Fang Yu digantung dengan simpul kapal, jadi tidak ada yang bisa membaliknya selain dia sendiri. Old Gu menyuruhnya mengikat ulang. Lalu Fang Yu menambahkan satu lembar panjang di baris paling bawah: 'Morning Dew Isle. Ada di rumah.'"},
+				{"w": "fangyu", "t": "Yang itu jangan pernah dibalik ya, Kek. Mereka nggak ke mana-mana. Yang pergi kan kita.", "r": "senyum"},
+				{"w": "", "t": "Di bawah papan itu Qiao Qiao menaruh pot kecilnya. Bibit dari peti sekarang punya lima helai daun, dan semuanya menghadap ke pintu."}]},
 			"Aturannya satu. Sebelum pintu dikunci malam hari, semua yang terbalik harus dibaca keras-keras. Tidak boleh ada yang tidur sebelum itu.",
 			{"jika": "ingat_qian", "isi": [
 				{"w": "", "t": "Lembar nomor tujuh lain sendiri. Kayunya dari tiang asrama lama, yang ikut diganti waktu aula dibesarkan. Ukirannya tulisan tanganmu, agak miring. He Shi memotongnya dengan hati-hati supaya tidak ada huruf yang hilang."},

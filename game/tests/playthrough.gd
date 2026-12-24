@@ -8,6 +8,7 @@ class Watch extends Logger:
 		if kind != ERROR_TYPE_WARNING or not why.contains("leaked"): found.append("%s:%d %s %s %s" % [file, line, fn, code, why])
 
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
+const Bot := preload("res://tests/bot_jujur.gd")
 var log_ := Watch.new()
 var W: Node
 var GS: Node
@@ -193,11 +194,11 @@ func _run() -> void:
 	await key(KEY_M); ok(ui.kind == "map", "peta"); await key(KEY_M); await wait(0.2)
 
 	print("Cerita awal")
-	await talk("tetua"); ok(GS.quest == 1, "misi pertama selesai")
+	await talk("tetua"); ok(GS.quest == D.misi("napas"), "misi pertama selesai")
 	pl.meditate()
 	ok(await until(func() -> bool: return GS.xp >= GS.xp_need(), 120.0), "meditasi mengisi kultivasi")
 	await key(KEY_B); ok(GS.stage == 1, "terobosan minor: " + GS.stage_name())
-	await talk("tetua"); ok(GS.quest == 2, "misi napas selesai")
+	await talk("tetua"); ok(GS.quest == D.misi("sumur"), "misi napas selesai")
 	var got := 0
 	for i in 65536:       # rumput terdekat dulu
 		if got >= 5: break
@@ -213,7 +214,18 @@ func _run() -> void:
 		await wait(1.6)
 	await until(func() -> bool: return GS.item_count("herb") >= 5, 5.0)      # rumput yang dipetik melayang dulu ke pemain
 	ok(GS.item_count("herb") >= 5, "memetik rumput sungguhan (%d kali)" % got)
-	await talk("alkemis"); ok(GS.quest == 3 and GS.item_count("herb") == 0, "rumput diserahkan")
+	await talk("alkemis"); ok(GS.quest == D.misi("atap_bocor") and GS.item_count("herb") == 0, "rumput diserahkan")
+	for k in 6:      # dapur yang bocor: berjalan ke tapaknya, membangun lewat API yang sama dengan layarnya
+		if GS.quest != D.misi("atap_bocor") or GS.quest_ready(): break
+		if k == 0: ok(await walk(W.tempat.rintis_dapur, 24.0), "berjalan ke dapur yang bocor")
+		var h: Array = Bot.rintis(D.QUESTS[GS.quest], GS, root.get_node("Sekte"))
+		if h[0] == "barang": GS.add_item(h[1], h[2])
+		await wait(0.3)
+	if D.QUESTS[D.misi("atap_bocor")].npc != "": await talk(D.QUESTS[D.misi("atap_bocor")].npc)
+	else:
+		await wait(2.0)
+		while ui.kind == "talk": await key(KEY_E)
+	ok(GS.quest == D.misi("serigala"), "dapur diperbaiki, misi atap selesai")
 	place(W.spawn + Vector2(400, 0))
 	mgr.auto = false
 	for k in 5:
@@ -223,13 +235,13 @@ func _run() -> void:
 	ok(GS.counts.get("wolf", 0) >= 5, "lima serigala tumbang")
 	await wait(2.0); ok(GS.stones > 50, "spirit stone terpungut: %d" % GS.stones)
 	place(W.spawn)
-	await talk("tetua"); ok(GS.quest == 4, "misi serigala selesai")
+	await talk("tetua"); ok(GS.quest == D.misi("tempa"), "misi serigala selesai")
 	GS.add_item("ore", 3); GS.add_item("stone", 40)
 	ok(GS.upgrade_sword(), "tempa pedang")
-	await talk("pedagang"); ok(GS.quest == 5, "misi tempa selesai")
+	await talk("pedagang"); ok(GS.quest == D.misi("jurus"), "misi tempa selesai")
 	GS.stage = 5; GS.add_item("stone", 2000)
 	for s in D.SKILLS: if not GS.skills.has(s): ok(GS.learn(s), "belajar " + s)
-	await talk("kitab"); ok(GS.quest == 6, "misi jurus selesai")
+	await talk("kitab"); ok(GS.quest == D.misi("pasang"), "misi jurus selesai")
 
 	print("Kelima jurus")
 	GS.qi = GS.max_qi(); GS.hp = GS.max_hp()

@@ -18,9 +18,9 @@ var _isi := {}                # kios: {barang, n, harga}; karavan: {tujuan, muat
 
 func _pasar() -> void:
 	kota = arg if arg is String else World.peta
-	var ada: bool = Wil.ada(kota) and Wil.kota(kota)
+	var ada: bool = Wil.kota(kota)
 	if kota == World.peta: Sekte.lapak.catat(kota)
-	_frame(Vector2(1600, 1010), "Pasar " + Wil.nama(kota) if ada else "Dagang Sekte", "市")
+	_frame(Vector2(1600, 1010), "Pasar " + _tempat(kota) if ada else "Dagang Sekte", "市")
 	strip = K.hbox(34)
 	body.add_child(strip)
 	berita_ = K.para("", 22, K.GOLD)
@@ -73,6 +73,7 @@ func _tab(t: String, grp: ButtonGroup, nyala: bool, cb: Callable) -> Button:
 	b.add_theme_stylebox_override("pressed", K.btn_box(Color(1.25, 1.25, 1.25)))
 	return b
 
+static func _tempat(id: String) -> String: return D.PETA[id].nama      # pulau dan daerah benua
 static func _persen(v: float) -> String: return "%d%%" % roundi(v * 100.0)
 func _nama(id: String) -> String: return D.ITEMS[id].name
 func _punya(id: String) -> int: return Sekte.kas.gudang(id) if sekte_bayar else GS.item_count(id)
@@ -84,8 +85,8 @@ func _segar(to_action := false) -> void:
 	for c in strip.get_children(): strip.remove_child(c); c.queue_free()
 	var isi := []
 	if bagian in ["beli", "jual"]:
-		var p: String = Sekte.wilayah.pemilik(kota)
-		isi.append(["Dikuasai", "Sektemu" if p == "kita" else Sekte.faksi.F[p].nama if p != "" else "Tidak ada"])
+		var p: String = "" if Wil.PULAU.has(kota) else Sekte.wilayah.pemilik(kota)
+		if not Wil.PULAU.has(kota): isi.append(["Dikuasai", "Sektemu" if p == "kita" else Sekte.faksi.F[p].nama if p != "" else "Tidak ada"])
 		if p != "": isi.append(["Pajak", Sekte.wilayah.PAJAK[Sekte.wilayah.info(kota).pajak]])
 		isi.append(["Uang pedagang hari ini", K.num(Sekte.pasar.kas_kota(kota))])
 	else: isi.append(["Untung dagang selama ini", K.num(Sekte.pasar.s.laba)])
@@ -137,7 +138,7 @@ func _daftar_karavan() -> Array:
 	var r := [{"id": 0, "icon": "token", "name": "Kirim karavan", "sub": "%d dari %d sedang jalan" % [jalan.size(), Sekte.pasar.karavan_maks()], "right": ""}]
 	for k: Dictionary in jalan:
 		var sisa: int = maxi(0, (k.pulang if k.sampai else k.tiba) - Sekte.hari)
-		r.append({"id": k.no, "icon": k.muatan.keys()[0] if k.muatan else "stone", "name": "Ke " + Wil.nama(k.tujuan), "sub": "Menunggu gudang kosong" if k.tunggu else "Perjalanan pulang" if k.sampai else "Sedang berangkat", "right": "%d hari" % sisa})
+		r.append({"id": k.no, "icon": k.muatan.keys()[0] if k.muatan else "stone", "name": "Ke " + _tempat(k.tujuan), "sub": "Menunggu gudang kosong" if k.tunggu else "Perjalanan pulang" if k.sampai else "Sedang berangkat", "right": "%d hari" % sisa})
 	return r
 
 # ---------- rincian ----------
@@ -192,7 +193,7 @@ func _ingat(id: String, maks := 3) -> void:
 	var ada: Array = Sekte.lapak.ingat_harga(id).filter(func(x: Dictionary) -> bool: return x.kota != kota)
 	if ada.is_empty(): return
 	detail.add_child(K.label("Yang kamu ingat", 21, K.JADE))
-	for x: Dictionary in ada.slice(0, maks): _stat("%s, %s" % [Wil.nama(x.kota), x.kapan], "jual %d%s" % [x.jual, ", beli %d" % x.beli if x.beli > 0 else ""])
+	for x: Dictionary in ada.slice(0, maks): _stat("%s, %s" % [_tempat(x.kota), x.kapan], "jual %d%s" % [x.jual, ", beli %d" % x.beli if x.beli > 0 else ""])
 
 func _beli_maks(id: String) -> int:
 	var lo := 0
@@ -286,7 +287,7 @@ func _rinci_karavan(no: int) -> void:
 	kota_.sort_custom(func(a: String, b: String) -> bool: return a < b if Wil.jarak(a, Wil.RUMAH) == Wil.jarak(b, Wil.RUMAH) else Wil.jarak(a, Wil.RUMAH) < Wil.jarak(b, Wil.RUMAH))
 	if _isi.is_empty(): _isi = {"tujuan": kota_[0], "muatan": {}, "jaga": 0}
 	var ke: String = _isi.tujuan
-	detail.add_child(K.label(Wil.nama(ke), 36, K.PAPER, "judul"))
+	detail.add_child(K.label(_tempat(ke), 36, K.PAPER, "judul"))
 	_setel(detail, "ke", "Provinsi " + Wil.PROVINSI[Wil.provinsi(ke)].nama, "%d/%d" % [kota_.find(ke) + 1, kota_.size()], [["<", -1], [">", 1]], func(d: int) -> void:
 		_isi.tujuan = kota_[posmod(kota_.find(ke) + d, kota_.size())]
 		for id: String in _isi.muatan.keys(): if not _diterima(_isi.tujuan, id): _isi.muatan.erase(id))
@@ -329,7 +330,7 @@ static func _diterima(ke: String, id: String) -> bool: return id in Sekte.pasar.
 func _karavan_jalan(no: int) -> void:
 	for k: Dictionary in Sekte.pasar.karavan():
 		if k.no != no: continue
-		detail.add_child(K.label("Karavan ke " + Wil.nama(k.tujuan), 36, K.PAPER, "judul"))
+		detail.add_child(K.label("Karavan ke " + _tempat(k.tujuan), 36, K.PAPER, "judul"))
 		_stat("Sampai di kota" if not k.sampai else "Sampai di rumah", "%d hari lagi" % maxi(0, (k.pulang if k.sampai else k.tiba) - Sekte.hari))
 		if k.uang > 0: _stat("Membawa pulang", "%s spirit stone" % K.num(k.uang))
 		_stat("Pengawal", ", ".join(k.murid.map(func(m: int) -> String: return Sekte.murid.satu(m).get("nama", "?"))) if k.murid else "Tidak ada")

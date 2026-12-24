@@ -1,13 +1,15 @@
 # Kitab Cerita: Jalan Kultivator
 
-Acuan tunggal untuk dunia, tokoh, nada, alur, dan format data cerita. Teks misi utama ada di `game/logic/cerita/bab*.gd`; tokoh, musuh, dan kisah sampingan tiap peta ada di `game/logic/peta/<peta>.gd`.
+Acuan untuk dunia, tokoh, nada, alur, dan format data cerita. Arah remake bab 1 sampai 9 ada di REMAKE.md; bila berbeda, REMAKE.md yang benar. Babak dua: RANCANGAN.md bagian 6 dan 7. Teks misi utama ada di `game/logic/cerita/bab*.gd`; tokoh, musuh, dan kisah sampingan tiap peta ada di `game/logic/peta/<peta>.gd`.
 
 ## Nada
 Cara bicara tiap tokoh dan aturan bahasanya: GAYA_DIALOG.md.
-Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal kecil (teh, bangku basah, kuah kurang garam), bukan pidato. Humor datang dari watak, bukan dari lelucon tempelan. Sedih tidak pernah dijelaskan dua kali. Hindari: "Aku merasa sedih karena...", kata sifat bertumpuk, istilah Inggris, tanda pisah panjang. Semua tokoh memanggil pemain "kamu"; pemain tidak bernama dan tidak berjenis kelamin (jangan pernah memakai "Young Miss/Tuan/kakak laki-laki"). Romansa: dewasa saling menghormati, malu-malu, lucu, tanpa isi seksual; semua tokoh romansa berumur 24 tahun ke atas.
+Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal kecil (teh, bangku basah, kuah kurang garam), bukan pidato. Humor datang dari watak, bukan dari lelucon tempelan. Sedih tidak pernah dijelaskan dua kali. Hindari: "Aku merasa sedih karena...", kata sifat bertumpuk, istilah Inggris, tanda pisah panjang. Semua tokoh memanggil pemain "kamu"; pemain tidak bernama dan tidak berjenis kelamin (jangan pernah memakai "Young Miss/Tuan/kakak laki-laki"). Romansa: dewasa saling menghormati, malu-malu, lucu, tanpa isi seksual; semua tokoh romansa berumur 24 tahun ke atas, dan semua tokoh yang ikut bertarung atau bekerja 18 tahun ke atas.
 
 ## Dunia
 **Nine Veins Isles.** Sembilan urat Qi (nadi) mengikat langit pada bumi. Heavenly Tribulation adalah denyutnya: langit mengetuk, bumi menjawab, seseorang naik. Tiga puluh tahun lalu denyut itu mulai cacat. Petir jatuh terlalu keras atau salah alamat; siluman yang mencoba naik patah di tengah jalan; laut naik; gurun melebar.
+
+**Storm Wall dan benua.** Di timur pulau berdiri dinding badai yang menutup laut sejak empat ratus tahun lalu. Badai itu makan nadi yang sakit, jadi tiap nadi yang pulih (`karam`, `ambar`, `naga`, `cacing`, `permaisuri`, `arga`) membuatnya menipis (`Sekte.rintis.badai()`). Dari Bab 1 benua sudah terasa lewat yang lolos: peti berisi bibit dan daftar mangkuk, burung surat, perompak berpanji matahari, kapal pengungsi, lalu satu titik api yang terlihat dari langit. Titik api itu lentera Old Gu; peti dan daftar itu juga kirimannya. Kenapa badai itu ada baru terjawab di babak dua.
 
 **Sebabnya.** Su Moli, adik Madam Su, mati dalam kesengsaraannya. Kekasihnya **Mo Chen**, murid pertama Elder Ruan dan kakak seperguruan Master Shen, menolak melepasnya. Ia merobek langit dan menahan jiwa Su Moli di celah itu, **Heaven's Scar**. Luka itu haus: ia meminum nadi bumi satu demi satu supaya tidak menutup. Mo Chen memotong jangkar tiap nadi untuk memberinya makan.
 
@@ -24,6 +26,8 @@ Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal k
 | pasir | Dragonbone Desert | bekas laut, tulang naga raksasa, oasis, kota terkubur | dipotong paling awal, sudah mati |
 | puncak | Nine Snows Peak | gletser, danau beku, istana es | dibekukan 300 tahun lalu supaya selamat |
 | langit | Fallen Sky City | pulau-pulau batu di atas laut awan, pilar patah, langit robek | tempat semua nadi berujung |
+
+| Nine Provinces | benua di balik Storm Wall | 81 daerah, sembilan provinsi (`w01` sampai `w93`) | RANCANGAN.md |
 
 Perjalanan memakai **Cloud Boat**, perahu nelayan Boss Qian yang ditemukan di atas pohon dan ternyata lebih suka di udara.
 
@@ -46,22 +50,28 @@ Perjalanan memakai **Cloud Boat**, perahu nelayan Boss Qian yang ditemukan di at
 - **Frozen Empress**: kakak Bai Xue, Bai Shuang. Membekukan nadi dan dirinya; ingatannya tinggal perintah "jangan biarkan mencair".
 - **Lord Snow**: orang-orangan salju yang diberi nyawa Bai Xue saat kecil. Pelayan istana, sopan sekali.
 - **Su Moli**: gema di kota langit. Muncul sebagai kelopak putih dan suara. Ia sudah lama minta dilepaskan.
+- **Bao Shan** (38, `baoshan`): juru hitung Ledger Consortium dari benua, terdampar di Lantern Harbor sebelas tahun. Menghitung segalanya supaya tidak perlu bilang rindu rumah. Mengajari pemain berjualan. Sejak Bab 9 bekerja lagi di Ledger City.
+- **Fang Yu** (21, `fangyu`): anak nelayan Lantern Harbor, periang, takut laut dalam, jago simpul. Murid Morning Dew sejak Bab 3, ikut ke Cloudrest.
+- **Qiao Qiao** (20, `qiaoqiao`): pemahat bambu Misty Valley. Pendiam, jujur sampai menyakitkan. Bonekanya selalu terlalu mirip. Murid Morning Dew sejak Bab 3, ikut ke Cloudrest.
+- **Granny Wei** (70, `wei`): pembuat garam, pemimpin tiga puluh pengungsi dari pesisir benua. Tidak mau dikasihani. Datang di Bab 7, pulang ke Nine Veins Port di Bab 9 bersama dua puluh dua orang.
 - **Mo Chen** (61, tampak 30): tenang, lelah, tidak pernah berteriak. Menyeduh teh untuk dua orang setiap pagi selama tiga puluh tahun.
 
 ## Alur
-1. **Bab 1, Lima Orang di Pulau Hujan** (embun): murid baru; laut naik karena naga Ancient Tide; ternyata naga itu Xiaohu, ikan peliharaan Shen. Resep Golden Core Pill dicuri Void Robes.
-2. **Bab 2, Kota yang Tidak Memadamkan Lentera** (lentera): Hong Ling; arwah pelaut; festival lentera (kencan pertama); Dew Mirror dan suara Bai Xue; Drowned Captain.
-3. **Bab 3, Pedang yang Tidak Bertanya** (kabut): Lin Feng; boneka pedang; Sword Tomb; Master Yun; Lady Hu menceritakan Mo Chen dan Su Moli.
-4. **Bab 4, Pulang Lewat Hujan** (embun): bara, salju, surat Shen; Hong Ling mencuri liontin; naga; perpisahan dengan Shen; Mo Chen muncul dan mengambil golden core-nya.
-5. **Bab 5, Laut yang Lupa Dirinya** (pasir): gurun adalah laut yang nadinya dipotong; kota terkubur; Hong Ling ditemukan sekarat; Ah Deng palsu; memaafkan atau tidak; Spirit Severing.
-6. **Bab 6, Tiga Ratus Tahun Terlambat Bangun** (puncak): bertemu Bai Xue; Frozen Empress; malam di danau; memilih hati (Janji).
-7. **Bab 7, Bangku yang Masih Basah** (embun): Void Robes menyerbu; Ruan gugur; pemakaman; Wen Yu jadi ketua.
-8. **Bab 8, Langit yang Dijahit** (langit): gema Su Moli; pasangan pemain nyaris hilang; Mo Chen; membiarkan mereka berpamitan atau mengakhirinya; pulang; pagi lagi.
+Pemain sudah punya sekte kecil yang harus dirawat sejak Bab 1; tiap bab membuka satu lapis (bangun, dagang, murid, bertahan, menyamar, karavan, sekutu) lewat satu tokoh, satu ajakan, satu petunjuk layar. Id bercetak tebal adalah misi baru remake.
+1. **Bab 1, Lima Orang di Pulau Hujan** (embun): murid baru di sekte berisi lima orang; menambal dapur (**atap_bocor**); laut naik karena naga Ancient Tide; peti dari balik badai (**peti_timur**); ternyata naga itu Xiaohu, ikan peliharaan Shen.
+2. **Bab 2, Kota yang Tidak Memadamkan Lentera** (lentera): Hong Ling; Bao Shan dan lapak pertama (**juru_hitung**, **tikar_pertama**); arwah pelaut; festival lentera (kencan pertama); Dew Mirror dan suara Bai Xue; Drowned Captain; burung surat dari benua.
+3. **Bab 3, Pedang yang Tidak Bertanya** (kabut): Lin Feng; Fang Yu dan Qiao Qiao jadi murid (**dua_pelamar**, **tugas_pertama**); Sword Tomb; Master Yun; Lady Hu menceritakan Mo Chen dan Su Moli.
+4. **Bab 4, Pulang Lewat Hujan** (embun): gerbang ditambal (**pagar**); bara, salju, surat Shen; Hong Ling mencuri liontin; perompak berpanji matahari (**obor_di_pantai**); naga; perpisahan dengan Shen; Mo Chen mengambil golden core-nya.
+5. **Bab 5, Laut yang Lupa Dirinya** (pasir): gurun adalah laut yang nadinya dipotong; menyusup ke perkemahan Void Robes (**topeng_pasir**); Hong Ling ditemukan sekarat; memaafkan atau tidak; karavan garam (**jalur_garam**); Spirit Severing.
+6. **Bab 6, Tiga Ratus Tahun Terlambat Bangun** (puncak): bertemu Bai Xue; mengajak para ketua pulau bersekutu (**surat_tiga_ketua**); Frozen Empress; malam di danau; memilih hati (Janji).
+7. **Bab 7, Bangku yang Masih Basah** (embun): Granny Wei lolos dari badai (**kapal_dari_timur**); Void Robes menyerbu, murid dan sekutu ikut bertahan; Ruan gugur; Wen Yu jadi ketua.
+8. **Bab 8, Langit yang Dijahit** (langit): gema Su Moli; satu titik api di timur (**titik_api**); Mo Chen; membiarkan mereka berpamitan atau mengakhirinya; badai menipis; pagi lagi.
+9. **Bab 9, Tanah yang Takut Hujan**: halaman kosong Wen Yu ternyata peta; memilih isi palka (**muat_perahu**); menyeberang; Old Gu dan daftar mangkuknya; hasil pulau ikut jadi modal (efek `warisan`); atap pertama. Bab 9 sampai 20: RANCANGAN.md bagian 7.
 
 ## Format data
 **Misi** (`QUESTS` di bab*.gd): `id, title, desc, type, what, goal, npc, reward, say, done` seperti di `data.gd`, ditambah
 `peta` (tempat mengerjakan, bawaan "embun"), `lapor` (peta tempat npc pelapor, bawaan sama dengan `peta`), `serbu: true` (buruan muncul di mana saja).
-`type`: talk | stage | collect | kill | sword | learn | go (tiba di peta `what`) | tempat (sampai di `World.tempat[what]`). `npc: ""` = selesai sendiri begitu syaratnya terpenuhi, adegan `done` langsung diputar.
+`type`: talk | stage | collect | kill | sword | learn | sekte (`what` = kunci `Sekte.hitung`, di pulau `rintis:<apa>`) | go (tiba di peta `what`) | tempat (sampai di `World.tempat[what]`). `npc: ""` = selesai sendiri begitu syaratnya terpenuhi, adegan `done` langsung diputar.
 `say` boleh kosong; NPC yang tidak disebut memakai `obrol` miliknya: `[[syarat, [baris]], ...]`, yang terakhir terpenuhi dipakai.
 
 **Baris adegan** (unsur `done`, `say`, `tawar`, `obrol`, `isi`):
@@ -72,7 +82,7 @@ Perjalanan memakai **Cloud Boat**, perahu nelayan Boss Qian yang ditemukan di at
 - `{"gambar": "cg_nama"}` menampilkan gambar satu layar sampai `{"gambar": ""}`. `{"musik": "romansa"|"duka"|""}`. `{"efek": "guncang"|"kilat"|"gelap"}`.
 - Efek (di baris sendiri atau di pilihan): `"set": "bendera"`, `"hati": {"laras": 1}`, `"beri": {"p_heal": 2}`, `"pasangan": "bayu"`, `"teman": "laras"`.
 
-**Syarat**: `bendera`, `!bendera`, `hati:laras:6`, `pasangan:laras`, `pasangan` (siapa saja), `misi:id` (misi itu sudah dimulai), `sesudah:id` (sudah selesai), `sebelum:id` (belum selesai), `teman:laras`, `peta:lentera`, digabung dengan ` & `.
+**Syarat**: `bendera`, `!bendera`, `hati:laras:6`, `pasangan:laras`, `pasangan` (siapa saja), `misi:id` (misi itu sudah dimulai), `sesudah:id` (sudah selesai), `sebelum:id` (belum selesai), `teman:laras`, `peta:lentera`, `sekte:<hitungan>:<n>`, digabung dengan ` & ` dan ` | `. Bab 10 ke atas memakai `sekte:tokoh:fangyu:1` untuk semua yang mengandaikan hasil pulau: simpanan lama tidak punya murid itu, jadi tidak melihat baris yang tidak pernah mereka alami.
 
 **Kisah sampingan** (`SIDE` di peta/*.gd): `id: {title, desc, type (talk|collect|kill|tempat), what, goal, dari (npc pemberi), npc (pelapor, bawaan dari), peta, buka (syarat), tawar: [baris], say: [baris saat berjalan], done: [baris], reward, hati}`.
 

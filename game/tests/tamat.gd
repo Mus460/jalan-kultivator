@@ -1,7 +1,7 @@
 extends SceneTree
 ## Memainkan semua misi berurutan, menyeberang keenam peta, sampai layar tamat. Syarat misi dipenuhi langsung (musuh dipanggil lalu dirobohkan), sisanya lewat permainan sungguhan:
-## dialog dengan E, Perahu Awan, adegan, pilihan, simpan-muat di tiap pindah peta.
-## ./run.sh headless --fixed-fps 60 -s res://tests/tamat.gd [-- --pilih=0|1|2|-1 (jawaban ke-n, -1 = terakhir)] [--dari=<id misi>] [--sampai=<id misi>] [--kejar=laras|bayu|kirana] [--kisah = semua kisah sampingan saja]
+## misi rintis lewat API Sekte (bot_jujur.gd rintis), serbuan pulau di medannya, dialog dengan E, Perahu Awan, adegan, pilihan, simpan-muat di tiap pindah peta.
+## ./run.sh headless --fixed-fps 60 -s res://tests/tamat.gd [-- --pilih=0|1|2|-1 (jawaban ke-n, -1 = terakhir)] [--dari=<id misi>] [--sampai=<id misi>] [--bab=1..8] [--kejar=laras|bayu|kirana] [--kisah = semua kisah sampingan saja]
 class Watch extends Logger:
 	var found: Array[String] = []
 	func _log_error(fn: String, file: String, line: int, code: String, why: String, _n: bool, kind: int, bt: Array[ScriptBacktrace]) -> void:
@@ -10,9 +10,11 @@ class Watch extends Logger:
 		if (kind != ERROR_TYPE_WARNING or not why.contains("leaked")) and not s in found: found.append(s)
 
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
+const Bot := preload("res://tests/bot_jujur.gd")
 var log_ := Watch.new()
 var W: Node
 var GS: Node
+var S: Node
 var main: Node
 var ui: Node
 var fails := 0
@@ -90,7 +92,9 @@ func pergi(id: String) -> void:
 	for i in 5: await process_frame
 
 func penuhi(q: Dictionary) -> void:
+	if q.get("serbu", false): await serbuan(false)
 	match q.type:
+		"sekte": await rintis(q)
 		"kill":
 			if D.ENEMIES[q.what].get("boss", false):
 				if GS.counts.get(q.what, 0) > 0: return
@@ -131,6 +135,42 @@ func penuhi(q: Dictionary) -> void:
 			GS.hp = GS.max_hp()
 			root.get_node("Bus").quest_changed.emit()
 		"tempat": place(W.tempat[q.what])
+
+func medan() -> Node: return main.root.get_node_or_null("Entities/Medan")
+
+## Misi rintis lewat API yang sama dengan layarnya; hanya barangnya yang diberi dan harinya yang dilompati.
+func rintis(q: Dictionary) -> void:
+	var i: int = GS.quest
+	var kejadian := []
+	for n in 40:
+		if GS.quest != i or GS.quest_ready(): break
+		var di: Array = Bot.rintis_di(q, S)
+		if di[0] != "": await pergi(di[0])
+		if di[1] != "":
+			if not ok(W.tempat.has(di[1]), "tempat %s tidak ada di %s (misi %s)" % [di[1], di[0], q.id]): return
+			place(W.tempat[di[1]])
+		var h: Array = Bot.rintis(q, GS, S)
+		kejadian.append(h)
+		match h[0]:
+			"barang": GS.add_item(h[1], h[2])
+			"hari", "tolak", "tunggu": W.day += 1
+			"serbuan": await serbuan(true)
+		for k in 40: await process_frame
+	ok(GS.quest != i or GS.quest_ready(), "misi %s tidak terpenuhi: %d/%d, langkah %s" % [q.id, GS.quest_progress(), q.goal, kejadian.slice(-4)])
+
+## Barisan pulau: datangi, lalu robohkan penyerangnya.
+func serbuan(wajib: bool) -> void:
+	var m := medan()
+	if not await until(func() -> bool: return m != null and m.fase != "", 4.0):
+		ok(not wajib, "serbuan pulau tidak pernah dimulai (misi %s)" % GS._q().get("id", ""))
+		return
+	place(m.tengah)
+	for k in 1200:
+		if not m.fase in ["siap", "tempur"]: break
+		GS.hp = GS.max_hp()
+		if m.fase == "tempur": for u: Node2D in m.pasukan[1].duplicate(): if is_instance_valid(u) and u.is_in_group("enemies"): u.hurt(u.max_hp * 0.3, "phys", Vector2.ZERO)
+		for f in 6: await physics_frame
+	ok(not m.fase in ["siap", "tempur"], "serbuan pulau tidak pernah berakhir (%s)" % m.fase)
 
 ## Tiap kisah sampingan: cari titik cerita saat ia terbuka dan pemberinya ada, terima lewat dialog, kerjakan, laporkan.
 func kisah() -> void:
@@ -178,7 +218,7 @@ func kisah() -> void:
 func _run() -> void:
 	await process_frame
 	D = load("res://logic/data.gd")
-	W = root.get_node("World"); GS = root.get_node("GS")
+	W = root.get_node("World"); GS = root.get_node("GS"); S = root.get_node("Sekte")
 	pilih = int(arg("pilih", "0"))
 	kejar = arg("kejar")
 	GS.save_path = "user://save_uji_tamat_%d.json" % OS.get_process_id()
@@ -192,15 +232,19 @@ func _run() -> void:
 	main.start("api", false)
 	await process_frame
 	mgr().auto = false
-	if arg("dari") != "":
-		GS.quest = D.misi(arg("dari"))
+	var isi: Array = D.QUESTS.filter(func(q: Dictionary) -> bool: return str(q.bab) == arg("bab")).map(func(q: Dictionary) -> String: return q.id)
+	var dari: String = arg("dari", isi[0] if not isi.is_empty() else "")
+	var sampai: String = arg("sampai", isi[-1] if not isi.is_empty() else "")
+	if dari != "":
+		GS.quest = D.misi(dari)
 		var q0: Dictionary = D.QUESTS[GS.quest]
 		for q in D.QUESTS.slice(0, GS.quest): if q.type == "stage": GS.stage = maxi(GS.stage, q.goal)
 		for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu"]: GS.bendera[b] = true
+		Bot.isi_rintis(GS)
 		main.pergi("embun" if q0.type == "go" else q0.peta)
 		mgr().auto = false
 	if "--kisah" in OS.get_cmdline_user_args(): await kisah()
-	var habis: int = D.misi(arg("sampai")) if arg("sampai") != "" else D.awal_babak_dua() - 1
+	var habis: int = D.misi(sampai) if sampai != "" else D.awal_babak_dua() - 1
 	while GS.quest <= habis and not "--kisah" in OS.get_cmdline_user_args():
 		var i: int = GS.quest
 		var q: Dictionary = D.QUESTS[i]
@@ -220,7 +264,7 @@ func _run() -> void:
 		if ui.kind == "ending": break
 		if not ok(GS.quest == i + 1, "misi %s tidak selesai (jenis %s, %d/%d, di %s)" % [q.id, q.type, GS.quest_progress(), q.goal, W.peta]): break
 		ok(GS.tunda == "" and not paused, "%s: permainan tertahan sesudah adegan (%s, jeda %s, panel %s)" % [q.id, GS.tunda, paused, ui.kind])
-		print("%2d %-10s %-8s lv %.0f-%.0f  tingkat %d  hati %s" % [i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, str(GS.hati) if str(GS.hati) != hati0 else ""])
+		print("%3ds %2d %-10s %-8s lv %.0f-%.0f  tingkat %d  hati %s" % [Time.get_ticks_msec() / 1000, i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, str(GS.hati) if str(GS.hati) != hati0 else ""])
 	if habis == D.awal_babak_dua() - 1 and not "--kisah" in OS.get_cmdline_user_args():
 		ok(ui.kind == "ending", "layar tamat tidak muncul (%s)" % ui.kind)
 		ui.close()

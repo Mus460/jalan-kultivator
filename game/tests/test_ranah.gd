@@ -216,7 +216,7 @@ func test_alat() -> void:
 	gs.hp = gs.max_hp()
 	gs.save_game()
 	gs.new_game("es", 2)
-	ok(gs.alat.senjata == "" and gs.load_game() and gs.alat == {"senjata": "ped5", "jubah": "jub3", "jimat": "jim4"} and is_equal_approx(gs.hp, gs.max_hp()), "alat tersimpan")
+	ok(gs.alat.senjata == "" and gs.load_game() and gs.alat == {"senjata": "ped5", "siaga": "", "jubah": "jub3", "jimat": "jim4"} and is_equal_approx(gs.hp, gs.max_hp()), "alat tersimpan")
 	ok(gs.lepas_alat("jubah") and gs.inv.jub3 == 1 and gs.hp <= gs.max_hp() and not gs.lepas_alat("jubah") and not gs.lepas_alat("topi"), "lepas jubah")
 	selesai += 1
 
@@ -323,7 +323,7 @@ func tulis(d: Dictionary) -> void:
 
 func test_simpanan() -> void:
 	var awal: int = D.awal_babak_dua()
-	ok(awal == 54, "babak satu 54 misi")
+	ok(awal == 68, "babak satu 68 misi, dapat %d" % awal)
 	# v2.5 yang sudah tamat; babak2 belum ada di berkasnya
 	var tamat := {"v": 2, "misi": "", "peta": "embun", "bendera": {"tamat": true, "tamat_dilihat": true, "akhir_damai": true}, "hati": {"laras": 8, "bayu": 2, "kirana": 1}, "pasangan": "laras",
 		"teman": "", "sampingan": {}, "hadiah": {}, "tunda": "", "seed": 9, "root": "es", "stage": 24, "xp": 0, "hp": 5000, "qi": 300, "stones": 23456, "inv": {"herb": 3, "p_heal": 9},
@@ -354,7 +354,7 @@ func test_simpanan() -> void:
 	tulis(tamat)
 	ok(gs.load_game() and gs.quest == D.QUESTS.size() and gs.quest_info().target == null, "tamat babak dua tetap tamat")
 	# simpanan di tengah cerita lama
-	for i in [0, 5, 30, 53]:
+	for i in [0, 5, 30, awal - 1]:
 		var tengah := tamat.duplicate(true)
 		tengah.bendera = {"kenal_laras": true}
 		tengah.misi = D.QUESTS[i].id

@@ -31,9 +31,15 @@ const QUESTS := [
 			{"w": "", "t": "Dia menggulung tagihannya sambil berjalan mundur, tersandung He Shi, minta maaf pada ayamnya, lalu pergi. Xiaoman menunggu sampai dia hilang di tikungan."},
 			{"w": "xiaoman", "t": "Oke, jangan marah dulu. Tanganku tadi jalan sendiri. Ini jatuh dari saku dalamnya. Yang ditambal itu."},
 			{"w": "", "t": "Selembar surat. Isinya cuma satu baris: 'Pajak matahari naik dua kali lipat. Bulan mati, atau jembatanmu kami jadikan kayu bakar.' Segelnya lilin merah, dicap gambar matahari kecil."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "fangyu", "t": "Matahari itu lagi, Master! Yang ada di panji perompak di pantai kita! Kukira mereka cuma menyasar!", "r": "kaget"},
+				{"w": "qiaoqiao", "t": "Aku menyimpan sobekannya, buat baju boneka. Boleh dibandingkan. ...Iya. Sama."}]},
 			{"w": "", "t": "Ling Yuze yang tadinya mengintip dari belakang pilar mendadak menutup kerah jubahnya. Dia pergi tanpa berkata apa-apa. Malam itu lampu di kamarnya ada lima."},
 			{"w": "gutao", "t": "Golden Crow Sect. Jauh di selatan, tapi tangannya sampai ke sini. Orang yang ditagih akan menagih yang di bawahnya, Ketua. Dan dia mengira yang di bawahnya itu kita."},
-			{"w": "gutao", "t": "Dia tidak akan datang sendirian lagi. Kita punya sapu, dua belas. Orang yang bisa jaga malam, nol. Sebaiknya angkanya dibalik."}]},
+			{"w": "gutao", "t": "Dia tidak akan datang sendirian lagi. Kita punya sapu, dua belas. Orang yang bisa jaga malam, nol. Sebaiknya angkanya dibalik."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "fangyu", "t": "Aku bisa jaga malam, Kek! Di pulau aku sering ronda."},
+				{"w": "gutao", "t": "Semalam kamu ronda di atas gerobak jerami, dan kamu mendengkur. Tetap nol."}]}]},
 
 	{"id": "tangan_kosong", "title": "Dua Belas Sapu", "desc": "Siapkan penjaga sebelum bulan mati. Bangun Guard Barracks di Cloudrest Peak (Main Hall harus tingkat 2), lalu rekrut sampai ada 25 prajurit di rumah lewat bagian perang di panel sekte. Setelah itu temui Old Gu.", "type": "sekte", "what": "prajurit", "goal": 25, "npc": "gutao",
 		"reward": {"stone": 1200, "p_luka": 3, "xp": 34000},
@@ -52,6 +58,10 @@ const QUESTS := [
 			{"jam": 0.86}, {"gambar": "cg_b12_1"},
 			{"w": "", "t": "Lalu bulan mati datang. Dari atas gerbang, kamu melihatnya lebih dulu sebagai satu titik kuning di jalan barat. Lalu sepuluh. Lalu ratusan. Barisan obor itu meliuk naik di kaki gunung seperti ular yang tidak ada ekornya."},
 			{"w": "xiaoman", "t": "Itu... itu enam ratus, Master. Aku berhenti menghitung di enam ratus. Kita dua puluh lima sama sapu.", "r": "kaget"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "qiaoqiao", "t": "Waktu di pulau, yang datang satu perahu."},
+				{"w": "fangyu", "t": "Terus kita menang, kan? Bilang kita menang, Qiao Qiao."},
+				{"w": "qiaoqiao", "t": "Menang. Tapi ini bukan satu perahu."}]},
 			{"w": "gutao", "t": "Dua belas sapu. Satu patah tadi pagi."},
 			{"w": "qian7", "t": "Orangnya seratus empat."},
 			{"w": "", "t": "Semua terlonjak. Qi An berdiri di antara kalian dengan sepatu penuh lumpur. Tidak ada yang tahu sejak kapan dia di situ. Tidak ada juga yang tadi sadar dia pergi."},
@@ -74,6 +84,7 @@ const QUESTS := [
 	{"id": "malam_obor", "title": "Malam Seribu Obor", "desc": "Pertahankan Cloudrest Peak dari rombongan pembawa obor. Mereka tiba dua hari lagi. Tunggu di rumah supaya kamu bisa ikut bertempur, dan panggil pulang murid yang sedang bertugas jauh. Kalau kalah, mereka datang lagi beberapa hari kemudian dengan kekuatan lebih kecil. Setelah menang, temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 1500, "p_heal": 6, "xp": 45000},
 		"say": {
+			"fangyu": ["Tali di tangga itu aku yang ikat, Master. Simpul nelayan, makin ditarik makin kencang. Waktu di pulau cuma buat satu perahu perompak, sekarang kubikin sebelas. Jangan dicoba, ya. Aku sudah, dan aku baru dilepas tadi pagi."],
 			"gutao": ["Hari serangannya ada di panel sekte, di bagian perang. Kalau malas menunggu, bersemedi saja di rumah, nanti kubangunkan. Outer Gate & Wall juga membantu, dan tembok tidak pernah minta gaji.", "Kalau malam pertama kita kalah, ya, kita sapu lagi. Mereka juga capek. Yang kedua biasanya lebih sedikit."],
 			"xiaoman": ["Aku udah nyiapin tali di tangga, ember di atas pintu, sama kacang di lantai. Master jangan lewat tangga timur, ya. Sama tangga barat. Sama pintu."],
 			"heshi": ["Gerbang, aku yang jaga. Batu itu aku yang bawa. Tidak boleh patah lagi."],
@@ -130,6 +141,10 @@ const QUESTS := [
 			"Waktu Ketua datang belum ada atapnya. Masa tamu disuruh berdiri di hujan.",
 			{"w": "", "t": "Satu per satu kalian menaruhnya di rak. Xiaoman yang biasanya cerewet membaca tiap nama keras-keras, dan kalau tulisannya susah, dia mengulanginya sampai benar."},
 			{"w": "xiaoman", "t": "Yang ini umurnya sembilan belas. ...Sama kayak aku. Di bawahnya ditulis, 'Suka mencuri kue persembahan.' Ih. Aku suka orang ini.", "r": "sedih"},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Old Gu membuka daftar mangkuk dari peti yang dulu sampai ke pulau, lalu mencocokkannya dengan papan-papan itu. 'Shan, dua mangkuk.' Papannya ada. 'Luo, satu mangkuk.' Ada juga."},
+				{"w": "gutao", "t": "Empat puluh kali kusalin daftar ini, Ketua. Baru sekarang aku tahu si Shan yang makan dua mangkuk itu umurnya enam belas. Pantas. Lagi tumbuh."},
+				{"w": "qiaoqiao", "t": "Aku akan mengukir mangkuk kecil di bawah tiap papan. Shan kuberi dua."}]},
 			{"w": "", "t": "Di dasar gerobak masih ada satu papan. Namanya sudah tidak ada. Bukan pudar, tapi dikerok orang, dalam sekali, sampai kayunya berlubang. Yang tersisa cuma satu goresan kecil di sudut, mirip awan."},
 			"Yang itu tidak kuhitung. Bukan leluhur, bukan juga bukan. Ada yang sangat menyayangi orang ini, lalu sangat marah kepadanya. Aku tidak tahu siapa. Tapi kubuang juga tidak tega.",
 			{"pilih": [

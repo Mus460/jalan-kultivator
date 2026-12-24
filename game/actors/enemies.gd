@@ -206,7 +206,7 @@ static func pick_kind(p: Vector2, cari: Array = []) -> String:
 	var night := World.is_night()
 	var wet := World.depth_at(p) > 0.25
 	var q: Dictionary = GS.D.QUESTS[GS.quest] if GS.quest < GS.D.QUESTS.size() else {}
-	if q.get("serbu", false) and q.peta == World.peta and not wet: return q.what
+	if q.get("serbu", false) and q.peta == World.peta and not wet and not GS.counts.has("serbuan_pulau"): return q.what      # sisa penyerang baru berkeliaran sesudah barisannya pecah
 	var sendiri: Dictionary = D.spawn_di(World.peta)
 	if not sendiri.is_empty(): w = sendiri.get("air" if wet else World.ground[i], {}).duplicate()
 	elif wet: return "snake"
