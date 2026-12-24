@@ -388,12 +388,13 @@ func _on_stage_up(s: int, major: bool) -> void:
 	await get_tree().create_timer(3.2).timeout   # aura baru mengembang di ekor terobosan
 	if _hero(): play("aura_%d" % u)
 
-## Dunia dimuat ulang (pindah peta, muat simpanan): keadaan sekte dicatat lagi tanpa bunyi, pertempuran di peta lama berakhir.
+## Dunia dimuat ulang (pindah peta, muat simpanan): keadaan sekte dicatat lagi tanpa bunyi.
 func _dunia_baru() -> void:
 	_lama = {}
 	_lihat = true
 	_antre.clear()
-	_perang = ""
+	_perang = World.peta if Sekte.perang.jalan().any(func(p: Dictionary) -> bool: return p.tempur > 0 and p.wilayah == World.peta) else ""      # dilanjutkan medan_perang.gd tanpa sinyal baru
+	for i in VOICES: if _meta[i].world and _voices[i].stream_paused: _voices[i].stop()      # tertahan panel saat dunianya dibuang: jangan lanjut di dunia baru
 	_kota = ""
 	_tod = World.tod
 

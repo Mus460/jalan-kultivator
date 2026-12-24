@@ -266,6 +266,7 @@ func _mulai(id: String, no: int) -> void:
 	tata.no = no
 	tata.berubah.connect(_tulis_alasan)
 	get_tree().get_first_node_in_group("player").get_node("../..").add_child(tata)
+	ui.hud.place_toasts()
 	queue_redraw()
 
 func _tulis_alasan() -> void:
@@ -291,6 +292,7 @@ func _selesai(jadi := false) -> void:
 	tata = null
 	papan.visible = false
 	frame.visible = true
+	ui.hud.place_toasts()
 	queue_redraw()
 	_segar(not jadi)
 

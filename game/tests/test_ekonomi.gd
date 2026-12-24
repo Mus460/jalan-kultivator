@@ -176,6 +176,8 @@ func uji_harga() -> void:
 		var khas: String = Wil.PROVINSI[prov].khas
 		ok(kota.all(func(k: String) -> bool: return p.barang(k).has(khas) == (Wil.provinsi(k) == prov)), khas + " hanya di provinsinya")
 	ok(is_equal_approx(Pasar.faktor("w73", "beras"), 0.6) and Pasar.faktor("w11", "sutra") > 1.0 and Pasar.faktor("w83", "ore") <= 1.5, "pengali provinsi")
+	for x: Array in [["w83", "w75"], ["w83", "w43"]]:      # contoh di misi "lapak" dan ucapan Auntie Sun harus sungguh untung
+		ok(p.harga_jual(x[1], "garam", 40) > p.harga_beli(x[0], "garam", 40), "garam %s ke %s untung" % x)
 
 func uji_masukan_buruk() -> void:
 	gs.stones = 1_000_000

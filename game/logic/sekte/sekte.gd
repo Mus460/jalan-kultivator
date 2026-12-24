@@ -25,6 +25,8 @@ var hari := 0                 # World.day terakhir yang sudah dihitung; 0 = belu
 var log_kabar: Array = []     # [{hari, t, j}] terbaru di belakang. j: baik | buruk | perang | dagang | keluarga | dunia
 var rng := RandomNumberGenerator.new()
 var _semedi := false
+var _antre: Array = []        # modul yang belum menghitung hari ini
+var _sibuk := false
 var _henti := ""
 
 func _ready() -> void:
@@ -34,12 +36,14 @@ func _ready() -> void:
 func modul() -> Array: return URUTAN.map(func(n: String) -> RefCounted: return get(n))
 
 func baru() -> void:
+	_antre = []
 	berdiri = false; nama = "Cloudrest Sect"; lambang = 0; hari = 0; log_kabar = []
 	rng.seed = hash(GS.world_seed)
 	for m in modul(): m.baru()
 	for m in modul(): m.siap()
 
 func simpan() -> Dictionary:
+	_tuntas()
 	var d := {"berdiri": berdiri, "nama": nama, "lambang": lambang, "hari": hari, "kabar": log_kabar, "rng": str(rng.state)}
 	for n: String in URUTAN: d[n] = get(n).s
 	return d
@@ -72,18 +76,32 @@ func aktif() -> bool: return GS.bendera.has("benua")
 func _process(_dt: float) -> void:
 	if not GS.playing or not aktif() or get_tree().paused or _semedi: return
 	if hari == 0: hari = World.day
-	if hari < World.day:
-		hari += 1            # satu hari per bingkai supaya lompatan jam tidak tersendat
-		_satu_hari()
+	if _antre.is_empty() and hari < World.day:
+		hari += 1
+		_antre = URUTAN.duplicate()
+	if not _antre.is_empty(): _satu_modul()      # satu modul per bingkai supaya pergantian hari tidak tersendat
+
+## Undian ditentukan oleh hari dan urusannya saja, jadi memuat ulang lalu menyelipkan undian lain tidak mengganti nasib.
+func kocok(urusan: String) -> void: rng.seed = hash([GS.world_seed, hari, urusan])
 
 func _satu_hari() -> void:
-	for m in modul(): m.harian(hari)
-	Bus.hari_baru.emit(hari)
+	_antre = URUTAN.duplicate()
+	_tuntas()
+func _satu_modul() -> void:
+	var n: String = _antre.pop_front()
+	_sibuk = true
+	kocok(n)
+	get(n).harian(hari)
+	_sibuk = false
+	if _antre.is_empty(): Bus.hari_baru.emit(hari)
+## Hari yang baru separuh dihitung diselesaikan dulu sebelum disimpan atau dilompati.
+func _tuntas() -> void: while not _sibuk and not _antre.is_empty(): _satu_modul()
 
 ## Semedi panjang: n hari sekaligus. Berhenti bila ada yang memanggil bangunkan(). -> {hari, sebab}
 func semedi(n: int) -> Dictionary:
 	if not aktif() or GS.tribulation or n < 1: return {"hari": 0, "sebab": "Belum bisa bersemedi"}
 	if hari == 0: hari = World.day
+	_tuntas()
 	_semedi = true
 	_henti = ""
 	var lewat := 0

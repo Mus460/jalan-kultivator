@@ -99,7 +99,7 @@ const QUESTS := [
 				{"t": "Kalau dihitung sama bunganya, jadi berapa?", "isi": ["Kira-kira seluruh laut. Tenang, aku cuma mau lihat mukamu waktu kubilang begitu. Lumayan, pucatnya. Lunas seperempat."]},
 				{"t": "Maaf kami terlambat.", "isi": [{"w": "", "t": "Auntie Sun membuka mulut mau mengomel, tapi tidak ada yang keluar. Dia menutup bukunya pelan-pelan."}, "...Tujuh belas turunan aku latihan memarahi orang yang datang. Malah minta maaf duluan. Curang kamu."]}]},
 			"Cloudrest Peak ada di barat. Lewat Dewmarket City, terus sampai jalannya menanjak. Tidak ada siapa-siapa lagi di sana, tinggal batu. Sama satu orang gila yang menyapu batunya.",
-			"Tiap bulan dia turun ke sini beli ijuk. Empat puluh tahun. Kalau kutanya buat apa, jawabannya, 'Nanti ada yang pulang.' Kusuruh istirahat, dia bilang istirahat itu tidak ada di anggaran.",
+			"Tiap bulan dia turun ke sini beli ijuk sama garam. Empat puluh tahun. Kalau kutanya buat apa, jawabannya, 'Nanti ada yang pulang.' Kusuruh istirahat, dia bilang istirahat itu tidak ada di anggaran.",
 			{"w": "", "t": "Dia menyodorkan bungkusan nasi kepal yang masih panas, terlalu banyak untuk satu orang, lalu buru-buru mengelap meja yang sudah bersih."},
 			"Titip buat dia. Bilang saja ini sisa. Dan... kalau dia tanya kamu siapa, jawabnya pelan-pelan, ya. Orang yang menunggu selama itu bisa jatuh kalau pintunya dibuka mendadak."]},
 
@@ -165,7 +165,7 @@ const QUESTS := [
 
 	{"id": "ranjang", "title": "Pencuri Bakpao", "desc": "Bangun Disciple Dormitory di Cloudrest Peak: 300 spirit stone dari kas sekte, 30 Ironwood, dan 10 Cloud Stone. Setelah asramanya jadi, temui Old Gu.", "type": "sekte", "what": "bangunan:asrama", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 500, "beras": 30, "herb": 10, "xp": 9000},
-		"say": {"gutao": ["Asramanya butuh tiga ratus spirit stone dari kas sekte, tiga puluh Ironwood, sepuluh Cloud Stone. Kalau kurang kayu, tunggu hasil gunung besok, atau beli di Dewmarket City.", "Bakpao hilang dua lagi. Aku sudah menaikkan jumlahnya jadi empat supaya pencurinya tidak mencuri setengah lapar. Itu namanya mengendalikan kerugian."]},
+		"say": {"gutao": ["Asramanya butuh tiga ratus spirit stone dari kas sekte, tiga puluh Ironwood, sepuluh Cloud Stone. Kalau kurang kayu, tunggu hasil gunung besok, atau beli di Dewmarket City.", "Kalau uangnya yang kurang, bawa hasil buruan dan ramuanmu ke Dewmarket. Jual ke pedagang kota, atau gelar tikar sendiri. Uangnya lalu setor ke kas sekte. Jangan jual sapuku.", "Bakpao hilang dua lagi. Aku sudah menaikkan jumlahnya jadi empat supaya pencurinya tidak mencuri setengah lapar. Itu namanya mengendalikan kerugian."]},
 		"done": [
 			"Asramanya jadi. Enam ranjang. Lima kosong.",
 			{"w": "kau", "t": "Lima?"},

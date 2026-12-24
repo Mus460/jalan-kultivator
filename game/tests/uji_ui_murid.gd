@@ -126,7 +126,7 @@ func _murid() -> void:
 ## Alasan di layar harus sama dengan keputusan modul untuk setiap orang.
 func _cermin_promosi(p: Control) -> void:
 	for m: Dictionary in S.murid.semua().duplicate():
-		var layar: bool = p._why_promosi(m) == "" and m.pangkat != "wakil"
+		var layar: bool = S.murid.boleh_promosi(m.no).ok and m.pangkat != "wakil"
 		var pangkat: String = m.pangkat
 		var asli: bool = S.murid.promosikan(m.no).ok
 		if asli: m.pangkat = pangkat

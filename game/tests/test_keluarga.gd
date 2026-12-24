@@ -36,6 +36,7 @@ class Perang extends "res://logic/sekte/modul.gd":
 		n += v
 		return true
 	func prajurit() -> int: return n
+	func bertempur() -> bool: return false
 
 func ok(c: bool, what: String) -> void:
 	if not c:

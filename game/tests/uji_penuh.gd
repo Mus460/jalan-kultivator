@@ -17,6 +17,11 @@ func klik(ui: Node, teks: String) -> void:
 		if b.text != teks: continue
 		var p := root.get_final_transform() * b.get_global_transform_with_canvas() * (b.size * 0.5)
 		for tekan in [true, false]:
+			var g := InputEventMouseMotion.new()      # kursor sungguhan yang tersenggol di antara tekan dan lepas membatalkan tombol
+			g.position = p
+			g.global_position = p
+			g.button_mask = 0 if tekan else MOUSE_BUTTON_MASK_LEFT
+			Input.parse_input_event(g)
 			var e := InputEventMouseButton.new()
 			e.button_index = MOUSE_BUTTON_LEFT
 			e.position = p

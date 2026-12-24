@@ -44,6 +44,13 @@ func step(dt: float) -> void:
 
 func _menyerah() -> void: pass
 
+## Dunia dibongkar (menyeberang, ganti gaya, keluar) selagi ia menyerah: kemenangannya tetap dicatat.
+func _exit_tree() -> void:
+	if _kalah <= 0.0 or dead or not GS.playing: return
+	dead = true
+	Bus.enemy_killed.emit(kind, level, global_position)
+	mgr.drop_loot(self)
+
 func _vfx() -> Node: return get_tree().get_first_node_in_group("vfx")
 func _asap() -> void:
 	var v := _vfx()

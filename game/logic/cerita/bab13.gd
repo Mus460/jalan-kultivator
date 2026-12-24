@@ -110,7 +110,9 @@ const QUESTS := [
 				{"pilih": [
 					{"t": "Boleh. Asal kamu yang mengupas bawang.", "hati": {"shuo": 2}, "isi": [{"w": "shuo", "t": "Ha! Sepakat! Awas, kalau aku nangis, itu bawang, bukan karena kalah!", "r": "senyum"}]},
 					{"t": "Lain kali. Rusukmu diobati dulu.", "hati": {"shuo": 1}, "isi": [{"w": "shuo", "t": "Diobati? Nggak pernah ada yang nyuruh begitu habis tanding. Biasanya disuruh mengulang. ...Oke. Oke, kuobati.", "r": "kaget"}]}]}]},
-			{"w": "", "t": "Malam itu juru tulis pendaftaran datang sendiri membawa buku besarnya. Di halaman belakang, kata 'punah' sudah dicoret. Di sebelahnya dia menulis ulang dengan tinta merah: 'Ternyata belum.'"}]},
+			{"w": "", "t": "Malam itu juru tulis pendaftaran datang sendiri membawa buku besarnya. Di halaman belakang, kata 'punah' sudah dicoret. Di sebelahnya dia menulis ulang dengan tinta merah: 'Ternyata belum.'"},
+			{"sekte": {"hubungan": {"ninecrane": 18, "mudlotus": 18, "willow": 18}}},
+			{"w": "", "t": "Sebelum kalian pulang, tiga ketua sekte kecil mampir ke penginapan: Nine Crane, Mud Lotus, dan Willow Bridge. Mereka cuma mau berjabat tangan. Yang dari Willow Bridge sekalian menagih ongkos jabat tangannya."}]},
 
 	{"id": "putri_gandum", "title": "Pasir di Bawah Beras", "desc": "Perempuan berbaju abu-abu yang selalu menghitung karung itu menyelipkan catatan di tasmu: 'Lumbung istana. Bawa mata yang jujur.' Temui Zhao Lian di Zhaojing.", "type": "talk", "npc": "lian", "peta": "w33",
 		"reward": {"stone": 3500, "beras": 120, "teh": 10, "xp": 120000},
@@ -147,7 +149,7 @@ const QUESTS := [
 			{"set": "catatan_lian"}, {"set": "teman_lian"}, {"gambar": ""},
 			{"w": "", "t": "Kamu pulang dengan buku kecil terselip di balik jubah. Di halaman terakhirnya ada satu baris yang ditulis lebih pelan dari yang lain: 'Lumbung bisa kosong. Yang berbahaya, kalau semua orang bilang penuh.'"}]},
 
-	{"id": "sekutu_pertama", "title": "Bangku Kedua", "desc": "Dapatkan 1 sekutu. Di panel sekte, bagian faksi, pilih sekte yang ramah seperti Nine Crane atau Mud Lotus. Kirim hadiah sampai hubungannya paling sedikit 50, lalu ajak bersekutu. Biayanya dari kas sekte. Setelah berhasil, temui Old Gu.", "type": "sekte", "what": "sekutu", "goal": 1, "npc": "gutao",
+	{"id": "sekutu_pertama", "title": "Bangku Kedua", "desc": "Dapatkan 1 sekutu. Di panel sekte, bagian faksi, pilih sekte yang hubungannya paling tinggi, misalnya Willow Bridge sesudah kalian berdamai, Nine Crane, atau Mud Lotus. Kirim hadiah tiap empat hari sampai hubungannya paling sedikit 50, lalu ajak bersekutu. Biayanya dari kas sekte. Setelah berhasil, temui Old Gu.", "type": "sekte", "what": "sekutu", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 4000, "sutra": 10, "xp": 130000},
 		"say": {
 			"gutao": ["Bersekutu itu seperti meminjamkan sapu, Ketua. Mulai dari hadiah kecil. Tiap sekte cuma mau menerima utusan beberapa hari sekali, jadi jangan buru-buru. Yang dekat dan ramah dulu: Nine Crane, Mud Lotus, atau Willow Bridge.", "Kalau hubungannya sudah lima puluh, ajak bersekutu. Kalau ditolak, biayanya tidak jadi keluar. Coba lagi dua hari kemudian. Envoy Pavilion juga membantu."],

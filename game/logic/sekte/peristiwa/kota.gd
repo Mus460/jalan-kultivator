@@ -6,7 +6,7 @@ const P := {
 		{"pilih": [
 			{"t": "Duduk saja, makan dengan tenang.", "beri": {"p_heal": 1}, "isi": ["Mi-nya enak sekali. Tukang cuci piring diam-diam menambah daging dan pil kecil di mangkukmu. \"Kita-kita harus saling jaga,\" bisiknya. Kamu mengingat wajahnya."]},
 			{"t": "Pesan semua menu, bayar tunai di muka.", "uang": -50, "nama": 3, "isi": ["Restoran itu hening. Mejamu dipindah ke depan, lalu ke balkon, lalu pemiliknya sendiri yang mengipasi. Kamu membungkus semuanya untuk anak-anak di gang belakang."]},
-			{"t": "Lepas penyamaran, tanya ulang mejanya di mana.", "nama": 5, "resah": 2, "isi": ["Pelayan itu menjatuhkan nampan. Satu restoran berlutut, termasuk yang sedang di jamban. Mulai besok semua orang berbaju lusuh dilayani dengan ketakutan, dan pengemis asli jadi salah tingkah."]}]}]},
+			{"t": "Lepas penyamaran, tanya ulang mejanya di mana.", "nama": 5, "resah": 2, "isi": [{"gambar": "cg_p_topeng"}, "Pelayan itu menjatuhkan nampan. Satu restoran berlutut, termasuk yang sedang di jamban. Mulai besok semua orang berbaju lusuh dilayani dengan ketakutan, dan pengemis asli jadi salah tingkah."]}]}]},
 
 	"preman_pasar": {"judul": "Uang Keamanan", "jika": "sesudah:topeng & sekte:bertopeng:1", "di": "kota", "jeda": 50, "isi": [
 		"Tiga preman menghadang. Yang di tengah memutar-mutar pisau, lalu menjatuhkannya, lalu mengambilnya lagi. \"Uang keamanan,\" katanya. \"Keamanan dari kami.\"",

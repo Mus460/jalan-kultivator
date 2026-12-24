@@ -151,7 +151,7 @@ func saran() -> Array:
 	var sehari := _pengeluaran()
 	if sehari > 0 and Sekte.kas.isi() < sehari * 3: tambah.call(("Kas tidak cukup untuk gaji dan perawatan besok" if Sekte.kas.isi() < sehari else "Kas cuma cukup %d hari untuk gaji dan perawatan" % (Sekte.kas.isi() / sehari)) + ".", "gudang")
 	if not ada.call("asrama"): tambah.call("Bangun Disciple Dormitory supaya ada tempat tidur murid.", "bangun", "asrama")
-	elif not M.calon().is_empty() and M.jumlah() < M.tempat(): tambah.call("%d orang menunggu di gerbang, ingin jadi murid." % M.calon().size(), "murid")
+	elif not M.calon().is_empty() and M.jumlah() < M.tempat(): tambah.call("%d orang menunggu di gerbang, ingin jadi murid." % M.calon().size(), "murid", "gerbang")
 	elif M.tempat() > 0 and M.jumlah() >= M.tempat(): tambah.call("Tempat tidur murid penuh. Tambah atau naikkan asrama.", "bangun", "asrama")
 	if not ada.call("sawah"): tambah.call("Bangun Spirit Rice Field supaya murid tidak perlu beli makan.", "bangun", "sawah")
 	var rusak: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.rusak > 0.3)

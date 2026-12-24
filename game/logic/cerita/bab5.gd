@@ -79,7 +79,7 @@ const QUESTS := [
 			"pedagang": ["Buat calon dewa ada diskon khusus nih, Bos: nol persen! Tapi bungkusnya kurapikan, deh."],
 			"kitab": ["Aku sudah siapkan halaman kosong buat mencatat terobosanmu. Eh, anu, sebenarnya satu buku penuh sih. Takutnya nanti kurang!"]},
 		"done": ["Oh, jadi begini rupanya orang yang sudah Spirit Severing. Kukira bakal bersinar-sinar sampai silau. Ternyata kamu masih sama saja, Nak. Syukurlah.",
-			"Kemarin ada dua anak mengetuk gerbang, mau belajar di sini. Katanya mereka dengar laut di sekitar sekte kita sudah tenang. Sekarang murid kita jadi tujuh. Aku harus beli bangku lagi, nih.",
+			"Kemarin ada dua anak mengetuk gerbang, mau belajar di sini. Katanya mereka dengar laut di sekitar sekte kita sudah tenang. Sekarang murid kita bertambah lagi. Aku harus beli bangku lagi, nih.",
 			{"w": "", "t": "Elder Ruan menepuk tempat kosong di sebelahnya. Bangku itu masih basah kena hujan, tapi kamu tetap duduk."},
 			"Dulu, waktu Su Moli meninggal, Mo Chen kusuruh istirahat saja. 'Nanti juga sembuh,' kataku. Terus aku mengunci diri di kamar, soalnya aku tidak tega melihat wajahnya. Tiga malam dia mengetuk pintuku, Nak. Tidak pernah kubuka.",
 			"Jadi kalau suatu malam ada orang yang sedang berduka mengetuk pintumu, tolong bukakan, ya, Nak. Kamu tidak harus tahu mau bilang apa. Temani saja dia.",

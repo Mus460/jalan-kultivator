@@ -21,9 +21,9 @@ const K := {
 	"burung_fajar": {"skrip": "res://actors/musuh/satwa.gd", "laku": "fox", "elemen": "api", "tex": Vector2i(44, 40), "hp": 1.6, "dmg": 1.0, "spd": 100.0, "res": {"api": 0.1, "es": 1.5}, "jurus": ["hujan", "pulih", "napas"], "apung": true, "jatuh": {"embun_awan": 0.12}},
 	"qilin_langit": {"skrip": "res://actors/musuh/satwa.gd", "laku": "boar", "elemen": "petir", "tex": Vector2i(52, 44), "hp": 6.4, "dmg": 1.45, "spd": 92.0, "mass": 4.0, "poise": 0.5, "res": {"petir": 0.1, "api": 0.8, "tanah": 1.2}, "jurus": ["zigzag", "hujan", "cincin"],
 		"langka": true, "core": 2.0, "stones": 120, "jatuh": {"embun_awan": 2.0}},
-	"lingxiao": {"laku": "rogue", "elemen": "petir", "skrip": "res://actors/musuh/lingxiao.gd", "tex": Vector2i(40, 48), "hp": 150.0, "dmg": 1.9, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
+	"lingxiao": {"laku": "rogue", "elemen": "petir", "skrip": "res://actors/musuh/lingxiao.gd", "tex": Vector2i(40, 48), "hp": 600.0, "dmg": 1.9, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
 		"res": {"petir": 0.3, "tanah": 1.2}, "stones": 300, "core": 4.0},
-	"yuncang": {"laku": "rogue", "elemen": "angin", "skrip": "res://actors/musuh/yuncang.gd", "tex": Vector2i(44, 52), "hp": 180.0, "dmg": 2.0, "spd": 86.0, "sight": 240.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
+	"yuncang": {"laku": "rogue", "elemen": "angin", "skrip": "res://actors/musuh/yuncang.gd", "tex": Vector2i(44, 52), "hp": 900.0, "dmg": 2.0, "spd": 86.0, "sight": 240.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
 		"res": {"angin": 0.4, "tanah": 0.6, "api": 1.1}, "stones": 400, "core": 5.0},
 }
 const SPAWN := {

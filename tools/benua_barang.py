@@ -288,7 +288,7 @@ def _pil(n, rp, lambang, luar=None):
         if luar: luar(f)
         f.bola(12, 12, 8, rp, 3.0); f.dot(8, 7, "white", 5); f.dot(9, 7, "white", 5); f.dot(8, 8, "white", 5)
         lambang(f)
-    IK["p_r%d" % n] = g
+    IK["p_r%d" % n if isinstance(n, int) else n] = g
 def _g(*gs): return lambda f: [f.g(p, r, v, w) for p, r, v, w in gs]
 def _b(*bs): return lambda f: [f.b(p, r, v, k=.8) for p, r, v in bs]
 def _sinar(n, rp, v=4, r=11.4):
@@ -336,10 +336,13 @@ def _asal(f):
     f.put(m & (np.sin(a) > 0), "white", 5); f.put(m & (np.sin(a) <= 0), "black", 1); f.bola(12, 12, 1.6, "gold", 5, k=0)
 _pil(26, "gold", _asal, _dua(_sinar(8, "white", 5), _ring("gold", 5)))                                                                                                   # asal mula
 
+_pil("p_hampa", "ice", lambda f: (f.bola(12, 12, 4.4, "black", .6, k=0), f.g([(9, 9), (12, 12), (15, 15)], "ice", 5, 1.2)), _ring("purple", 4, jeda=3))                      # bulatan es berlubang hampa
+_pil("p_abadi", "fire", _dua(_b(([(4, 14), (20, 14), (18, 18), (12, 20), (6, 18)], "malam2", 1)), _g(([(5, 14), (19, 14)], "white", 5, 1.2))), _sinar(7, "madu", 5))              # fajar terakhir di atas malam
+
 
 def ids():
     t = (Path(__file__).resolve().parent.parent / "game/logic/sekte/data/barang.gd").read_text("utf8")
-    return re.findall(r'"(\w+)": \["', t[:t.index("const LAMA")])
+    return re.findall(r'"(\w+)": \["', t[:t.index("const LAMA")]) + ["p_hampa", "p_abadi"]
 
 
 def buat(n):

@@ -51,7 +51,6 @@ const B := {
 	"panji": ["War Banner", "khusus", 500, 4, "Panji perang. Menaikkan semangat pasukan."],
 	"benih_jiwa": ["Soul Lotus Seed", "khusus", 6000, 5, "Benih teratai jiwa. Dirawat dua orang yang saling mencintai, mekar menjadi seorang anak."],
 	"cincin": ["Paired Jade Rings", "khusus", 2500, 4, "Sepasang cincin giok untuk melamar."],
-	"token": ["Sect Token", "khusus", 0, 1, "Tanda pengenal sektemu."],
 	"p_r7": ["True Marrow Pill", "terobosan", 0, 3, "Syarat True Immortal."], "p_r8": ["Mystic Dew Pill", "terobosan", 0, 3, "Syarat Mystic Immortal."],
 	"p_r9": ["Golden Body Pill", "terobosan", 0, 4, "Syarat Golden Immortal."], "p_r10": ["Lord's Breath Pill", "terobosan", 0, 4, "Syarat Immortal Lord."],
 	"p_r11": ["King's Blood Pill", "terobosan", 0, 4, "Syarat Immortal King."], "p_r12": ["Emperor's Crown Pill", "terobosan", 0, 5, "Syarat Immortal Emperor."],

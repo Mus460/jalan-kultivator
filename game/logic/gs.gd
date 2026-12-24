@@ -39,12 +39,13 @@ var pasangan := ""
 var teman := ""             # yang sedang ikut berjalan
 var sampingan := {}         # id kisah -> hitungan saat dimulai, -1 = selesai
 var hadiah := {}            # npc -> hari terakhir diberi hadiah
-var tunda := ""             # id misi yang adegan selesainya belum habis dibaca; diputar ulang saat dimuat
+var tunda := ""             # id misi atau kisah sampingan yang adegan selesainya belum habis dibaca; diputar ulang saat dimuat
 const HATI_MAX := 10
 
 var playing := false
 var save_path := "user://save.json"
 var _autosave := 0.0
+var _menulis := -1      # tugas simpan otomatis di WorkerThreadPool
 var _cek := 0.0
 var _siap := 0.0             # lama misi tanpa pelapor sudah terpenuhi
 var _said := {}             # npc -> ucapan percakapan terakhir
@@ -57,6 +58,7 @@ func _ready() -> void:
 	Bus.enemy_killed.connect(_on_kill)
 	Bus.talk.connect(on_talk)
 	Bus.quest_changed.connect(segarkan_warga)
+	for x: Signal in [Bus.pertempuran, Bus.pertempuran_usai]: x.connect(func(_i: Dictionary) -> void: segarkan_warga())
 	Bus.player_died.connect(_on_died)
 	Bus.sekte_berubah.connect(_quest_touch.bind("sekte"))
 	Bus.player_respawned.connect(func(): if hp <= 0.0: hp = max_hp())
@@ -65,14 +67,15 @@ func _process(dt: float) -> void:
 	if not playing: return
 	play_time += dt
 	_autosave += dt
-	if _autosave >= AUTOSAVE: save_game()
+	if _autosave >= AUTOSAVE: save_nanti()
 	_cek -= dt
 	if _cek <= 0.0:
 		_cek = 0.25
 		_otomatis()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and playing: save_game()
+	# Di tengah adegan misi, simpanan dari _selesai() dibiarkan: adegannya diputar ulang utuh, jadi akibat yang sudah terlanjur berlaku tidak boleh ikut tersimpan.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and playing and not (tunda != "" and get_tree().paused): save_game()
 
 # ---------- Mulai, simpan, muat ----------
 func new_game(el: String, s: int) -> void:
@@ -104,6 +107,21 @@ func _begin() -> void:
 	Bus.quest_changed.emit()
 
 func save_game() -> bool:
+	_tunggu_tulis()
+	return _simpan(_data(), save_path) or _save_failed()
+
+## Simpan sambil bermain: menulis sekte besar memakan 60 ms, jadi dikerjakan utas lain dari salinannya.
+func save_nanti() -> void:
+	_tunggu_tulis()
+	var data := _data().duplicate(true)
+	var path := save_path
+	_menulis = WorkerThreadPool.add_task(func() -> void: if not _simpan(data, path): _save_failed.call_deferred(), false, "menyimpan")
+func _tunggu_tulis() -> void:
+	if _menulis >= 0: WorkerThreadPool.wait_for_task_completion(_menulis)
+	_menulis = -1
+func _exit_tree() -> void: _tunggu_tulis()
+
+func _data() -> Dictionary:
 	_autosave = 0.0
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	if p: pos = p.position
@@ -111,22 +129,23 @@ func save_game() -> bool:
 	if tribulation: # keluar di tengah petir: pil dikembalikan
 		var pill: String = MAJOR[stage + 1][0]
 		bag[pill] = bag.get(pill, 0) + 1
-	var data := {"v": 2, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
+	return {"v": 2, "misi": D.QUESTS[quest].id if quest < D.QUESTS.size() else "", "peta": peta, "bendera": bendera, "hati": hati, "pasangan": pasangan,
 		"teman": teman, "sampingan": sampingan, "hadiah": hadiah, "tunda": tunda, "seed": world_seed, "root": root_element, "stage": stage, "xp": xp, "hp": hp, "qi": qi,
 		"stones": stones, "inv": bag, "skills": skills, "sword": sword, "alat": alat, "quest": quest, "counts": counts,
 		"pos": [pos.x, pos.y], "play_time": play_time, "tod": World.tod, "day": World.day, "babak2": Sekte.simpan()}
-	var tmp := save_path + ".tmp"
+
+func _simpan(data: Dictionary, path: String) -> bool:
+	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null: return _save_failed()
+	if f == null: return false
 	f.store_string(JSON.stringify(data))
 	f.flush()
 	var err := f.get_error()
 	f.close()
-	if err != OK: return _save_failed()
+	if err != OK: return false
 	# Simpanan lama yang rusak tidak boleh menggantikan cadangan yang masih baik.
-	if not _read(save_path).is_empty(): DirAccess.rename_absolute(save_path, save_path + ".bak")
-	if DirAccess.rename_absolute(tmp, save_path) != OK: return _save_failed()
-	return true
+	if not _read(path).is_empty(): DirAccess.rename_absolute(path, path + ".bak")
+	return DirAccess.rename_absolute(tmp, path) == OK
 
 func _save_failed() -> bool:
 	Bus.toast.emit("Gagal menyimpan permainan")
@@ -144,6 +163,7 @@ func _read(path: String) -> Dictionary:
 	return d if D.SKILLS.has(d.get("root")) else {}
 
 func _read_any() -> Dictionary:
+	_tunggu_tulis()
 	var d := _read(save_path)
 	return d if not d.is_empty() else _read(save_path + ".bak")
 
@@ -173,7 +193,7 @@ func load_game() -> bool:
 	hadiah = {}
 	h = _kamus(d, "hadiah")
 	for k in h: if h[k] is float: hadiah[k] = int(h[k])
-	tunda = d.get("tunda", "") if d.get("tunda", "") is String and D.misi(d.get("tunda", "")) >= 0 else ""
+	tunda = d.get("tunda", "") if d.get("tunda", "") is String and (D.misi(d.get("tunda", "")) >= 0 or D.SIDE.has(d.get("tunda", ""))) else ""
 	stones = maxi(0, int(d.stones))
 	inv = _ints(d.inv, D.ITEMS, 1 << 30)
 	skills = _ints(d.skills, D.SKILLS, D.SKILL_MAX)
@@ -221,8 +241,8 @@ func meditation_rate(density: float) -> float:
 	if peta == Wil.RUMAH and Sekte.berdiri: density += Sekte.bangunan.efek("qi")
 	return 1.5 * pow(1.18, stage) * minf(density, KEPADATAN_MAX)
 
-## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah.
-const SEMEDI_DETIK := 240.0
+## Satu hari semedi panjang: setara SEMEDI_DETIK meditasi di kepadatan Qi rumah. Sekitar seperlima tahap: dengan 240, menunggu lima karavan saja menaikkan 18 tahap dan meloncati tiga bab.
+const SEMEDI_DETIK := 90.0
 func semedi_sehari() -> void:
 	gain_xp(meditation_rate(1.0) * SEMEDI_DETIK)
 	hp = max_hp()
@@ -284,6 +304,9 @@ func try_breakthrough() -> bool:
 	Bus.tribulation_started.emit(MAJOR[stage + 1][1])
 	return true
 
+## Luka satu sambaran petir terobosan; Tribulation Altar meringankannya.
+func petir_hp() -> float: return max_hp() * 0.17 * (1.0 - minf(0.5, Sekte.bangunan.efek("tahan_petir")))
+
 func finish_tribulation(ok: bool) -> void:
 	if not tribulation: return
 	tribulation = false
@@ -332,35 +355,32 @@ func take_item(id: String, n := 1) -> bool:
 	_quest_touch("collect", id)
 	return true
 
+## Alasan sebuah pil belum bisa ditelan sekarang; kosong = boleh. Dipakai juga oleh layar tas.
+func tolak_pil(id: String) -> String:
+	match id:
+		"p_heal", "p_heal2": return "Darahmu masih penuh" if hp >= max_hp() else ""
+		"p_qi", "p_qi2": return "Qi-mu masih penuh" if qi >= max_qi() else ""
+		"p_latih", "p_latih2":
+			if stage >= MAX_STAGE: return "Kamu sudah di puncak"
+			if xp >= xp_need(): return "Qi-mu sudah penuh. Menerobos dulu"
+			return "Meridianmu masih panas. Besok lagi" if counts.get("hari_latih", 0) == World.day else ""
+	var jenis: String = D.ITEMS.get(id, {}).get("kind", "")
+	return "Pil ini ditelan saat menerobos (B)" if jenis == "terobosan" else "Pil ini untuk muridmu" if jenis == "pil" else "Tidak bisa ditelan"
+
 func use_pill(id: String) -> bool:
 	if hp <= 0.0: return false
+	var why := tolak_pil(id)
+	if why != "": return _deny(why)
+	if not take_item(id, 1): return _deny("%s habis" % D.ITEMS[id].name)
 	match id:
-		"p_heal":
-			if hp >= max_hp(): return _deny("Darahmu masih penuh")
-			if not take_item(id, 1): return _deny("Healing Pill habis")
-			hp = minf(max_hp(), hp + max_hp() * 0.5)
-		"p_qi":
-			if qi >= max_qi(): return _deny("Qi-mu masih penuh")
-			if not take_item(id, 1): return _deny("Qi Pill habis")
-			qi = minf(max_qi(), qi + max_qi() * 0.6)
-		"p_heal2":
-			if hp >= max_hp(): return _deny("Darahmu masih penuh")
-			if not take_item(id, 1): return _deny("Great Healing Pill habis")
-			hp = max_hp()
-		"p_qi2":
-			if qi >= max_qi(): return _deny("Qi-mu masih penuh")
-			if not take_item(id, 1): return _deny("Great Qi Pill habis")
-			qi = max_qi()
+		"p_heal": hp = minf(max_hp(), hp + max_hp() * 0.5)
+		"p_heal2": hp = max_hp()
+		"p_qi": qi = minf(max_qi(), qi + max_qi() * 0.6)
+		"p_qi2": qi = max_qi()
 		"p_latih", "p_latih2":
-			if stage >= MAX_STAGE: return _deny("Kamu sudah di puncak")
-			if xp >= xp_need(): return _deny("Qi-mu sudah penuh. Menerobos dulu")
-			if counts.get("hari_latih", 0) == World.day: return _deny("Meridianmu masih panas. Besok lagi")
-			if not take_item(id, 1): return _deny("%s habis" % D.ITEMS[id].name)
 			counts["hari_latih"] = World.day      # satu butir sehari, supaya ranah tidak bisa dibeli
 			gain_xp(1.5 * pow(1.18, stage) * SEMEDI_DETIK * (1.0 if id == "p_latih" else 2.0))
-		_:
-			var jenis: String = D.ITEMS.get(id, {}).get("kind", "")
-			return _deny("Pil ini ditelan saat menerobos (B)" if jenis == "terobosan" else "Pil ini untuk muridmu" if jenis == "pil" else "Tidak bisa ditelan")
+	Sekte.pasar.lepas_modal(id, 1)
 	Sfx.play("heal")
 	return true
 
@@ -408,16 +428,19 @@ func craft(id: String) -> bool:
 	add_item(id, 1)
 	return true
 
+const BELI_MAKS := 9999      # di atas ini perkalian harga bisa meluap jadi gratis
 func buy(id: String, n := 1) -> bool:
-	if n < 1 or not D.ITEMS.has(id) or D.ITEMS[id].buy <= 0: return false
+	if n < 1 or n > BELI_MAKS or not D.ITEMS.has(id) or D.ITEMS[id].buy <= 0: return false
 	if not take_item("stone", D.ITEMS[id].buy * n): return _deny("Spirit stone tidak cukup")
 	Sfx.play("coin")
 	add_item(id, n)
+	Sekte.pasar.tambah_modal(id, n, D.ITEMS[id].buy * n)
 	return true
 
 func sell(id: String, n := 1) -> bool:
 	if n < 1 or not D.ITEMS.has(id) or D.ITEMS[id].sell <= 0: return false
 	if not take_item(id, n): return _deny("Barangnya tidak ada")
+	Sekte.pasar.lepas_modal(id, n)
 	add_item("stone", D.ITEMS[id].sell * n)
 	return true
 
@@ -540,7 +563,7 @@ func beri_hadiah(npc: String, id: String) -> int:
 	return n
 
 func npc_ada(id: String) -> bool:
-	if id == teman: return false
+	if id == teman or Sekte.perang.tokoh_tempur(id): return false
 	var ada: Dictionary = D.NPCS.get(id, {}).get("ada", {})
 	return ada.is_empty() or ada.has(World.peta) and syarat(ada[World.peta])
 
@@ -555,11 +578,13 @@ func segarkan_warga() -> void:
 ## Dipanggil sesudah dunia dibangun dan saat misi bergeser: tingkat musuh dan warga peta ini.
 func segarkan_peta() -> void:
 	_hab.clear()
-	for r: Array in D.PETA[World.peta].lv:
-		if syarat(r[0]):
-			World.lv_dasar = r[1]
-			World.lv_rentang = r[2]
+	var r := tingkat_liar(World.peta)
+	World.lv_dasar = r[1]
+	World.lv_rentang = r[2]
 	segarkan_warga()
+
+## [syarat, tingkat musuh dekat rumah, tambahannya sampai tepi peta]: baris terakhir yang terpenuhi.
+func tingkat_liar(id: String) -> Array: return D.PETA[id].lv.filter(func(r: Array) -> bool: return syarat(r[0]))[-1]
 
 func peta_terbuka(id: String) -> bool: return syarat(D.PETA[id].buka)
 
@@ -670,7 +695,7 @@ func _target(q: Dictionary, ready: bool) -> Variant:
 		return _nearest(World.crystals)
 	if q.type == "collect":
 		var dari := ""
-		for k in D.TEMPUR: if D.TEMPUR[k].get("jatuh", {}).has(q.what) and (dari == "" or _hidup_di_sini(k)): dari = k
+		for k in D.TEMPUR: if D.TEMPUR[k].get("jatuh", {}).has(q.what) and (dari == "" or _hidup_di_sini(k) and not _hidup_di_sini(dari)): dari = k      # daftar satwa mulai dari yang paling banyak; yang langka tidak punya wilayah untuk ditunjuk
 		return null if dari == "" else _buruan_di(dari)
 	return _buruan_di(q.what) if q.type == "kill" else null
 
@@ -739,6 +764,18 @@ func _hamparan(i: int, tanah: Array) -> bool:
 		n += int(World.inside(t) and World.ground0[t.y * World.N + t.x] in tanah)
 	return n >= 11
 
+## Tokoh yang akan diajak bicara dari titik p, {} bila tidak ada. Yang ditunggu misi didahulukan, supaya tidak tertutup tetangganya.
+func npc_dekat(p: Vector2) -> Dictionary:
+	var tuju: String = _q().get("npc", "") if quest_ready() else ""
+	var best := 34.0
+	var out := {}
+	for n in World.npcs:
+		var d: float = p.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)      # pendamping mengalah pada warga lain
+		if d >= 34.0: continue
+		if n.id == tuju: return n
+		if d < best: best = d; out = n
+	return out
+
 func _npc_pos(id: String) -> Variant:
 	for n in World.npcs:
 		if n.id == id: return n.pos
@@ -770,7 +807,7 @@ func _otomatis() -> void:
 			Bus.toast.emit("Ditemukan: " + D.SIDE[id].title)
 			Bus.quest_changed.emit()
 	var q := _q()
-	if q.is_empty() or q.npc != "" or tribulation or hp <= 0.0 or get_tree().paused or not quest_ready():
+	if q.is_empty() or q.npc != "" or tribulation or hp <= 0.0 or get_tree().paused or not Sekte.lapak.s.sesi.is_empty() or not quest_ready():
 		_siap = 0.0
 		return
 	_siap += 0.25
@@ -844,6 +881,7 @@ func _selesai_sampingan(id: String) -> Array:
 	var s: Dictionary = D.SIDE[id]
 	if s.type == "collect": take_item(s.what, s.goal)
 	sampingan[id] = -1
+	tunda = id      # adegan penutupnya masih membawa akibat; diputar ulang bila permainan ditutup di tengahnya
 	bendera.erase("tiba_" + id)
 	Sfx.play("quest_done")
 	_hadiahi(s.reward)

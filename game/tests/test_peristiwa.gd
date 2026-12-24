@@ -150,7 +150,8 @@ func _baris(di: String, l: Array) -> void:
 			if EFEK.has(k):
 				cek(typeof(b[k]) == EFEK[k], "%s: jenis %s" % [di, k])
 				if b[k] is int: cek(b[k] != 0, "%s: %s nol" % [di, k])
-			else: cek(k in ["w", "t", "r", "jika", "isi", "lain", "pilih", "acak"], "%s: kunci baris %s" % [di, k])
+			else: cek(k in ["w", "t", "r", "jika", "isi", "lain", "pilih", "acak", "gambar"], "%s: kunci baris %s" % [di, k])
+		if b.has("gambar"): cek(ResourceLoader.exists("res://art/%s.png" % b.gambar), "%s: gambar %s" % [di, b.gambar])
 		_tokoh(di, b.get("w", ""))
 		cek(b.get("r", "biasa") in ["biasa", "senyum", "sedih", "marah", "kaget"], di + ": raut")
 		_syarat(di, b.get("jika", ""))

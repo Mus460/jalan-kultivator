@@ -6,7 +6,8 @@ const QUESTS := [
 	{"id": "surat_istana", "title": "Surat Berisi Dengkuran", "desc": "Sepucuk surat dari istana membuat Zhao Lian tidak bisa tidur. Dia menunggumu di pelataran Cloudrest Peak. Temui dia.", "type": "talk", "npc": "lian",
 		"reward": {"stone": 5000, "teh": 12, "xp": 450000},
 		"say": {
-			"gutao": ["Ada tamu dari istana di bangku depan, Ketua. Dia sudah memeriksa pembukuanku dan menemukan satu salah hitung. Aku menyukainya, dan aku kesal sekali."],
+			"gutao": [{"jika": "pasangan:lian", "isi": ["Zhao Lian mondar-mandir di pelataran sejak surat itu datang, Ketua. Pembukuanku sudah dia periksa dua kali pagi ini, dan dia tidak menemukan apa-apa. Itu yang membuatku khawatir."],
+				"lain": ["Ada tamu dari istana di bangku depan, Ketua. Dia sudah memeriksa pembukuanku dan menemukan satu salah hitung. Aku menyukainya, dan aku kesal sekali."]}],
 			"xiaoman": ["Zhao Lian nungguin Master di depan. Mukanya kayak orang yang baru tahu dompetnya hilang, padahal dompetnya masih ada. Sudah kucek."],
 			"shuo": ["Kasih dia makan dulu sebelum diajak bicara. Dari tadi supku cuma diaduk-aduk. Orang yang mengaduk sup orang lain itu lagi susah hatinya."]},
 		"done": [
@@ -115,14 +116,14 @@ const QUESTS := [
 			"Kerugian ini tidak akan kucatat, Ketua. Aku mau mengambilnya kembali. Siapa yang berani memborong sebanyak itu? Cuma ada satu. Yang rumahnya penuh timbangan.",
 			{"pilih": [
 				{"t": "Kita lawan di pasar. Dengan harga, bukan dengan pedang.", "sekte": {"nama": 5}, "isi": [{"w": "nadira", "t": "Melawan Jin Fugui soal harga. Berani. Bodoh juga, sedikit. Tapi dia punya satu kelemahan: dia membeli semua yang ditawarkan. Jadi tawarkan sampai gudangnya yang menyerah."}]},
-				{"t": "Old Gu, kamu ikut. Kamu yang akan membacakan nama mereka di depannya.", "sekte": {"setia": 3}, "isi": ["...Aku belum pernah turun gunung sejauh itu sejak umur dua puluh delapan.", {"w": "", "t": "Dia melihat sapunya, lalu melihat daftar itu. Lalu dia mengambil topinya."}]}]}]},
+				{"t": "Old Gu, kamu ikut. Kamu yang akan membacakan nama mereka di depannya.", "sekte": {"setia": 3}, "isi": ["...Aku belum pernah ke barat sejauh itu.", {"w": "", "t": "Dia melihat sapunya, lalu melihat daftar itu. Lalu dia mengambil topinya."}]}]}]},
 
 	{"id": "perang_harga", "title": "Perang Harga", "desc": "Lawan Heavenly Ledger Pavilion di pasar. Kumpulkan laba dagang sampai 40.000 spirit stone: beli di provinsi penghasil, lalu jual di kota yang kekurangan lewat pasar, kios, atau kafilah. Laba yang dulu ikut dihitung. Setelah itu temui Jin Fugui di Ledger City, di sebelah barat Willow Bridge.", "type": "sekte", "what": "untung", "goal": 40000, "npc": "fugui", "peta": "w43",
 		"reward": {"stone": 9000, "beras": 300, "lukisan": 2, "xp": 650000},
 		"say": {
 			"gutao": ["Jangan menjual semuanya di satu kota, Ketua. Makin banyak yang dijual, makin murah jadinya. Sebar ke beberapa kota, tunggu stoknya pulih, lalu ulangi. Sutra dari Bamboo Rain City laku mahal di tempat dingin.", "Barang mewah untungnya lebih besar per gerobak. Keramik, sutra, mutiara. Periksa juga berita pasar tiap kota, siapa tahu ada yang sedang dicari orang."],
 			"xiaoman": ["Kiosnya jangan lupa diisi, Master! Orang lewat tiap hari, tuh. Pajangannya sudah kuatur. Yang jelek di belakang, yang jelek banget di bawah meja."],
-			"nadira": ["Aku bawa garam ke gunung dan pulang bawa besi. Itu sudah kulakukan tiga puluh tahun, dan belum pernah ada orang gunung yang bilang, 'Wah, garamnya kebanyakan.'"],
+			"nadira": ["Aku bawa garam ke gunung dan pulang bawa besi. Itu sudah kulakukan lima belas tahun, dan belum pernah ada orang gunung yang bilang, 'Wah, garamnya kebanyakan.'"],
 			"lian": ["Kalau harga beras turun satu keping, ada kira-kira empat ribu keluarga yang malam itu makan nasi dan bukan bubur. Kutulis di dinding kamarku. Aku suka melihat angkanya berubah."],
 			"fugui": ["Beras, Ketua? Aku membeli semuanya. Tidak ada aturan yang kulanggar. Silakan melawan. Aku sudah lama tidak punya lawan, dan ongkos gudangku membosankan."]},
 		"done": [
@@ -238,10 +239,10 @@ const QUESTS := [
 			{"jika": "pasangan:lian", "isi": [{"w": "", "t": "Waktu lampu-lampu dinyalakan, Zhao Lian mencari tanganmu tanpa menoleh. Dia menggenggamnya erat. 'Dia menyukaimu,' katanya. 'Dia tidak pernah minta digeserkan kaki oleh orang yang tidak dia sukai.'"}]},
 			{"gambar": ""}, {"musik": ""}]},
 
-	{"id": "emas_dan_beras", "title": "Bantal yang Tipis", "desc": "Capai ranah Great Saint (tahap 51). Racik Saint Bone Pill lalu Great Vow Pill di Alchemy Pavilion saat harus menerobos ranah besar. Bara matahari untuk pil itu berasal dari Crimson Basin di selatan. Setelah itu temui Old Gu.", "type": "stage", "goal": 51, "npc": "gutao",
+	{"id": "emas_dan_beras", "title": "Bantal yang Tipis", "desc": "Capai ranah Great Saint (tahap 51). Racik Saint Bone Pill lalu Great Vow Pill di Alchemy Pavilion saat harus menerobos ranah besar. Sun Ember untuk pil itu berasal dari Crimson Basin di selatan. Setelah itu temui Old Gu.", "type": "stage", "goal": 51, "npc": "gutao",
 		"reward": {"stone": 12000, "p_latih": 5, "core3": 3, "xp": 800000},
 		"say": {
-			"gutao": ["Bara matahari ada di Crimson Basin, selatan. Inti besi di Iron Spine, sumsum es di Frostcrown. Kalau tidak sempat berjalan sejauh itu, beli di kota provinsinya, atau kirim murid.", "Harga beras turun lagi dua keping pagi ini. Kutulis pakai tinta merah. Biasanya merah untuk kerugian, tapi hari ini aku kehabisan warna yang gembira."],
+			"gutao": ["Sun Ember ada di Crimson Basin, selatan. Iron Heart di Iron Spine, Frost Marrow di Frostcrown. Kalau tidak sempat berjalan sejauh itu, beli di kota provinsinya, atau kirim murid.", "Harga beras turun lagi dua keping pagi ini. Kutulis pakai tinta merah. Biasanya merah untuk kerugian, tapi hari ini aku kehabisan warna yang gembira."],
 			"xiaoman": ["Di Zhaojing sekarang ada Hari Tidur Siang, Master. Sehari penuh nggak boleh ada upacara. Semua orang tidur. Itu hari terbaik buat nyopet, dan aku... ikut tidur. Aku kecewa sama diriku sendiri."],
 			"yuze": ["Aku mendengar dari orang selatan. Golden Crow memulangkan semua murid yang sedang cuti. Mereka tidak pernah memberi cuti, jadi sebenarnya aku tidak tahu apa artinya itu."],
 			"lian": [{"jika": "pasangan:lian", "isi": ["Sandal Ayah kutaruh di dekat pintu kamar kita. Boleh, ya? Aku tahu tidak ada yang akan memakainya. Aku cuma suka kalau di dekat pintu ada sandal lebih."], "lain": ["Aku membereskan laci Ayah. Isinya catatan rapat selama tiga puluh tahun, ditulis di balik bungkus permen. Semuanya lengkap. Dia tidak pernah melewatkan satu kata pun."]}],

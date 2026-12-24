@@ -64,7 +64,7 @@ const P := {
 			{"t": "Bukan sebagai murid. Mengurus sawah kami, mau?", "barang": {"beras": 40}, "nama": -1, "isi": ["Dia diam agak lama, lalu mengangguk. Panenmu naik. Setiap sore dia duduk di pinggir arena, menonton, meniru gerakannya sedikit-sedikit dengan tangan."]},
 			{"t": "Latihannya berat, Kek. Aku tidak mau Kakek celaka.", "setia": 1, "uang": 30, "isi": ["Dia bilang mengerti, lalu meninggalkan uang persembahan yang sudah dia siapkan. Kamu menolak. Uangnya tetap dia tinggal, di bawah batu, dan dia turun pelan-pelan."]}]}]},
 
-	"kembar_di_gerbang": {"judul": "Kembar yang Tidak Mau Dipisah", "jika": "sesudah:misi_pertama", "di": "rumah", "sekali": true, "isi": [
+	"kembar_di_gerbang": {"judul": "Kembar yang Tidak Mau Dipisah", "jika": "sesudah:misi_pertama", "di": "rumah", "sekali": true, "isi": [{"gambar": "cg_p_tamu"},
 		"Dua saudara kembar datang mendaftar, umur dua puluhan. Waktu diuji, bakat kakaknya luar biasa. Bakat adiknya nyaris tidak ada.",
 		"\"Kami satu paket,\" kata si kakak. Si adik menendang kakinya. \"Dia bohong. Ambil dia saja, aku bisa kerja di pasar.\"",
 		{"pilih": [

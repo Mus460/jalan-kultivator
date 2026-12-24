@@ -104,13 +104,24 @@ func _aturan() -> void:
 	if arg.get("bagian", "2") == "2": await _aturan2()
 func _aturan1() -> void:
 	var m := _dunia(30, 12, 60)
-	await _jalan(5)
+	await _jalan(40)      # ramai baru memeriksa petanya sekitar 11 bingkai pertama
 	var no := _serang(0.5)
 	ok(m.fase == "siap" and m.info.no == no, "barisan tersusun")
 	ok(m.orang(0) == 60 and m.orang(1) == m.info.lawan.prajurit, "jumlah di layar mewakili semua prajurit: %d dan %d" % [m.orang(0), m.orang(1)])
 	ok(m.murid_tegak() == 12, "12 murid ikut, tampil %d" % m.murid_tegak())
 	ok(m.pasukan[0].size() + m.pasukan[1].size() <= Medan.MAKS, "paling banyak %d petarung, ada %d" % [Medan.MAKS, m.pasukan[0].size() + m.pasukan[1].size()])
 	for u: Node2D in m.pasukan[0] + m.pasukan[1]: if W.blocked(u.position): ok(false, "petarung lahir di dalam rintangan"); break
+	var ramai: Node = get_first_node_in_group("ramai")
+	ok(ramai != null and ramai._orang.any(func(o: RefCounted) -> bool: return o.jenis == "murid"), "warga dan murid ada di permainan sungguhan")
+	ok(ramai._orang.all(func(o: RefCounted) -> bool: return o.jenis != "murid" or not o.id in m.info.kita.murid or not o.ada), "murid yang bertempur tidak tampil dobel")
+	S.murid.satu(m.info.kita.murid[0]).tokoh = "heshi"
+	ok(S.perang.tokoh_tempur("heshi") and not GS.npc_ada("heshi"), "tokoh yang bertempur tidak ikut berdiri sebagai warga")
+	S.murid.satu(m.info.kita.murid[0]).tokoh = ""
+	var fx: Node = get_first_node_in_group("fx")
+	fx._pops.clear()
+	for i in 6: B.damage_popup.emit(_pl().position + Vector2(i * 2, 0), 100, "api", false)
+	B.damage_popup.emit(_pl().position, 7, "api", true)
+	ok(fx._pops.size() == 2 and fx._pops[0].n == 600, "enam angka sejenis jadi satu, luka pemain tetap sendiri")
 	await _sampai_usai(m)
 	ok(usai.size() == 1 and usai[0].menang and usai[0].pemain_ikut, "lawan setengah kekuatan dikalahkan")
 	ok(S.perang._satu(no).is_empty() and S.perang.hitung("bertahan") == 1, "perang.gd menerima hasilnya sekali")

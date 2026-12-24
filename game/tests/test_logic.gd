@@ -180,6 +180,14 @@ func test_quest_talk() -> void:
 	gs.on_talk("tetua") # UI memanggil lagi pada frame yang sama
 	ok(gs.quest == 1 and gs.dialog("tetua") == D.QUESTS[0].done, "talk sekali, dialog selesai")
 	ok(gs.tunda == "pagi", "adegan ditandai belum habis dibaca")
+	var batu: int = gs.stones      # jendela ditutup di tengah adegan: akibat yang sudah berlaku tidak ikut tersimpan, karena adegannya diputar ulang utuh
+	paused = true
+	gs.stones += 500
+	gs.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	paused = false
+	ok(gs.load_game() and gs.stones == batu and gs.tunda == "pagi" and gs.quest == 1, "ditutup di tengah adegan: %d, semula %d" % [gs.stones, batu])
+	gs.on_talk("tetua")
+	gs._said["tetua"] = D.QUESTS[0].done
 	gs.adegan_habis()
 	ok(gs.tunda == "", "adegan habis")
 	ok(gs.dialog("kitab")[0] == D.QUESTS[1].say.kitab[0], "dialog mengikuti quest")
@@ -191,6 +199,12 @@ func test_quest_talk() -> void:
 	gs.quest = D.misi("raja")
 	gs.counts = {"wolfking": 1}
 	ok(gs.quest_ready(), "bos yang sudah kalah tetap dihitung")
+	var warga: Array = world.npcs.duplicate()      # warga lain lebih dekat, tetapi yang ditunggu misi didahulukan
+	world.npcs.assign([{"id": "lain", "pos": Vector2(5, 0)}, {"id": D.QUESTS[gs.quest].npc, "pos": Vector2(30, 0)}])
+	ok(gs.npc_dekat(Vector2.ZERO).id == D.QUESTS[gs.quest].npc, "yang ditunggu misi didahulukan")
+	gs.counts = {}
+	ok(gs.npc_dekat(Vector2.ZERO).id == "lain" and gs.npc_dekat(Vector2(500, 0)).is_empty(), "selain itu yang terdekat")
+	world.npcs.assign(warga)
 	gs.quest = D.misi("penari")
 	gs._talk_key = []
 	bus.talk.emit("laras")
@@ -256,6 +270,8 @@ func test_sampingan() -> void:
 		gs._talk_key = []
 		gs.on_talk(s.npc)
 		ok(gs.sampingan_status(id) == "selesai" and gs.dialog(s.npc) == s.done, id + " selesai")
+		ok(gs.load_game() and gs.tunda == id and gs.sampingan_status(id) == "selesai", id + " adegan penutupnya diputar ulang bila ditutup di tengah")
+		gs.adegan_habis()
 		if s.type == "collect": ok(gs.item_count(s.what) == int(s.reward.get(s.what, 0)), id + " bahan diserahkan")
 
 ## Simpanan versi 1: hanya nomor misi, tanpa peta dan cerita.

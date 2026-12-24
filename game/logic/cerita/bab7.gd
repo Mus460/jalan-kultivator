@@ -42,7 +42,7 @@ const QUESTS := [
 			"kitab": ["Aku mau menulis tentang Elder Ruan, tapi nggak bisa. Dari kecil aku menulis apa saja, dan baru kali ini tanganku nggak mau jalan."],
 			"laras": ["Minggu lalu dia kasih aku kunci dapur. Padahal dia tahu aku pernah mencuri dari kalian. Katanya, 'Biar kamu tahu letak gulanya.'"],
 			"bayu": ["Setiap pagi beliau bertanya apakah tidurku nyenyak, dan aku selalu menjawab ya, padahal tidak. Suatu pagi aku benar-benar tidur nyenyak. Beliau tersenyum. Rupanya selama ini beliau tahu."],
-			"kirana": ["Aku baru sekali minum teh dengan beliau. Beliau bertanya umurku, kujawab tiga ratus dua puluh empat. Katanya, 'Wah, akhirnya ada yang lebih tua dariku.' Aku ingin minum teh lagi dengan beliau."]},
+			"kirana": ["Aku cuma pernah mengobrol dengan beliau lewat cermin, waktu aku masih di dalam es. Beliau bertanya umurku, kujawab tiga ratus dua puluh empat. Katanya, 'Wah, akhirnya ada yang lebih tua dariku. Nanti minum teh di sini, ya.' Aku sudah sampai di sini."]},
 		"done": [
 			"Taruh saja rumputnya di situ. ...Di mana saja boleh, hari ini aku nggak akan mengomel.",
 			{"w": "", "t": "Madam Su menyeduh secangkir teh, membawanya ke bangku basah, lalu menaruhnya di tempat Elder Ruan biasa duduk."},

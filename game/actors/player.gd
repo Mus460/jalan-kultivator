@@ -84,7 +84,9 @@ func _ready() -> void:
 		InputMap.action_add_event(aksi, ev)
 	_tex = Art.tex("player", Vector2i(192, 96))
 	position = World.spawn
-	if GS.pos != Vector2.ZERO and not World.blocked(GS.pos): position = GS.pos
+	if GS.pos != Vector2.ZERO:      # disimpan waktu terbang di atas pohon atau tebing: turun di pijakan terdekat, bukan kembali ke gerbang
+		var p := GS.pos if not World.blocked(GS.pos) else World.lapang(GS.pos, false)
+		if not World.blocked(p): position = p
 	cam = Camera2D.new()
 	cam.top_level = true
 	cam.limit_left = 0
@@ -167,7 +169,8 @@ func _die() -> void:
 
 func _respawn() -> void:
 	dead = false
-	position = World.spawn
+	var en := get_node_or_null("../Enemies")
+	position = World.luar_arena() if en and en.tamu else World.spawn      # bos cerita berdiri di alun-alun: jangan bangun di kakinya
 	vel = Vector2.ZERO
 	z = 0.0
 	GS.hp = GS.max_hp()
@@ -336,13 +339,7 @@ func toggle_fly() -> void:
 ## Bicara, petik, tambang: yang terdekat lebih dulu. Jangkauan sama dengan petunjuk di HUD.
 func interact() -> void:
 	if dead: return
-	var best := 34.0
-	var who := ""
-	for n in World.npcs:
-		var d: float = position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)      # pendamping mengalah pada warga lain
-		if d < best:
-			best = d
-			who = n.id
+	var who: String = GS.npc_dekat(position).get("id", "")
 	if who == "" and World.gerbang != Vector2.ZERO and position.distance_to(World.gerbang) < 44.0:
 		_stop_meditation()
 		vel = Vector2.ZERO
@@ -355,7 +352,7 @@ func interact() -> void:
 		return
 	var c := World.tile(position)
 	var pick := Vector2i(-1, -1)
-	best = 26.0
+	var best := 26.0
 	for y in range(c.y - 1, c.y + 2):
 		for x in range(c.x - 1, c.x + 2):
 			var t := Vector2i(x, y)
@@ -611,7 +608,7 @@ func _tribulation(dt: float) -> void:
 	if not lead.is_empty() and _trib.t > float(_trib.lock):      # mengejar, lalu terkunci sesaat sebelum menyambar
 		lead.p = (lead.p as Vector2).move_toward(position, (72.0 + 34.0 * _trib.n / _trib.total) * dt)
 	if _trib.t > 0.0: return
-	for m in _trib.marks: cb.strike(m.p, float(m.r), GS.max_hp() * 0.17, "sky", 1.0)
+	for m in _trib.marks: cb.strike(m.p, float(m.r), GS.petir_hp(), "sky", 1.0)
 	if dead or _trib.is_empty(): return
 	if _trib.n >= _trib.total:
 		_trib = {}

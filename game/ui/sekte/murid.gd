@@ -54,6 +54,8 @@ func _murid() -> void:
 	_kiri(680)
 	_segar("", arg if arg is int else -1)
 
+func _tempat_kini() -> Variant: return "gerbang" if bagian == "gerbang" else rows[sel].id if sel < rows.size() else null
+
 ## Isi ulang semuanya. fokus = nama tombol yang harus tetap terpegang; no = murid yang harus terpilih.
 func _segar(fokus := "", no := -1) -> void:
 	var semua: Array = Sekte.murid.semua()
@@ -203,9 +205,9 @@ func _rinci_diri(m: Dictionary) -> void:
 func _kaki(m: Dictionary) -> void:
 	var i: int = Sekte.murid.PANGKAT.find(m.pangkat) + 1
 	var naik: String = Sekte.murid.PANGKAT_NAMA[Sekte.murid.PANGKAT[i]] if i < Sekte.murid.PANGKAT.size() else ""
-	var why := _why_promosi(m)
+	var why: String = Sekte.murid.boleh_promosi(m.no).why if naik != "" else ""
 	var tetap: String = "%s tidak akan mau pergi." % m.nama if m.tokoh != "" or m.asal == "anak" else "Tidak bisa dilepas sebelum pulang." if _jauh(m) else ""
-	for t: String in [why, tetap]: if t != "": detail.add_child(K.para(t, 21, MERAH if t == why and naik != "" else K.MUTED))
+	for t: String in [why, tetap]: if t != "": detail.add_child(K.para(t, 21, MERAH if t == why else K.MUTED))
 	var h := K.hbox(12)
 	var l := K.button("Lepaskan", func() -> void: _yakin = m.no; _ulang("batal"))
 	l.name = "lepas"
@@ -233,21 +235,6 @@ func _tanya_lepas(m: Dictionary) -> void:
 	h.add_child(ya)
 	detail.add_child(h)
 
-## Cermin syarat Sekte.murid.promosikan(), supaya alasannya terbaca sebelum tombol ditekan.
-func _why_promosi(m: Dictionary) -> String:
-	var u: RefCounted = Sekte.murid
-	var i: int = u.PANGKAT.find(m.pangkat) + 1
-	if i >= u.PANGKAT.size(): return ""
-	var p: String = u.PANGKAT[i]
-	var out := []
-	if m.tahap < u.SYARAT_PANGKAT[p][0]: out.append("capai %s" % Ranah.nama_tahap(u.SYARAT_PANGKAT[p][0]))
-	if m.jasa < u.SYARAT_PANGKAT[p][1]: out.append("kumpulkan jasa %d lagi" % (u.SYARAT_PANGKAT[p][1] - int(m.jasa)))
-	if out: return "Untuk jadi %s: %s." % [u.PANGKAT_NAMA[p], ", ".join(out)]
-	var ada: int = u.semua().filter(func(x: Dictionary) -> bool: return x.pangkat == p).size()
-	if p == "wakil" and ada >= 1: return "Wakil ketua cukup satu orang."
-	if p == "tetua" and ada >= 1 + u.jumlah() / 10: return "Tetua sudah cukup untuk jumlah murid sekarang."
-	return ""
-
 func _jauh(m: Dictionary) -> bool: return Sekte.murid.jenis_tugas(m.tugas) in Sekte.murid.JAUH or Sekte.murid._di_medan(m.no)
 
 func _rinci_tugas(m: Dictionary) -> void:
@@ -255,27 +242,26 @@ func _rinci_tugas(m: Dictionary) -> void:
 		detail.add_child(K.para("%s sedang di luar. Tugas baru bisa diberikan sesudah ia pulang." % m.nama, 24, K.MUTED))
 		return
 	var v := _gulung()
-	var why_luar: String = "Umurnya belum %d tahun" % Sekte.murid.UMUR_TEMPUR if Sekte.murid.umur(m) < Sekte.murid.UMUR_TEMPUR else "Masih terluka" if m.luka > 0 else ""
 	var beri := func(t: String, nama_: String) -> void:
 		var c: Dictionary = Sekte.murid.beri_tugas(m.no, t)
 		if not c.ok: Bus.toast.emit(c.why)
 		_segar(nama_, m.no)
 	var isi := _isi_tugas()
-	var r := [["", "", K.icon("p_latih"), "Tanpa tugas", "Berlatih penuh, tapi tidak menghasilkan apa-apa", ""],
-		["ikut", "ikut", K.icon("sword"), "Ikut denganmu", "Bertarung di sampingmu dan cepat berkembang. %d dari %d orang" % [isi.get("ikut", 0), Sekte.murid.REGU_IKUT], why_luar if why_luar != "" else "Sudah %d orang yang ikut" % Sekte.murid.REGU_IKUT if isi.get("ikut", 0) >= Sekte.murid.REGU_IKUT else ""]]
+	var r := [["", "", K.icon("p_latih"), "Tanpa tugas", "Berlatih penuh, tapi tidak menghasilkan apa-apa"],
+		["ikut", "ikut", K.icon("sword"), "Ikut denganmu", "Bertarung di sampingmu dan cepat berkembang. %d dari %d orang" % [isi.get("ikut", 0), Sekte.murid.REGU_IKUT]]]
 	var penuh := []
 	for b: Dictionary in Sekte.bangunan.daftar():
 		var butuh: int = Sekte.murid.kebutuhan(b.no)
 		if butuh == 0: continue
 		var t := "b:%d" % b.no
 		var ada: int = isi.get(t, 0)
-		(penuh if ada >= butuh else r).append([t, "b%d" % b.no, Art.tex(Bgn.B[b.id][9]), Bgn.B[b.id][0], "Petugas %d dari %d. %s" % [ada, butuh, Bgn.B[b.id][11].get_slice(".", 0)], "Petugasnya sudah cukup" if ada >= butuh else ""])
+		(penuh if ada >= butuh else r).append([t, "b%d" % b.no, Art.tex(Bgn.B[b.id][9]), Bgn.B[b.id][0], "Petugas %d dari %d. %s" % [ada, butuh, Bgn.B[b.id][11].get_slice(".", 0)]])
 	for w: String in Sekte.wilayah.milik("kita"):
-		if w != Wil.RUMAH: r.append(["garnisun:" + w, w, K.icon("panji"), "Jaga " + Wil.nama(w), "%d murid berjaga di sana" % isi.get("garnisun:" + w, 0), why_luar])
+		if w != Wil.RUMAH: r.append(["garnisun:" + w, w, K.icon("panji"), "Jaga " + Wil.nama(w), "%d murid berjaga di sana" % isi.get("garnisun:" + w, 0)])
 	for x: Array in r + penuh:
 		var kini: bool = m.tugas == x[0]
 		var nama_: String = "t_" + x[1]
-		_baris(v, nama_, x[2], x[3], x[4], "Sekarang" if kini else "Tugaskan", "" if kini else x[5], func() -> void: beri.call(x[0], nama_), kini)
+		_baris(v, nama_, x[2], x[3], x[4], "Sekarang" if kini else "Tugaskan", Sekte.murid.boleh_tugas(m.no, x[0]).why, func() -> void: beri.call(x[0], nama_), kini)
 
 func _rinci_barang(m: Dictionary) -> void:
 	var h := K.hbox(12)
@@ -306,7 +292,7 @@ func _rinci_barang(m: Dictionary) -> void:
 		var n: int = Sekte.kas.gudang(id) + GS.item_count(id)
 		if n < 1 or id == "stone": continue
 		var jenis: String = D.ITEMS[id].kind
-		var why: String = Sekte.murid._tolak_barang(m, id, jenis)
+		var why: String = Sekte.murid.boleh_barang(m.no, id).why
 		if why.ends_with("tidak bisa memakai itu"): continue
 		var ket: String = "Daya +%s, sekarang +%s" % [_persen(_alat(jenis, id)), _persen(_alat(jenis, m.alat[jenis]))] if Sekte.murid.ALAT.has(jenis) else "Hadiah, bikin ia lebih betah" if jenis in ["pangan", "mewah"] else "Disimpan untuk menerobos ranah" if jenis == "terobosan" else D.ITEMS[id].desc
 		_baris(v, "g_" + id, K.icon(id), "%s  ×%d" % [D.ITEMS[id].name, n], ket, "Beri", why, func() -> void:
@@ -343,8 +329,7 @@ func _calon(no: int) -> void:
 	_batang(detail, "Bakat %d" % bakat, bakat / 100.0, _kata_bakat(bakat))
 	if bakat > m.bakat: detail.add_child(K.para("Dari balik penyamaranmu kelihatan jelas: orang ini menyimpan bakat besar.", 22, K.GOLD))
 	detail.add_child(K.gap())
-	var muat_: int = Sekte.murid.tempat()
-	var why: String = "" if Sekte.murid.jumlah() < muat_ else "Belum ada asrama. Bangun Disciple Dormitory dulu." if muat_ == 0 else "Ranjang asrama penuh. Bangun atau naikkan Disciple Dormitory."
+	var why: String = Sekte.murid.boleh_terima().why
 	if why != "": detail.add_child(K.para(why, 22, MERAH))
 	var h := K.hbox(12)
 	h.add_child(K.button("Tolak", func() -> void: Sekte.murid.tolak(no); _segar()))

@@ -23,7 +23,7 @@ const KENALAN := {
 	"sekte": "Ini halaman sektemu. Ikuti \"Langkah berikutnya\" di kiri kalau bingung mulai dari mana.", "bangun": "Pilih bangunan, lalu taruh di tanah kosong. Main Hall dulu, yang lain menyusul.",
 	"bengkel": "Murid membuat barang di sini. Bahannya diambil dari gudang sekte.", "gudang": "Uang dan barang sekte terpisah dari tasmu. Setor ke sini supaya bisa dipakai membangun.",
 	"murid": "Terima calon murid, lalu beri tugas. Murid tanpa tugas tetap makan.", "misi": "Kirim beberapa murid sekaligus. Makin kuat regunya, makin besar peluang pulang selamat.",
-	"pasar": "Beli barang yang sedang murah di sini, jual di kota yang kekurangan.", "lapak": "Gelar tikar, pasang harga, lalu hadapi pembelimu sendiri. Perhatikan raut wajahnya.",
+	"pasar": "Beli barang yang sedang murah di sini, jual di kota yang kekurangan.", "lapak": "Gelar tikar, pasang harga, lalu hadapi pembelimu sendiri. Perhatikan gerak tangannya, wajahnya bisa menipu.",
 	"buku": "Harga yang pernah kamu lihat tercatat di sini, lengkap dengan harinya.", "lelang": "Jangan terbawa panas. Tentukan batas tawaranmu sebelum mulai.", "pesanan": "Pesanan dibayar di atas harga umum, asal barangnya datang tepat waktu.",
 	"benua": "Daerah milikmu diurus dari sini: pajak, benteng, dan penjaganya.", "faksi": "Sekte lain bisa jadi kawan, lawan, atau pembeli. Lihat wataknya sebelum menawar.",
 	"perang": "Lihat dulu perkiraan menangnya sebelum berangkat. Yang gugur tidak kembali.", "leluhur": "Nama mereka yang sudah pergi ada di sini.", "keluarga": "Luangkan waktu untuk orang rumah. Sebentar saja cukup.",
@@ -37,6 +37,7 @@ var hud: Control
 var panel: Control
 var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
+var _jejak := []      # layar yang ditinggalkan lewat back_to: [kind, arg, back], supaya Esc berkali-kali kembali satu per satu
 var playing := false
 var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true, "agung": [KEY_Z, KEY_X, KEY_C, KEY_V]}
 var pembuka := true     # layar judul bab; uji otomatis lain tidak boleh terjeda olehnya
@@ -89,6 +90,13 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	if not (k in PANEL_KINDS or k in SCREEN_KINDS or _sekte(k)):
 		push_warning("panel tidak dikenal: " + k)
 		return
+	if back_to == "": _jejak.clear()
+	elif panel and kind == back_to and k != kind:
+		var i := _jejak.find_custom(func(j: Array) -> bool: return j[0] == k)
+		if i < 0: _jejak.append([kind, panel._tempat_kini() if panel.has_method("_tempat_kini") else panel.arg, back])
+		else:      # benua dan faksi saling merujuk: kembali ke layar yang sudah dilewati, bukan menumpuk
+			back_to = _jejak[i][2]
+			_jejak.resize(i)
 	_drop()
 	kind = k
 	back = back_to
@@ -134,7 +142,10 @@ func _senggang() -> bool:
 	if not playing or kind != "" or get_tree().paused or not Sekte.berdiri or GS.tribulation or GS.tunda != "" or GS.hp <= 0.0: return false
 	return not hud.bertarung() and not hud.ada_spanduk()
 func close() -> void:
-	if back != "": open(back); return
+	if back != "":
+		var j: Array = _jejak.pop_back() if not _jejak.is_empty() and _jejak[-1][0] == back else [back, null, ""]
+		open(j[0], j[1], j[2])
+		return
 	if kind == "roots": open("title"); return
 	if kind in ["title", "loading", "dead"] and not (kind == "dead" and GS.hp > 0.0): return
 	var was := kind
@@ -237,10 +248,12 @@ func _on_started() -> void:
 	hud.for_panel("")
 	get_tree().paused = false
 	if GS.tunda != "":      # permainan ditutup di tengah adegan: putar lagi
-		var q: Dictionary = D.QUESTS[D.misi(GS.tunda)]
+		var q: Dictionary = D.SIDE[GS.tunda] if D.SIDE.has(GS.tunda) else D.QUESTS[D.misi(GS.tunda)]
 		open("talk", {"id": q.npc, "lines": q.done})
+	elif Sekte.lapak.s.sesi.get("kota", "") == World.peta: open("lapak")      # ditutup saat berjualan: tikarnya masih tergelar, barangnya jangan hilang diam-diam
 	_spanduk = true
 	_sambut()
+	if D.Wil.ada(World.peta) and World.lv_dasar > GS.stage + 6: Bus.toast.emit("Siluman di sini mulai tingkat %d, jauh di atasmu. Sebaiknya putar balik" % World.lv_dasar)
 
 func _on_talk(id: String) -> void:
 	if not playing or kind != "": return

@@ -155,7 +155,7 @@ func kisah() -> void:
 			for p: String in D.PETA:
 				W.peta = p
 				var ada: Dictionary = D.NPCS[k.dari].get("ada", {})
-				if (D.PETA_SKRIP[p].NPCS.has(k.dari) if ada.is_empty() else GS.npc_ada(k.dari)) and GS._q().get("npc", "") != k.dari: asal = p
+				if (D.PETA_SKRIP.has(p) and D.PETA_SKRIP[p].NPCS.has(k.dari) if ada.is_empty() else GS.npc_ada(k.dari)) and GS._q().get("npc", "") != k.dari: asal = p
 			if asal != "": break
 		W.peta = "x"
 		if not ok(asal != "", "kisah %s tidak pernah bisa ditawarkan" % id): continue

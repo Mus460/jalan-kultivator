@@ -22,6 +22,8 @@ func _faksi() -> void:
 	_segar()
 	for i in rows.size(): if rows[i].id == arg: _select(i); K.focus(list.get_child(i))
 
+func _tempat_kini() -> Variant: return rows[sel].id if sel < rows.size() else null
+
 func _segar(to_action := false) -> void:
 	var A: RefCounted = Sekte.faksi
 	_pita([["Kas sekte", K.num(Sekte.kas.isi())], ["Kekuatan sektemu", K.num(A.daya_kita())], ["Berpihak padamu", "%d dari %d sekte" % [A.bersatu(), A.F.size()]], ["Sedang berperang", str(A.hitung("perang_aktif")), MERAH if A.hitung("perang_aktif") > 0 else K.JADE]])

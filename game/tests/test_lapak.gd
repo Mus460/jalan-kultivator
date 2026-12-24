@@ -39,7 +39,7 @@ func run() -> void:
 	sek.bangunan = TBangunan.new()
 	var pilih := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--uji="): pilih = a.trim_prefix("--uji=")
-	for t: Callable in [uji_data, uji_sesi, uji_isyarat, uji_watak, uji_masukan_buruk, uji_simpan, uji_akibat, uji_langganan, uji_pesanan, uji_buku, uji_saingan, uji_lelang, uji_jaga, uji_acak, uji_laju, uji_bot]:
+	for t: Callable in [uji_data, uji_sesi, uji_isyarat, uji_watak, uji_masukan_buruk, uji_simpan, uji_akibat, uji_besok, uji_langganan, uji_pesanan, uji_buku, uji_saingan, uji_lelang, uji_jaga, uji_acak, uji_laju, uji_bot]:
 		if pilih != "" and t.get_method() != "uji_" + pilih: continue
 		var t0 := Time.get_ticks_msec()
 		awal()
@@ -339,6 +339,16 @@ func uji_akibat() -> void:
 	esok()
 	ok(l.suasana("w73") == "", "lalu biasa lagi")
 
+func uji_besok() -> void:
+	ok(l.besok("w73").is_empty(), "hari biasa tanpa alasan palsu")
+	buka({"beras": 1}, 0.6)
+	while not l.habis(): l.maju(5.0)      # sebutir beras: sesudah itu tikar kosong dan orang bertanya
+	var cari: Array = l.tutup().cari
+	ok(not cari.is_empty() and D.ITEMS[cari[0]].name in str(l.besok("w73")), "yang dicari disebut: %s" % [l.besok("w73")])
+	ok(l.besok("w43").is_empty(), "hanya di kota itu")
+	l.s.suasana["w73"] = ["ramai", sek.hari + 1]
+	ok("lebih ramai" in l.besok("w73")[0], "besok ramai")
+
 func uji_langganan() -> void:
 	# melayani dengan baik: cerita maju, akrab, membawa kenalan
 	var bertemu := {}
@@ -446,6 +456,10 @@ func uji_saingan() -> void:
 	for o: Dictionary in l.s.sesi.orang: if o.barang >= 0: ok(o.maks <= g.harga * o.n, "tidak ada yang membayar lebih dari harga saingan")
 	l.s.sesi.uang = 0
 	ok(l.tutup().saing == "kalah" and l.saingan("w73").dia == 1, "kalah satu hari")
+	ok("0 lawan 1" in str(l.besok("w73")), "ringkasan menyebut lapak sebelah: %s" % [l.besok("w73")])
+	l.s.saing.w73.sampai = sek.hari
+	ok(not "masih buka" in str(l.besok("w73")), "yang pulang hari ini tidak disebut masih buka besok")
+	l.s.saing.w73.sampai = sek.hari + 12
 	for i in 3:
 		esok()
 		buka({"beras": 80, "teh": 80})

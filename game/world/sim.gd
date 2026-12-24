@@ -533,6 +533,7 @@ func _effects() -> void:
 		var hot := 1.6 if _is_tree(_obj[i]) else 1.0
 		for d in DIRS:
 			var j := i + d.x + d.y * N
+			if j < 0 or j >= N * N: continue      # api di baris tepi peta
 			if ice[j] > 0.0:
 				ice[j] = maxf(0.01, ice[j] - DT * 1.5)
 				continue

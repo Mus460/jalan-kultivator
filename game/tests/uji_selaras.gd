@@ -22,7 +22,7 @@ class Catat extends Node:
 	func dengar(n: String, v: AudioStreamPlayer) -> void:
 		bunyi.append({"n": n, "v": v, "s": v.stream, "id": v.get_meta("id"), "f": Engine.get_process_frames(), "t": Time.get_ticks_usec() / 1000.0, "pos": []})
 	func _process(_dt: float) -> void:
-		for l in 4:
+		for l in vx._data.size():
 			for i in vx._data[l].size():
 				var c: Vector4 = vx._data[l][i]
 				if c != lama[l][i]:

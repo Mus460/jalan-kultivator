@@ -154,7 +154,7 @@ func lamar(id: String) -> Dictionary:
 	if not c.ok: return c
 	if not Sekte.kas.bayar_bahan({"cincin": 1}, "hadiah"): return _tidak("Butuh Paired Jade Rings")
 	_nikahkan(id)
-	Bus.adegan.emit("", ORANG[id].lamaran)
+	Bus.adegan.emit("", [{"gambar": "cg_p_lamaran"}] + ORANG[id].lamaran)
 	return {"ok": true, "why": "", "teks": "Kamu dan %s resmi menikah" % nama_orang(id)}
 
 func _nikahkan(id: String) -> void:
@@ -217,6 +217,7 @@ func angkat_anak() -> Dictionary:
 	var c := boleh_angkat()
 	if not c.ok: return c
 	s.angkat = Sekte.hari + TAHUN
+	Sekte.kocok("angkat")
 	var a := _angkat({})
 	return {"ok": true, "why": "", "teks": "%s datang membawa satu buntalan kecil, lalu bertanya apakah bangku di beranda boleh diduduki." % a.nama}
 
@@ -255,11 +256,17 @@ func cara_asuh(no: int) -> Array:
 	return [] if a.is_empty() else CARA.keys().filter(func(c: String) -> bool: return a.tahap_umur in CARA[c][1]).map(func(c: String) -> Dictionary: return {"id": c, "nama": CARA[c][0]})
 
 ## Sekali sehari per anak. -> {ok, why, teks}
-func asuh(no: int, cara: String) -> Dictionary:
+func boleh_asuh(no: int) -> Dictionary:
 	var a := satu(no)
 	if a.is_empty() or a.gugur: return _tidak("Anak itu tidak ada")
+	if a.asuh >= maxi(1, Sekte.hari): return _tidak("Hari ini kalian sudah berdua. Besok lagi")
+	return {"ok": true, "why": ""}
+
+func asuh(no: int, cara: String) -> Dictionary:
+	var b := boleh_asuh(no)
+	if not b.ok: return b
+	var a := satu(no)
 	if not CARA.has(cara) or not a.tahap_umur in CARA[cara][1]: return _tidak("Belum cocok untuk umurnya")
-	if a.asuh >= maxi(1, Sekte.hari): return _tidak("Hari ini sudah. Besok lagi")
 	var c: Array = CARA[cara]
 	a.asuh = maxi(1, Sekte.hari)
 	a.kasih = mini(100, a.kasih + c[2])
@@ -321,7 +328,7 @@ func _lahir(a: Dictionary) -> void:
 	Sekte.bangunkan("Soul Lotus mekar. Anakmu lahir")
 	Bus.sekte_berubah.emit()
 	if GS.tribulation or not GS.playing: return
-	Bus.adegan.emit.call_deferred("", [
+	Bus.adegan.emit.call_deferred("", [{"gambar": "cg_p_anak"},
 		{"w": "", "t": "Kelopak Soul Lotus terbuka satu per satu. Di tengahnya, seorang bayi menguap lebar, lalu menggenggam jarimu erat sekali."},
 		{"w": s.nikah, "t": {"laras": "Kecil banget... Eh, jangan ketawa. Aku nggak nangis, ini kena asap lentera.", "bayu": "Aku sudah menyiapkan sambutan resmi. Sekarang aku tidak ingat satu kata pun.",
 			"kirana": "Jarinya sepuluh. Sudah kuhitung tiga kali. Semuanya bergerak sendiri!", "lian": "Tidak perlu gelar. Tidak perlu upacara. Kamu cukup jadi anak yang kenyang dan senang, ya.",

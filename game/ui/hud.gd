@@ -165,7 +165,8 @@ func _ready() -> void:
 	hint.hud = self
 	add_child(hint)
 	Bus.toast.connect(add_toast)
-	Bus.kabar.connect(func(t: String, j: String) -> void: _kabar.append([t, j]))
+	Bus.kabar.connect(func(t: String, j: String) -> void:
+		if not Sekte.perang.ancaman().any(func(a: Dictionary) -> bool: return Sekte.perang.kalimat(a) + "." == t): _kabar.append([t, j]))      # serangan yang datang sudah punya papan sendiri
 	Bus.game_started.connect(func() -> void: _kabar.clear(); _kabar_t = 0.0; kabar_btn.hide())
 	Bus.item_gained.connect(func(id: String, n: int): add_toast("+%d %s" % [n, D.ITEMS.get(id, {}).get("name", id)], id))
 	Bus.tribulation_started.connect(func(n: int): banner("Heavenly Tribulation", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
@@ -410,7 +411,7 @@ func add_toast(text: String, icon_id := "") -> void:
 			return
 	var p := PanelContainer.new()
 	p.mouse_filter = MOUSE_FILTER_IGNORE
-	p.size_flags_horizontal = SIZE_SHRINK_CENTER
+	p.size_flags_horizontal = SIZE_SHRINK_END if toasts.alignment == BoxContainer.ALIGNMENT_BEGIN else SIZE_SHRINK_CENTER      # ikut place_toasts
 	p.add_theme_stylebox_override("panel", K.box(Color(K.INK, 0.88), K.JADE_DK, 2, Vector2(18, 5)))
 	var h := K.hbox(10)
 	if icon_id != "": h.add_child(K.pic(K.icon(icon_id), Vector2(36, 36)))
@@ -435,7 +436,7 @@ func _toast_life(p: Control) -> void:
 	t.tween_property(p, "modulate:a", 0.0, 0.5)
 	t.tween_callback(p.queue_free)
 
-## Panel terbuka: HUD menyingkir, pesan pindah ke ruang kosong di bawah panel.
+## Panel terbuka: HUD menyingkir, pesan pindah ke tengah bilah judul panel karena tepi bawahnya penuh tombol.
 func for_panel(kind: String) -> void:
 	visible = ui.playing and kind in ["", "dead", "talk", "ascend"]
 	for c in bottom: c.visible = kind in ["", "dead"]
@@ -445,10 +446,17 @@ func for_panel(kind: String) -> void:
 		for i in toasts.get_child_count() - _toast_max(): toasts.get_child(i).hide()
 		if is_instance_valid(_banner): _banner.queue_free()
 
-func _toast_max() -> int: return {"": 5, "map": 1}.get(ui.kind, 2)
+func _toast_max() -> int: return {"": 5, "talk": 2}.get(ui.kind, 1)
 
 func place_toasts() -> void:
-	var y: float = {"": -208.0 if hint.box.visible else -140.0, "talk": -404.0}.get(ui.kind, -5.0)
+	var atas: bool = not ui.kind in ["", "talk"] and not (ui.kind == "bangun" and is_instance_valid(ui.panel) and ui.panel.tata != null)      # saat menaruh bangunan, bagian atas dipakai alasan boleh tidaknya
+	var y: float = 340.0 if atas else -404.0 if ui.kind == "talk" else -208.0 if hint.box.visible else -140.0
+	toasts.alignment = BoxContainer.ALIGNMENT_BEGIN if atas else BoxContainer.ALIGNMENT_END
+	toasts.anchor_top = 0.0 if atas else 1.0
+	toasts.anchor_bottom = toasts.anchor_top
+	toasts.offset_left = -390.0 if atas else -400.0      # berakhir sebelum hitungan spirit stone, dan judul di kiri tetap terbaca
+	toasts.offset_right = toasts.offset_left + 800.0
+	for p: Control in toasts.get_children(): p.size_flags_horizontal = SIZE_SHRINK_END if atas else SIZE_SHRINK_CENTER
 	toasts.offset_top = y - 290.0
 	toasts.offset_bottom = y
 
@@ -539,7 +547,7 @@ func _slow(pl: Node2D) -> void:
 	quest_box.position = Vector2(size.x - 400, langit.position.y + langit.size.y + 16)
 	quest_box.size.x = 380
 	_update_kisah()
-	var sig := "%s%s%s" % [GS.teman, GS.pasangan, GS.hati]
+	var sig := "%s%s%s%s" % [GS.teman, GS.pasangan, GS.hati, Art.tema]      # Art membuang gambarnya saat tema berganti
 	if sig != _teman_sig:
 		_teman_sig = sig
 		teman_box.queue_redraw()
@@ -566,11 +574,11 @@ func _pesan_sekte(pl: Node2D) -> void:
 	var t: Dictionary = Sekte.samar.topeng()
 	samar_btn.visible = not t.is_empty()
 	if t: samar_btn.text = "Menyamar jadi %s%s" % [t.nama, "\nMereka meremehkanmu. Klik untuk membuka topeng" if t.kisah != "" else ""]
-	var a: Array = Sekte.perang.ancaman()
+	var a: Array = Sekte.perang.ancaman().filter(func(x: Dictionary) -> bool: return not x.tempur)      # yang sudah bertempur punya papannya sendiri
 	ancam_btn.visible = not a.is_empty()
 	if a:
 		a.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.tiba < y.tiba)
-		ancam_btn.text = "%s menuju %s, tiba %s%s" % [Sekte.perang.nama_faksi(a[0].faksi), D.Wil.nama(a[0].id), K.hari(a[0].tiba - Sekte.hari), "\ndan %d pasukan lain" % (a.size() - 1) if a.size() > 1 else ""]
+		ancam_btn.text = "%s%s" % [Sekte.perang.kalimat(a[0]), "\ndan %d pasukan lain" % (a.size() - 1) if a.size() > 1 else ""]
 	_kabar_t -= 0.12
 	if _kabar_t > 0.0: return
 	kabar_btn.hide()
@@ -683,9 +691,8 @@ func _update_prompt(pl: Node2D) -> void:
 	var at := Vector2.ZERO
 	var bd := 34.0
 	if pl and ui.kind == "" and not get_tree().paused:
-		for n in World.npcs:
-			var d: float = pl.position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)
-			if d < bd: bd = d; txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
+		var n: Dictionary = GS.npc_dekat(pl.position)
+		if n: txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
 		if txt == "" and World.gerbang != Vector2.ZERO and pl.position.distance_to(World.gerbang) < 44.0:
 			txt = "Naik Cloud Boat" if GS.peta_terbuka("lentera") else "Perahu Boss Qian (rusak)"
 			at = World.gerbang + Vector2(0, -40)

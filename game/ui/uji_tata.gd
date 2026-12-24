@@ -201,7 +201,7 @@ func clicks(pl: Node2D) -> void:
 	ui.close(); await wait(0.3)
 	pl._stop_meditation(); pl.cooldowns.clear(); gs.hp = gs.max_hp()
 	for k in ["bag", "map", "craft", "shop", "learn", "menu", "settings", "ascend", "ending"]:
-		ui.open(k, 1); await wait(0.15)
+		ui.open(k, "" if k == "ending" else 1); await wait(0.15)
 		pl._atk_t = 0.0; pl._atk_i = -1
 		var v := root.get_visible_rect().size
 		for p in [Vector2(30, 30), Vector2(v.x * 0.5, v.y - 30), v * 0.5 + Vector2(-60, -310)]:   # tepi layar, bawah, badan panel

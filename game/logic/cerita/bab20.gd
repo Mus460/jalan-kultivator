@@ -231,10 +231,17 @@ const QUESTS := [
 			{"w": "", "t": "Di depan aula, di tempat empat lubang kecil itu, sekarang ada bangku. Panjang sekali, dari ujung pelataran ke ujung yang lain. Kayunya macam-macam: daun pintu, papan perahu, tiang panji, peti beras. Setiap sekte menyumbang sepotong."},
 			{"jika": "heshi_gugur", "isi": [
 				{"w": "xiaoman", "t": "Kami bikinnya dari gambar di buku He Shi. Kami bertiga nggak ada yang bisa pakai palu, Master. Yuze memukul jempolnya sebelas kali. Jadi kalau miring, ya... itu gaya dia juga, kan?", "r": "sedih"},
-				{"w": "", "t": "Di tengah bangku itu, satu tempat lebih lebar daripada yang lain. Cukup untuk orang yang besar sekali. Jenderal tidur di situ. Tidak ada yang memindahkannya."}],
+				{"w": "", "t": "Di tengah bangku itu, satu tempat lebih lebar daripada yang lain. Cukup untuk orang yang besar sekali. Jenderal tidur di situ. Tidak ada yang memindahkannya."},
+				{"w": "gutao", "t": "Dan ini, dari rak. Kaki keempat. Janjinya, Ketua pulang untuk mengambilnya. Sudah kuserahkan. Kucatat lunas.", "r": "sedih"}],
 			"lain": [
 				{"w": "heshi", "t": "Bangku. Panjang. Semua muat."},
-				{"w": "", "t": "Dia memegang satu kaki kayu kecil di tangannya. Tanpa bicara dia mengambil bangku kecilmu, membaliknya, dan melihat ke bawahnya lama sekali. Lalu dia mengangguk, seperti orang yang mencocokkan kunci."}]},
+				{"jika": "akhir_takhta", "isi": [
+					{"w": "", "t": "Dia memegang satu kaki kayu kecil dan mencari bangku kecilmu. Kamu bilang bangkunya kamu tinggal di atas, buat siapa saja yang mau duduk. Dia berpikir sebentar, lalu menaruh kaki itu di tanganmu."},
+					{"w": "heshi", "t": "Bawa. Besok. Biar yang duduk tidak jatuh."}],
+				"lain": [{"jika": "akhir_bangku", "isi": [
+					{"w": "", "t": "Dia memegang satu kaki kayu kecil. Tanpa bicara dia mengambil bangku kecilmu dan membaliknya. Kakinya sudah empat. Dia memeriksa sambungannya lama sekali, lalu memasukkan kaki yang di tangannya ke saku."},
+					{"w": "heshi", "t": "Rapi. Miringnya benar.", "r": "senyum"}],
+				"lain": [{"w": "", "t": "Dia memegang satu kaki kayu kecil di tangannya. Tanpa bicara dia mengambil bangku kecilmu, membaliknya, dan melihat ke bawahnya lama sekali. Lalu dia mengangguk, seperti orang yang mencocokkan kunci."}]}]}]},
 			{"w": "", "t": "Dan di ujungnya, persis di empat lubang yang lama, disambungkan ke bangku yang baru: sebuah bangku tua yang masih agak basah. Wen Yu duduk di sebelahnya dengan rambut berantakan karena angin laut."},
 			{"w": "kitab", "t": "Eh, anu, jangan marah! Pesan Elder Ruan kan 'jangan diganti'. Dia nggak pernah bilang jangan DIPINJAM. Aku sudah baca pesannya empat kali. Lihat, Master! Kakinya masuk semua ke lubangnya! PAS!"},
 			{"w": "", "t": "Pas. Empat ratus tahun, dua kali menyeberang laut, dan keempat kakinya masuk ke lubang masing-masing. Miringnya juga ikut."},

@@ -104,10 +104,10 @@ const P := {
 		{"w": "", "t": "Ling Yuze mengatakannya dengan dagu terangkat. Tapi waktu awan menutupi bulan, dia bergeser satu langkah mendekatimu."},
 		{"pilih": [
 			{"t": "Kalau takut gelap, bilang saja. Aku juga pernah.", "setia": 2, "uang": -30, "isi": [{"w": "yuze", "t": "Takut? Aku?! ...Dulu kalau aku kalah latihan, aku dikunci di gudang. Tanpa lampu. Sudah. Jangan diceritakan ke siapa-siapa.", "r": "sedih"}, {"w": "", "t": "Malam itu Old Gu mengisi penuh semua lampu, dan di buku catatannya tertulis: 'minyak, untuk keperluan jenius'."}]},
-			{"t": "Pindahkan dia sekamar dengan He Shi.", "setia": 4, "nama": -1, "isi": [{"w": "yuze", "t": "Dia mendengkur seperti longsor! Dan ayamnya tidur di kakiku!", "r": "marah"}, {"w": "", "t": "Tapi lampunya tidak pernah menyala lagi sampai pagi. Rupanya orang yang mendengkur tidak pernah terasa jauh."}]},
+			{"t": "Pindahkan dia sekamar dengan He Shi.", "jika": "sekte:tokoh:heshi:1", "setia": 4, "nama": -1, "isi": [{"w": "yuze", "t": "Dia mendengkur seperti longsor! Dan ayamnya tidur di kakiku!", "r": "marah"}, {"w": "", "t": "Tapi lampunya tidak pernah menyala lagi sampai pagi. Rupanya orang yang mendengkur tidak pernah terasa jauh."}]},
 			{"t": "Minyak itu mahal. Mulai besok lampunya mati jam sembilan.", "uang": 60, "setia": -4, "isi": [{"w": "yuze", "t": "...Terserah.", "r": "sedih"}, {"w": "", "t": "Besok malamnya kamu melihat dia duduk di tangga aula, tepat di bawah lentera gerbang, pura-pura membaca."}]}]}]},
 
-	"surat_wenyu": {"judul": "Surat Panjang dari Wen Yu", "jika": "sesudah:tiga_orang", "di": "rumah", "siapa": "kitab", "sekali": true, "isi": [
+	"surat_wenyu": {"judul": "Surat Panjang dari Wen Yu", "jika": "misi:dewmarket & !misi:lonceng_pagi | misi:surat_istana & !misi:sidang | misi:doa_pertama", "di": "rumah", "siapa": "kitab", "sekali": true, "isi": [
 		{"w": "", "t": "Sepucuk surat datang dari Morning Dew Isle. Dua puluh tiga halaman. Yang penting ada di halaman terakhir, ditulis kecil-kecil."},
 		"Eh, anu, sebenarnya aku mau minta tolong, tapi malu, jadi kutulis yang lain dulu. Atap perpustakaan ambrol. Kitabnya kujemur di mana-mana, bebeknya sekarang tidur di bab tujuh.",
 		{"pilih": [
@@ -121,7 +121,7 @@ const P := {
 			{"t": "Bagikan ke semua murid.", "setia": 4, "isi": [{"w": "", "t": "Kitabnya jadi bacaan favorit asrama, terutama catatan pinggirnya. Ternyata Wen Yu menggambar kecil-kecil kalau sedang bosan."}]},
 			{"t": "Simpan kertas sisanya untuk jimat.", "barang": {"kertas": 25}, "isi": [{"w": "", "t": "Sisa kertasnya banyak sekali. Wen Yu rupanya tidak yakin satu bungkus cukup, jadi dia mengirim lima."}]}]}]},
 
-	"madam_su_datang": {"judul": "Inspeksi Madam Su", "jika": "sekte:bangunan:dapur:1 & sekte:murid:5", "di": "rumah", "siapa": "alkemis", "sekali": true, "isi": [
+	"madam_su_datang": {"judul": "Inspeksi Madam Su", "jika": "sekte:bangunan:dapur:1 & sekte:murid:5 & !misi:malam_demam | sekte:bangunan:dapur:1 & sekte:murid:5 & misi:lonceng_pagi", "di": "rumah", "siapa": "alkemis", "sekali": true, "isi": [
 		{"w": "", "t": "Madam Su turun dari Cloud Boat, melewati barisan penyambut, dan langsung masuk dapur. Dari dalam terdengar bunyi panci dibanting."},
 		"Ini siapa yang masak? Sini, maju! Kuahnya hambar, sayurnya kayak dicuci pakai air mata! Anak-anak sebanyak ini kamu kasih makan begini?",
 		{"pilih": [

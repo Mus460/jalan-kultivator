@@ -139,9 +139,15 @@ func tulis(no: int, t: String) -> void: if _idx.has(no): _tulis(_idx[no], t)
 func tambah_jasa(no: int, n: int) -> void: if _idx.has(no): _idx[no].jasa = maxi(0, _idx[no].jasa + n)
 
 # ---------- Gerbang ----------
+func boleh_terima() -> Dictionary:
+	if tempat() == 0: return _tidak("Belum ada asrama. Bangun Disciple Dormitory dulu")
+	if jumlah() >= tempat(): return _tidak("Ranjang asrama penuh. Bangun atau naikkan Disciple Dormitory")
+	return {"ok": true, "why": ""}
+
 func terima(calon_no: int) -> bool:
-	if jumlah() >= tempat():
-		Bus.toast.emit("Ranjang asrama sudah penuh" if tempat() > 0 else "Belum ada asrama, calon murid mau tidur di mana?")
+	var c := boleh_terima()
+	if not c.ok:
+		Bus.toast.emit(c.why)
 		return false
 	for i in s.calon.size():
 		if s.calon[i].no != calon_no: continue
@@ -218,7 +224,7 @@ func _keluar(m: Dictionary) -> void:
 	if _idx.has(m.sahabat): _idx[m.sahabat].sahabat = 0
 
 # ---------- Tugas ----------
-func beri_tugas(no: int, tugas: String) -> Dictionary:
+func boleh_tugas(no: int, tugas: String) -> Dictionary:
 	var m := satu(no)
 	if m.is_empty(): return _tidak("Murid itu sudah tidak ada")
 	if m.tugas == tugas: return {"ok": true, "why": ""}
@@ -239,12 +245,18 @@ func beri_tugas(no: int, tugas: String) -> Dictionary:
 			if butuh == 0: return _tidak("Bangunan itu tidak butuh petugas")
 			if petugas(b).size() >= butuh: return _tidak("Petugas di sana sudah cukup")
 		_: return _tidak("Tugas itu tidak dikenal")
-	m.tugas = tugas
-	Bus.sekte_berubah.emit()
 	return {"ok": true, "why": ""}
 
-## Murid yang ikut menyerang tetap memegang tugas lamanya; perang.gd yang mencatat mereka.
-func _di_medan(no: int) -> bool: return Sekte.perang.jalan().any(func(p: Dictionary) -> bool: return p.menyerang and no in p.kita.murid)
+## diam = pemanggil mengurus banyak murid sekaligus dan mengirim sekte_berubah sendiri sesudahnya.
+func beri_tugas(no: int, tugas: String, diam := false) -> Dictionary:
+	var c := boleh_tugas(no, tugas)
+	if not c.ok or satu(no).tugas == tugas: return c
+	satu(no).tugas = tugas
+	if not diam: Bus.sekte_berubah.emit()
+	return {"ok": true, "why": ""}
+
+## Sedang tercatat di pasukan yang menyerang, atau membela daerah yang pertempurannya sudah mulai.
+func _di_medan(no: int) -> bool: return Sekte.perang.jalan().any(func(p: Dictionary) -> bool: return (p.menyerang or p.get("tempur", 0) > 0) and no in p.kita.murid)
 
 func _tidak(why: String) -> Dictionary: return {"ok": false, "why": why}
 
@@ -256,7 +268,7 @@ func _slot() -> Dictionary:
 	for b: Dictionary in Sekte.bangunan.daftar(): out[b.no] = int(Bgn.B[b.id][8]) * int(b.lv)
 	return out
 
-## Mengisi semua bangunan yang kurang petugas. Yang bakatnya paling kecil bekerja dulu, supaya yang berbakat tetap berlatih.
+## Mengisi semua bangunan yang kurang petugas: satu orang untuk tiap bangunan dulu, supaya dermaga atau klinik tidak kosong karena sawah menghabiskan semuanya. Yang bakatnya paling kecil bekerja dulu, supaya yang berbakat tetap berlatih.
 func isi_otomatis() -> int:
 	var nganggur: Array = s.murid.filter(func(m: Dictionary) -> bool: return m.tugas == "" and m.luka <= 0)
 	nganggur.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.no < b.no if a.bakat == b.bakat else a.bakat < b.bakat)
@@ -264,13 +276,16 @@ func isi_otomatis() -> int:
 	for m: Dictionary in s.murid: isi[m.tugas] = isi.get(m.tugas, 0) + 1
 	var slot := _slot()
 	var n := 0
-	for kel: String in URUT_TUGAS:
-		for b: Dictionary in Sekte.bangunan.daftar():
-			if Bgn.B[b.id][1] != kel: continue
-			for i in slot[b.no] - isi.get("b:%d" % b.no, 0):
-				if n >= nganggur.size(): break
-				nganggur[n].tugas = "b:%d" % b.no
-				n += 1
+	for paling: int in [1, 999]:
+		for kel: String in URUT_TUGAS:
+			for b: Dictionary in Sekte.bangunan.daftar():
+				if Bgn.B[b.id][1] != kel: continue
+				var t := "b:%d" % b.no
+				for i in mini(paling, slot[b.no]) - isi.get(t, 0):
+					if n >= nganggur.size(): break
+					nganggur[n].tugas = t
+					isi[t] = isi.get(t, 0) + 1
+					n += 1
 	if n > 0: Bus.sekte_berubah.emit()
 	return n
 
@@ -321,10 +336,17 @@ func _tambah_xp(m: Dictionary, n: float) -> void: if m.tahap < batas_tahap(): m.
 static func _tk_alat(id: String) -> int: return int(id.right(1)) if id != "" else 0
 func daya(no: int) -> float:
 	var m := satu(no)
-	if m.is_empty(): return 0.0
+	return 0.0 if m.is_empty() else _daya(m, _watak(m), _konteks())
+func daya_semua() -> float:
+	var k := _konteks()      # ikut mengisi _wk semua murid
+	var n := 0.0
+	for m: Dictionary in s.murid: n += _daya(m, _wk[m.no] if _wk.has(m.no) else _watak(m), k)
+	return n
+func _daya(m: Dictionary, w: Dictionary, k: Dictionary) -> float:
 	var alat := 1.0
-	for a: String in ALAT: if m.alat[a] != "": alat += ALAT[a][_tk_alat(m.alat[a])]
-	return DAYA[m.tahap] * (1.0 + _watak(m).tempur) * (0.9 + 0.002 * m.bakat) * alat * (1.0 + _konteks().tempur) * (0.8 + 0.004 * m.setia) * maxf(0.2, m.sehat) * (0.5 if m.luka > 0 else 1.0)
+	var punya: Dictionary = m.alat
+	for a: String in ALAT: if punya[a] != "": alat += ALAT[a][_tk_alat(punya[a])]
+	return DAYA[m.tahap] * (1.0 + w.tempur) * (0.9 + 0.002 * m.bakat) * alat * (1.0 + k.tempur) * (0.8 + 0.004 * m.setia) * maxf(0.2, m.sehat) * (0.5 if m.luka > 0 else 1.0)
 
 func gaji(m: Dictionary) -> float: return GAJI[m.tahap] * PANGKAT_GAJI[m.pangkat] * (1.0 + _watak(m).gaji)
 func porsi(m: Dictionary) -> float: return (1.0 + 0.02 * m.tahap) * (1.0 + _watak(m).makan)
@@ -351,6 +373,7 @@ func _terobos(m: Dictionary) -> bool:
 		m.xp *= 0.5
 		m.luka = 2 + r / 4
 		m.sehat = maxf(0.3, m.sehat - 0.5)
+		if m.tugas == "ikut": m.tugas = ""
 		_tulis(m, "Gagal menerobos ke %s dan terluka parah. Katanya mau coba lagi." % Ranah.R[r][0])
 		_kabar_penting(m, "%s gagal menerobos ke %s dan sekarang terbaring di kamarnya." % [m.nama, Ranah.R[r][0]], "buruk")
 		return false
@@ -358,6 +381,7 @@ func _terobos(m: Dictionary) -> bool:
 	m.tahap += 1
 	if not besar: return false
 	m.gagal = 0
+	m.waris = 0      # umurnya bertambah panjang; peringatan tua boleh keluar lagi nanti
 	_tulis(m, "Berhasil menerobos ke %s." % Ranah.R[Ranah.ranah(m.tahap)][0])
 	if m.pendam > 0:
 		m.bakat = mini(100, m.bakat + m.pendam)
@@ -372,19 +396,28 @@ func _kabar_penting(m: Dictionary, t: String, j: String) -> void:
 	if m.tokoh != "" or m.asal == "anak" or PANGKAT.find(m.pangkat) >= 2 or jumlah() <= 20: Sekte.kabar(t, j, m.tokoh != "" or m.asal == "anak")
 
 # ---------- Pangkat dan pemberian ----------
-func promosikan(no: int) -> Dictionary:
+func boleh_promosi(no: int) -> Dictionary:
 	var m := satu(no)
 	if m.is_empty(): return _tidak("Murid itu sudah tidak ada")
 	var i := PANGKAT.find(m.pangkat) + 1
 	if i >= PANGKAT.size(): return _tidak("%s sudah di pangkat tertinggi" % m.nama)
 	var p: String = PANGKAT[i]
 	var butuh: Array = SYARAT_PANGKAT[p]
-	if m.tahap < butuh[0]: return _tidak("Harus mencapai %s dulu" % Ranah.nama_tahap(butuh[0]))
-	if m.jasa < butuh[1]: return _tidak("Jasanya baru %d dari %d" % [int(m.jasa), butuh[1]])
+	var kurang := []
+	if m.tahap < butuh[0]: kurang.append("capai %s" % Ranah.nama_tahap(butuh[0]))
+	if m.jasa < butuh[1]: kurang.append("kumpulkan jasa %d lagi" % (butuh[1] - int(m.jasa)))
+	if kurang: return _tidak("Untuk jadi %s: %s" % [PANGKAT_NAMA[p], ", ".join(kurang)])
 	var ada := 0
 	for x: Dictionary in s.murid: ada += int(x.pangkat == p)
 	if p == "wakil" and ada >= 1: return _tidak("Wakil ketua cukup satu orang")
 	if p == "tetua" and ada >= 1 + jumlah() / 10: return _tidak("Tetua sudah cukup untuk jumlah murid sekarang")
+	return {"ok": true, "why": ""}
+
+func promosikan(no: int) -> Dictionary:
+	var c := boleh_promosi(no)
+	if not c.ok: return c
+	var m := satu(no)
+	var p: String = PANGKAT[PANGKAT.find(m.pangkat) + 1]
 	m.pangkat = p
 	m.setia = minf(100.0, m.setia + 8.0)
 	_lupa()
@@ -432,6 +465,12 @@ func beri_barang(no: int, id: String) -> bool:
 	elif jenis == "senjata": _tulis(m, "Menerima %s langsung dari tanganmu." % GS.D.ITEMS[id].name)
 	Bus.sekte_berubah.emit()
 	return true
+
+func boleh_barang(no: int, id: String) -> Dictionary:
+	var m := satu(no)
+	if m.is_empty() or not GS.D.ITEMS.has(id): return _tidak("Barangnya tidak ada")
+	var why := _tolak_barang(m, id, GS.D.ITEMS[id].get("kind", ""))
+	return {"ok": why == "", "why": why}
 
 func _tolak_barang(m: Dictionary, id: String, jenis: String) -> String:
 	if ALAT.has(jenis): return "%s sudah memakainya" % m.nama if m.alat[jenis] == id else ""
@@ -565,10 +604,10 @@ func peluang_misi(misi_no: int, nos: Array) -> float:
 	var r := pow(total / daya_misi(p.tingkat, p.min), 1.5)
 	return clampf(r / (r + 0.35) + bonus, 0.05, 0.97)
 
-func kirim(misi_no: int, nos: Array) -> Dictionary:
+func boleh_kirim(misi_no: int, nos: Array) -> Dictionary:
 	var p := _di_papan(misi_no)
 	if p.is_empty(): return _tidak("Misi itu sudah diambil orang lain")
-	if s.jalan.size() >= regu(): return _tidak("Semua regu sedang keluar. Tingkatkan Mission Hall untuk menambah regu")
+	if s.jalan.size() >= regu(): return _tidak("Semua regu sedang keluar. %s Mission Hall untuk menambah regu" % ("Naikkan" if Sekte.bangunan.lv("aula_misi") > 0 else "Bangun"))
 	if nos.size() < p.min: return _tidak("Misi ini butuh paling sedikit %d orang" % p.min)
 	if nos.size() > p.maks: return _tidak("Terlalu ramai. Paling banyak %d orang" % p.maks)
 	for i in nos.size():
@@ -577,6 +616,12 @@ func kirim(misi_no: int, nos: Array) -> Dictionary:
 		if umur(m) < UMUR_TEMPUR: return _tidak("%s belum %d tahun" % [m.nama, UMUR_TEMPUR])
 		if m.luka > 0: return _tidak("%s masih terluka" % m.nama)
 		if jenis_tugas(m.tugas) in JAUH or _di_medan(m.no): return _tidak("%s sedang di luar" % m.nama)
+	return {"ok": true, "why": ""}
+
+func kirim(misi_no: int, nos: Array) -> Dictionary:
+	var c := boleh_kirim(misi_no, nos)
+	if not c.ok: return c
+	var p := _di_papan(misi_no)
 	p.peluang = peluang_misi(misi_no, nos)
 	p.anggota = nos.duplicate()
 	p.pulang = Sekte.hari + p.lama

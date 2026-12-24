@@ -239,10 +239,10 @@ const QUESTS := [
 			{"sekte": {"calon": {"nama": "Dai Rou", "jk": "p", "bakat": 66, "asal": "cerita", "riwayat": ["Menangis seminggu sebelum ada yang bertanya kenapa. Sekarang ditanya tiap pagi, sampai dia bosan."]}}},
 			{"sekte": {"calon": {"nama": "Chu Yan", "jk": "p", "bakat": 72, "asal": "cerita", "riwayat": ["Tidak berani menanyakan jalan. Sekarang dialah yang mengantar semua orang baru."]}}}]},
 
-	{"id": "gelap_terang", "title": "Lampu yang Tidak Dinyalakan", "desc": "Capai ranah Saint Emperor (tahap 57). Racik Nine Thrones Pill lalu Rising Sun Pill di Alchemy Pavilion saat harus menerobos ranah besar. Tulang gurun untuk pil itu berasal dari Drifting Sands di barat. Setelah itu temui Old Gu.", "type": "stage", "goal": 57, "npc": "gutao",
+	{"id": "gelap_terang", "title": "Lampu yang Tidak Dinyalakan", "desc": "Capai ranah Saint Emperor (tahap 57). Racik Nine Thrones Pill lalu Rising Sun Pill di Alchemy Pavilion saat harus menerobos ranah besar. Dune Bone untuk pil itu berasal dari Drifting Sands di barat. Setelah itu temui Old Gu.", "type": "stage", "goal": 57, "npc": "gutao",
 		"reward": {"stone": 15000, "p_latih2": 4, "p_heal2": 8, "xp": 2600000},
 		"say": {
-			"gutao": ["Untuk Nine Thrones Pill perlu bara matahari dari Crimson Basin, inti besi, dan embun awan. Untuk Rising Sun Pill perlu tulang gurun. Beli selagi bisa, Ketua. Jalan ke selatan mulai banyak ditutup."],
+			"gutao": ["Untuk Nine Thrones Pill perlu Sun Ember dari Crimson Basin, Iron Heart, dan Cloud Dew. Untuk Rising Sun Pill perlu Dune Bone. Beli selagi bisa, Ketua. Jalan ke selatan mulai banyak ditutup."],
 			"xiaoman": ["Mu Heng ternyata jago banget nangkap ayam. Jenderal tersinggung. Sekarang mereka saingan, dan itu tontonan paling seru tiap sore."],
 			"qian7": ["Tadi ada orang baru duduk di bangkuku. Terus dia lihat tulisannya, loncat, bilang permisi. Aku bilang nggak apa-apa, dan kali ini beneran nggak apa-apa!"],
 			"yuze": ["Langit di selatan makin merah tiap malam. Kata orang indah. Aku pernah tinggal di bawahnya. Kalau merahnya begitu, artinya tungku mereka menyala semua."],

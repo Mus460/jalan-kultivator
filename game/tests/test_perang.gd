@@ -32,6 +32,7 @@ func run() -> void:
 	test_rumus()
 	test_diplomasi()
 	test_serang()
+	test_tempat()
 	test_nyata()
 	test_cerita()
 	test_bertahap()
@@ -130,6 +131,36 @@ func test_diplomasi() -> void:
 	hari()
 	ok(sk.kas.laporan()[-1].masuk.get("upeti", 0) > 0, "upeti masuk")
 	sehat("diplomasi")
+
+## Murid tidak boleh ada di dua tempat, dan yang pulang tanpa bertempur mendapat tugas lamanya kembali.
+func test_tempat() -> void:
+	mulai(9, 45)
+	var a := murid(30)
+	var b := murid(30)
+	sk.murid.beri_tugas(a, "ikut")
+	ok(sk.murid.satu(a).tugas == "ikut", "ikut")
+	gs.peta = "w73"
+	ok(not a in pr._pembela(Wil.RUMAH) and b in pr._pembela(Wil.RUMAH), "yang ikut ketua di luar tidak menjaga rumah")
+	gs.peta = Wil.RUMAH
+	gs.playing = true
+	ok(a in pr._pembela(Wil.RUMAH), "yang ikut ketua di rumah ikut menjaga")
+	gs.playing = false
+	gs.peta = "embun"
+	fk.terap("status", {"willow": "perang"})
+	ok(pr.serang("w53", 0, [a]).ok, "berangkat")
+	ok(sk.murid.satu(a).tugas == "perang" and not a in pr._pembela(Wil.RUMAH), "yang berangkat tidak lagi di rumah: '%s'" % sk.murid.satu(a).tugas)
+	ok(not pr.boleh_serang("w53", 0, [a]).ok, "tidak bisa berangkat dua kali")
+	fk.terap("status", {"willow": "netral"})
+	ok(pr._batal(pr.s.p[0]) and pr.jalan().is_empty(), "pasukan putar balik")
+	ok(sk.murid.satu(a).tugas == "ikut", "tugas lama kembali: '%s'" % sk.murid.satu(a).tugas)
+	sk.wilayah.ganti_pemilik("w73", "kita", "cerita")
+	ok(sk.wilayah.tempatkan("w73", 0, [b]).ok, "berjaga")
+	var q: Dictionary = pr._baru("w73", "", false, sk.hari)
+	pr._susun(q)
+	q.tempur = sk.hari
+	ok(b in q.kita.murid and not sk.wilayah.tempatkan("w73", 0, []).ok and not sk.murid.beri_tugas(b, "karavan").ok and not sk.murid.usir(b), "penjaga yang sedang bertempur tidak bisa ditarik")
+	pr.s.p.erase(q)
+	ok(sk.wilayah.tempatkan("w73", 0, []).ok, "sesudahnya bisa lagi")
 
 func coba(id: String, jenis: String) -> void:
 	for i in 60:
@@ -249,6 +280,12 @@ func test_cerita() -> void:
 	hari(3)
 	ok(fk.status("crow") == "netral", "crow yang dihidupkan lagi tetap berdiri")
 	sk.terap({"status": {"zhao": "sekutu"}})
+	ok(fk.info("zhao").ketua == "Emperor Zhao Heng" and fk.info("crow").ketua == "Yan Zhuo", "ketua sebelum cerita mengubahnya")
+	gs.bendera["takhta_kun"] = true
+	gs.quest = gs.D.misi("matahari_terbenam") + 1
+	ok(fk.info("zhao").ketua == "Emperor Zhao Kun" and fk.info("crow").ketua == "Yan Shuo", "ketua sekte berganti sesuai cerita")
+	gs.quest = 0
+	gs.bendera.erase("takhta_kun")
 	hari(20)
 	ok(fk.status("zhao") == "sekutu", "sekutu dari cerita tidak batal sendiri")
 	sk.terap({"wilayah": {"w64": "kita", "w53": "crow"}})

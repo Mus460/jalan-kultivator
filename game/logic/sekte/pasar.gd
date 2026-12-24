@@ -95,11 +95,10 @@ static func _kurva(st: float, tg: int) -> float: return clampf(pow(st / tg, -0.6
 
 ## Batas dari toko lama yang stoknya tak terbatas: barangnya sendiri, atau bahan resepnya bila lebih murah.
 static func _batas_jual(id: String) -> float:
-	var b: float = D.ITEMS[id].buy
-	if b <= 0.0: return INF
+	var b: float = D.ITEMS[id].buy if D.ITEMS[id].buy > 0 else INF
 	if D.RECIPES.has(id):
 		var bahan := 0.0
-		for k: String in D.RECIPES[id].need: bahan += D.ITEMS[k].buy * D.RECIPES[id].need[k]
+		for k: String in D.RECIPES[id].need: bahan += D.ITEMS[k].buy * D.RECIPES[id].need[k] if D.ITEMS[k].buy > 0 else INF
 		b = minf(b, bahan)
 	return 0.9 * b
 
@@ -300,7 +299,7 @@ func _kios_harian() -> void:
 
 # ---------- Karavan ----------
 func karavan() -> Array: return s.karavan.duplicate(true)
-func karavan_maks() -> int: return int(Sekte.bangunan.efek("karavan"))
+func karavan_maks() -> int: return roundi(Sekte.bangunan.efek("karavan"))      # dibulatkan: goresan kecil di dermaga jangan menghentikan semua karavan
 
 func _bahaya(daerah: String) -> float:
 	var p: String = Sekte.wilayah.pemilik(daerah)
@@ -390,7 +389,7 @@ func tertutup_karavan(kota: String) -> bool: return _musuh(kota)
 func kirim_karavan(tujuan: String, muatan: Dictionary, regu: Array) -> Dictionary:
 	var kira := perkiraan(tujuan, muatan)
 	var why: String = kira.why
-	if why == "" and s.karavan.size() >= karavan_maks(): why = "Belum ada karavan yang bebas. Cloud Dock dan Spirit Beast Stable menambah jumlahnya"
+	if why == "" and s.karavan.size() >= karavan_maks(): why = "Cloud Dock belum ada petugasnya, atau rusak. Tugaskan murid di sana dulu" if karavan_maks() == 0 and Sekte.bangunan.lv("dermaga") > 0 else "Belum ada karavan yang bebas. Cloud Dock dan Spirit Beast Stable menambah jumlahnya"
 	if why == "":
 		for id: String in muatan: if Sekte.kas.gudang(id) < muatan[id]: why = "%s di gudang tidak cukup" % D.ITEMS[id].name
 	if why == "" and Sekte.kas.isi() < kira.biaya: why = "Ongkos jalannya %d, kas sekte tidak cukup" % kira.biaya

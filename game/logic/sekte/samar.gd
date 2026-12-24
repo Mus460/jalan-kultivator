@@ -71,8 +71,13 @@ func nama_di(prov: String) -> int: return s.nama.get(prov, 0)
 func ubah_nama(n: int, sebab: String, prov := "") -> void:
 	if n == 0: return
 	if not Wil.PROVINSI.has(prov): prov = _prov()
-	n = maxi(n, -nama_di(prov))
+	var lebih := mini(0, n + nama_di(prov))
+	n -= lebih
 	s.nama[prov] = nama_di(prov) + n
+	if lebih < 0:      # aibmu terdengar sampai ke tempat kamu dikenal; kalau tidak, ingkar janji di negeri asing jadi gratis
+		var lain: Array = s.nama.keys().filter(func(p: String) -> bool: return s.nama[p] > 0)
+		lain.sort_custom(func(a: String, b: String) -> bool: return s.nama[a] > s.nama[b] or s.nama[a] == s.nama[b] and a < b)
+		if not lain.is_empty(): ubah_nama(lebih, sebab, lain[0])
 	if absi(n) >= 5: Sekte.kabar("Nama baikmu di %s %s (%s)." % [Wil.PROVINSI[prov].nama, "naik %d" % n if n > 0 else "turun %d" % -n, sebab], "baik" if n > 0 else "buruk")
 	Bus.sekte_berubah.emit()
 func gelar() -> String:
@@ -93,7 +98,7 @@ func boleh_pakai(id: String) -> Dictionary:
 	if not TOPENG.has(id): return _tidak("Topeng itu tidak ada")
 	if s.topeng != "": return _tidak("Lepas dulu topeng yang sekarang")
 	if GS.tribulation: return _tidak("Petir langit tidak bisa dibohongi")
-	if _tempur: return _tidak("Tidak sempat berdandan di tengah pertempuran")
+	if _tempur or Sekte.perang.bertempur(): return _tidak("Tidak sempat berdandan di tengah pertempuran")
 	if s.menyamar < TOPENG[id].sesudah: return _tidak("Berlatih dulu. Menyamar %d hari lagi" % (TOPENG[id].sesudah - s.menyamar))
 	var sisa: int = s.dikenal.get(_prov(), 0) - Sekte.hari
 	if sisa > 0: return _tidak("Orang %s masih ingat wajahmu. Tunggu %d hari" % [Wil.PROVINSI[_prov()].nama, sisa])

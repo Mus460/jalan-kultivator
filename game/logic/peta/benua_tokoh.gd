@@ -11,7 +11,7 @@ const Puncak := preload("res://logic/peta/puncak.gd")
 const NPCS := {
 	# ---------- rumah: Cloudrest ----------
 	"gutao": {"name": "Old Gu", "title": "Steward of Cloudrest", "art": "npc_gutao", "role": "cerita", "ada": {"w63": ""}, "obrol": [
-		["", ["Injak batunya, jangan daunnya. Yang sebelah situ baru kusapu.", "Empat puluh tahun aku menyapu di sini. Sapu yang patah tiga puluh sembilan. Yang ini retak, jadi belum kuhitung."]],
+		["", ["Injak batunya, jangan daunnya. Yang sebelah situ baru kusapu.", "Empat puluh tahun aku menyapu di sini. Sapu yang patah empat puluh. Yang ini retak, jadi belum kuhitung."]],
 		["sesudah:penyapu", ["Aku sudah mulai buku baru. Halaman satu: ketua datang, satu orang. Barang bawaan sedikit. Utang belum ada, tapi baru hari pertama.", "Kalau lapar, di belakang ada ubi. Jumlahnya sebelas. Kutulis juga, supaya kalau berkurang kita sama-sama tahu siapa."]],
 		["sesudah:tiga_orang", ["Penghuni sekarang lima, ditambah satu ayam. Ayamnya makan paling rajin.", "Dulu aku menyapu supaya tempat ini tidak malu kalau ada yang pulang. Sekarang aku menyapu karena kalian semua tidak ada yang mau lepas sepatu."]],
 		["sesudah:kios_sendiri", ["Pemasukan minggu ini lumayan. Pengeluaran juga lumayan, terutama piring. Xiaoman bilang piringnya jatuh sendiri. Tiga kali."]],
@@ -24,8 +24,8 @@ const NPCS := {
 		["sesudah:gelap_terang", ["Yang pulang sudah kucatat semua. Kuhitung sambil kupegang pundaknya satu-satu, supaya yakin."]],
 		["misi:tiga_panji & sebelum:matahari_terbenam", ["Perban tinggal empat peti, beras cukup dua puluh hari. Sapu sudah kubagikan juga. Gagangnya Ironwood, lumayan buat memukul orang."]],
 		["sesudah:papan_baru", ["Papan nama di Ancestral Hall kubersihkan tiap subuh. Aku tahu tidak akan berdebu dalam semalam. Aku cuma mau menyapa mereka."]],
-		["sesudah:satu_atap", ["Semalam sembilan ketua sekte antre ambil nasi di dapur kita. Mereka ribut soal siapa yang paling depan, jadi kusuruh antre menurut umur. Aku yang paling depan."]],
-		["sesudah:iman", ["Ada orang menaruh dupa di depan sapuku. Katanya sapu suci. Sudah kubilang ini sapu ketujuh puluh dua, dan bulunya rontok."]],
+		["sesudah:satu_atap", ["Semalam semua ketua sekte antre ambil nasi di dapur kita. Mereka ribut soal siapa yang paling depan, jadi kusuruh antre menurut umur. Aku yang paling depan."]],
+		["sesudah:iman", ["Ada orang menaruh dupa di depan sapuku. Katanya sapu suci. Sudah kubilang ini sapu keseratus dua, dan bulunya rontok."]],
 		["misi:tangga", ["Kalau di atas nanti kotor, jangan malu. Bilang saja penyapunya sedang di bawah. Kalau bersih sekali, hati-hati. Tempat yang tidak pernah kotor itu tidak pernah didatangi orang."]],
 		["tamat2", ["Bukuku sudah penuh. Di kolom kerugian paling bawah kutulis: sapu patah, seratus tiga. Di kolom sebelahnya: semua sudah pulang. Menurutku kita untung."]]]},
 	"xiaoman": {"name": "Tang Xiaoman", "title": "First Disciple", "art": "npc_xiaoman", "role": "cerita", "ada": {"w63": "ikut_xiaoman | misi:dapur_kosong"}, "obrol": [
@@ -309,14 +309,14 @@ const NPCS := {
 		"ada": {"embun": "!misi:kios_sendiri | misi:jual_pil & !misi:sidang | misi:kursi_kosong", "w63": "misi:kios_sendiri & !misi:jual_pil | misi:sidang & !misi:kursi_kosong"},
 		"obrol": Embun.NPCS.pedagang.obrol + [
 			["misi:kios_sendiri & peta:w63", ["Bos mau buka kios dan tidak mengajak aku? Sakit hatiku, Bos! Dengar, rahasia dagang cuma satu: taruh barang yang paling mahal di depan, supaya yang lain kelihatan murah. Nasihatnya gratis. Aduh, kok gratis."]],
-			["misi:sidang & peta:w63", ["Sembilan ketua sekte di satu ruangan, Bos! Aku jualan bantal duduk. Laku keras, soalnya sidangnya lama. Yang Stone Frog beli dua, katanya buat tahun depan juga."]],
+			["misi:sidang & peta:w63", ["Semua ketua sekte di satu ruangan, Bos! Aku jualan bantal duduk. Laku keras, soalnya sidangnya lama. Yang Stone Frog beli dua, katanya buat tahun depan juga."]],
 			["tamat2 & peta:embun", ["Cloud Boat sekarang tidak mau makan kerupuk lagi, Bos. Maunya kerupuk dari benua. Ini pasti gara-gara Bos."]]]},
 	"sumi": {"name": Lentera.NPCS.sumi.name, "title": Lentera.NPCS.sumi.title, "art": Lentera.NPCS.sumi.art, "role": Lentera.NPCS.sumi.role,
 		"ada": {"lentera": "!misi:hilang_di_kabut | misi:papan_absen", "w83": "misi:hilang_di_kabut & !misi:papan_absen"},
 		"obrol": Lentera.NPCS.sumi.obrol + [
 			["peta:w83", ["Nah, ketemu juga! Aku dengar ada bajak laut di Fogbell, jadi aku menyeberang. Tiga puluh tahun aku menunggu alasan yang bagus buat naik kapal lagi. Kaki kayuku sampai kupelitur!", "Sun dan aku sudah tukar gosip semalaman. Aku kalah. Belum pernah aku kalah gosip!"]]]},
 	"nadira": {"name": Pasir.NPCS.nadira.name, "title": Pasir.NPCS.nadira.title, "art": Pasir.NPCS.nadira.art, "role": Pasir.NPCS.nadira.role, "suka": Pasir.NPCS.nadira.suka,
-		"ada": {"pasir": "!misi:kafilah | misi:lumbung_timur", "w13": "misi:kafilah & !misi:lumbung_timur"},
+		"ada": {"pasir": "!misi:perang_harga | misi:lumbung_timur", "w13": "misi:perang_harga & !misi:lumbung_timur"},
 		"obrol": Pasir.NPCS.nadira.obrol + [
 			["peta:w13", ["Gurun di sini lebih luas dari gurunku. Pasirnya juga lebih sombong. Aku datang melihat bagaimana kamu mengurus kafilah. Sejauh ini untanya masih hidup semua. Itu sudah di atas rata-rata."]]]},
 	"laras": {"name": Lentera.NPCS.laras.name, "title": Lentera.NPCS.laras.title, "art": Lentera.NPCS.laras.art, "role": Lentera.NPCS.laras.role, "suka": Lentera.NPCS.laras.suka,

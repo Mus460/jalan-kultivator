@@ -102,7 +102,7 @@ const QUESTS := [
 						{"t": "Nomor satu itu isinya apa?", "isi": [{"w": "kirana", "t": "'Rasanya ingin cepat-cepat besok.' Tadi pagi kamu tidak ada, dan aku ingin besok cepat datang supaya bisa ketemu kamu lagi. Terus aku ingat, oh, ini dia rasanya.", "r": "senyum"}]}]},
 					{"w": "", "t": "Bai Xue akhirnya mengembalikan kancingmu. Dia sudah menjahitkannya ke bajumu, agak miring, pakai benang dari pita merahnya."}]},
 				{"t": "Jalan sendiri saja malam ini.", "isi": [
-					{"w": "", "t": "Kamu jalan sendirian di tepi danau, tapi anehnya tidak merasa kesepian. Dari jauh terdengar Wen Yu tersedak sup, dan enam orang ribut menepuk punggungnya bersamaan."},
+					{"w": "", "t": "Kamu jalan sendirian di tepi danau, tapi anehnya tidak merasa kesepian. Dari jauh terdengar Wen Yu tersedak sup, dan semua orang ribut menepuk punggungnya bersamaan."},
 					{"w": "", "t": "Kamu tersenyum. Teman-temanmu memang berisik, tapi mereka sayang padamu, dan malam ini itu sudah cukup."}]}]},
 			{"gambar": ""}, {"musik": ""}, {"set": "malam_aurora"}, {"set": "teman_kirana"}, {"efek": "kilat"},
 			{"w": "", "t": "Menjelang subuh, garis di langit utara melebar jadi celah. Orang-orang berjubah hitam turun dari sana, banyak sekali. Itu pasukan Void Robes, tapi mereka tidak menuju ke sini."},

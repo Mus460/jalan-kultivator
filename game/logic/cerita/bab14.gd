@@ -45,7 +45,7 @@ const QUESTS := [
 			"Ada anak perempuan pemilik penginapan di pelabuhan. Tiap bulan aku turun membeli garam. Garamnya sebenarnya cukup untuk setahun.",
 			{"w": "", "t": "Kamu memikirkan sebuah penginapan di Nine Veins Port, dan nasi kepal yang katanya cuma sisa, padahal masih panas."},
 			{"w": "kau", "t": "Auntie Sun."},
-			"Aku latihan bicara sepanjang jalan. Tiga daerah. Waktu sampai, di sana ramai sekali. Pesta kawin. Dia dengan seorang kapten kapal. Orangnya baik, tinggi. Jadi aku beli garam, mengucapkan selamat, lalu pulang.",
+			"Aku latihan bicara sepanjang jalan. Dua daerah. Waktu sampai, di sana ramai sekali. Pesta kawin. Dia dengan seorang kapten kapal. Orangnya baik, tinggi. Jadi aku beli garam, mengucapkan selamat, lalu pulang.",
 			{"w": "gutao", "t": "Kaptennya sudah lama meninggal. Dan aku masih beli garam. Aku tidak pernah bilang apa-apa. Cincinnya tidak kucatat, soalnya aku tidak tahu harus masuk kolom mana. Belum dipakai, jadi belum rugi. Begitu kupikir dulu.", "r": "sedih"},
 			{"w": "", "t": "Dia meletakkan kedua cincin itu di telapak tanganmu dan menutup jari-jarimu satu per satu."},
 			"Ternyata itu ruginya, Ketua. Yang tidak dipakai itu. Jadi ini buat Ketua. Jangan disimpan di dalam sapu.",
@@ -231,7 +231,7 @@ const QUESTS := [
 			{"w": "", "t": "Old Gu berdiri di pintu. Bukunya terbuka di halaman malam itu. Isinya jam demi jam, ditulis dengan tangan yang makin lama makin gemetar: 'Masih panas. Masih panas. Masih panas.' Baris terakhirnya baru saja dia tulis."},
 			"'Minta bubur.' ...Permisi, Ketua. Mataku kemasukan debu. Tidak, tidak usah dibantu. Tempat ini memang belum disapu."]},
 
-	{"id": "lonceng_pagi", "title": "Lonceng Pagi", "desc": "Bangun Little School lewat panel sekte. Main Hall harus tingkat 2. Siapkan spirit stone di kas, Ironwood, dan Spell Paper. Kalau sudah berdiri, temui Old Gu.", "type": "sekte", "what": "bangunan:sekolah", "goal": 1, "npc": "gutao",
+	{"id": "lonceng_pagi", "title": "Lonceng Pagi", "desc": "Bangun Little School lewat panel sekte. Main Hall harus tingkat 2. Siapkan spirit stone di kas, Ironwood, dan Talisman Paper. Kalau sudah berdiri, temui Old Gu.", "type": "sekte", "what": "bangunan:sekolah", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 5000, "kertas": 20, "xp": 280000},
 		"say": {
 			"gutao": ["Anak pengungsi di dapur sekarang sebelas. Aku mengajari mereka menulis di atas tepung. Pelajarannya jalan, tapi rotinya jadi ada tulisannya. Kita perlu sekolah sungguhan, Ketua."],

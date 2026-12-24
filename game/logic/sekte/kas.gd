@@ -50,6 +50,11 @@ func _catat(arah: String, n: int, sebab: String) -> void:
 	berubah()
 
 func _pangkas() -> void: s.catat = s.catat.filter(func(c: Dictionary) -> bool: return c.hari > Sekte.hari - HARI_LAPORAN)
+## Bersih yang ditarik ke kantong pemain sejak suatu hari.
+func ditarik(sejak: int) -> int:
+	var n := 0
+	for c: Dictionary in s.catat: if c.hari >= sejak: n += c.keluar.get("tarik", 0) - c.masuk.get("setor", 0)
+	return maxi(0, n)
 func laporan() -> Array: return s.catat.duplicate(true)
 
 func setor(n: int) -> bool:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Layar lapak, buku, pesanan, dan lelang dimainkan sungguhan lewat tombolnya.
-## ./run.sh headless --fixed-fps 30 -s res://tests/uji_lapak.gd [-- --only=sesi,pas,besar,lanjut,rumah,buku,pesanan,lelang]      gambar: ./run.sh win -s ... -- --dir=C:/x [--klasik] [--kecil]
+## ./run.sh headless --fixed-fps 30 -s res://tests/uji_lapak.gd [-- --only=sesi,pas,besar,misi,lanjut,rumah,buku,pesanan,lelang]      gambar: ./run.sh win -s ... -- --dir=C:/x [--klasik] [--kecil]
 var gagal := 0
 var dir := ""
 var ui: Node
@@ -14,7 +14,7 @@ func ok(c: bool, t: String) -> void:
 	print("ok   " if c else "GAGAL ", t)
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	var only: PackedStringArray = ["sesi", "pas", "besar", "lanjut", "rumah", "buku", "pesanan", "lelang"]
+	var only: PackedStringArray = ["sesi", "pas", "besar", "misi", "lanjut", "rumah", "buku", "pesanan", "lelang"]
 	for a in args:
 		if a.begins_with("--dir="): dir = a.substr(6)
 		if a.begins_with("--only="): only = a.substr(7).split(",")
@@ -30,6 +30,7 @@ func _initialize() -> void:
 	if "--klasik" in args: W.miring = false
 	main.start("api", false)
 	GS.stage = 34
+	GS.hp = GS.max_hp()                 # darah tahap 0 habis sekali pukul di w73
 	GS.bendera["benua"] = true
 	S.berdiri = true
 	S.hari = 3
@@ -269,6 +270,7 @@ func _lelang() -> void:
 
 ## Nama besar, enam barang, malam: antrean panjang dibiarkan menunggu.
 func _besar() -> void:
+	for id in ["teh", "beras", "herb", "arak", "p_heal", "keramik"]: GS.add_item(id, 20)      # sesi sebelumnya bisa menghabiskan satu macam
 	var lama: Dictionary = S.lapak.s.nama
 	S.lapak.s.nama = {"w73": 2400}
 	S.lapak.s.buka = 0
@@ -284,12 +286,45 @@ func _besar() -> void:
 		await process_frame
 		if S.lapak.antrean().size() >= 4: break
 	await _foto("besar_jaga")
+	if not is_instance_valid(p): return ok(false, "lapak dibuang di tengah berjualan, layar kini '%s'" % ui.kind)      # tanpa debugger, memanggil simpul yang sudah bebas = signal 11
 	ok(S.lapak.antrean().size() >= 2, "antrean %d orang" % S.lapak.antrean().size())
 	p._gulung()
 	await _foto("besar_usai")
 	ui.close()
 	S.lapak.s.nama = lama
 	W.tod = 0.45
+
+## Laba mencapai sasaran misi saat masih melayani: adegannya menunggu tikar digulung. Lalu ditutup di tengah jualan dan dimuat lagi.
+func _misi() -> void:
+	var L: RefCounted = S.lapak
+	L.s.buka = 0
+	L.s.belanja = {}
+	var misi: int = GS.quest
+	var laba: int = S.pasar.s.laba
+	GS.quest = GS.D.misi("lapak")
+	ok(L.buka("w73", [{"id": "teh", "n": 5, "harga": 11, "gudang": false}], false).ok, "sesi untuk misi")
+	ui.open("lapak")
+	S.pasar.s.laba = 5000
+	ok(GS.quest_ready(), "misi laba siap")
+	for i in 40: await process_frame
+	ok(ui.kind == "lapak" and GS.quest == GS.D.misi("lapak"), "adegan misi menunggu lapak tutup")
+	GS.save_game()
+	var teh: int = GS.item_count("teh")
+	ui.open("loading")      # seperti dari layar judul: panel lama tidak ada saat simpanan dimuat
+	main.start("", true)
+	for i in 10: await process_frame
+	ok(ui.kind == "lapak" and ui.panel.fase in ["jaga", "tawar"], "dimuat di tengah jualan: lapak terbuka lagi (%s)" % ui.kind)
+	ui.panel._gulung()
+	ok(L.s.sesi.is_empty() and GS.item_count("teh") > teh, "barang kembali sesudah dimuat")
+	ui.close()
+	for i in 60: await process_frame
+	ok(GS.quest > GS.D.misi("lapak"), "sesudah tikar digulung misinya selesai (%d)" % GS.quest)
+	while ui.kind == "talk":
+		if ui.panel._memilih: ui.panel._choices.get_child(0).pressed.emit()
+		elif not ui.panel.lewati(): ui.close()
+	GS.quest = misi
+	S.pasar.s.laba = laba
+	await _ke("w73")
 
 ## Permainan ditutup di tengah tawar-menawar, tanpa keramaian; lalu perang datang; lalu ditinggal ke kota lain.
 func _lanjut() -> void:

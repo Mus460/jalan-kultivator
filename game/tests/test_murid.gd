@@ -206,9 +206,12 @@ func uji_terobosan() -> void:
 	for i in 200:
 		var m := orang({"tahap": 11, "asal": "anak", "pendam": 20 if i == 0 else 0})
 		m.xp = mu.butuh_xp(11)
+		m.tugas = "ikut"
+		m.waris = 1
 		mu._terobos(m)
-		if m.tahap == 12: naik += 1
-		elif m.luka > 0 and m.gagal == 1 and m.xp > 0.0: luka += 1
+		if m.tahap == 12 and m.waris == 0: naik += 1
+		elif m.luka > 0 and m.tugas == "" and m.gagal == 1 and m.xp > 0.0: luka += 1
+		m.tugas = ""
 		if i == 0 and m.tahap == 12: ok(m.bakat == 70 and m.pendam == 0, "bakat terpendam terbuka")
 	ok(naik + luka == 200 and naik > 140 and luka > 10, "terobosan bisa gagal: %d naik %d luka" % [naik, luka])
 	var a := orang({"tahap": 11})

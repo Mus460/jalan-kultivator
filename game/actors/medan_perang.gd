@@ -46,6 +46,7 @@ var _awal := [1.0, 1.0]          # daya mula-mula; dasar hitungan semangat
 var _pulang := [0, 0]            # prajurit yang selamat karena lari keluar medan
 var _nasib := 1.0
 var _hp := 1.0                   # darah per daya
+var tumpul := 1.0                # pengali luka dari pemain, lihat _susun()
 var _lantai := {}
 var _waktu := 0.0
 var _catat := 0.0
@@ -221,7 +222,10 @@ func _susun() -> void:
 	var lama: Dictionary = asli.get("nyata", {})
 	var pemain_daya := Ranah.daya(GS.stage) * Perang.PEMAIN
 	var dua: Array = P._daya_dua(asli)
-	_hp = 10.0 * pow(1.2, GS.stage) * TAHAN_PEMAIN / (pemain_daya * LAJU_LUKA)      # tanpa pedang dan perlengkapan: keduanya tetap terasa menolong
+	_hp = 10.0 * pow(1.2, GS.stage) * TAHAN_PEMAIN / (pemain_daya * LAJU_LUKA)
+	# Ukuran di atas untuk pemain tanpa pedang berjurus tingkat 3. Pedang, senjata, dan jurus tinggi melipatkan luka 5 sampai 10 kali, jadi tanpa ini
+	# satu orang menghabisi 157 lawan dalam sedetik; sebagian kelebihannya disisakan supaya tetap terasa menolong.
+	tumpul = pow(maxf(1.0, GS.atk() / (10.0 * pow(1.2, GS.stage)) * (1.0 + 0.2 * (GS.skills.values().reduce(func(a: int, b: int) -> int: return maxi(a, b), 1) - 1)) / 1.4), -0.8)
 	_murid_awal = info.kita.murid.size()
 	if lama.is_empty():
 		var u := clampf(Sekte.rng.randf(), 0.02, 0.98)

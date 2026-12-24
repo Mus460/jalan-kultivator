@@ -308,7 +308,7 @@ func _tukang_bekerja() -> void:
 
 func perawatan() -> int:
 	var n := 0.0
-	for b: Dictionary in s.b: if b.lv > 0: n += _batu(b) * 0.01
+	for b: Dictionary in s.b: if b.lv > 0: n += _batu(b) * 0.01 * (1.0 - b.rusak)      # puing murah dirawat, jadi sekte yang habis dijarah masih sanggup memperbaiki diri
 	return ceili(n)
 static var _ingat_batu := {}
 static func _batu(b: Dictionary) -> int:

@@ -142,6 +142,7 @@ func buka(kota: String, barang: Array, pas := false) -> Dictionary:
 	var dana := mini(sisa_jatah(kota), int(jatah(kota) * BAGIAN_SESI))
 	var saing: Dictionary = s.saing.get(kota, {})
 	s.buka += 1
+	Sekte.kocok("lapak:%s:%d" % [kota, s.buka])
 	s.sesi = {"kota": kota, "hari": Sekte.hari, "ms": 0, "pas": pas, "barang": isi, "dana": dana, "orang": _undi_orang(kota, dana), "aktif": -1, "target": int(dana * 0.4) if saing else 0,
 		"uang": 0, "laba": 0, "nama": 0, "laku": 0, "puas": 0, "lewat": 0}
 	catat(kota)
@@ -238,6 +239,7 @@ func _datang(o: Dictionary) -> Dictionary:
 	if calon.is_empty():
 		o.st = "selesai"
 		x.lewat += 1
+		if sebab == "lihat": o.cari = _dicari(o)
 		o.teks = _ucap(o, sebab, {"b": _nama_barang(_dicari(o)), "h": o.dana})
 		return {"jenis": "lihat", "no": o.no, "teks": o.teks, "uang": 0}
 	for c: Array in calon:
@@ -278,6 +280,7 @@ static func _pita(o: Dictionary) -> int:
 func _ucap(o: Dictionary, kunci: String, isi := {}) -> String:
 	var u: Dictionary = Data.UCAP.get(o.watak, {})
 	var a: Array = u.get(kunci, Data.UCAP.umum[kunci])
+	if o.langganan == "" and o.watak != "pendiam": a = a + Data.UCAP_KERJA[o.kerja].get(kunci, [])
 	var d := {"b": _nama_barang(s.sesi.barang[o.barang].id) if o.barang >= 0 else "barang", "n": o.n, "h": o.tawar}
 	return str(_pilih(a, o.pilih + o.ronde)).format(d.merged(isi, true))
 
@@ -435,7 +438,8 @@ func _laku(o: Dictionary, harga: int, kunci: String) -> void:
 	if o.watak == "penawar": o.mood += 15 if o.ronde >= 2 else -15 if o.ronde == 0 and not x.pas else 0
 	var puas := clampi(50 + roundi(150.0 * (1.0 - float(harga) / o.maks)) + int(o.mood) - 8 * int(o.salah) + (20 if o.butuh else 0), 0, 100)
 	x.puas += puas
-	x.nama += _ubah_nama(x.kota, 3 if puas >= 75 else 2 if puas >= 55 else 1 if puas >= 40 else 0 if puas >= 25 else -1)
+	var receh: bool = o.maks * 4 < o.dana and o.n < _paling_banyak(b.id)      # barang seharga remah-remah tidak diceritakan ke tetangga
+	x.nama += _ubah_nama(x.kota, 0 if receh and puas >= 25 else 3 if puas >= 75 else 2 if puas >= 55 else 1 if puas >= 40 else 0 if puas >= 25 else -1)
 	o.teks = _ucap(o, kunci, {"h": harga})
 	if o.bual: s.gosip.append({"kota": x.kota, "nama": o.nama, "id": o.langganan, "barang": b.id})
 	if o.langganan != "": _dilayani(o, b.id, puas)
@@ -460,7 +464,9 @@ func tutup() -> Dictionary:
 	for o: Dictionary in x.orang: if o.st in ["antre", "bicara"]: _pulang(o, "")
 	for b: Dictionary in x.barang: if b.sisa > 0: _kembalikan(b.id, b.sisa, b.gudang)
 	var puas: int = x.puas / x.laku if x.laku > 0 else 0
-	var r := {"kota": x.kota, "hari": x.hari, "uang": x.uang, "laba": x.laba, "nama": x.nama, "laku": x.laku, "lewat": x.lewat, "puas": puas, "saing": "",
+	var cari := []
+	for o: Dictionary in x.orang: if o.get("cari", "") != "" and not o.cari in cari: cari.append(o.cari)
+	var r := {"kota": x.kota, "hari": x.hari, "uang": x.uang, "laba": x.laba, "nama": x.nama, "laku": x.laku, "lewat": x.lewat, "puas": puas, "saing": "", "cari": cari,
 		"barang": x.barang.map(func(b: Dictionary) -> Dictionary: return {"id": b.id, "laku": b.laku, "sisa": b.sisa, "bonus": b.bonus})}
 	s.sesi = {}
 	s.terakhir = r
@@ -469,6 +475,18 @@ func tutup() -> Dictionary:
 	if x.target > 0 and s.saing.has(x.kota): r.saing = _nilai_saing(x, puas)
 	Sekte.kas.berubah()
 	return r
+
+## Alasan kembali ke kota ini, untuk ringkasan sesi; yang paling dekat waktunya di depan.
+func besok(kota: String) -> Array[String]:
+	var out: Array[String] = []
+	for p: Dictionary in sanggupan(): if p.sampai <= Sekte.hari + 1: out.append("Pesanan %s di %s ditunggu paling lambat %s." % [_nama_barang(p.barang), Wil.nama(p.kota), "hari ini" if p.sampai <= Sekte.hari else "besok"])
+	if s.suasana.has(kota) and s.suasana[kota][0] == "ramai" and s.suasana[kota][1] > Sekte.hari: out.append("Pembelimu pulang dengan puas dan mulai bercerita. Besok pasar ini lebih ramai buatmu.")
+	var g := saingan(kota)
+	if g and g.sampai > Sekte.hari: out.append("%s masih buka besok. Skor sekarang %d lawan %d, yang sampai %d duluan menang." % [g.nama, g.kita, g.dia, SKOR_SAING])
+	var cari: Array = s.terakhir.get("cari", []) if s.terakhir.get("kota", "") == kota else []
+	if cari: out.append("Tadi ada yang mencari %s, tapi tikarmu sudah kosong. Lain kali bawa lebih banyak." % " dan ".join(cari.slice(0, 2).map(_nama_barang)))
+	if tingkat() >= 1: for j: Dictionary in jadwal_lelang(): if j.hari == Sekte.hari + 1: out.append("Besok ada lelang di %s." % Wil.nama(j.kota))
+	return out
 
 # ---------- Langganan ----------
 const ASING := {"datang": 0, "beli": 0, "bantu": 0, "tipu": 0, "akrab": 0, "bab": 0, "hari": -9, "marah": 0}
@@ -491,11 +509,12 @@ func _cerita(id: String) -> String:
 
 func _dilayani(o: Dictionary, barang: String, puas: int) -> void:
 	var k := _kenali(o.langganan)
+	var tolong: bool = o.butuh and puas >= 80      # hanya harga yang meringankan yang dihitung menolong
 	k.hari = Sekte.hari
 	k.beli += 1
 	k.suka = barang
-	k.akrab = clampi(k.akrab + clampi((puas - 35) / 5, -8, 10) + (15 if o.butuh else 0), 0, 100)
-	if o.butuh: k.bantu += 1
+	k.akrab = clampi(k.akrab + clampi((puas - 35) / 5, -8, 10) + (15 if tolong else 0), 0, 100)
+	if tolong: k.bantu += 1
 	if o.sapa: k.bab = mini(k.bab + 1, Data.LANGGANAN[o.langganan].kabar.size())
 func _tertipu(id: String) -> void:
 	var k := _kenali(id)
@@ -960,8 +979,9 @@ func harian(hari: int) -> void:
 	_lelang_harian(hari)
 	_jaga_harian()
 	catat(GS.peta)
-	for i in mini(4, int(Sekte.bangunan.efek("kabar"))):      # Tea House: kabar harga dari kota yang terjangkau
-		var dekat: Array = KOTA.filter(func(k: String) -> bool: return Wil.jarak(k, Wil.RUMAH) <= 2 + 2 * int(Sekte.bangunan.efek("kabar")))
+	var telinga := int(Sekte.bangunan.efek("kabar"))      # Tea House: kabar harga dari kota yang terjangkau
+	var dekat: Array = KOTA.filter(func(k: String) -> bool: return Wil.jarak(k, Wil.RUMAH) <= 2 + 2 * telinga) if telinga > 0 else []
+	for i in mini(4, telinga):
 		for j in 3: _dengar(dekat[_acak(0, dekat.size() - 1)])
 	while s.catat and s.catat[0].hari <= hari - HARI_GRAFIK: s.catat.remove_at(0)
 

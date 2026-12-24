@@ -78,7 +78,7 @@ func naik(v: Vector2) -> Vector2: return MIRING.affine_inverse() * v if miring e
 ## Ukuran kotak dunia yang melingkupi satu layar.
 func luas(r: Rect2) -> Vector2: return (MIRING.affine_inverse() * r).size if miring else r.size
 
-func _ready() -> void: Bus.bangunan_berubah.connect(rapikan_rumah)
+func _ready() -> void: get_node("/root/Bus").bangunan_berubah.connect(rapikan_rumah)      # bukan Bus langsung: uji yang mem-preload data.gd gagal disusun
 
 ## Lahan sekte sesudah susunan bangunannya berubah. Puing hanya mengisi petaknya dengan O.PUING, jadi boleh ditimpa bangunan;
 ## begitu satu petaknya terpakai, sisa puing itu ikut diangkut. Dermaga sekte jadi tempat naik Perahu Awan.
@@ -123,6 +123,13 @@ func lapang(p: Vector2, kering := true) -> Vector2:
 			var q := p + Vector2.from_angle(k * TAU / maxi(1, r / 4)) * r
 			if not _box(q, 5.0, false) and not (kering and depth_at(q) > SHALLOW) and ground[idx(q)] != G.LAVA: return q
 	return p
+
+## Tempat bangun bila bos cerita menguasai alun-alun: gerbang peta, atau (daerah benua tidak punya) 22 petak dari pusat ke arah gerbang terdekat.
+func luar_arena() -> Vector2:
+	if gerbang != Vector2.ZERO or masuk.is_empty(): return lapang(gerbang if gerbang != Vector2.ZERO else spawn)
+	var pintu: Array = masuk.values()
+	pintu.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(spawn) < b.distance_to(spawn))
+	return lapang(spawn + spawn.direction_to(pintu[0]) * 22.0 * T)
 
 ## Tingkat musuh menurut jarak dari spawn.
 func level_di(p: Vector2) -> float:

@@ -85,6 +85,7 @@ func lakukan(id: String, wilayah := "") -> Dictionary:
 	_tambah(-m[2])
 	s.siap[id] = Sekte.hari + m[3]
 	s.jumlah += 1
+	Sekte.kocok("mukjizat:" + id)
 	match id:
 		"hujan":
 			Sekte.kas.simpan_barang("beras", 60 + 20 * Wil.tingkat(wilayah))

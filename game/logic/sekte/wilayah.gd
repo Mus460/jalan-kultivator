@@ -232,16 +232,20 @@ func atur_pajak(id: String, n: int) -> Dictionary:
 func tempatkan(id: String, prajurit: int, murid: Array) -> Dictionary:
 	var why := _urus(id)
 	if why != "": return _tolak(why)
+	if Sekte.perang.ancaman().any(func(p: Dictionary) -> bool: return p.id == id and p.tempur): return _tolak("Penjaga di sana sedang bertempur")
 	var w: Dictionary = s.w[id]
 	var tambah: int = clampi(prajurit, 0, GARNISUN_MAKS) - w.prajurit
+	if Sekte.perang.bertempur(): return _tolak("Tunggu pertempurannya selesai dulu")
 	if tambah > Sekte.perang.prajurit(): return _tolak("Prajurit di rumah tinggal %d" % Sekte.perang.prajurit())
 	var lama := murid_di(id)
+	var asal := {}      # tugas sebelum dipindah, dikembalikan bila salah satunya ditolak
 	for no: int in murid:
 		if no in lama: continue
+		asal[no] = Sekte.murid.satu(no).get("tugas", "")
 		var c: Dictionary = Sekte.murid.beri_tugas(no, "garnisun:" + id)
 		_jaga.clear()
 		if not c.ok:
-			for a: int in murid_di(id): if a not in lama: Sekte.murid.beri_tugas(a, "")
+			for a: int in murid_di(id): if a not in lama: Sekte.murid.beri_tugas(a, asal[a])
 			return c
 	for no: int in lama: if no not in murid: Sekte.murid.beri_tugas(no, "")
 	_jaga.clear()

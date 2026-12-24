@@ -72,6 +72,7 @@ func _initialize() -> void:
 	GS.quest = GS.D.misi("bertahan_dulu"); GS.stage = 32
 	GS.bendera.merge({"benua": true, "tamat": true, "tamat_dilihat": true, "kenal_lian": true})
 	for h in 60: W.day += 1; await process_frame
+	while S.hari < W.day or S._antre: await process_frame      # satu hari dihitung dalam beberapa bingkai
 	main.pergi("w63")
 	await tunggu(0.6)
 	await foto("01_hud_belum_sekte")
@@ -236,6 +237,23 @@ func _initialize() -> void:
 	for i in 30: if ui.kind == "talk" and not ui.panel._selesai: await tekan(KEY_E)
 	ok(ui.panel._aksi.get_child_count() >= 3, "perajin meracik dan menempa")
 	await tutup()
+	# Esc menelusuri balik layar demi layar, dan benua <-> faksi tidak berputar tanpa akhir
+	ui.open("sekte")
+	ui.open("benua", "w53", "sekte")
+	ui.open("faksi", "iron", "benua")
+	ui.open("perang", "prajurit", "faksi")
+	ui.close()
+	ok(ui.kind == "faksi" and ui.panel.rows[ui.panel.sel].id == "iron", "Esc dari perang kembali ke faksi yang tadi")
+	ui.close()
+	ok(ui.kind == "benua" and ui.panel.di == "w53", "lalu ke daerah yang tadi")
+	ui.open("faksi", "iron", "benua")
+	ui.open("benua", "w53", "faksi")
+	ui.close()
+	ok(ui.kind == "sekte", "benua dan faksi yang saling merujuk tidak menumpuk")
+	ui.hud.add_toast("Uji pesan singkat")
+	await foto("19_pesan_di_panel")
+	ok(ui.hud.toasts.get_child(-1).get_global_rect().end.y < 140.0, "pesan singkat di atas, bukan di tombol bawah")
+	await tutup()
 	# layar penuh
 	GS.stage = 84
 	for r: int in [12, 26]:
@@ -247,6 +265,7 @@ func _initialize() -> void:
 	await tunggu(0.9)
 	await foto("21_bab17")
 	await tutup()
+	GS.pasangan = "lian"      # yang terpanjang: kalimat pasangan ikut tampil
 	ui.open("ending", "tamat2")
 	await foto("22_tamat2")
 	await tutup()

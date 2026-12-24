@@ -50,6 +50,8 @@ func _ready() -> void:
 	_segar()
 	K.focus(peta)
 
+func _tempat_kini() -> Variant: return di
+
 func _segar(_to_action := false) -> void:
 	_purse.text = K.num(GS.stones)
 	var lebih: bool = Sekte.wilayah.luar() > Sekte.wilayah.batas()
@@ -183,7 +185,7 @@ func _urus_daerah(i: Dictionary) -> void:
 	var p: String = i.pemilik
 	detail.add_child(K.para(Wil.W[di][6] + ".", 23))
 	_stat("Yang ada di sini", ", ".join(Wil.situs(di).map(func(x: String) -> String: return SITUS[x.get_slice(":", 0)])))
-	_stat("Tingkat musuh liar", "mulai %d" % Wil.TK_LV[Wil.tingkat(di)])
+	_stat("Tingkat musuh liar", "mulai %d" % GS.tingkat_liar(di)[1], MERAH if GS.tingkat_liar(di)[1] > GS.stage + 6 else K.PAPER)
 	_stat("Dikuasai", _tuan(di))
 	if p == "kita" and di != Wil.RUMAH:
 		var h: Dictionary = Sekte.wilayah.hasil_harian(di)

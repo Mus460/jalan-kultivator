@@ -19,6 +19,7 @@ var panji := false
 var sorak := false
 var dikeroyok := 0
 var sasaran: Node2D
+var _jatah := 0.2               # bagian darah yang masih bisa dihabiskan jurus pemain saat ini
 var oleh_pemain := false         # pukulan terakhir datang dari pemain
 var _ayun := 0.0
 var _sakti := 4.0
@@ -65,6 +66,7 @@ func step(dt: float) -> void:
 	freeze_t -= dt
 	cd -= dt
 	_sakti -= dt
+	_jatah = minf(0.2, _jatah + 0.1 * dt)
 	if burn_t > 0.0:
 		burn_t -= dt
 		_kurangi(max_hp * 0.03 * dt)
@@ -159,6 +161,13 @@ func _pukul() -> void:
 func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if dead or amount <= 0.0 or sisi == KITA: return
 	if freeze_t > 0.0 and element in ["phys", "tanah"]: amount *= 1.5
+	# satu jurus menyapu belasan orang sekaligus: tanpa jatah ini barisan ratusan orang habis dalam sedetik dan pasukan sendiri tidak sempat maju
+	amount *= mgr.tumpul
+	var liat := 0.3 if kelas == "jago" else 1.0      # robohnya jago mematahkan barisan, jadi ia harus dilawan dulu
+	if element == "phys": amount = minf(amount, max_hp * 0.5 * liat)
+	else:
+		amount = minf(amount, max_hp * _jatah * liat)
+		_jatah -= amount / max_hp / liat
 	vel += knock * 0.7 / float(d.mass)
 	oleh_pemain = true
 	if element == "phys": Sfx.play("hit", global_position)

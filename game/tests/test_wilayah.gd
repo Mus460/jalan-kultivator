@@ -22,7 +22,10 @@ class MuridTiruan extends "res://logic/sekte/modul.gd":
 class PerangTiruan extends "res://logic/sekte/modul.gd":
 	var n := 0
 	func baru() -> void: s = {"p": [], "menang": 0, "kalah": 0, "bertahan": 0}
+	func tokoh_tempur(_id: String) -> bool: return false
 	func prajurit() -> int: return n
+	func bertempur() -> bool: return false
+	func ancaman() -> Array: return []
 	func daya_jaga(_w: String) -> float: return 25.0 * (n + 1)
 	func terap(k: String, v: Variant) -> bool:
 		if k == "prajurit": n += v
@@ -274,6 +277,8 @@ func _pemilik() -> void:
 	var dijaga: float = w.daya_tahan("w73")
 	cek(w.tempatkan("w73", 10, [2]).ok and Sekte.perang.n == 40 and Sekte.murid.satu(1).tugas == "" and w.daya_tahan("w73") < dijaga, "garnisun dikurangi")
 	cek(not w.tempatkan("w73", 10, [2, 77]).ok and w.info("w73").garnisun.murid == [2], "murid yang tidak ada ditolak utuh")
+	Sekte.murid.beri_tugas(3, "b:1")
+	cek(not w.tempatkan("w73", 10, [2, 3, 77]).ok and Sekte.murid.satu(3).tugas == "b:1", "yang batal dipindah kembali ke tugas asalnya")
 	w.ganti_pemilik("w73", "redkite", "perang")
 	cek(Sekte.perang.n == 50 and Sekte.murid.satu(2).tugas == "" and not w.atur_pajak("w73", 2).ok, "yang selamat pulang")
 	for id: String in Wil.W:

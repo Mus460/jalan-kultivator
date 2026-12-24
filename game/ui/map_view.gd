@@ -62,6 +62,7 @@ static func _color(x: int, y: int) -> Color:
 	if o == World.O.PEACH: c = c.lerp(Color("e59ab0"), 0.6)
 	elif o in World.TREES: c = c.darkened(0.28)
 	elif o == World.O.ROCK: c = c.darkened(0.15)
+	elif o == World.O.PUING: c = c.lerp(Color("8c8478"), 0.6)
 	if World.cliff[i]: c = c.darkened(0.42)
 	elif x > 0 and y > 0:
 		var d := World.height[i] - World.height[i - World.N - 1]   # cahaya dari kiri atas

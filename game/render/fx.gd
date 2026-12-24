@@ -128,12 +128,17 @@ func _on_splash(p: Vector2, strength: float) -> void:
 
 func _on_popup(p: Vector2, amount: int, el: String, on_player: bool) -> void:
 	var n := absi(amount)
-	var txt: String = preload("res://ui/kit.gd").num(n).replace(" ", "")      # huruf yang dipakainya ada di GLYPHS
-	var col: Color = POPUP.get(el, Color.WHITE)
-	if amount < 0: txt = "+" + txt; col = Color(0.5, 1, 0.55)
-	elif on_player: txt = "-" + txt; col = Color(1, 0.36, 0.33)
+	var tanda := "+" if amount < 0 else "-" if on_player else ""
+	var col: Color = Color(0.5, 1, 0.55) if amount < 0 else Color(1, 0.36, 0.33) if on_player else POPUP.get(el, Color.WHITE)
+	var teks := func(x: int) -> String: return tanda + preload("res://ui/kit.gd").num(x).replace(" ", "")      # huruf yang dipakainya ada di GLYPHS
+	var o := World.layar(p)
+	for q in _pops:      # jurus yang mengenai banyak sasaran berdekatan: satu angka jumlahnya, bukan tumpukan yang tidak terbaca
+		if q.t < 0.2 and q.c == col and q.o.distance_squared_to(o) < 900.0:
+			q.n += n
+			q.s = teks.call(q.n)
+			return
 	if _pops.size() >= 40: _pops.pop_front()
-	_pops.append({p = World.layar(p) + Vector2(randf_range(-4, 4), -20), v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = txt, c = col})
+	_pops.append({p = o + Vector2(randf_range(-4, 4), -20), v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = teks.call(n), c = col, n = n, o = o})
 
 func _disc(r: float) -> Vector2:
 	var d := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * r

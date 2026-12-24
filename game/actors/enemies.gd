@@ -21,7 +21,13 @@ const D := preload("res://logic/data.gd")
 var _boss := {}   # hitung mundur muncul; -1 = sedang ada
 var _frame := 0
 var _down := false
+var tamu := false       # bos cerita yang tempatnya di jantung kota: selama ia hidup, alun-alun itu bukan tempat aman
 var _grid := AStarGrid2D.new()  # dipakai pengejar yang terhalang tebing
+
+static var _skrip := {}      # tetap dipegang: skrip yang musuh terakhirnya mati dibuang Godot, lalu menyusunnya lagi menahan layar 130 ms di tengah permainan
+static func _siap_skrip(path: String) -> GDScript:
+	if not _skrip.has(path): _skrip[path] = load(path)
+	return _skrip[path]
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -38,6 +44,9 @@ func _ready() -> void:
 			if D.ENEMIES[k].get("di", "") == World.peta and World.bos.get(k, Vector2.ZERO) == Vector2.ZERO: World.bos[k] = _sarang()
 	for k: String in World.bos:      # waktu mati bos ikut tersimpan di GS.counts
 		_boss[k] = clampf(BOSS_RESPAWN - (GS.play_time - GS.counts["mati_" + k]), 0.0, BOSS_RESPAWN) if GS.counts.has("mati_" + k) else 0.0
+	var penghuni: Array = World.bos.keys()
+	for g: Dictionary in D.spawn_di(World.peta).values(): penghuni.append_array(g.keys())
+	for k: String in penghuni: if D.TEMPUR.get(k, {}).has("skrip"): _siap_skrip(D.TEMPUR[k].skrip)
 	Bus.player_died.connect(func() -> void: _down = true)
 	Bus.player_respawned.connect(func() -> void: _down = false)
 
@@ -78,7 +87,7 @@ func player_vel() -> Vector2:
 	return v if v is Vector2 else Vector2.ZERO
 ## Di dalam sekte pemain aman: pemburu berbalik dan penembak dari luar berhenti membidik.
 func player_ok() -> bool: return is_instance_valid(player) and not _down and not in_sanctuary(player_pos())
-func in_sanctuary(p: Vector2) -> bool: return p.distance_to(World.spawn) < SANCT
+func in_sanctuary(p: Vector2) -> bool: return not tamu and p.distance_to(World.spawn) < SANCT
 
 static func level_at(p: Vector2) -> int:
 	return maxi(0, roundi(World.level_di(p)) + randi_range(-1, 1))
@@ -92,6 +101,7 @@ func _physics_process(dt: float) -> void:
 	var pp := player_pos()
 	for i in range(list.size() - 1, -1, -1):
 		if not is_instance_valid(list[i]) or list[i].is_queued_for_deletion(): list.remove_at(i)
+	tamu = list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.home.distance_to(World.spawn) < SANCT)
 	for e: Base in list:
 		var dist := e.position.distance_to(pp)
 		if e.is_boss and dist > BOSS_WAKE and (e.state == Base.S.WANDER) and not e.dead:
@@ -170,7 +180,7 @@ func alive() -> int:
 
 func spawn(kind: String, p: Vector2, level := -1) -> Node2D:
 	var skrip: String = D.TEMPUR.get(kind, {}).get("skrip", "")
-	var e: Base = (load(skrip) if skrip != "" else {"wolfking": WolfKing, "naga": Naga}.get(kind, Minion)).new()
+	var e: Base = (_siap_skrip(skrip) if skrip != "" else {"wolfking": WolfKing, "naga": Naga}.get(kind, Minion)).new()
 	e.setup(self, kind, p, level_at(p) if level < 0 else level)
 	add_child(e)
 	list.append(e)
@@ -221,7 +231,7 @@ static func pick_kind(p: Vector2, cari: Array = []) -> String:
 			and not sendiri.is_empty() and not sendiri.values().any(func(g: Dictionary) -> bool: return g.has(q.what)):
 		w[q.what] = w.values().max()      # buruan misi yang bukan penghuni daerah ini tetap harus bisa ditemukan
 	for b: String in cari: if w.has(b): return b
-	for b: String in GS.buruan(): if w.has(b): w[b] *= 3       # buruan misi lebih sering muncul di wilayahnya
+	for b: String in GS.buruan(): if w.has(b): w[b] *= 4       # buruan misi lebih sering muncul di wilayahnya
 	var total := 0
 	for k in w: total += w[k]
 	if total == 0: return ""
@@ -271,7 +281,7 @@ func _bosses(dt: float, pp: Vector2) -> void:
 		if _boss[k] > 0.0 or lair == Vector2.ZERO or not GS.syarat(info.get("syarat", "")): continue
 		if info.get("sekali", false) and GS.counts.get(k, 0) > 0: continue
 		var dist := lair.distance_to(pp)
-		if dist < (0.0 if info.has("syarat") else 300.0) or dist > BOSS_WAKE: continue      # bos cerita boleh muncul di depan mata: pemain baru saja memanggilnya
+		if dist < (0.0 if info.has("syarat") or _frame < 10 else 300.0) or dist > BOSS_WAKE: continue      # bos cerita boleh muncul di depan mata: pemain baru saja memanggilnya; begitu juga bila dunia baru dimuat di sarangnya
 		spawn(k, lair, info.get("lv", roundi(World.level_di(lair)) + 1))
 		_boss[k] = -1.0
 
@@ -306,9 +316,11 @@ func tanda(e: Base, p: Vector2, r: float, sec: float, mult: float, el: String) -
 	var c := get_tree().get_first_node_in_group("combat")
 	if c == null or not c.has_method("mark") or World.blocked(p, true): return
 	c.mark(p, r, sec, Base.TELE if el == "phys" else Base.ELEM_COL[el])
+	var siapa: WeakRef = weakref(e)      # lambda yang memegang musuh yang sudah dibuang mencetak galat
 	c.later(sec, func() -> void:
-		if not is_instance_valid(e) or e.dead: return
-		if el == "petir": c.strike(p, r, e.dmg * mult, "enemy", 0.35)
+		var m: Base = siapa.get_ref()
+		if m == null or m.dead: return
+		if el == "petir": c.strike(p, r, m.dmg * mult, "enemy", 0.35)
 		else:
 			Bus.explosion.emit(p, r, el)
-			e._strike(r, mult, el, p))
+			m._strike(r, mult, el, p))

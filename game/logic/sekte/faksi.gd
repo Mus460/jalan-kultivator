@@ -41,12 +41,18 @@ func siap() -> void:
 		s.f[id] = f
 
 # ---------- Baca ----------
+## Ketua yang digantikan cerita: faksi -> [syarat, ketua barunya].
+const PENERUS := {"crow": [["sesudah:matahari_terbenam", "Yan Shuo"]],
+	"zhao": [["takhta_lian", "Emperor Zhao Lian"], ["takhta_kun", "Emperor Zhao Kun"], ["takhta_kosong", "Dewan Dua Belas Orang"]]}
+func ketua(id: String) -> String:
+	for p: Array in PENERUS.get(id, []): if GS.syarat(p[0]): return p[1]
+	return F[id].ketua
 func _hidup(id: String) -> bool: return s.f.has(id) and not s.f[id].status in ["lebur", "runtuh"]
 func daftar() -> Array: return F.keys().filter(_hidup)
 func info(id: String) -> Dictionary:
 	if not s.f.has(id): return {}
 	var f: Dictionary = s.f[id]
-	return {"nama": F[id].nama, "ketua": F[id].ketua, "warna": F[id].warna, "kuat": daya(id), "murid": f.murid, "prajurit": f.prajurit, "tahap": f.tahap,
+	return {"nama": F[id].nama, "ketua": ketua(id), "warna": F[id].warna, "kuat": daya(id), "murid": f.murid, "prajurit": f.prajurit, "tahap": f.tahap,
 		"kas": f.kas, "status": f.status, "hubungan": f.hub}
 func hubungan(id: String) -> int: return s.f[id].hub if s.f.has(id) else 0
 func status(id: String) -> String: return s.f[id].status if s.f.has(id) else "netral"
@@ -109,7 +115,7 @@ func jago(id: String, w: String, total: float, ketua := false) -> Array:
 	var out := []
 	if ketua:
 		var t := mini(s.f[id].tahap, tahap_senilai(total * 0.8))
-		out.append({"nama": F[id].ketua, "tahap": t, "elemen": F[id].elemen})
+		out.append({"nama": ketua(id), "tahap": t, "elemen": F[id].elemen})
 		total -= Ranah.daya(t)
 	var n := clampi(1 + int(log(maxf(1.0, total / 200.0)) / log(2.5)), 1, 8)
 	for i in n:
@@ -207,6 +213,7 @@ func ajukan(id: String, jenis: String) -> Dictionary:
 	var f: Dictionary = s.f[id]
 	var n: String = F[id].nama
 	f.jeda[jenis] = Sekte.hari + (4 if jenis == "hadiah" else 2)
+	Sekte.kocok("utusan:%s:%s" % [id, jenis])
 	if Sekte.rng.randf() > t.peluang:
 		ubah_hubungan(id, -1)
 		return {"ok": false, "teks": "%s menolak dengan sopan. Biayanya tidak jadi keluar, coba lagi dua hari lagi." % n}

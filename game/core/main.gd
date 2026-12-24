@@ -7,7 +7,10 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Player", "res://actors/player.gd", "entities"],
 	["Npcs", "res://actors/npcs.gd", "entities"],
 	["Pendamping", "res://actors/pendamping.gd", "entities"],
+	["Regu", "res://actors/regu.gd", "entities"],
 	["Enemies", "res://actors/enemies.gd", "entities"],
+	["Ramai", "res://actors/ramai.gd", "entities"],
+	["Medan", "res://actors/medan_perang.gd", "entities"],
 	["Combat", "res://actors/combat.gd", "world"],
 	["Fx", "res://render/fx.gd", "world"],
 	["WeatherView", "res://render/weather_view.gd", "world"],
@@ -112,7 +115,9 @@ func _buang_calon() -> void:
 	_dunia = null
 	_calon = ""
 
-func _exit_tree() -> void: _buang_calon()
+func _exit_tree() -> void:
+	_buang_calon()
+	load("res://actors/enemies.gd")._skrip.clear()      # rujukan statis yang tersisa saat keluar mencetak galat
 
 ## Menyeberang batas: gambar lama ditahan sebentar lalu memudar, sementara dunia diganti di baliknya.
 func _seberang(id: String, sisi: String, pl: Node2D) -> void:
@@ -124,8 +129,7 @@ func _seberang(id: String, sisi: String, pl: Node2D) -> void:
 	lama.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(lama)
 	move_child(lama, container.get_index() + 1)
-	var bawa := {}
-	for k: String in ["vel", "facing", "flying", "z"]: bawa[k] = pl.get(k)
+	var bawa := _bekal(pl)
 	var ujung := World.N * World.T
 	var p := pl.position
 	match sisi:
@@ -142,10 +146,16 @@ func _seberang(id: String, sisi: String, pl: Node2D) -> void:
 	World.sambung = false
 	pl = get_tree().get_first_node_in_group("player")
 	for k: String in bawa: pl.set(k, bawa[k])
-	GS.save_game()
+	GS.save_nanti()
 	var t := create_tween()
 	t.tween_property(lama, "modulate:a", 0.0, 0.35)
 	t.tween_callback(lama.queue_free)
+
+## Keadaan pemain yang diteruskan ke dunia baru; tanpa jeda jurus, melangkahi batas mengisi ulang jurus agung.
+func _bekal(pl: Node2D) -> Dictionary:
+	var b := {}
+	for k: String in ["vel", "facing", "flying", "z", "cooldowns"]: b[k] = pl.get(k)
+	return b
 
 ## Pindah peta: simpan, bongkar dunia lama, bangun yang baru.
 func pergi(id: String) -> void:
@@ -159,11 +169,21 @@ func pergi(id: String) -> void:
 
 ## Dunia digambar ulang dengan sudut pandang lain, di tempat yang sama.
 func ganti_gaya() -> void:
-	GS.pos = root.get_node("Entities/Player").position
+	var pl: Node2D = root.get_node("Entities/Player")
+	var bawa := _bekal(pl)
+	if GS.tribulation:      # tandanya ikut terhapus bersama dunia lama, jadi sambaran yang sedang turun diulang
+		bawa["_trib"] = pl._trib.merged({"n": maxi(0, pl._trib.n - 1), "t": 2.4, "lock": 0.0, "cued": false, "marks": []}, true)
+	bawa["position"] = pl.position      # juga di atas pohon bila sedang terbang
+	GS.pos = pl.position
 	GS.save_game()
+	World.sambung = true
 	root.free()
 	root = null
 	_bangun()
+	World.sambung = false
+	pl = get_tree().get_first_node_in_group("player")
+	for k: String in bawa: pl.set(k, bawa[k])
+	pl._reset_view()
 
 ## datang = titik yang dituju di peta baru (INF: spawn atau simpanan).
 func _bangun(datang := Vector2.INF, kering := true) -> void:

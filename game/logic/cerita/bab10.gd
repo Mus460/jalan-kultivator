@@ -34,7 +34,7 @@ const QUESTS := [
 			{"w": "", "t": "Di papan pengumuman ada selebaran: 'DICARI, PENCOPET. HADIAH 12 SPIRIT STONE.' Gambarnya anak perempuan dengan mata juling dan hidung sebesar terong."},
 			{"w": "xiaoman", "t": "Dua belas?! Cuma DUA BELAS? Kambing itu saja harganya dua puluh! Terus hidungku nggak kayak gitu! Siapa yang gambar ini? Aku mau komplain!", "r": "marah"},
 			{"w": "", "t": "Semua orang menoleh. Xiaoman langsung bersembunyi di belakang jubahmu."},
-			{"w": "xiaoman", "t": "...Sudah pada nggak lihat? Oke. Master, sini, aku ajari cara baca pasar. Garam di sini mahal, soalnya datang dari pantai. Di Nine Veins Port, garam itu nyaris dipakai buat menyapu lantai."},
+			{"w": "xiaoman", "t": "...Sudah pada nggak lihat? Oke. Master, sini, aku ajari cara baca pasar. Garam di sini murah, soalnya pantainya dekat. Di Bamboo Rain City nggak ada pantai yang bikin garam, jadi di sana mahal."},
 			{"w": "xiaoman", "t": "Jadi beli di tempat yang bikin, jual di tempat yang nggak punya. Tapi jangan borongan. Makin banyak Master beli, harganya makin naik, dan makin banyak Master jual, makin jatuh. Pasar itu kayak kambing tadi. Jangan ditarik sekaligus."},
 			{"w": "", "t": "Kamu mencoba membeli sekeranjang garam. Penjualnya melihat jubahmu, melihat auramu, lalu tersenyum lebar. Harga yang dia sebut cukup untuk membeli pantainya sekalian."},
 			{"w": "xiaoman", "t": "Tuh, kan. Jubah Master kelihatan mahal, jadi garamnya ikut mahal. Kalau mau tahu harga yang benar, Master harus berhenti kelihatan kayak Master.", "r": "senyum"}]},
@@ -61,12 +61,12 @@ const QUESTS := [
 			{"gambar": ""},
 			{"w": "xiaoman", "t": "Oke, pelajaran selesai. Sekarang kita cari duit yang halal. Aku belum pernah coba. Katanya lebih capek."}]},
 
-	{"id": "lapak", "title": "Uang yang Halal", "desc": "Kumpulkan laba dagang 1.500 spirit stone. Beli barang di kota tempat harganya murah, lalu jual di kota lain yang mahal. Contohnya garam dan ikan dari Nine Veins Port ke Dewmarket City. Menjual hasil sekte juga dihitung.", "type": "sekte", "what": "untung", "goal": 1500, "npc": "",
+	{"id": "lapak", "title": "Uang yang Halal", "desc": "Kumpulkan laba dagang 1.500 spirit stone. Bawa hasil ladang sekte ke Dewmarket City atau Nine Veins Port, buka lapak dari layar pasar, dan jual sisanya ke pedagang. Mau berdagang antar kota? Beli di provinsi penghasilnya, jual di provinsi lain. Contohnya garam dari Nine Veins Port ke Bamboo Rain City.", "type": "sekte", "what": "untung", "goal": 1500, "npc": "",
 		"reward": {"stone": 700, "kertas": 20, "xp": 10000},
 		"say": {
-			"xiaoman": ["Jangan jual di kota yang sama dengan tempat belinya, Master, pasti rugi. Bawa ke kota lain. Kalau harganya sudah turun, ganti barang, atau tunggu besok.", "Barang kecil yang mahal enak dibawa. Beras murah, tapi semua orang butuh. Pelan-pelan saja."],
+			"xiaoman": ["Jangan jual di kota yang sama dengan tempat belinya, Master, pasti rugi. Kota tetangga yang masih satu provinsi juga sama saja harganya. Bawa ke provinsi lain. Kalau harganya sudah turun, ganti barang, atau tunggu besok.", "Barang kecil yang mahal enak dibawa. Beras murah, tapi semua orang butuh. Pelan-pelan saja."],
 			"gutao": ["Beras, teh, dan herba dari ladang kita juga boleh dijual, Ketua. Yang penting jangan sampai kuali kita ikut terjual."],
-			"bibisun": ["Mau cari untung? Beli garam dan ikan di sini, bawa ke barat. Orang gunung kalau lihat garam matanya sampai basah. Ya, habis itu asinnya jadi gratis."],
+			"bibisun": ["Mau cari untung? Beli garam di sini, bawa ke Bamboo Rain City atau Ledger City. Orang sana kalau lihat garam matanya sampai basah. Ya, habis itu asinnya jadi gratis."],
 			"heshi": ["Bisa angkut. Banyak."]},
 		"done": [
 			{"w": "", "t": "Laba dagang pertama sektemu lewat dari seribu lima ratus. Old Gu menghitungnya tiga kali, lalu keluar sebentar untuk menghirup udara."},

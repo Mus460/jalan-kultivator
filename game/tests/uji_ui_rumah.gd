@@ -93,6 +93,9 @@ func _initialize() -> void:
 	p.tata._titik = W.spawn; p.tata._atur()
 	ok(not p.tata.cek.ok and p.taruh_.disabled and p.alasan.text == p.tata.cek.why + ".", "merah dengan alasan: " + p.alasan.text)
 	p.tata.langkah(Vector2.ZERO)
+	root.get_node("Bus").toast.emit("+1 Uji")
+	await process_frame
+	ok(p.papan.visible and not ui.hud.toasts.get_child(-1).get_global_rect().intersects(p.papan.get_global_rect()), "pesan singkat tidak menutupi alasan")
 	await _foto("taruh_merah")
 	await _tombol(KEY_E)
 	ok(S.bangunan.daftar().is_empty(), "E di tempat merah tidak menaruh apa pun")

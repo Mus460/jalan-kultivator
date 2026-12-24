@@ -7,6 +7,12 @@ const TINGGI := 7
 const RUMAH := "w63"
 const PELABUHAN := "w83"
 const TK_LV: Array[int] = [0, 22, 27, 33, 40, 47, 54, 61, 68, 75]      # tingkat musuh dasar tiap tingkat daerah
+## Daerah yang didatangi cerita jauh sebelum pemain setingkat: selama bab itu siluman liarnya ditahan di tingkat ini, kalau tidak satu gigitan saja mematikan.
+const LV_CERITA := {
+	"w33": ["misi:ke_zhaojing & sebelum:lebih_kuat", 35.0], "w43": ["misi:ke_zhaojing & sebelum:lebih_kuat", 34.0],      # w43 = satu-satunya jalan ke sana
+	"w16": ["misi:jejak_teratai & sebelum:gelap_terang", 52.0], "w36": ["misi:jejak_teratai & sebelum:gelap_terang", 52.0], "w06": ["misi:jejak_teratai & sebelum:gelap_terang", 53.0],
+	"w46": ["misi:tiga_panji & sebelum:sesudah_perang", 58.0],
+}
 ## bioma = tema gambar dan cara medan dibentuk; khas = bahan khusus provinsi untuk pil ranah tinggi
 const PROVINSI := {
 	"gunung": {"nama": "Iron Spine", "bioma": "gunung", "khas": "inti_besi"},
@@ -115,5 +121,5 @@ static func info() -> Dictionary:
 	var out := {}
 	for id: String in W:
 		out[id] = {"nama": W[id][0], "judul": W[id][6], "buka": "benua", "di_peta": Vector2.ZERO, "gen": "res://world/gen_benua.gd", "tema": bioma(id), "benua": true,
-			"lv": [["", float(TK_LV[W[id][2]]), 5.0]], "bangun": "Orang-orang menemukanmu dan membawamu ke tempat aman"}
+			"lv": [["", float(TK_LV[W[id][2]]), 5.0]] + ([LV_CERITA[id] + [5.0]] if LV_CERITA.has(id) else []), "bangun": "Orang-orang menemukanmu dan membawamu ke tempat aman"}
 	return out

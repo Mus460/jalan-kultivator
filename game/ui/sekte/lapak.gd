@@ -20,6 +20,7 @@ var _rak: HBoxContainer
 var _uang_: Label
 var _tanya_: Control
 var _pilih_bonus := false
+var _naik := 0                          # kenaikan tawarannya sesudah aksi terakhir
 var _jeda := 0.0
 var _lama := 0.0                        # detik lapak sepi sebelum ditutup sendiri
 var _orang := {}                        # no -> tampak() terakhir, dengan "tunggu" detik menunggu
@@ -386,6 +387,7 @@ func _bicara(no: int) -> void:
 	_kini = no
 	fase = "tawar"
 	_pilih_bonus = false
+	_naik = 0
 	dunia.bicara = no
 	dunia.diam(no)
 	_raut = ""
@@ -448,7 +450,7 @@ func _gambar_wajah(gambar: Texture2D, hasil: String) -> void:
 	_wajah.draw_texture_rect(gambar, Rect2(p, Vector2(384, 384)), false, c)
 
 func _kolom_orang(o: Dictionary, hasil: Dictionary) -> Control:
-	var v := K.vbox(9)
+	var v := K.vbox(6)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	v.custom_minimum_size.x = 540
 	var h := K.hbox(16)
@@ -531,7 +533,9 @@ func _gambar_geser(c: Control, o: Dictionary, umum: int, modal: int) -> void:
 	c.draw_rect(Rect2(x - 10, y - 18, 20, 36), K.GOLD)
 	c.draw_rect(Rect2(x - 10, y - 18, 20, 5), Color("fff3c0"))
 	K.text_mid(c, "judul", str(harga), Vector2(clampf(x, 60, c.size.x - 60), 54), 50, K.GOLD, 8)
-	K.text_at(c, "isi", "Dia %d" % o.tawar, Vector2(a - 20, 172), 24, K.PAPER)
+	var dia := "Dia %d" % o.tawar
+	K.text_at(c, "isi", dia, Vector2(a - 20, 172), 24, K.PAPER)
+	if _naik > 0: K.text_at(c, "isi", "naik %d" % _naik, Vector2(a - 8 + K.font().get_string_size(dia, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, 172), 24, K.JADE)
 	var kamu := "Kamu %d" % o.minta
 	K.text_at(c, "isi", kamu, Vector2(b + 20 - K.font().get_string_size(kamu, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, 172), 24, K.PAPER)
 
@@ -611,6 +615,7 @@ func _lakukan(aksi: String, nilai: Variant = null) -> void:
 	var L: RefCounted = Sekte.lapak
 	var x: Dictionary = L.s.sesi
 	var puas: int = x.puas
+	var dulu: int = L.tampak(_kini).tawar
 	var h: Dictionary = L.callv(aksi, [nilai] if nilai != null else [])
 	if not h.ok:
 		Sfx.play("denied")
@@ -620,6 +625,7 @@ func _lakukan(aksi: String, nilai: Variant = null) -> void:
 	dunia.segar()
 	if h.hasil == "lanjut":
 		harga = _saran(o)
+		_naik = o.tawar - dulu
 		Sfx.play({"puji": "pickup", "bonus": "pickup", "bual": "talk"}.get(aksi, "tawar"))
 		_layar_tawar()
 		_kejadian(h.kejadian)
@@ -792,6 +798,7 @@ func _usai(r: Dictionary) -> void:
 		if dulu < 30 and l.akrab >= 30: detail.add_child(K.para("%s sekarang jadi langgananmu." % l.nama, 24, K.JADE))
 		elif dulu < 0: detail.add_child(K.para("Kenalan baru: %s. %s" % [l.nama, l.ciri], 23, K.PAPER))
 		elif l.akrab < dulu: detail.add_child(K.para("%s kecewa padamu." % l.nama, 23, MERAH))
+	for t: String in L.besok(kota).slice(0, 2): detail.add_child(K.para(t, 23, K.QI))
 	if _tamu.is_empty(): detail.add_child(K.para("Belum ada yang membeli. Coba turunkan harga, atau bawa barang yang dicari orang sini.", 24, K.MUTED))
 	var c: Dictionary = L.boleh_buka(kota)
 	var bawah := K.hbox(14)

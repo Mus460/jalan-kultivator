@@ -49,7 +49,7 @@ const QUESTS := [
 	{"id": "bertahan_dulu", "title": "Bertahan Dulu", "desc": "Tahan 3 serangan dari tiga panji ke Cloudrest Peak. Tunggu di rumah supaya kamu ikut bertempur, tambah prajurit, dan panggil pulang murid. Naikkan juga Healing Hall ke tingkat 4 (Main Hall minimal 4), karena luka terparah belum datang. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 3, "musuh": "crow", "npc": "gutao",
 		"reward": {"stone": 16000, "formasi": 4, "panji": 3, "xp": 4000000},
 		"say": {
-			"gutao": ["Healing Hall, Ketua. Aku sudah menghitung ranjangnya. Kalau belum tingkat empat, ada luka yang tidak bisa ditolong di sini. Aku tidak suka menulis kalimat itu, jadi tolong buat kalimat itu salah.", "Prajurit direkrut di bagian perang. Formation Hall dan Protective Wall membuat tiap orang kita terhitung lebih. Kalau kita kalah, mereka datang lagi, tapi capek. Kita juga capek. Bedanya kita punya sup."],
+			"gutao": ["Healing Hall, Ketua. Aku sudah menghitung ranjangnya. Kalau belum tingkat empat, ada luka yang tidak bisa ditolong di sini. Aku tidak suka menulis kalimat itu, jadi tolong buat kalimat itu salah.", "Prajurit direkrut di bagian perang. Formation Hall dan Outer Gate & Wall membuat tiap orang kita terhitung lebih. Kalau kita kalah, mereka datang lagi, tapi capek. Kita juga capek. Bedanya kita punya sup."],
 			"xiaoman": ["Bandit yang topinya besar itu kemarin nyasar ke dapur. Dikasih makan sama Shuo. Sekarang dia nyuci piring. Aku nggak tahu dia tawanan atau karyawan."],
 			"yuze": ["Kalau mereka menyerang waktu siang, matahari di belakang mereka. Itu disengaja. Kasih orang kita topi lebar. Jelek, tapi hidup."],
 			"qian7": [{"jika": "qian_khianat", "isi": ["Denah yang dulu kubocorkan, Master... sebagian sampai ke Golden Crow. Jadi aku berdiri di setiap pintu yang ada di denah itu. Bergantian. Aku tahu semuanya. Kan aku yang gambar."], "lain": ["Denah kandang ayamku laku, Master. Golden Crow membelinya mahal dari orang yang mencurinya dari Nether Moon. Kemarin tiga puluh orang mereka menyerbu kandang. Jenderal menang."]}],
@@ -62,7 +62,7 @@ const QUESTS := [
 			{"w": "", "t": "Qi An berjalan di antara yang terluka sambil membawa buku. Dia menanyakan nama tiap orang, dan makanan kesukaannya. Yang sudah tidak bisa menjawab, dia tanyakan ke teman di sebelahnya."},
 			{"w": "xiaoman", "t": "Master, aku baru dari bawah. Aku ngitung tenda mereka. Terus aku berhenti ngitung. Yang tiga kali kemarin itu bukan serangan. Itu mereka lagi ngetes pintu.", "r": "sedih"},
 			{"w": "", "t": "Dari pelataran kamu bisa melihatnya. Tiga warna panji memenuhi lembah: emas, hitam, dan cokelat pasir. Di tengahnya ada sesuatu yang besar, ditutup kain, ditarik enam puluh ekor kerbau."},
-			{"w": "shuo", "t": "Itu Pendobrak Fajar. Kepalanya kepala gagak, dari emas. Aku pernah lihat dipakai. Sekali. Gerbang kotanya tidak roboh, Master. Gerbangnya meleleh."},
+			{"w": "shuo", "t": "Itu Pendobrak Fajar. Kepalanya kepala gagak, dari emas. Aku pernah lihat dipakai. Sekali. Gerbang kotanya tidak roboh. Gerbangnya meleleh."},
 			"Rencananya, Ketua?",
 			{"w": "kau", "t": "Gerbang tidak akan tahan lama. Jadi aku turun lewat samping, ke tengah mereka, dan kurobohkan benda itu. Yang di sini cukup bertahan sampai aku selesai."},
 			{"w": "yuze", "t": "Berapa lama?"},
@@ -105,7 +105,7 @@ const QUESTS := [
 			{"w": "", "t": "Lalu dia roboh, pelan, ke belakang, dan dua puluh tangan menahannya sebelum dia menyentuh tanah."},
 			{"gambar": ""},
 			{"jika": "sekte:bangunan:klinik:4", "isi": [
-				{"w": "", "t": "Healing Hall menyala semalaman. Madam Su datang dari kotanya dengan rambut masih tergulung, mengusir semua orang, lalu memanggil mereka lagi untuk memegangi lampu. 'Sembilan luka bakar, empat tulang patah, dan dia minta maaf karena berat waktu diangkat,' katanya. 'Orang ini gila.'"},
+				{"w": "", "t": "Healing Hall menyala semalaman. Madam Su datang dari Morning Dew Isle dengan rambut masih tergulung, mengusir semua orang, lalu memanggil mereka lagi untuk memegangi lampu. 'Sembilan luka bakar, empat tulang patah, dan dia minta maaf karena berat waktu diangkat,' katanya. 'Orang ini gila.'"},
 				{"w": "", "t": "Malam pertama. Malam kedua. Tidak ada yang tidur. Xiaoman memegang kantong beras umpan itu dengan dua tangan dan tidak mau menaruhnya. Yuze duduk di lorong tanpa lampu, dan tidak sadar bahwa lampunya tidak ada."},
 				{"w": "", "t": "Pagi ketiga, Jenderal yang tidak pernah beranjak dari ujung ranjang itu tiba-tiba berdiri dan berkokok. Sebuah tangan sebesar talenan terangkat, meraba-raba, lalu mendarat di punggungnya."},
 				{"w": "heshi", "t": "...Tiangnya?"},
@@ -158,7 +158,7 @@ const QUESTS := [
 			{"w": "", "t": "Dia memegang mangkuk itu seperti barang bukti. Kamu teringat rapat di Zhaojing, dan tiga desa, dan suara orang yang tidak pernah perlu berteriak."},
 			{"w": "kun", "t": "Aku jadi sidang itu. Aku yang membuat satu tangan, dan tangan itu sedang sibuk menunjuk. Jadi pasukanku kutarik. Bukan karena kalah. Karena mereka lapar. Hukum aku sesukamu, tapi beri mereka makan dulu."},
 			{"jika": "pasangan:lian", "isi": [{"w": "lian", "t": "Nasinya sudah kukirim tadi malam, Kun. Seribu dua ratus karung. Aku menghitung baraknya dari sini. Aku tahu kamu bakal datang, cuma tidak tahu berapa lama kamu bakal keras kepala.", "r": "sedih"}],
-				"lain": [{"w": "gutao", "t": "Kakakmu sudah mengirim beras dari lumbung timur tadi malam. Seribu dua ratus karung. Di suratnya ditulis, 'Untuk adikku. Dia akan datang kalau sudah lapar. Dari kecil begitu.'"}]},
+				"lain": [{"w": "gutao", "t": "Adikmu sudah mengirim beras dari lumbung timur tadi malam. Seribu dua ratus karung. Di suratnya ditulis, 'Untuk kakakku. Dia akan datang kalau sudah lapar. Dari kecil begitu.'"}]},
 			{"w": "", "t": "Zhao Kun menunduk. Bahunya bergerak sekali. Waktu mengangkat muka lagi, dia kelihatan jauh lebih muda, dan jauh lebih capek."},
 			{"jika": "takhta_kun", "isi": [
 				{"w": "kun", "t": "Aku kaisar. Aku tidak bisa cuma pergi. Aku akan menandatangani damai, dan aku akan duduk di kursi itu, dan tiap kali ada sidang, mangkuk ini kutaruh di meja. Kosong. Sampai semua orang selesai makan."},
@@ -169,7 +169,7 @@ const QUESTS := [
 				{"w": "kun", "t": "Aku bukan siapa-siapa lagi sekarang. Tentaranya sudah kuserahkan ke Lian. Aku minta pekerjaan. Apa saja. Yang ada hasilnya kelihatan di akhir hari."},
 				{"pilih": [
 					{"t": "Northern Granary butuh orang mencangkul. Tidak ada gelar di sana.", "sekte": {"nama": 8}, "isi": [{"w": "kun", "t": "Aku tidak bisa mencangkul."}, {"w": "gutao", "t": "Tidak ada yang bisa, awalnya. Lahannya sabar, kok."}, {"w": "", "t": "Dia pergi ke utara, jalan kaki, membawa mangkuk itu. Kabarnya dia mencangkul terbalik selama dua hari sebelum ada yang berani memberi tahu."}]},
-					{"t": "Ikut menguburkan yang gugur dulu. Sesudah itu baru bicara soal pekerjaan.", "sekte": {"setia": 3}, "isi": [{"w": "", "t": "Dia menggali selama empat hari, dan tidak meminta sarung tangan. Hari kelima dia berangkat ke Northern Granary, karena di sana ada tiga desa yang harus ditanami lagi. Dia hafal letaknya."}]}]}]},
+					{"t": "Ikut menguburkan yang gugur dulu. Sesudah itu baru bicara soal pekerjaan.", "sekte": {"setia": 3}, "isi": [{"w": "", "t": "Dia menggali selama empat hari, dan tidak meminta sarung tangan. Hari kelima dia berangkat ke Northern Imperial Granary, karena di sana ada tiga desa yang harus ditanami lagi. Dia hafal letaknya."}]}]}]},
 			{"w": "", "t": "Dari tiga panji itu sekarang tinggal satu. Di selatan, langit masih merah. Tidak terang seperti dulu. Merahnya merah api yang tahu kayunya tinggal sedikit."},
 			{"w": "yuze", "t": "Aku mau ikut ke puncak itu, Master. Aku pernah keluar dari sana lewat lubang cucian. Kali ini aku mau masuk lewat depan."},
 			{"w": "shuo", "t": "Aku ikut juga. Aku bawa bekal. Dia pasti belum makan. Kalau lagi marah, Ayah selalu lupa makan.", "r": "sedih"},
@@ -270,10 +270,10 @@ const QUESTS := [
 			{"w": "", "t": "Hujan berhenti menjelang pagi. Kalian semua duduk di lantai, bersandar satu sama lain, dan tidak ada yang mau pergi duluan. Xiaoman tertidur dengan kuas di tangan. Di pipinya ada tinta. Isinya separuh nama seseorang."},
 			{"gambar": ""}, {"musik": ""}]},
 
-	{"id": "sesudah_perang", "title": "Taplak dari Tiga Panji", "desc": "Capai ranah Dao Lord (tahap 63). Racik Dao Seed Pill lalu Dao Thread Pill di Alchemy Pavilion saat harus menerobos ranah besar. Taring purba untuk pil itu berasal dari Thousand Beast Wilds di barat daya, dan Jade Root dari Jade River di selatan. Setelah itu temui Old Gu.", "type": "stage", "goal": 63, "npc": "gutao",
+	{"id": "sesudah_perang", "title": "Taplak dari Tiga Panji", "desc": "Capai ranah Dao Lord (tahap 63). Racik Dao Seed Pill lalu Dao Thread Pill di Alchemy Pavilion saat harus menerobos ranah besar. Primeval Fang untuk pil itu berasal dari Thousand Beast Wilds di barat daya, dan Jade Root dari Jade River di selatan. Setelah itu temui Old Gu.", "type": "stage", "goal": 63, "npc": "gutao",
 		"reward": {"stone": 25000, "p_latih2": 6, "core4": 4, "xp": 8000000},
 		"say": {
-			"gutao": ["Taring purba, sumsum es, tinta naga, tulang gurun, akar giok. Kalau dikumpulkan sendiri, itu sama dengan mengelilingi benua. Kirim murid atau beli di kotanya, Ketua. Jalannya sudah dibuka lagi semua, dan tidak ada yang menagih tol, kecuali Liu Sanqian. Sedikit."],
+			"gutao": ["Primeval Fang, Frost Marrow, Dragon Vein Ink, Dune Bone, Jade Root. Kalau dikumpulkan sendiri, itu sama dengan mengelilingi benua. Kirim murid atau beli di kotanya, Ketua. Jalannya sudah dibuka lagi semua, dan tidak ada yang menagih tol, kecuali Liu Sanqian. Sedikit."],
 			"xiaoman": ["Tiga panji musuh itu numpuk di gudang, Master. Kainnya bagus banget. Tebal. Sayang kan, ya? Aku punya ide. Jangan tanya dulu."],
 			"yuze": ["Dua puluh orang dari Golden Crow tidur di asrama kita. Semuanya minta lampu dinyalakan. Aku bilang boleh. Lalu aku bilang, nanti lama-lama tidak perlu. Mereka memandangku seperti orang tua bijaksana. Aku suka sekali."],
 			"qian7": ["Sekarang kalau makan, mejanya kurang terus. Kemarin ada enam sekte yang 'kebetulan lewat' pas jam makan malam."],
@@ -290,6 +290,11 @@ const QUESTS := [
 			"lain": [
 				{"w": "", "t": "Di dekat gerbang yang baru, tiang kirinya tetap yang lama: batu hangus dengan satu bunga kecil yang utuh. He Shi duduk di bawahnya, mengajari dua anak pengungsi cara memegang ayam."},
 				{"w": "heshi", "t": "Pelan. Dia jenderal. Tapi pelan."}]},
+			{"w": "", "t": "Di ujung meja, di antara orang-orang bekas Golden Crow, duduk seorang laki-laki kurus yang tidak berani mengambil lauk. Xiao Dou membawakan mangkuk ke sana, dan berhenti dua langkah sebelum sampai."},
+			{"w": "", "t": "\"Bapak kurusan,\" katanya akhirnya. Laki-laki itu berlutut supaya mata mereka sama tinggi. \"Tombaknya Bapak taruh di jalan, Nak. Terus Bapak jalan kaki. Di pelabuhan ada kertas ditempel: 'Xiao Dou di Cloudrest. Ada nasi.' Itu kamu yang tulis?\""},
+			{"w": "", "t": "Xiao Dou mengangguk, lalu tidak bisa berhenti mengangguk. Mangkuk itu tidak jatuh. Dia memegangnya sampai bapaknya memeluk dia beserta mangkuknya."},
+			{"jika": "angkat_dou", "isi": [{"w": "", "t": "Lalu dia menarik tangan bapaknya ke arahmu, dan tanganmu ke arah bapaknya. \"Kata Master aku boleh punya dua rumah,\" katanya, serius sekali. \"Jadi kalian harus akur.\" Malam itu bangku berandamu berisi tiga orang, dan miringnya pas."}],
+				"lain": [{"w": "", "t": "Bapaknya sekarang mengurus sawah kita. Bangku di beranda itu masih diduduki Xiao Dou tiap sore. Bukan untuk menunggu lagi, katanya. Cuma karena enak."}]},
 			{"jika": "yanzhuo_turun", "isi": [{"w": "", "t": "Datang sepucuk surat dari Golden Crow Summit, tulisannya kaku seperti prasasti. 'Kepada Ling Yuze. Semalam mendung. Tidak ada bintang. Aku tetap duduk sampai pagi. Napas yang keras. Y.Z.' Yuze membacanya tiga kali, lalu pergi ke luar sebentar."}]},
 			{"jika": "yanzhuo_gugur", "isi": [{"w": "", "t": "Shuo menaruh semangkuk nasi gosong di ujung meja yang menghadap selatan. Tidak ada yang bertanya. Yuze menaruh telur di atasnya, yang kuningnya pecah, lalu duduk di sebelah mangkuk itu sampai matahari habis."}]},
 			{"jika": "pasangan:laras", "isi": [{"w": "laras", "t": "Kamu pulang. Aku sudah masak... oke, Shuo yang masak. Aku yang teriak-teriak nyemangatin. Sini tanganmu, yang kena rantai itu. Tiap malam kuolesin, ya. Jangan bilang nggak sakit. Aku tahu mukamu kalau bohong.", "r": "sedih"}]},

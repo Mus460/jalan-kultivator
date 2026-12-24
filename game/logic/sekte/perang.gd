@@ -69,7 +69,7 @@ func muat_wilayah(tambahan := 1) -> bool:
 func _pembela(w: String) -> Array:
 	var out := []
 	for m: Dictionary in Sekte.murid.semua():
-		if (m.tugas == "garnisun:" + w or w == Wil.RUMAH and not m.tugas.begins_with("garnisun:")) and Sekte.murid.boleh_tempur(m): out.append(m.no)
+		if (m.tugas == "garnisun:" + w or w == Wil.RUMAH and not m.tugas.begins_with("garnisun:") and (m.tugas != "ikut" or _pemain_di(w))) and Sekte.murid.boleh_tempur(m): out.append(m.no)
 	return out
 func _daya_murid(daftar: Array) -> float:
 	var n := 0.0
@@ -78,9 +78,7 @@ func _daya_murid(daftar: Array) -> float:
 
 # ---------- Daya ----------
 func daya_total() -> float:
-	var n: float = (s.prajurit + _di_luar()) * daya_satu() + Ranah.daya(GS.stage) * PEMAIN
-	for m: Dictionary in Sekte.murid.semua(): n += Sekte.murid.daya(m.no)
-	return n
+	return (s.prajurit + _di_luar()) * daya_satu() + Ranah.daya(GS.stage) * PEMAIN + Sekte.murid.daya_semua()
 
 func _penolong(w: String) -> Array:
 	return Sekte.faksi.kawan_kita().filter(func(id: String) -> bool: return Sekte.wilayah.milik(id).any(func(x: String) -> bool: return Wil.jarak(x, w) <= 3))
@@ -93,6 +91,10 @@ func _bela(w: String) -> Dictionary: return {"prajurit": s.prajurit if w == Wil.
 func daya_jaga(w: String) -> float:
 	var n: float = (20.0 + s.prajurit * daya_satu() + _daya_murid(_pembela(w))) * (1.0 + Sekte.bangunan.efek("bertahan")) if w == Wil.RUMAH else Sekte.wilayah.daya_tahan(w)
 	return n + _bantuan(w, n)
+
+## Tokoh yang sedang bertempur di peta ini digambar medan_perang.gd, jadi warga bernama sama jangan ikut berdiri di sana.
+func tokoh_tempur(id: String) -> bool:
+	return s.p.any(func(p: Dictionary) -> bool: return p.tempur > 0 and p.wilayah == GS.peta and p.kita.murid.any(func(no: int) -> bool: return Sekte.murid.satu(no).get("tokoh", "") == id))
 
 func _pemain_di(w: String) -> bool: return GS.playing and GS.peta == w and GS.hp > 0.0
 
@@ -128,11 +130,16 @@ func taksir(w: String, n: int, murid: Array) -> float:
 func jalan() -> Array: return s.p.duplicate(true)
 func ancaman() -> Array:
 	var out := []
-	for p: Dictionary in s.p: if not p.menyerang: out.append({"no": p.no, "id": p.wilayah, "faksi": p.faksi, "tiba": p.tiba, "daya": daya_pasukan(p.lawan)})
+	for p: Dictionary in s.p: if not p.menyerang: out.append({"no": p.no, "id": p.wilayah, "faksi": p.faksi, "tiba": p.tiba, "tempur": p.tempur > 0, "daya": daya_pasukan(p.lawan)})
 	return out
 
+## Satu kalimat untuk satu serangan, sama di kabar dan di HUD. a = isi ancaman().
+func kalimat(a: Dictionary) -> String:
+	var n: int = a.tiba - Sekte.hari
+	return "%s menuju %s, tiba %s" % [nama_faksi(a.faksi), Wil.nama(a.id), "hari ini" if n <= 0 else "besok" if n == 1 else "%d hari lagi" % n]
+
 # ---------- Menyerang ----------
-func serang(w: String, n: int, murid: Array) -> Dictionary:
+func boleh_serang(w: String, n: int, murid: Array) -> Dictionary:
 	if not Sekte.berdiri: return _tolak("Sektemu belum berdiri")
 	if not Wil.ada(w): return _tolak("Daerah itu tidak ada")
 	var pemilik: String = Sekte.wilayah.pemilik(w)
@@ -141,26 +148,33 @@ func serang(w: String, n: int, murid: Array) -> Dictionary:
 	if pemilik != "" and Sekte.faksi.status(pemilik) != "perang": return _tolak("Nyatakan perang dulu pada %s" % nama_faksi(pemilik))
 	if s.p.any(func(p: Dictionary) -> bool: return p.menyerang and p.wilayah == w): return _tolak("Pasukanmu sudah menuju ke sana")
 	if not muat_wilayah(): return _tolak("Main Hall belum sanggup mengurus daerah lagi. Naikkan tingkatnya dulu")
+	if bertempur(): return _tolak("Tunggu pertempurannya selesai dulu")
 	if n < 0 or n > s.prajurit: return _tolak("Prajurit di rumah cuma %d" % s.prajurit)
-	var ikut := []
 	for no: int in murid:
 		var m: Dictionary = Sekte.murid.satu(no)
-		if no in ikut: continue
 		if m.is_empty() or not Sekte.murid.boleh_tempur(m) or m.tugas.begins_with("garnisun:"): return _tolak("%s belum bisa ikut bertempur" % m.get("nama", "Murid itu"))
-		ikut.append(no)
-	if n == 0 and ikut.is_empty(): return _tolak("Pilih dulu siapa yang berangkat")
-	var bekal := n * BEKAL + ikut.size() * BEKAL_MURID
-	if not Sekte.kas.bayar(bekal, "perang"): return _tolak("Bekalnya %d spirit stone, kas sekte tidak cukup" % bekal)
+	if n == 0 and murid.is_empty(): return _tolak("Pilih dulu siapa yang berangkat")
+	if Sekte.kas.isi() < bekal(n, murid.size()): return _tolak("Bekalnya %d spirit stone, kas sekte tidak cukup" % bekal(n, murid.size()))
+	return {"ok": true, "why": ""}
+
+static func bekal(n: int, murid: int) -> int: return n * BEKAL + murid * BEKAL_MURID
+
+func serang(w: String, n: int, murid: Array) -> Dictionary:
+	var ikut := []
+	for no: int in murid: if not no in ikut: ikut.append(no)
+	var c := boleh_serang(w, n, ikut)
+	if not c.ok: return c
+	Sekte.kas.bayar(bekal(n, ikut.size()), "perang")
 	s.prajurit -= n
-	var p := _baru(w, pemilik, true, Sekte.hari + 1)
-	p.kita = {"prajurit": n, "murid": ikut}
-	for no: int in ikut:
+	var p := _baru(w, Sekte.wilayah.pemilik(w), true, Sekte.hari + 1)
+	for no: int in ikut:      # tugasnya dulu, baru dicatat: yang sudah tercatat di medan ditolak beri_tugas()
 		p.balik[str(no)] = Sekte.murid.satu(no).tugas
-		Sekte.murid.beri_tugas(no, "perang")
-	p.bekal = bekal
+		Sekte.murid.beri_tugas(no, "perang", true)      # satu isyarat di akhir: tiap isyarat menghitung ulang seluruh sekte
+	p.kita = {"prajurit": n, "murid": ikut}
+	p.bekal = bekal(n, ikut.size())
 	p.panji = Sekte.kas.ambil_barang("panji", 1)
 	Sekte.kabar("Pasukan kita berangkat ke %s." % Wil.nama(w), "perang")
-	if _pemain_di(w) and not _bertempur(): _mulai(p)      # ketua sudah menunggu di sana
+	if _pemain_di(w) and not bertempur(): _mulai(p)      # ketua sudah menunggu di sana
 	Bus.sekte_berubah.emit()
 	return {"ok": true, "why": ""}
 
@@ -168,8 +182,9 @@ func serang(w: String, n: int, murid: Array) -> Dictionary:
 func _pulang(p: Dictionary) -> void:
 	for no: int in p.kita.murid:
 		if not p.menyerang or Sekte.murid.satu(no).get("tugas", "") != "perang": continue
-		Sekte.murid.beri_tugas(no, "")
-		Sekte.murid.beri_tugas(no, p.balik.get(str(no), ""))
+		Sekte.murid.beri_tugas(no, "", true)
+		Sekte.murid.beri_tugas(no, p.balik.get(str(no), ""), true)
+	Bus.sekte_berubah.emit()
 
 func _baru(w: String, faksi: String, menyerang: bool, tiba: int) -> Dictionary:
 	s.no += 1
@@ -205,8 +220,8 @@ func _kirim(w: String, faksi: String, daya: float, hari: int) -> Dictionary:
 	var p := _baru(w, faksi, false, Sekte.hari + hari)
 	p.lawan = _pasukan(faksi, w, daya)
 	Sekte.faksi.rugi(faksi, p.lawan.prajurit, 0)      # pasukan yang berangkat keluar dari barak mereka; sisanya pulang nanti
-	var t := "%s menuju %s, tiba %d hari lagi." % [nama_faksi(faksi), Wil.nama(w), hari]
-	Sekte.kabar(t, "perang", true)
+	var t := kalimat({"faksi": faksi, "id": w, "tiba": p.tiba}) + "."
+	Sekte.kabar(t, "perang")      # tanpa pesan singkat: HUD sudah memajang hitungan harinya selama mereka di jalan
 	Sekte.bangunkan(t)
 	return p
 
@@ -245,7 +260,7 @@ func _tagih_misi() -> void:
 		_ancam({"faksi": GS.D.QUESTS[GS.quest].get("musuh", ""), "hari": 3, "daya": 0.6})
 
 # ---------- Pertempuran ----------
-func _bertempur() -> bool: return s.p.any(func(p: Dictionary) -> bool: return p.tempur > 0)
+func bertempur() -> bool: return s.p.any(func(p: Dictionary) -> bool: return p.tempur > 0)
 
 func _mulai(p: Dictionary) -> void:
 	_susun(p)
@@ -359,11 +374,16 @@ func _usai_bertahan(p: Dictionary, out: Dictionary) -> void:
 	s.gagal += 1
 	s.tenang = maxi(s.tenang, Sekte.hari + (3 if _misi_bertahan() else 10))
 	if w == Wil.RUMAH:
-		var bawa := int(Sekte.kas.isi() * (1.0 - minf(0.9, 0.15 * Sekte.bangunan.efek("brankas"))) * 0.25)
-		if bawa > 0: Sekte.kas.bayar(bawa, "curi")
+		var ditarik: int = Sekte.kas.ditarik(p.berangkat)      # uang yang sempat kamu bawa keluar sejak mereka berangkat ikut diperas
+		var bawa := int((Sekte.kas.isi() + ditarik) * (1.0 - minf(0.9, 0.15 * Sekte.bangunan.efek("brankas"))) * 0.25)
+		var dari_kas: int = mini(bawa, Sekte.kas.isi())
+		var dari_tas: int = mini(mini(bawa - dari_kas, ditarik), GS.stones)
+		bawa = dari_kas + dari_tas
+		if dari_kas > 0: Sekte.kas.bayar(dari_kas, "curi")
+		if dari_tas > 0: GS.take_item("stone", dari_tas)
 		if Sekte.faksi._hidup(p.faksi): Sekte.faksi.s.f[p.faksi].kas += bawa
 		Sekte.bangunan.rusakkan(0.25)
-		Sekte.kabar("Rumah kita dijarah %s. %d spirit stone hilang dan beberapa bangunan rusak." % [nama_faksi(p.faksi), bawa], "buruk", true)
+		Sekte.kabar("Rumah kita dijarah %s. %d spirit stone hilang%s dan beberapa bangunan rusak." % [nama_faksi(p.faksi), bawa, ", %d di antaranya dari kantongmu," % dari_tas if dari_tas > 0 else ""], "buruk", true)
 	else: Sekte.wilayah.ganti_pemilik(w, p.faksi if Sekte.faksi._hidup(p.faksi) else "", "perang")      # yang selamat mundur ke rumah
 	if p.cerita and _misi_bertahan():      # mereka kembali lagi, tiap kali lebih lemah
 		var lagi := _kirim(Wil.RUMAH, p.faksi, daya_pasukan(p.lawan) * 0.75, 5)
@@ -385,18 +405,26 @@ func harian(hari: int) -> void:
 		if _batal(p): continue
 		if p.tiba > hari:
 			if not p.menyerang and p.tiba == hari + 1 and p.berangkat < hari: Sekte.bangunkan("%s tiba di %s besok" % [nama_faksi(p.faksi), Wil.nama(p.wilayah)])
-		elif _bertempur(): p.tiba = hari + 1
+		elif bertempur(): p.tiba = hari + 1
 		else: _mulai(p)
 	_tagih_misi()
 	_perampok(hari)
 
 func _upah() -> void:
 	var n: int = s.prajurit + _di_luar()
-	if n == 0 or Sekte.kas.bayar(n * UPAH, "gaji"): return
-	Sekte.kas.bayar(Sekte.kas.isi(), "gaji")
+	if n == 0: return
+	var ada: int = Sekte.kas.isi()
+	Sekte.kas.bayar(mini(n * UPAH, ada), "gaji")
+	if ada >= n * UPAH * 2: return
+	# kas yang tidak cukup untuk besok membuat sebagian pergi, juga dari garnisun; kalau tidak, barisan yang kebesaran memakan seluruh pemasukan selamanya
 	var pergi := ceili(s.prajurit * 0.1)
 	s.prajurit -= pergi
-	if pergi > 0: Sekte.kabar("%d prajurit pergi karena upahnya tidak dibayar." % pergi, "buruk", true)
+	for w: String in Sekte.wilayah.milik("kita"):
+		if w == Wil.RUMAH: continue
+		var lepas := ceili(_garnisun(w).get("prajurit", 0) * 0.1)
+		Sekte.wilayah.gugurkan(w, lepas)
+		pergi += lepas
+	if pergi > 0: Sekte.kabar("%d prajurit pergi karena %s." % [pergi, "upahnya tidak dibayar" if ada < n * UPAH else "kas sekte tinggal cukup untuk sehari"], "buruk", true)
 
 ## Rombongan yang tidak punya alasan lagi putar balik: perdamaian, faksinya bubar, atau daerahnya sudah berganti tangan.
 func _batal(p: Dictionary) -> bool:
@@ -406,6 +434,7 @@ func _batal(p: Dictionary) -> bool:
 			p.faksi = pemilik
 			return false
 		tambah(p.kita.prajurit)
+		s.p.erase(p)      # dihapus dulu: selama masih tercatat, murid dianggap di medan dan ditolak tugas lamanya
 		_pulang(p)
 		Sekte.kabar("Pasukan kita pulang dari %s tanpa bertempur." % Wil.nama(p.wilayah), "perang")
 	else:
@@ -431,11 +460,12 @@ func terap(k: String, v: Variant) -> bool:
 	else: return false
 	return true
 
-## daya relatif terhadap daya bertahan kita sekarang; memperkuat diri sesudah peringatan benar-benar membantu.
+## daya relatif terhadap daya bertahan kita sekarang ditambah separuh daya ketua; memperkuat diri sesudah peringatan benar-benar membantu.
+## Tanpa bagian ketua, serangan cerita bab 17 dan 19 cuma sepersepuluh kekuatannya dan bubar dalam beberapa detik.
 func _ancam(a: Dictionary) -> void:
 	var w: String = a.get("wilayah", Wil.RUMAH)
 	if not Wil.ada(w) or Sekte.wilayah.pemilik(w) != "kita": w = Wil.RUMAH
-	_kirim(w, a.get("faksi", ""), _daya_acuan(w) * maxf(0.1, float(a.get("daya", 0.8))), maxi(1, int(a.get("hari", 2)))).cerita = true
+	_kirim(w, a.get("faksi", ""), (_daya_acuan(w) + 0.5 * PEMAIN * Ranah.daya(GS.stage)) * maxf(0.1, float(a.get("daya", 0.8))), maxi(1, int(a.get("hari", 2)))).cerita = true
 
 func periksa() -> Array[String]:
 	var out: Array[String] = []

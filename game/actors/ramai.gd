@@ -137,6 +137,7 @@ func _ready() -> void:
 	Bus.pertempuran.connect(func(i: Dictionary) -> void:
 		if i.get("wilayah", World.peta) != World.peta: return
 		_perang = true
+		for o in _orang: if o.jenis == "murid" and i.has("kita") and o.id in i.kita.murid: o.ada = false; o.masuk = false; o.jalur.clear()      # peserta langsung digambar medan perang
 		for o in _orang: if o.ada and not o.masuk and o.peran != "tamu": o.jalur.clear(); o.tahan = 0.0; o.t = randf() * 1.5)
 	Bus.pertempuran_usai.connect(func(_i: Dictionary) -> void: _perang = false)
 	_buat_atlas()

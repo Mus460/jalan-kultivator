@@ -60,7 +60,7 @@ const P := {
 			{"t": "Ganti dengan penjaga yang lebih tegas.", "nama": 2, "resah": 3, "setia": -2, "isi": ["Penjaga baru berdiri tegap menatap ke depan. Yang di seberang juga diganti. Seminggu kemudian ada yang melempar batu, tidak jelas siapa duluan."]},
 			{"t": "Biar kuajari satu langkah.", "setia": 3, "uang": -10, "isi": ["Penjagamu menang tiga kali berturut-turut sampai kamu ketahuan memberi kode dari balik pohon. Kamu didenda satu kendi arak oleh kedua belah pihak."]}]}]},
 
-	"panji_robek": {"judul": "Panji yang Dijahit Terbalik", "jika": "sekte:menang:1 & sekte:bangunan:barak:1", "di": "rumah", "sekali": true, "siapa": "gutao", "isi": [
+	"panji_robek": {"judul": "Panji yang Dijahit Terbalik", "jika": "sekte:menang:1 & sekte:bangunan:barak:1", "di": "rumah", "sekali": true, "siapa": "gutao", "isi": [{"gambar": "cg_p_menang"},
 		"Panji sekte robek di pertempuran terakhir. Pasukan menjahitnya sendiri. Lambangnya terbalik, benangnya merah muda, dan di pojoknya ada gambar ayam. Besok ada tamu.",
 		{"pilih": [
 			{"t": "Kibarkan yang itu. Yang tinggi.", "setia": 6, "nama": -3, "isi": [{"w": "", "t": "Tamunya bertanya apa arti ayam itu. Seorang prajurit menjawab dengan sangat serius, \"Jenderal kami.\" Kamu tidak membetulkan."}]},

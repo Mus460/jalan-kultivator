@@ -167,7 +167,8 @@ func _setel(wadah: Container, kunci: String, nama_: String, nilai: String, langk
 	if icon != "": h.add_child(K.pic(K.icon(icon), Vector2(40, 40)))
 	var l := K.label(nama_, 23, K.MUTED)
 	l.size_flags_horizontal = SIZE_EXPAND_FILL
-	l.clip_text = true
+	if icon != "": l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # kolom muatan sempit: nama panjang turun ke baris kedua
+	else: l.clip_text = true
 	h.add_child(l)
 	for i in langkah.size() + 1:
 		if i == langkah.size() / 2:
@@ -330,7 +331,7 @@ func _rinci_karavan(no: int) -> void:
 		if kira.laku < total: detail.add_child(K.para("Uang pedagang di sana terbatas, sisanya dibawa pulang.", 21, K.MUTED))
 		_stat("Hasil jualan", K.num(kira.hasil))
 		_stat("Ongkos jalan", K.num(kira.biaya))
-		_stat("Untung" if kira.untung >= 0 else "Rugi", K.num(absi(kira.untung)))
+		_stat("Untung" if kira.untung >= 0 else "Rugi", K.num(absi(kira.untung)), K.PAPER if kira.untung >= 0 else MERAH)
 		_batang("Peluang selamat", 1.0 - kira.risiko, _persen(1.0 - kira.risiko))
 	_act("Berangkatkan", kira.why == "", kira.why, func() -> void:
 		var h: Dictionary = Sekte.pasar.kirim_karavan(ke, _isi.muatan, regu)

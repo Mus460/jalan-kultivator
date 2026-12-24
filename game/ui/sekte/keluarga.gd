@@ -133,7 +133,7 @@ func _anak(a: Dictionary) -> void:
 		_act("Lihat sebagai murid", true, "", func() -> void: ui.open("murid", a.murid, "keluarga"))
 		action.name = "lihat"
 	if a.tahap_umur == "dewasa" and a.murid == 0: _jadi_murid(a)
-	var why := "Hari ini kalian sudah berdua. Besok lagi." if a.asuh >= maxi(1, Sekte.hari) else ""
+	var why: String = u.boleh_asuh(a.no).why
 	if why != "": detail.add_child(K.label(why, 22, K.MUTED))
 	var g := K.hbox(10)
 	for c: Dictionary in u.cara_asuh(a.no):

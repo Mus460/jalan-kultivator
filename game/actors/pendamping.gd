@@ -139,6 +139,7 @@ var z := 0.0
 var bayang := []       # lihat player.gd
 var facing := Vector2.DOWN
 var ucap := ""
+var kain := Color.WHITE          # warna seragam, dipakai murid_ikut.gd
 var _ucap_t := 0.0
 var _kata_t := 25.0
 var _kejadian_t := 0.0
@@ -186,7 +187,7 @@ func _sinkron() -> void:
 			if asal is Vector2 and _pemain() and _pl.position.distance_to(asal) < 90.0: position = asal      # diajak di tempat: berangkat dari tempatnya berdiri
 			_n = {"id": id, "pos": position, "ikut": true}
 			_kata_t = randf_range(25.0, 50.0)
-			_celetuk("temu")
+			if not World.sambung: _celetuk("temu")      # menyeberang batas bukan bertemu lagi
 	# selangkah di belakang pemain, dan ikut padam waktu pemain menyamar
 	Aura.pasang(self, maxi(0, GS.Ranah.undak_aura(Sekte.samar.tahap_tampak()) - 1) if id != "" else 0, WARNA.get(id, Color.WHITE))
 	if id != "" and not World.npcs.any(func(x: Dictionary) -> bool: return x.id == id):
@@ -261,7 +262,7 @@ func _arah(jarak: float, terbang: bool) -> Vector2:
 	for i in range(_jejak.size() - 1, -1, -1):      # jejak pemain pasti bisa dilalui: ambil yang terjauh yang terlihat
 		if position.distance_to(_jejak[i]) < 120.0 and _lurus(position, _jejak[i]):
 			for k in i: _jejak.pop_front()
-			return _jejak[0]
+			return _jejak[0] if _jejak.size() < 2 or position.distance_to(_jejak[0]) > 4.0 else _jejak[1]      # sudah di titik itu tetapi titik berikutnya terhalang sudut: tetap ke sana, jangan diam
 	return _pl.position
 
 func _gerak(dt: float, jarak: float, terbang: bool) -> void:
@@ -296,11 +297,13 @@ func _cari_musuh() -> Node2D:
 			out = e
 	return out
 
+func _tenaga() -> float: return KUAT
+
 func _serang() -> void:
 	var cb := get_tree().get_first_node_in_group("combat")
 	if cb == null: return
 	var arah := position.direction_to(_musuh.position + Vector2(0, -4))
-	var dmg := GS.atk() * KUAT
+	var dmg := GS.atk() * _tenaga()
 	facing = arah
 	_jeda = float(GAYA[id].jeda) * randf_range(0.9, 1.15)
 	_atk_t = 0.3
@@ -407,7 +410,7 @@ func _draw() -> void:
 		col = 1 if fposmod(now, 1.8) > 0.9 else 0
 	elif row != 2: flip = false
 	draw_set_transform(Vector2(0, roundf(-z + (sin(now * 3.0) if z > 4.0 else 0.0))), 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-	draw_texture_rect_region(_tex, Rect2(-12, -32 + sink, 24, 32 - sink), Rect2(col * 24, row * 32, 24, 32 - sink))
+	draw_texture_rect_region(_tex, Rect2(-12, -32 + sink, 24, 32 - sink), Rect2(col * 24, row * 32, 24, 32 - sink), kain)
 	draw_set_transform(Vector2.ZERO)
 	if sink > 0.0: draw_line(Vector2(-9.0 + sin(now * 4.0), 0), Vector2(9.0 + sin(now * 4.0), 0), Color(0.88, 0.97, 1.0, 0.75), 1.0)
 	if _asap < 1.0:

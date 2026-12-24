@@ -14,9 +14,9 @@ const ENEMIES := {
 	"salamander": {"name": "Furnace Salamander", "xp": 1.8}, "gagak_api": {"name": "Cinder Crow", "xp": 1.7}, "penari_abu": {"name": "Ash Dancer", "xp": 2.0}, "tungku_hidup": {"name": "Walking Furnace", "xp": 2.8}, "singa_surya": {"name": "Sunmane Lion", "xp": 6.0},
 	"belalang_sembah": {"name": "Bladegrass Mantis", "xp": 1.7}, "panda_tua": {"name": "Bamboo Hermit Bear", "xp": 2.5}, "lumpur_teratai": {"name": "Mudlotus Slime", "xp": 1.5}, "ular_giok": {"name": "Jade Viper", "xp": 1.6}, "koi_langit": {"name": "Skyward Koi", "xp": 6.0},
 	"bajak": {"name": "Fogbell Pirate", "xp": 1.8}, "jagoan": {"name": "Tournament Fighter", "xp": 2.2}, "terlupa": {"name": "The Forgotten", "xp": 0.6},
-	"shuo_duel": {"name": "Yan Shuo, Laughing Blade", "xp": 16.0, "boss": true, "syarat": "misi:final & sebelum:final", "sekali": true, "lv": 39, "di": "w33"},
+	"shuo_duel": {"name": "Yan Shuo, Laughing Blade", "xp": 16.0, "boss": true, "syarat": "misi:final & sebelum:final", "sekali": true, "lv": 36, "di": "w33"},
 	"wuming": {"name": "Ye Wuming, Nether Moon", "xp": 28.0, "boss": true, "syarat": "misi:wuming", "sekali": true, "lv": 57, "di": "w06"},
-	"yanzhuo": {"name": "Yan Zhuo, the Setting Sun", "xp": 30.0, "boss": true, "syarat": "misi:matahari_terbenam", "sekali": true, "lv": 64, "di": "w46"},
+	"yanzhuo": {"name": "Yan Zhuo, the Setting Sun", "xp": 30.0, "boss": true, "syarat": "misi:matahari_terbenam", "sekali": true, "lv": 61, "di": "w46"},
 }
 const K := {
 	# gunung

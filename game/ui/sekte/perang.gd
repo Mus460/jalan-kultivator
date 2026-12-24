@@ -39,6 +39,8 @@ func _perang() -> void:
 	if bagian == "serang" and arg is String:
 		for i in rows.size(): if rows[i].id == arg: _select(i); K.focus(list.get_child(i))
 
+func _tempat_kini() -> Variant: return bagian if bagian != "serang" else rows[sel].id if sel < rows.size() else "serang"
+
 func _ke(b: String) -> void:
 	bagian = b
 	sel = 0
@@ -229,11 +231,8 @@ func _rinci_serang(w: String) -> void:
 	if n > 0: _stat("Prajurit gugur", "%d kalau menang, %d kalau kalah" % [P.korban(n, true, r), P.korban(n, false, r)])
 	_stat("Daerah luar sesudah menang", "%d dari %d" % [Sekte.wilayah.luar() + 1, Sekte.wilayah.batas()])
 	if panji: detail.add_child(K.para("Satu %s dari gudang ikut dibawa, kekuatan naik 10%%." % D.ITEMS.panji.name, 21, K.GOLD))
-	var bekal: int = n * P.BEKAL + regu.size() * P.BEKAL_MURID
-	_need_line("stone", "Bekal", Sekte.kas.isi(), bekal)
-	var why := "Pasukanmu sudah menuju ke sana." if P.jalan().any(func(x: Dictionary) -> bool: return x.menyerang and x.wilayah == w) else \
-		"Main Hall belum sanggup mengurus daerah lagi. Naikkan tingkatnya dulu." if not P.muat_wilayah() else \
-		"Pilih dulu siapa yang berangkat." if n == 0 and regu.is_empty() else "Kas sekte tidak cukup untuk bekal." if Sekte.kas.isi() < bekal else ""
+	_need_line("stone", "Bekal", Sekte.kas.isi(), P.bekal(n, regu.size()))
+	var why: String = P.boleh_serang(w, n, regu).why
 	if regu: detail.add_child(K.para("Murid yang ikut bisa terluka atau gugur. Mereka sampai besok.", 21, K.MUTED))
 	_act("Berangkatkan pasukan", why == "", why, func() -> void:
 		var h: Dictionary = P.serang(w, n, regu)

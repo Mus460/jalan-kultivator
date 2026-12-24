@@ -149,7 +149,7 @@ const P := {
 
 	"batu_palsu": {"judul": "Spirit Stone yang Terapung", "jika": "sesudah:kios_sendiri", "di": "rumah", "jeda": 80, "orang": true, "isi": [
 		"{murid} datang dari kios dengan muka putih. Di tangannya ada segenggam spirit stone. Dia menjatuhkannya ke ember, dan semuanya mengapung.",
-		"\"Kayu dicat,\" katanya pelan. \"Hampir seharian aku menerimanya, Ketua. Orangnya ramah sekali. Dia memuji sepatuku.\"",
+		"\"Kayu dicat,\" katanya pelan. \"Hampir seharian aku menerimanya, Master. Orangnya ramah sekali. Dia memuji sepatuku.\"",
 		{"pilih": [
 			{"t": "Tidak apa-apa. Besok semua uang kita uji di ember.", "uang": -40, "orang": {"setia": 8}, "isi": ["Ember itu sekarang punya tempat tetap di kios. {murid} menjaganya seperti menjaga pusaka, dan curiga pada siapa pun yang memuji sepatunya."]},
 			{"t": "Ganti dari upahmu, sedikit demi sedikit.", "orang": {"setia": -8, "jasa": 5}, "isi": ["{murid} mengangguk. Sebulan penuh dia yang paling teliti di kios. Dia juga yang paling jarang tertawa."]},
@@ -200,7 +200,7 @@ const P := {
 		"Pedagang Market Street mengusulkan pasar malam. Rancangannya digambar di balik kertas bungkus: dua ratus lentera, delapan panggung, dan satu kotak bertulisan 'naga??'.",
 		{"w": "gutao", "t": "Lentera boleh. Panggung boleh. Tanda tanya di belakang naga itu yang membuatku tidak tenang."},
 		{"pilih": [
-			{"t": "Pakai lentera dan panggungnya. Naganya jangan.", "uang": -120, "nama": 5, "resah": -4, "isi": ["Orang datang dari tiga lembah. Tidak ada yang tidur, dan tidak ada yang mau pulang.", {"jika": "sekte:tokoh:heshi:1", "w": "", "t": "He Shi menang lomba makan tanpa tahu dia sedang ikut lomba."}]},
+			{"t": "Pakai lentera dan panggungnya. Naganya jangan.", "uang": -120, "nama": 5, "resah": -4, "isi": [{"gambar": "cg_p_pesta"}, "Orang datang dari tiga lembah. Tidak ada yang tidur, dan tidak ada yang mau pulang.", {"jika": "sekte:tokoh:heshi:1", "w": "", "t": "He Shi menang lomba makan tanpa tahu dia sedang ikut lomba."}]},
 			{"t": "Kecil saja. Yang mau datang bawa lentera sendiri.", "nama": 2, "setia": 1, "isi": ["Lenteranya tidak ada yang sama. Ada yang bentuknya labu, ada yang bentuknya sandal. Dari puncak, jalan pasar itu kelihatan seperti langit yang sedang coba-coba."]},
 			{"t": "Setiap lapak bayar sewa tempat.", "uang": 170, "resah": 2, "isi": ["Pasarnya jadi, sewanya masuk, dan semua harga naik sekeping. Anak-anak menghitung uang jajannya di pinggir, lalu memutuskan naik turun tangga saja."]},
 			{"t": "Aku mau lihat naganya.", "setia": 4, "resah": 3, "isi": ["Naganya terbuat dari kain, enam orang, dan satu petasan yang terlalu besar. Tidak ada yang terluka. Kepalanya ditemukan besok pagi di atap aula, masih tersenyum."]}]}]},

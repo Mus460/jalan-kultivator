@@ -94,7 +94,7 @@ func _rinci_papan(no: int) -> void:
 		detail.add_child(pg)
 		_isi_pager(pg, "r", _hal_regu, bisa.size(), PER_REGU, func(h: int) -> void: _hal_regu = h; _ulang(""))
 	else: detail.add_child(K.gap())
-	var why: String = "Tidak ada murid yang bisa berangkat. Mereka harus cukup umur, sehat, dan ada di rumah." if bisa.is_empty() else "Semua regu sedang keluar. %s Mission Hall untuk menambah regu." % ("Naikkan" if Sekte.bangunan.lv("aula_misi") > 0 else "Bangun") if u.misi_jalan().size() >= u.regu() else "Pilih paling sedikit %d orang." % p.min if _regu.size() < p.min else ""
+	var why: String = "Tidak ada murid yang bisa berangkat. Mereka harus cukup umur, sehat, dan ada di rumah." if bisa.is_empty() else u.boleh_kirim(no, _regu).why
 	if why != "": detail.add_child(K.para(why, 22, MERAH))
 	var h := K.hbox(12)
 	var auto := K.button("Pilihkan", func() -> void: _pilihkan(p, bisa); _ulang("pilihkan"))

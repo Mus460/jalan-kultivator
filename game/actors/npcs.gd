@@ -9,6 +9,7 @@ class Npc extends Node2D:
 	var flip := false
 	var mark := ""       # "" | "tuju" (tujuan quest) | "siap" (bisa dilaporkan)
 	var near := false
+	var kisah: Array      # SIDE yang ditawarkan atau dilaporkan kepadanya
 	var ph := randf() * 10.0
 	func _draw() -> void:
 		var t := Time.get_ticks_msec() * 0.001 + ph
@@ -46,6 +47,7 @@ func _isi() -> void:
 		a.id = n.id
 		a.transform = World.tegak(n.pos)
 		a.tex = Art.tex(D.NPCS.get(n.id, {}).get("art", "npc_" + str(n.id)), Vector2i(48, 32))
+		a.kisah = D.SIDE.keys().filter(func(id: String) -> bool: return D.SIDE[id].dari == a.id or D.SIDE[id].npc == a.id)
 		add_child(a)
 		_list.append(a)
 
@@ -62,7 +64,7 @@ func _process(dt: float) -> void:
 		a.near = d < 34.0
 		if d < 90.0 and absf(dx) > 4.0: a.flip = dx < 0.0
 		a.mark = ""
-		for id in D.SIDE:
+		for id: String in a.kisah:
 			var st := GS.sampingan_status(id)
 			if st == "tawar" and D.SIDE[id].dari == a.id: a.mark = "kisah"
 			elif st == "siap" and D.SIDE[id].npc == a.id: a.mark = "siap"

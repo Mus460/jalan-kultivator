@@ -30,6 +30,9 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.04, 0.05, 0.6))
 
+## arg untuk membuka layar ini lagi di tempat yang sama saat pemain kembali dengan Esc.
+func _tempat_kini() -> Variant: return arg
+
 func _frame(sz: Vector2, title: String, ch: String) -> void:
 	frame = Control.new()
 	add_child(frame)
@@ -155,12 +158,12 @@ func _need_line(icon: String, name_: String, have: int, need: int) -> void:
 	h.add_child(K.label(("%s / %s" if ok else "kurang %s   %s / %s") % ([K.num(have), K.num(need)] if ok else [K.num(need - have), K.num(have), K.num(need)]), 24, K.JADE if ok else Color("ff8a70")))
 	detail.add_child(h)
 
-func _stat(name_: String, val: String) -> void:
+func _stat(name_: String, val: String, warna := K.PAPER) -> void:
 	var h := K.hbox(14)
 	var n := K.label(name_, 24, K.MUTED)
 	n.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(n)
-	h.add_child(K.label(val, 24))
+	h.add_child(K.label(val, 24, warna))
 	detail.add_child(h)
 
 func _act(text: String, ok: bool, why: String, cb: Callable) -> void:
@@ -228,22 +231,13 @@ func _detail_bag(id: String) -> void:
 		detail.add_child(K.gap())
 		detail.add_child(K.para("Pil ini untuk muridmu. Berikan lewat halaman Murid.", 22, K.GOLD))
 	elif it.kind == "pil":
-		var why := _tolak_pil(id)
+		var why := GS.tolak_pil(id)
 		_act("Telan", why == "", why, func():
 			GS.use_pill(id)
 			_fill_bag(true))
 	elif it.kind == "terobosan":
 		detail.add_child(K.gap())
 		detail.add_child(K.para("Simpan. Pil ini terpakai sendiri saat kamu menerobos dengan B.", 22, K.GOLD))
-
-## Alasan yang sama dengan GS.use_pill, supaya terbaca sebelum tombolnya ditekan.
-func _tolak_pil(id: String) -> String:
-	match id:
-		"p_heal", "p_heal2": return "Darahmu masih penuh." if GS.hp >= GS.max_hp() else ""
-		"p_qi", "p_qi2": return "Qi-mu masih penuh." if GS.qi >= GS.max_qi() else ""
-	if GS.stage >= GS.MAX_STAGE: return "Kamu sudah di puncak."
-	if GS.xp >= GS.xp_need(): return "Qi-mu sudah penuh. Menerobos dulu."
-	return "Meridianmu masih panas. Besok lagi." if GS.counts.get("hari_latih", 0) == World.day else ""
 
 # ---------- racik ----------
 func _craft() -> void:
@@ -558,8 +552,8 @@ func _info_daerah(id: String) -> void:
 	var p: String = Sekte.wilayah.pemilik(id)
 	_stat("Provinsi", PetaBenua.PROVINSI[PetaBenua.provinsi(id)].nama)
 	_stat("Dikuasai", "Sektemu" if p == "kita" else Sekte.faksi.F[p].nama if p != "" else "Tidak ada")
-	var lv: Array = D.PETA[id].lv[0]
-	_stat("Tingkat musuh", "%d sampai %d" % [int(lv[1]), int(lv[1] + lv[2])])
+	var lv: Array = GS.tingkat_liar(id)
+	_stat("Tingkat musuh", "%d sampai %d" % [int(lv[1]), int(lv[1] + lv[2])], Color("ff8a70") if lv[1] > GS.stage + 6 else K.PAPER)
 	_stat("Tingkatmu", str(GS.stage))
 	if PetaBenua.ada(World.peta): _stat("Jarak dari sini", "%d daerah" % PetaBenua.jarak(World.peta, id) if id != World.peta else "Kamu di sini")
 	detail.add_child(K.para("Hasil bumi: " + ", ".join(PetaBenua.hasil(id).keys().map(func(k: String) -> String: return D.ITEMS[k].name)) + ".", 21, K.MUTED))

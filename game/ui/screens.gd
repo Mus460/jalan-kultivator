@@ -401,11 +401,13 @@ func _tutup_bab() -> void:
 
 func _ending() -> void:
 	var dua: bool = arg == "tamat2"
-	var v := _framed(Vector2(1100, 800), "Tamat" if dua else "Akhir babak pertama", "終")
+	var v := _framed(Vector2(1100, 880 if dua else 800), "Tamat" if dua else "Akhir babak pertama", "終")
 	v.add_child(K.para("Langit tidak lagi menagih siapa pun. Hujan turun pelan di Cloudrest, dan di bangku yang miring itu selalu ada yang mau bergeser." if dua else "Langit yang robek sudah menutup, sembilan nadi hidup lagi, dan bangku di beranda masih saja basah.", 28))
 	if dua: v.add_child(K.para("%s berdiri dengan %d murid, %d daerah, dan %d anak yang memanggilmu pulang untuk makan." % [Sekte.nama, Sekte.murid.jumlah(), Sekte.wilayah.milik("kita").size(), Sekte.keluarga.anak().size()] if not Sekte.keluarga.anak().is_empty() else "%s berdiri dengan %d murid dan %d daerah. Semua orang hafal di mana cangkirmu ditaruh." % [Sekte.nama, Sekte.murid.jumlah(), Sekte.wilayah.milik("kita").size()], 28, K.JADE))
-	else: v.add_child(K.para({"laras": "Hong Ling masih menghitung lentera setiap malam. Kalau hitungannya kebetulan benar, kalian berdua pura-pura tidak sadar.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk melatih kesabaran murid.",
-		"kirana": "Bai Xue selalu bangun sebelum matahari terbit karena takut ketinggalan pagi. Sampai sekarang belum pernah ketinggalan."}.get(GS.pasangan, "Rumahmu selalu ramai, dan semua orang di dalamnya hafal di mana cangkirmu ditaruh."), 28))
+	if not dua or GS.pasangan != "": v.add_child(K.para({"laras": "Hong Ling masih menghitung lentera setiap malam. Kalau hitungannya kebetulan benar, kalian berdua pura-pura tidak sadar.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk melatih kesabaran murid.",
+		"kirana": "Bai Xue selalu bangun sebelum matahari terbit karena takut ketinggalan pagi. Sampai sekarang belum pernah ketinggalan.",
+		"lian": "Zhao Lian masih mencatat semua pengeluaran rumah. Di halaman terakhir ada satu baris tanpa angka: tidak ada yang perlu dikurangi.",
+		"shuo": "Yan Shuo memasak buat satu sekte setiap malam. Masakannya tetap keasinan sedikit, tapi belum pernah ada sisa."}.get(GS.pasangan, "Rumahmu selalu ramai, dan semua orang di dalamnya hafal di mana cangkirmu ditaruh."), 28))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 60)
