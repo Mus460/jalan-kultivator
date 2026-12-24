@@ -18,6 +18,11 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | E | Bicara, petik, tambang |
 | H / R | Telan Healing Pill / Qi Pill |
 | F | Terbang di atas pedang, mulai ranah Foundation Establishment |
+| Z X C V | Empat jurus agung, terbuka di babak dua |
+| G | Halaman sekte: semua urusan sekte dan dagang dari satu tempat |
+| N | Kabar dan kejadian yang menunggu keputusanmu |
+| T | Menyapa warga |
+| 6 7 8 | Perintah pasukan saat perang |
 | I / M / L / Esc | Tas / peta / jurnal / jeda, simpan, dan pengaturan |
 | 1 sampai 4 (saat dialog) | Memilih jawaban |
 
@@ -48,6 +53,20 @@ Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lant
   - Earth Wall → Stone Spear Array → Mountain Emperor Seal
 - **Hong Ling, Lin Feng, Bai Xue**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
 - **Kisah sampingan**: 24 kisah, ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal.
+
+## Babak dua: membangun sekte (bab 9 sampai 20)
+
+Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dekat perpustakaan. Kalau mulai dari awal, tamatkan delapan bab dulu.
+
+- **Benua Nine Provinces**: 63 daerah dengan kota, pasar, dan kekaisaran. Berjalan ke tepi daerah untuk menyeberang ke daerah sebelah. Angka merah di peta berarti musuhnya jauh lebih kuat darimu.
+- **27 ranah**: tiap ranah punya aura sendiri. Tahap besar butuh pil dan kesengsaraan petir.
+- **Sekte**: tekan G. Bangun gedung, terima murid, kirim mereka bermisi, dan jaga beras serta gaji. Murid bisa naik pangkat, terluka, dan gugur.
+- **Berjualan**: bicara dengan pedagang kota untuk menggelar lapak. Lihat gerak tangan dan badan pembeli, karena wajahnya bisa bersandiwara. Ada tawar-menawar, langganan, pesanan, kios yang dijaga murid, karavan, dan lelang tiap tujuh hari.
+- **Harga berbeda tiap kota**: beli di tempat yang melimpah, jual di tempat yang kekurangan. Buku dagang mencatat harga yang pernah kamu lihat.
+- **Perang dan persatuan**: daerah bisa direbut dan bisa direbut balik. Sekte lain bisa jadi sekutu, musuh, atau bergabung.
+- **Keluarga dan penyamaran**: menikah, membesarkan anak, dan memakai topeng untuk masuk ke tempat yang tidak menerimamu. Semuanya boleh dilewati.
+
+## Simpanan
 
 Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara.
 

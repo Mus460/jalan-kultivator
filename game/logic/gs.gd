@@ -208,7 +208,7 @@ func load_game() -> bool:
 	World.day = maxi(1, int(_num(d, "day", 1.0)))
 	var a: Variant = d.get("pos")
 	pos = Vector2(a[0], a[1]) if a is Array and a.size() == 2 and a[0] is float and a[1] is float else Vector2.ZERO
-	if d.hp <= 0.0: pos = Vector2.ZERO
+	if d.hp <= 0.0 or not d.has("babak2"): pos = Vector2.ZERO      # simpanan sebelum v3: mulai di titik datang, bukan di sebelah bos yang ditinggal
 	Sekte.muat(_kamus(d, "babak2"))
 	hp = clampf(d.hp, 0.0, max_hp())      # sesudah Sekte.muat: anugerah kuil ikut menentukan batasnya
 	qi = clampf(d.qi, 0.0, max_qi())

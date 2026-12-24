@@ -280,7 +280,7 @@ func test_migrasi() -> void:
 		var lama := {"v": 1, "seed": 9, "root": "es", "stage": 12, "xp": 0, "hp": 50, "qi": 10, "stones": 5, "sword": 2, "quest": i, "inv": {"herb": 3}, "skills": {"es": 2}, "counts": {"wolf": 4, "base": 1}, "pos": [10, 20]}
 		put(gs.save_path, JSON.stringify(lama))
 		gs.new_game("api", 1)
-		ok(gs.load_game(), "muat simpanan v1 misi %d" % i)
+		ok(gs.load_game() and gs.pos == Vector2.ZERO, "muat simpanan v1 misi %d, mulai di titik datang" % i)
 		var id: String = D.URUTAN_LAMA[i] if i < D.URUTAN_LAMA.size() else "dewa"
 		ok(gs.quest < D.QUESTS.size() and D.QUESTS[gs.quest].id == id, "v1 misi %d menjadi %s" % [i, id])
 		ok(gs.peta == "embun" and gs.pasangan == "" and gs.bendera.is_empty() and gs.counts.wolf == 4 and gs.skills.es == 2, "v1 cerita kosong, sisanya utuh")
