@@ -6,7 +6,7 @@ const P := {
 		{"pilih": [
 			{"t": "Duduk saja, makan dengan tenang.", "beri": {"p_heal": 1}, "isi": ["Mi-nya enak sekali. Tukang cuci piring diam-diam menambah daging dan pil kecil di mangkukmu. \"Kita-kita harus saling jaga,\" bisiknya. Kamu mengingat wajahnya."]},
 			{"t": "Pesan semua menu, bayar tunai di muka.", "uang": -50, "nama": 3, "isi": ["Restoran itu hening. Mejamu dipindah ke depan, lalu ke balkon, lalu pemiliknya sendiri yang mengipasi. Kamu membungkus semuanya untuk anak-anak di gang belakang."]},
-			{"t": "Lepas penyamaran, tanya ulang mejanya di mana.", "nama": 5, "resah": 2, "isi": [{"gambar": "cg_p_topeng"}, "Pelayan itu menjatuhkan nampan. Satu restoran berlutut, termasuk yang sedang di jamban. Mulai besok semua orang berbaju lusuh dilayani dengan ketakutan, dan pengemis asli jadi salah tingkah."]}]}]},
+			{"t": "Lepas penyamaran, tanya ulang mejanya di mana.", "buka_topeng": true, "nama": 5, "resah": 2, "isi": [{"gambar": "cg_p_topeng"}, "Pelayan itu menjatuhkan nampan. Satu restoran berlutut, termasuk yang sedang di jamban. Mulai besok semua orang berbaju lusuh dilayani dengan ketakutan, dan pengemis asli jadi salah tingkah."]}]}]},
 
 	"preman_pasar": {"judul": "Uang Keamanan", "jika": "sesudah:topeng & sekte:bertopeng:1", "di": "kota", "jeda": 50, "isi": [
 		"Tiga preman menghadang. Yang di tengah memutar-mutar pisau, lalu menjatuhkannya, lalu mengambilnya lagi. \"Uang keamanan,\" katanya. \"Keamanan dari kami.\"",
@@ -68,7 +68,7 @@ const P := {
 			{"t": "Dengarkan saja. Copet, kuli, orang buangan. Benar kok.", "setia": 6, "nama": -1, "isi": ["Kamu menceritakannya waktu makan malam di rumah. Hening sebentar, lalu semuanya tertawa sampai ada yang tersedak. Besoknya di pintu asrama ada tulisan: COPET, KULI, DAN ORANG BUANGAN. Hurufnya rapi, dengan bunga."]},
 			{"t": "Ajak mereka bertaruh soal turnamen antarsekte.", "uang": 100, "nama": -2, "isi": ["Mereka kalah taruhan bulan berikutnya dan membayar sambil bersungut-sungut. Kamu tidak pernah memberitahu siapa kamu, dan itu mengganggu tidurmu lebih dari yang kamu kira."]}]}]},
 
-	"meng_singgah": {"judul": "Gosip Captain Meng", "jika": "sesudah:tiga_orang", "di": "kota", "siapa": "sumi", "sekali": true, "isi": [
+	"meng_singgah": {"judul": "Gosip Captain Meng", "jika": "sesudah:tiga_orang & !sekte:bertopeng:1", "di": "kota", "siapa": "sumi", "sekali": true, "isi": [
 		{"w": "", "t": "Suara kaki kayu di atas papan. Captain Meng merangkulmu dari belakang dan hampir mematahkan lehermu."},
 		"Nah, ini dia orangnya! Di Lantern Harbor kamu sudah jadi lagu, tahu nggak? Lagunya jelek! Aku yang bikin! Sini, minum dulu, aku punya tiga gosip dan cuma satu yang benar.",
 		{"pilih": [
@@ -76,10 +76,10 @@ const P := {
 			{"t": "Ajari lagunya ke murid-muridku.", "setia": 4, "nama": -1, "isi": ["Siap! Bait keempat jangan dinyanyikan di depan anak kecil! Bait kelima jangan di depan siapa pun!"]},
 			{"t": "Muatan kapalmu apa hari ini?", "uang": -60, "barang": {"garam": 40}, "isi": ["Hahaha! Sudah jadi pedagang rupanya! Garam, kering, asin, persis omonganku. Ambil, harga kawan."]}]}]},
 
-	"gerbang_kota": {"judul": "Antrean di Gerbang", "jika": "sesudah:ke_zhaojing", "di": "kota", "jeda": 70, "isi": [
+	"gerbang_kota": {"judul": "Antrean di Gerbang", "jika": "sesudah:ke_zhaojing & !sekte:bertopeng:1", "di": "kota", "jeda": 70, "isi": [
 		"Penjaga gerbang menahan barisan panjang petani karena 'cap surat jalannya kurang bulat'. Matahari terik. Sayuran mereka mulai layu. Kamu boleh lewat, kata penjaga, sambil membungkuk.",
 		{"pilih": [
 			{"t": "Aku ikut mengantre, di paling belakang.", "nama": 3, "hubungan": {"zhao": -3}, "isi": ["Penjaga itu berkeringat dingin melihatmu berdiri di belakang gerobak lobak. Dalam sepuluh menit semua cap mendadak cukup bulat."]},
-			{"t": "Bayari capnya, semuanya.", "uang": -70, "resah": -4, "nama": 1, "isi": ["Seorang petani memaksamu menerima lobak. Lalu petani berikutnya. Kamu masuk ibu kota dengan tiga puluh lobak."]},
+			{"t": "Bayari capnya, semuanya.", "uang": -70, "resah": -4, "nama": 1, "isi": ["Seorang petani memaksamu menerima lobak. Lalu petani berikutnya. Kamu masuk kota dengan tiga puluh lobak."]},
 			{"t": "Lewat saja. Itu bukan urusanku.", "hubungan": {"zhao": 4}, "nama": -2, "isi": ["Kamu lewat. Di belakangmu seorang nenek bertanya pelan ke cucunya, itu tadi siapa. \"Bukan siapa-siapa, Nek,\" jawab cucunya."]}]}]},
 }

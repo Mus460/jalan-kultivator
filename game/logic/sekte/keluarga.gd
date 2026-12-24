@@ -5,10 +5,12 @@ const Murid := preload("res://logic/sekte/data/nama_murid.gd")
 const TAHUN := 24
 const UMUR := {"bayi": 0, "kecil": 3, "remaja": 11, "dewasa": 18}
 const HATI_LAMAR := 8
+const HATI_DEKAT := 6
 const MESRA_BENIH := 50
 const BENIH_HARI := 6
 const ASAH_MAKS := 20.0
 const LAMA := ["laras", "bayu", "kirana"]
+## Tiga teman babak satu boleh didekati bila sudah jadi pasangan, atau selama belum ada pasangan dan hatinya setinggi syarat malam aurora (bab 6).
 ## kenal = misi babak dua yang membuat kalian saling mengenal; kencan 0 dan 1 masih berteman, sisanya sudah mesra.
 const ORANG := {
 	"laras": {"nama": "Hong Ling", "elemen": "api", "kencan": [
@@ -38,7 +40,7 @@ const ORANG := {
 	"kirana": {"nama": "Bai Xue", "elemen": "es", "kencan": [
 		"Bai Xue ingin tahu kenapa orang suka pasar. Kalian berkeliling sampai sore, dan dia pulang membawa empat belas kancing.",
 		"Kalian memasak sup. Bai Xue mencicipinya tiap sepuluh hitungan, dan waktu matang supnya tinggal setengah.",
-		"Bai Xue bertanya kenapa jantungnya cepat kalau kamu dekat. Setelah kamu jelaskan, dia mengangguk serius dan minta kamu lebih dekat lagi.",
+		"Bai Xue menghitung detak jantungnya. Katanya, kalau kamu dekat selalu jadi cepat. Dia mengangguk serius, lalu minta kamu lebih dekat lagi supaya bisa dihitung ulang.",
 		"Kalian berbaring melihat bintang. Bai Xue menunjuk satu yang paling terang. \"Itu sudah ada waktu aku tidur dulu. Sekarang aku melihatnya sama kamu.\"",
 		"Bai Xue merajut sarung tangan untukmu. Jarinya ada enam. Katanya untuk jaga-jaga."],
 		"lamaran": [
@@ -50,7 +52,7 @@ const ORANG := {
 	"lian": {"nama": "Zhao Lian", "elemen": "tanah", "kenal": "putri_gandum", "kencan": [
 		"Zhao Lian mengajakmu memeriksa harga beras di tiga pasar. Dia menyebutnya jalan-jalan, dan kelihatannya dia sungguh menikmatinya.",
 		"Kalian minum teh di kedai kecil. Zhao Lian lega sekali karena tidak ada yang membungkuk sebelum dia boleh duduk.",
-		"Zhao Lian menanam padi untuk pertama kalinya. Lumpurnya sampai ke pipi, dan dia melarangmu mengelapnya. \"Biar saja. Ini gelar yang kudapat sendiri.\"",
+		"Zhao Lian ikut turun ke sawah menanam padi. Lumpurnya sampai ke pipi, dan dia melarangmu mengelapnya. \"Biar saja. Ini gelar yang kudapat sendiri.\"",
 		"Kalian kabur dari sebuah upacara lewat jendela dapur. Zhao Lian tertawa pelan sepanjang jalan sambil memegang tanganmu.",
 		"Zhao Lian menaruh catatan gandumnya, lalu duduk di sampingmu tanpa membawa pekerjaan apa pun. Kamu tahu itu jarang sekali."],
 		"lamaran": [
@@ -64,7 +66,7 @@ const ORANG := {
 		"Yan Shuo memasak untuk seluruh asrama. Kamu kebagian mengupas bawang, dan dia tertawa keras melihatmu menangis.",
 		"Kalian minum arak di atap. Yan Shuo bilang, di rumah ayahnya tidak ada yang pernah duduk santai begini. Dia menggeser duduknya lebih dekat.",
 		"Yan Shuo mengajarimu membumbui ikan. Tangannya hangat memegang tanganmu, dan garamnya jadi kebanyakan. Tidak ada yang mengeluh.",
-		"Yan Shuo ketiduran di bahumu. Baru kali ini kamu lihat dia tidur tanpa menaruh pedang di dekat tangannya."],
+		"Yan Shuo ketiduran di bahumu. Pedangnya ketinggalan di dapur, padahal dulu dia tidak pernah bisa tidur tanpa pedang di dekat tangannya."],
 		"lamaran": [
 			{"w": "", "t": "Kamu mengeluarkan dua cincin giok tepat waktu Yan Shuo mengangkat tutup panci. Tutup itu jatuh dan menggelinding sampai ke halaman."},
 			{"w": "shuo", "t": "Kamu melamarku waktu aku bau bawang begini? Serius?", "r": "kaget"},
@@ -110,7 +112,7 @@ func mesra() -> int: return s.mesra
 func nama_orang(id: String) -> String: return ORANG[id].nama if ORANG.has(id) else ""
 
 func _kenal(id: String) -> bool:
-	if id in LAMA: return GS.pasangan == id
+	if id in LAMA: return GS.pasangan == id or GS.bendera.has("malam_aurora") and int(GS.hati.get(id, 0)) >= HATI_DEKAT and (id != "laras" or GS.bendera.has("laras_pulang"))
 	var q: int = GS.D.misi(ORANG[id].kenal)
 	return GS.bendera.has("kenal_" + id) or q >= 0 and GS.quest > q
 
@@ -144,9 +146,9 @@ func boleh_lamar(id: String) -> Dictionary:
 	if s.nikah != "": return _tidak("Kamu sudah menikah dengan %s" % nama_orang(s.nikah))
 	if not id in calon():
 		return _tidak("Kamu sudah bersama %s" % nama_orang(GS.pasangan) if GS.pasangan != "" else "Kalian belum saling kenal")
-	if int(GS.hati.get(id, 0)) < HATI_LAMAR: return _tidak("Kalian belum cukup dekat. Butuh %d hati" % HATI_LAMAR)
+	if int(GS.hati.get(id, 0)) < HATI_LAMAR: return _tidak("Kalian belum cukup dekat. Butuh %d hati, sekarang %d" % [HATI_LAMAR, int(GS.hati.get(id, 0))])
 	if Sekte.bangunan.lv("rumah_ketua") < 1: return _tidak("Bangun Sect Master's House dulu supaya kalian punya rumah")
-	if not Sekte.kas.cukup({"cincin": 1}).ok: return _tidak("Butuh Paired Jade Rings")
+	if not Sekte.kas.cukup({"cincin": 1}).ok: return _tidak("Butuh Paired Jade Rings. Dijual juga di pasar kota")
 	return {"ok": true, "why": ""}
 
 func lamar(id: String) -> Dictionary:
@@ -193,7 +195,7 @@ func boleh_tanam() -> Dictionary:
 	if anak().any(func(a: Dictionary) -> bool: return a.tahap_umur == "benih"): return _tidak("Masih ada Soul Lotus yang belum mekar")
 	if _di_rumah() >= kamar(): return _tidak("Kamar anak penuh. Naikkan Sect Master's House")
 	if s.mesra < MESRA_BENIH: return _tidak("Kalian jarang berdua akhir-akhir ini. Ajak %s jalan-jalan dulu" % nama_orang(s.nikah))
-	if not Sekte.kas.cukup({"benih_jiwa": 1}).ok: return _tidak("Butuh Soul Lotus Seed")
+	if not Sekte.kas.cukup({"benih_jiwa": 1}).ok: return _tidak("Butuh Soul Lotus Seed. Dijual di pasar kota besar")
 	return {"ok": true, "why": ""}
 
 func tanam_benih() -> Dictionary:
@@ -209,7 +211,7 @@ func boleh_angkat() -> Dictionary:
 	if Sekte.bangunan.lv("sekolah") < 1: return _tidak("Belum ada Little School")
 	if kamar() < 1: return _tidak("Belum ada Sect Master's House")
 	if _di_rumah() >= kamar(): return _tidak("Kamar anak penuh. Naikkan Sect Master's House")
-	if Sekte.hari < s.angkat: return _tidak("Belum ada anak lain yang mencari rumah")
+	if Sekte.hari < s.angkat: return _tidak("Belum ada anak lain yang mencari rumah. Tanyakan lagi %d hari lagi" % (s.angkat - Sekte.hari))
 	return {"ok": true, "why": ""}
 
 ## Mengangkat anak yatim dari Little School; boleh juga tanpa pasangan. Paling cepat sekali setahun.
@@ -314,6 +316,7 @@ func harian(hari: int) -> void:
 	if s.mesra > 40: s.mesra -= 1
 	for a: Dictionary in s.anak:
 		if a.gugur: continue
+		if a.get("sambut", false): _sambut(a)
 		if a.murid > 0: _periksa_murid(a)
 		# Pasangan ikut menjaga; hanya orang tua tunggal yang lama tidak menengok membuat anak menjauh, itu pun sedikit.
 		elif s.nikah == "" and hari - a.asuh > 3 and a.kasih > 30 and a.tahap_umur in ["bayi", "kecil", "remaja"]: a.kasih -= 1
@@ -326,8 +329,14 @@ func harian(hari: int) -> void:
 
 func _lahir(a: Dictionary) -> void:
 	Sekte.bangunkan("Soul Lotus mekar. Anakmu lahir")
+	a.sambut = true
 	Bus.sekte_berubah.emit()
-	if GS.tribulation or not GS.playing: return
+	_sambut(a)
+
+## Adegan kelahiran menunggu hari berikutnya bila pemain sedang disambar petir, bertempur, atau tumbang.
+func _sambut(a: Dictionary) -> void:
+	if GS.tribulation or not GS.playing or GS.hp <= 0.0 or Sekte.perang.bertempur(): return
+	a.erase("sambut")
 	Bus.adegan.emit.call_deferred("", [{"gambar": "cg_p_anak"},
 		{"w": "", "t": "Kelopak Soul Lotus terbuka satu per satu. Di tengahnya, seorang bayi menguap lebar, lalu menggenggam jarimu erat sekali."},
 		{"w": s.nikah, "t": {"laras": "Kecil banget... Eh, jangan ketawa. Aku nggak nangis, ini kena asap lentera.", "bayu": "Aku sudah menyiapkan sambutan resmi. Sekarang aku tidak ingat satu kata pun.",
@@ -337,7 +346,9 @@ func _lahir(a: Dictionary) -> void:
 
 func _periksa_murid(a: Dictionary) -> void:
 	if not Sekte.murid.satu(a.murid).is_empty(): return
-	if Sekte.murid.almarhum().any(func(m: Dictionary) -> bool: return m.no == a.murid): a.gugur = true
+	if Sekte.murid.almarhum().any(func(m: Dictionary) -> bool: return m.no == a.murid):
+		a.gugur = true
+		Sekte.kabar("Tempat duduk %s di meja makan dibiarkan kosong. Tidak ada yang tega memindahkan mangkuknya." % a.nama, "keluarga", true)
 	else:
 		a.murid = 0
 		Sekte.kabar("%s pulang ke rumah dan langsung mencari makanan di dapur." % a.nama, "keluarga")

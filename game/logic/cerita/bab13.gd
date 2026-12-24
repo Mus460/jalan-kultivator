@@ -27,7 +27,7 @@ const QUESTS := [
 	{"id": "ke_zhaojing", "title": "Kota yang Tidak Pernah Gelap", "desc": "Pergi ke Zhaojing, ibu kota Great Zhao, tiga daerah di sebelah barat Cloudrest Peak.", "type": "go", "what": "w33", "npc": "", "peta": "w33",
 		"reward": {"stone": 2000, "p_heal2": 3, "xp": 70000},
 		"say": {
-			"gutao": ["Ke barat terus, Ketua, tiga daerah. Kalau ada yang bertanya kita sekte dari mana, jawab saja yang benar. Kalau mereka tertawa, catat namanya. Aku mau tahu berapa orang."],
+			"gutao": ["Ke barat terus, Ketua, tiga daerah. Kalau ada yang bertanya kita sekte dari mana, jawab saja yang benar. Kalau mereka tertawa, catat namanya. Aku mau tahu berapa orang.", "Pertama kali memang harus jalan kaki. Tapi kalau Cloud Dock sudah berdiri, kota yang pernah Ketua datangi bisa didatangi lagi naik Cloud Boat, dari mana saja, lewat peta."],
 			"liusan": ["Lewat jembatanku saja, Tetangga! Buat peserta turnamen ada potongan. Yang menang kugratiskan. Yang kalah kuberi kue."],
 			"yuze": ["Hati-hati dengan yang duduk di tribun selatan. Kalau mereka tersenyum, lebih hati-hati lagi."]},
 		"done": [
@@ -117,7 +117,7 @@ const QUESTS := [
 	{"id": "putri_gandum", "title": "Pasir di Bawah Beras", "desc": "Perempuan berbaju abu-abu yang selalu menghitung karung itu menyelipkan catatan di tasmu: 'Lumbung istana. Bawa mata yang jujur.' Temui Zhao Lian di Zhaojing.", "type": "talk", "npc": "lian", "peta": "w33",
 		"reward": {"stone": 3500, "beras": 120, "teh": 10, "xp": 120000},
 		"say": {
-			"gutao": ["Perempuan yang di gudang itu menghitung karung dua kali, dari kiri, lalu dari kanan. Orang yang begitu biasanya jujur, atau sedang ketakutan. Temui dia, Ketua."],
+			"gutao": ["Dari cerita Ketua, perempuan di gudang itu menghitung karung dua kali, dari kiri, lalu dari kanan. Orang yang begitu biasanya jujur, atau sedang ketakutan. Temui dia, Ketua."],
 			"shuo": ["Yang baju abu-abu di lumbung? Dia tiap hari ambil sup, dua mangkuk, tapi yang satu selalu dikasih ke tukang karung. Kalau dia mengajakmu bicara, dengarkan."]},
 		"done": [
 			{"gambar": "cg_b13_2"},
@@ -126,7 +126,7 @@ const QUESTS := [
 			"Tiga lumbung. Di atas kertas isinya cukup untuk setahun. Kenyataannya cukup untuk empat puluh hari. Sisanya pasir, dilapis beras setebal satu jengkal supaya kelihatan penuh.",
 			{"w": "kau", "t": "Siapa yang mengambil berasnya?"},
 			"Aku belum tahu, dan aku tidak suka menebak. Yang aku tahu, ada yang membeli beras di sembilan provinsi sedikit demi sedikit, selalu lewat nama orang yang sudah meninggal. Dan seseorang di istana menandatangani laporannya.",
-			"Aku butuh orang luar yang mau membawa salinan catatanku. Orang istana bisa dibeli. Tadi malam aku melihatmu tidak bisa dibeli, padahal petinya sudah dibuka. Jadi aku memilihmu. Itu bukan pujian, itu perhitungan.",
+			"Aku butuh orang luar yang mau membawa salinan catatanku. Orang istana bisa dibeli. Di lorong itu aku melihatmu tidak bisa dibeli, padahal petinya sudah dibuka. Jadi aku memilihmu. Jangan senang dulu, ini cuma hasil hitungan.",
 			{"efek": "guncang"},
 			{"w": "", "t": "Pintu digedor. 'TUAN PUTRI! Tuan Putri Lian! Upacara minum tehnya sudah mulai! Tinggal sembilan jam lagi!'"},
 			{"w": "lian", "t": "Aduh.", "r": "kaget"},
@@ -136,8 +136,8 @@ const QUESTS := [
 				{"t": "(Angkat karungnya di bahu, lalu keluar lewat pintu belakang.)", "isi": [{"w": "", "t": "Kamu berjalan melewati empat pengawal dan seorang menteri. Tidak ada yang memperhatikan orang yang memanggul karung. Dari dalam karung terdengar bisikan: 'Belok kiri. Kiri yang satunya.'"}]}]},
 			{"w": "lian", "t": "Terima kasih. Maaf soal tadi. Kalau kubilang dari awal bahwa aku putri kaisar, kamu akan membungkuk, dan orang yang membungkuk tidak bisa melihat isi karung."},
 			{"w": "lian", "t": "Ayahku pura-pura tidur di setiap rapat. Kakakku yakin semua akan beres kalau semua orang menurut padanya. Dan di luar tembok, ada petani yang mencampur buburnya dengan kulit kayu. Aku yang menghitung, jadi aku yang tidak bisa tidur."},
-			{"jika": "minta_bangku", "isi": [{"w": "lian", "t": "Tadi di depan takhta kamu tidak mau duduk sendirian. Selama dua puluh enam tahun, aku tidak pernah melihat orang menolak kursi itu. Aku sampai lupa menulisnya di buku."}],
-				"lain": [{"w": "lian", "t": "Tadi kamu duduk di kursi itu, lalu berdiri lagi sebelum hitungan kesepuluh. Aku menghitungnya. Kebanyakan orang harus ditarik turun."}]},
+			{"jika": "minta_bangku", "isi": [{"w": "lian", "t": "Di depan takhta itu kamu tidak mau duduk sendirian. Selama dua puluh enam tahun, aku tidak pernah melihat orang menolak kursi itu. Aku sampai lupa menulisnya di buku."}],
+				"lain": [{"w": "lian", "t": "Waktu itu kamu duduk di kursinya, lalu berdiri lagi sebelum hitungan kesepuluh. Aku menghitungnya. Kebanyakan orang harus ditarik turun."}]},
 			{"jika": "!pasangan", "isi": [
 				{"pilih": [
 					{"t": "Kamu sendiri sudah makan hari ini?", "hati": {"lian": 2}, "isi": [{"w": "lian", "t": "Aku... tidak ada di catatanku.", "r": "kaget"}, {"w": "", "t": "Kalian memasak segenggam beras yang di atas pasir itu di panci kecil milik penjaga gudang. Zhao Lian makan sambil berdiri, lalu sambil duduk, lalu dia lupa membuka bukunya sampai nasinya habis."}, {"w": "lian", "t": "Beras baru. Rasanya enak sekali kalau tidak ada yang berpidato dulu.", "r": "senyum"}]},
@@ -149,7 +149,7 @@ const QUESTS := [
 			{"set": "catatan_lian"}, {"set": "teman_lian"}, {"gambar": ""},
 			{"w": "", "t": "Kamu pulang dengan buku kecil terselip di balik jubah. Di halaman terakhirnya ada satu baris yang ditulis lebih pelan dari yang lain: 'Lumbung bisa kosong. Yang berbahaya, kalau semua orang bilang penuh.'"}]},
 
-	{"id": "sekutu_pertama", "title": "Bangku Kedua", "desc": "Dapatkan 1 sekutu. Di panel sekte, bagian faksi, pilih sekte yang hubungannya paling tinggi, misalnya Willow Bridge sesudah kalian berdamai, Nine Crane, atau Mud Lotus. Kirim hadiah tiap empat hari sampai hubungannya paling sedikit 50, lalu ajak bersekutu. Biayanya dari kas sekte. Setelah berhasil, temui Old Gu.", "type": "sekte", "what": "sekutu", "goal": 1, "npc": "gutao",
+	{"id": "sekutu_pertama", "title": "Bangku Kedua", "desc": "Dapatkan 1 sekutu. Di panel sekte, bagian faksi, pilih yang hubungannya paling tinggi, misalnya Willow Bridge, Nine Crane, atau Mud Lotus. Kirim hadiah tiap empat hari sampai hubungannya paling sedikit 50, lalu ajak bersekutu. Biayanya dari kas sekte. Setelah berhasil, temui Old Gu.", "type": "sekte", "what": "sekutu", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 4000, "sutra": 10, "xp": 130000},
 		"say": {
 			"gutao": ["Bersekutu itu seperti meminjamkan sapu, Ketua. Mulai dari hadiah kecil. Tiap sekte cuma mau menerima utusan beberapa hari sekali, jadi jangan buru-buru. Yang dekat dan ramah dulu: Nine Crane, Mud Lotus, atau Willow Bridge.", "Kalau hubungannya sudah lima puluh, ajak bersekutu. Kalau ditolak, biayanya tidak jadi keluar. Coba lagi dua hari kemudian. Envoy Pavilion juga membantu."],
@@ -169,7 +169,7 @@ const QUESTS := [
 			{"sekte": {"nama": 10}},
 			"Omong-omong, Ketua, catatan putri itu sudah kubaca. Tiga kali. Angkanya rapi, dan setiap angka yang rapi itu mengerikan. Nanti, kalau beras mulai mahal, kita akan tahu dia benar."]},
 
-	{"id": "naik_kelas", "title": "Lebih Tinggi dari Kursi", "desc": "Capai ranah Immortal King. Untuk menerobos ke sana kamu butuh King's Blood Pill, dan sebelumnya Lord's Breath Pill untuk Immortal Lord. Racik keduanya di Alchemy Pavilion. Bahan khasnya dari provinsi lain: jelajahi, beli di kotanya, atau kirim murid. Setelah itu temui Old Gu.", "type": "stage", "goal": 39, "npc": "gutao",
+	{"id": "naik_kelas", "title": "Lebih Tinggi dari Kursi", "desc": "Capai ranah Immortal King. Tiap ranah butuh pilnya sendiri, berurutan: Mystic Dew Pill, Golden Body Pill, Lord's Breath Pill, lalu King's Blood Pill. Racik di Alchemy Pavilion. Bahan khasnya dari provinsi lain: jelajahi, beli di kotanya, atau kirim murid. Setelah itu temui Old Gu.", "type": "stage", "goal": 39, "npc": "gutao",
 		"reward": {"stone": 5000, "p_latih": 2, "p_heal2": 4, "xp": 150000},
 		"say": {
 			"gutao": ["Dragon Vein Ink ada di Zhaojing dan sekitarnya. Jade Root di Jade River, sebelah selatan. Star Dust di Stargaze, sebelah utara. Cloud Dew di gunung kita sendiri. Kalau malas berjalan, pasar kota provinsinya biasanya punya, dan mereka tahu Ketua butuh.", "Ada surat dari Golden Crow. Isinya kosong. Cuma kertas, agak hangus di pinggirnya. Kurasa itu isinya."],

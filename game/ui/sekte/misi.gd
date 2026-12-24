@@ -73,7 +73,7 @@ func _rinci_papan(no: int) -> void:
 	_judul(p)
 	var kata := ""
 	for x: Array in BAHAYA: if kata == "" and p.bahaya <= x[0]: kata = x[1]
-	detail.add_child(K.para("%s. %s Butuh %s orang selama %d hari. Tawaran ini hilang %d hari lagi." % [kata, "Paling parah cuma terluka." if p.tingkat <= 1 else "Kalau gagal, bisa ada yang tidak pulang.", str(p.min) if p.min == p.maks else "%d sampai %d" % [p.min, p.maks], p.lama, maxi(1, p.sampai - Sekte.hari)], 22, K.MUTED))
+	detail.add_child(K.para("%s. %s Butuh %s orang selama %d hari. Tawaran ini hilang %d hari lagi." % [kata, "Paling parah cuma terluka." if p.tingkat <= 1 else "Ada kemungkinan tidak semua pulang, apalagi kalau gagal.", str(p.min) if p.min == p.maks else "%d sampai %d" % [p.min, p.maks], p.lama, maxi(1, p.sampai - Sekte.hari)], 22, K.MUTED))
 	var bisa: Array = u.semua().filter(func(m: Dictionary) -> bool: return u.boleh_tempur(m) and not u._di_medan(m.no)).map(func(m: Dictionary) -> Array: return [u.daya(m.no), m])
 	# yang menganggur dulu, lalu yang terkuat
 	bisa.sort_custom(func(a: Array, b: Array) -> bool: return a[1].tugas == "" if (a[1].tugas == "") != (b[1].tugas == "") else a[1].no < b[1].no if a[0] == b[0] else a[0] > b[0])

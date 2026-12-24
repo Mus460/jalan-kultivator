@@ -43,7 +43,8 @@ func _detail_pesanan(p: Dictionary) -> void:
 	_need_line(p.barang, _nama(p.barang), _punya(p.barang), p.n)
 	_stat("Bayaran", K.num(p.bayar))
 	var umum: int = Sekte.pasar.harga_jual(p.kota, p.barang, 1) * p.n
-	if p.bayar > umum: _stat("Dibanding dijual di pasar", "lebih %s" % K.num(p.bayar - umum))
+	if umum > 0 and p.bayar > umum: _stat("Dibanding dijual di pasar", "lebih %s" % K.num(p.bayar - umum))
+	elif umum == 0: detail.add_child(K.para("Pedagang di kota itu tidak membeli barang ini, jadi hanya laku lewat pesanan atau lapak.", 21, K.MUTED))
 	_stat("Tenggat", _sisa(p.sampai - Sekte.hari))
 	_stat("Uang jaminan", K.num(p.jaminan))
 	detail.add_child(K.para("Jaminannya kembali saat barang diantar, dan hangus kalau lewat tenggat." if not p.ambil else "Antar sendiri ke %s, atau titipkan di karavan sekte yang menuju ke sana." % Wil.nama(p.kota), 21, K.MUTED))

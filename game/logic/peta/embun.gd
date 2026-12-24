@@ -7,7 +7,11 @@ const INFO := {
 }
 const NPCS := {
 	"tetua": {"name": "Elder Ruan", "title": "Guardian of Morning Dew Sect", "art": "npc_tetua", "role": "cerita", "ada": {"embun": "!ranu_gugur"},
-		"obrol": [["", ["Enak ya hujannya hari ini. Sini duduk, Nak. Bangkunya basah, tapi lama-lama juga terbiasa."]]]},
+		"obrol": [["", ["Enak ya hujannya hari ini. Sini duduk, Nak. Bangkunya basah, tapi lama-lama juga terbiasa."]],
+			["misi:penari", ["Jadi Meng masih ingat utang daduku? Empat puluh keping, sekarang jadi seratus dua puluh? Aduh. Bilang saja aku sedang bertapa, Nak.", "Kaus kakimu kering, tidak? Kalau basah, ganti dulu. Madam Su dari tadi mengintip kakimu."]],
+			["sesudah:wulung", ["Yun akhirnya mau mengaku, ya. Berat itu, Nak. Aku saja sampai sekarang masih menunda-nunda ceritaku sendiri."]],
+			["misi:gurun", ["Kalau capek, pulang dulu, Nak. Aku ada di bangku ini terus. Tehnya memang encer, tapi selalu hangat."]],
+			["pesan_ranu", ["Sekarang kalau malam pintuku tidak pernah kukunci lagi, Nak. Kemarin yang masuk cuma kucing. Tidak apa-apa, kutemani juga."]]]},
 	"alkemis": {"name": "Madam Su", "title": "Alchemist", "art": "npc_alkemis", "role": "racik",
 		"obrol": [["", ["Mau meracik? Taruh bahannya di situ. Eh, bukan di situ, sebelahnya."]], ["misi:berlayar", ["Kok kamu jadi kurus begini? Pasti di kapal makannya tidak benar. Sini, makan dulu, bahannya taruh di situ."]],
 			["sesudah:ambar", ["Jadi kamu sudah tahu soal adikku, Su Moli. Ya sudah. Sekarang kamu paham, kan, kenapa aku cerewet sekali kalau soal bahan?"]], ["ranu_gugur", ["Tiap pagi aku masih saja menyeduh teh satu cangkir lebih, buat Ruan. Sudah, jangan komentar."]],
@@ -73,8 +77,11 @@ const SIDE := {
 		"say": ["Lima Spirit Dew Grass, buat teh Elder Ruan. Aku sudah latihan bikin yang encer, tapi masih kepahitan terus."],
 		"done": [{"w": "", "t": "Kalian duduk berhadapan di depan papan catur itu. Hujan sedang berhenti, dan uap teh naik lurus karena tidak ada angin."},
 			"Aku sudah pelajari posisinya. Kalau Mo Chen memajukan kudanya, permainan ini seri. Elder Ruan sengaja mengaturnya begitu. Jadi kalau Mo Chen pulang, nggak ada yang perlu kalah.",
-			{"pilih": [
+			{"jika": "sesudah:arga", "isi": [{"jika": "akhir_damai", "isi": [{"set": "catur_seri"}, {"w": "", "t": "Pintu kamar berderit. Mo Chen berdiri di sana, membawa nampan teh. Dia memandangi papan itu lama sekali, lalu berlutut dan memajukan kudanya."},
+					{"w": "arga", "t": "Seri. ...Beliau sudah mengaturnya supaya aku tidak perlu malu waktu pulang. Terima kasih, Master. Maaf aku terlambat."}],
+				"lain": [{"set": "catur_seri"}, {"w": "", "t": "Wen Yu memajukan kuda Mo Chen, pelan-pelan, dengan dua jari. Seri."}, "Mereka berdua sudah nggak ada, jadi biar kita yang menyelesaikan. Semoga di sana mereka main lagi, ya. Yang kalah menyeduh teh."]}],
+			"lain": [{"pilih": [
 				{"t": "Biarkan saja. Ini kan giliran Mo Chen.", "set": "catur_arga", "isi": ["Iya. Kututup kain saja biar nggak berdebu, dan tiap hari kubersihkan. ...Oh. Jadi begini rasanya jadi Elder Ruan, ya. Menunggu terus."]},
-				{"t": "Majukan kudanya, biar permainannya selesai.", "set": "catur_seri", "isi": [{"w": "", "t": "Bidak itu berbunyi pelan waktu diletakkan. Seri. Wen Yu mengangguk, lalu lama sekali membetulkan letak cangkirnya, supaya kamu tidak melihat matanya basah."}]}]},
-			"Terima kasih sudah menemani, ya. Padahal kamu lagi sibuk mengurus langit yang robek."]},
+				{"t": "Majukan kudanya, biar permainannya selesai.", "set": "catur_seri", "isi": [{"w": "", "t": "Bidak itu berbunyi pelan waktu diletakkan. Seri. Wen Yu mengangguk, lalu lama sekali membetulkan letak cangkirnya, supaya kamu tidak melihat matanya basah."}]}]}]},
+			"Terima kasih sudah menemani, ya.", {"jika": "sebelum:arga", "t": "Padahal kamu lagi sibuk mengurus langit yang robek."}]},
 }

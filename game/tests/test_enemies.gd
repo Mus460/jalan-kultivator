@@ -292,6 +292,16 @@ func _run() -> void:
 	a1.apply_status("stun", 9.0); a2.apply_status("stun", 9.0); sim(1.5)
 	ok(a1.position.distance_to(a2.position) > 14.0, "saling dorong %.0f" % a1.position.distance_to(a2.position))
 
+	print("ketahanan menurut tingkat")      # pukulan pertama kombo dengan pedang yang wajar untuk tingkat itu (test_ranah.gd)
+	for p: Array in [[1, 0], [9, 3], [15, 7], [24, 10], [40, 15], [60, 22], [84, 30]]:
+		var pukulan: float = Base.HP0 * Base.tumbuh(p[0]) / (10.0 * pow(1.2, p[0]) * (1.0 + 0.1 * p[1]))
+		ok(pukulan > 3.0 and pukulan < 7.0, "tingkat %d: %.1f pukulan" % [p[0], pukulan])
+	flat()
+	var ar: Node2D = mgr.spawn("arga", C + Vector2(60, 0), 24)
+	ar.provoke(); ar._windup("petir", 0.1, Vector2.LEFT); ar._chain = 2; ar.state = Base.S.ATTACK
+	ar._attack_end()
+	ok(ar.state == Base.S.RETREAT, "petir pergantian babak tidak ikut merantai")
+
 	print("Wolf King")
 	flat()
 	var k: Node2D = mgr.spawn("wolfking", C + Vector2(130, 0), 7)

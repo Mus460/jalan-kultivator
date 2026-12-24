@@ -71,7 +71,7 @@ const QUESTS := [
 				{"t": "Ah Yue itu adik Lin Feng. Biar dia yang memutuskan.", "hati": {"bayu": 2}, "set": "wulung_bayu", "isi": [{"w": "bayu", "t": "Aku tidak akan melawan Master. Membalas dengan pedang tidak akan memperbaiki apa-apa. Tapi mulai besok, Master yang merawat makam itu. Semua pedangnya, setiap hari. Mulai dari yang pendek.", "r": "sedih"}]},
 				{"t": "Waktu Xiao Bao meninggal, harusnya ada yang menemani Master.", "hati": {"bayu": 1}, "set": "wulung_ampun", "isi": ["Coba dulu ada yang bilang begitu padaku, Nak. Sudah terlambat dua puluh tahun. Tapi aku tetap senang mendengarnya."]}]},
 			"Jangkarnya masih bisa disambung kalau penjaganya mau membantu. Namanya Lady Hu, rubah tua di telaga kabut. Masalahnya, dia sudah tidak percaya manusia sejak ulahku, dan aku tidak bisa menyalahkannya."]},
-	{"id": "ambar", "title": "Rubah yang Mengingat Semuanya", "desc": "Kalahkan Lady Hu, Nine-Tailed Fox, di telaga kabut.", "type": "kill", "what": "ambar", "goal": 1, "npc": "bayu", "peta": "kabut",
+	{"id": "ambar", "title": "Rubah yang Mengingat Semuanya", "desc": "Kalahkan Lady Hu, Nine-Tailed Fox, di telaga kabut di sebelah barat lembah.", "type": "kill", "what": "ambar", "goal": 1, "npc": "", "peta": "kabut",
 		"reward": {"stone": 1300, "core": 5, "xp": 3200},
 		"say": {"bayu": ["Lady Hu bisa membuat banyak bayangan, tapi tubuh aslinya cuma satu. Perhatikan kakinya. Yang asli tidak pernah menginjak daun."], "suri": ["Waktu kecil aku pernah dikasih permen sama Nenek Rubah. Ternyata kerikil. Tetap kuemut, sih, nggak enak nolaknya."], "wulung": ["Tolong sampaikan maafku pada Lady Hu. ...Tidak, jangan. Harus aku sendiri yang minta maaf, kalau nanti aku sudah berani."]},
 		"done": [
@@ -84,6 +84,7 @@ const QUESTS := [
 			{"w": "ambar", "t": "Nyatanya sudah tiga puluh tahun. Langit yang robek itu seperti luka yang nggak dibiarkan sembuh. Supaya tetap terbuka, Mo Chen harus terus memberinya makan. Makanannya ya nadi bumi, termasuk nadi lembah ini."},
 			{"w": "", "t": "Kamu jadi ingat Madam Su, yang selalu menghitung ulang setiap bahan dan mengomel kalau lima batang rumput kurang setengah saja. Sekarang kamu tahu kenapa."},
 			{"w": "ambar", "t": "Jangkarnya kusambung dan kujaga pakai dua ekorku. Sisa tujuh, masih cantik, kan? Sekarang pulanglah. Naga di pulaumu mulai gelisah, soalnya luka di langit itu memanggilnya juga."},
+			{"w": "", "t": "Keesokan paginya Lin Feng sudah menunggumu di tepi telaga. Dia membawa buntalan kecil yang diikat rapi sekali."},
 			{"w": "bayu", "t": "Pagi ini Master mundur dari jabatannya, dan mereka memintaku jadi penggantinya. Kutolak dulu. Aku mau belajar bertanya, dan orang yang paling pandai mengajarkannya tinggal di pulau yang selalu hujan. Maksudku kamu."},
 			{"pilih": [
 				{"t": "Ikut saja. Di pulau masih ada kamar kosong, kok.", "hati": {"bayu": 2}, "isi": [{"w": "bayu", "t": "Tidak usah repot-repot, aku bisa tidur di beranda. ...Tapi kalau memang ada kamar, aku mau.", "r": "senyum"}]},

@@ -238,11 +238,11 @@ func _berita_baru(hari: int) -> void:
 	var jenis: String = BERITA.keys()[Sekte.rng.randi() % BERITA.size()]
 	s.berita.append({"kota": kota, "jenis": jenis, "sampai": hari + Sekte.rng.randi_range(3, 5)})
 	# kabar dari kota jauh baru terdengar kalau ada Tea House
-	if Wil.jarak(kota, Wil.RUMAH) <= 2 + 2 * int(Sekte.bangunan.efek("kabar")): Sekte.kabar(berita(kota)[0].teks, "dagang")
+	if Wil.jarak(kota, Wil.RUMAH) <= 2 + 2 * roundi(Sekte.bangunan.efek("kabar")): Sekte.kabar(berita(kota)[0].teks, "dagang")
 
 # ---------- Kios sekte ----------
 static func wajar(id: String) -> float: return Barang.harga(id) * faktor(Wil.RUMAH, id)
-func _kios_buka() -> int: return int(Sekte.bangunan.efek("kios"))
+func _kios_buka() -> int: return roundi(Sekte.bangunan.efek("kios"))
 
 ## Kios yang tutup karena Market Street rusak atau kurang petugas tetap tercantum selama masih ada barangnya.
 func kios() -> Array:

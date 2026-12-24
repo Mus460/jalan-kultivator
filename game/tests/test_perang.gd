@@ -226,6 +226,25 @@ func test_serang() -> void:
 	fk.terap("status", {"redkite": "netral"})
 	hari()
 	ok(pr.jalan().is_empty() and pr.prajurit() >= 45 and fk.status("redkite") == "netral", "pasukan pulang karena damai")
+	# Faksi yang sudah lemah masih bisa direbut: ia tidak menarik diri selama pasukan kita di jalan.
+	mulai(35, 60)
+	sk.wilayah.ganti_pemilik("w64", "kita", "cerita")
+	pr.tambah(500)
+	fk.s.f.lotus.prajurit = 5
+	fk.s.f.lotus.lelah = 4
+	ok(fk.ajukan("lotus", "perang").ok and pr.serang("w65", 500, []).ok, "menyerang faksi yang lemah")
+	hari()
+	ok(pr.laporan().size() == 1, "pasukan sampai dan bertempur, tidak putar balik")
+	# Garnisun dan benteng menaikkan peluang, bukan cuma memanggil lawan yang sama besarnya.
+	mulai(36, 50)
+	pr.tambah(300)
+	sk.wilayah.ganti_pemilik("w73", "kita", "cerita")
+	var peluang := []
+	for x: Array in [[5, 0], [20, 0], [20, 3]]:
+		sk.wilayah.tempatkan("w73", x[0], [])
+		sk.wilayah.s.w.w73.benteng = x[1]
+		peluang.append(pr.peluang(pr.daya_jaga("w73"), pr._daya_serbu("w73")))
+	ok(peluang[1] > peluang[0] + 0.1 and peluang[2] > peluang[1] + 0.03, "penjagaan menaikkan peluang bertahan %s" % [peluang])
 	sehat("serang")
 
 func test_nyata() -> void:

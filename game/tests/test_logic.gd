@@ -36,6 +36,7 @@ func run() -> void:
 	test_syarat()
 	test_efek()
 	test_sampingan()
+	test_pelapor()
 	test_save()
 	test_migrasi()
 	test_slot()
@@ -275,6 +276,23 @@ func test_sampingan() -> void:
 		ok(gs.load_game() and gs.tunda == id and gs.sampingan_status(id) == "selesai", id + " adegan penutupnya diputar ulang bila ditutup di tengah")
 		gs.adegan_habis()
 		if s.type == "collect": ok(gs.item_count(s.what) == int(s.reward.get(s.what, 0)), id + " bahan diserahkan")
+
+## Pelapor yang pindah peta diikuti, dan titipan Su Moli lepas dari jurnal sesudah Mo Chen kalah.
+func test_pelapor() -> void:
+	gs.new_game("api", 1)
+	for id: String in D.SIDE:
+		var s: Dictionary = D.SIDE[id]
+		for q: int in D.QUESTS.size():
+			gs.quest = q
+			var ada: Dictionary = D.NPCS[s.npc].get("ada", {})
+			var di: String = gs.lapor_di(s)
+			ok(di == s.lapor or gs.syarat(ada[di]) and not (ada.has(s.lapor) and gs.syarat(ada[s.lapor])), id + " pelapornya di " + di)
+	gs.quest = range(D.QUESTS.size()).filter(func(i: int) -> bool: return D.QUESTS[i].id == "arga")[0]
+	gs.sampingan = {"cangkir": 0}
+	gs.save_game()
+	ok(gs.load_game() and gs.sampingan.has("cangkir"), "titipan Su Moli masih ada sebelum Mo Chen kalah")
+	gs._selesai()
+	ok(not gs.sampingan.has("cangkir"), "titipan Su Moli lepas")
 
 ## Simpanan versi 1: hanya nomor misi, tanpa peta dan cerita.
 func test_migrasi() -> void:

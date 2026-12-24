@@ -4,6 +4,7 @@ extends Node
 const D := preload("res://logic/data.gd")
 const Ranah := D.Ranah
 const Wil := D.Wil
+const JEDA_PIL := 5.0      # detik antar pil penyembuh, supaya uang tidak menggantikan menghindar
 const MAX_STAGE := Ranah.PUNCAK
 const PHASES := ["Early", "Middle", "Late"]
 static var REALMS: Array = Ranah.R.map(func(r: Array) -> String: return r[0])
@@ -13,7 +14,7 @@ static func _major() -> Dictionary:
 	for i in range(1, Ranah.R.size()): out[Ranah.awal(i)] = [Ranah.R[i][3], Ranah.R[i][4]]
 	return out
 const AUTOSAVE := 20.0
-const VERSI := "3.2"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
+const VERSI := "3.3"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
 const SLOT := 3
 const LUKA := {"santai": 0.6, "biasa": 1.0, "berat": 1.4}      # tingkat kesulitan -> pengali luka yang diterima pemain
 
@@ -70,8 +71,10 @@ func _ready() -> void:
 	Bus.sekte_berubah.connect(_quest_touch.bind("sekte"))
 	Bus.player_respawned.connect(func(): if hp <= 0.0: hp = max_hp())
 
+var jeda_pil := 0.0
 func _process(dt: float) -> void:
 	if not playing: return
+	jeda_pil = maxf(0.0, jeda_pil - dt)
 	play_time += dt
 	_autosave += dt
 	if _autosave >= AUTOSAVE: save_nanti()
@@ -244,6 +247,7 @@ func load_game() -> bool:
 	sampingan = {}
 	h = _kamus(d, "sampingan")
 	for k in h: if D.SIDE.has(k) and h[k] is float: sampingan[k] = int(h[k])
+	if syarat("sesudah:arga"): _lepas_melati()
 	hadiah = {}
 	h = _kamus(d, "hadiah")
 	for k in h: if h[k] is float: hadiah[k] = int(h[k])
@@ -421,7 +425,7 @@ func tolak_jual(id: String) -> String: return "%s terkunci. Buka kuncinya di Tas
 ## Alasan sebuah pil belum bisa ditelan sekarang; kosong = boleh. Dipakai juga oleh layar tas.
 func tolak_pil(id: String) -> String:
 	match id:
-		"p_heal", "p_heal2": return "Darahmu masih penuh" if hp >= max_hp() else ""
+		"p_heal", "p_heal2": return "Darahmu masih penuh" if hp >= max_hp() else "Pil tadi masih bekerja. Tunggu %d detik" % ceili(jeda_pil) if jeda_pil > 0.0 else ""
 		"p_qi", "p_qi2": return "Qi-mu masih penuh" if qi >= max_qi() else ""
 		"p_latih", "p_latih2":
 			if stage >= MAX_STAGE: return "Kamu sudah di puncak"
@@ -432,6 +436,7 @@ func tolak_pil(id: String) -> String:
 
 func use_pill(id: String) -> bool:
 	if hp <= 0.0: return false
+	if id in ["p_heal", "p_qi"] and item_count(id) == 0 and item_count(id + "2") > 0: id += "2"      # tombol cepat tidak bilang habis selagi yang besar masih ada
 	var why := tolak_pil(id)
 	if why != "": return _deny(why)
 	if not take_item(id, 1): return _deny("%s habis" % D.ITEMS[id].name)
@@ -443,6 +448,7 @@ func use_pill(id: String) -> bool:
 		"p_latih", "p_latih2":
 			counts["hari_latih"] = World.day      # satu butir sehari, supaya ranah tidak bisa dibeli
 			gain_xp(1.5 * pow(1.18, stage) * SEMEDI_DETIK * (1.0 if id == "p_latih" else 2.0))
+	if id.begins_with("p_heal"): jeda_pil = JEDA_PIL
 	Sekte.pasar.lepas_modal(id, 1)
 	Sfx.play("heal")
 	return true
@@ -713,7 +719,7 @@ func buruan() -> Array[String]:
 func quest_info() -> Dictionary:
 	var q := _q()
 	if q.is_empty():
-		return {"title": "Jalan Tanpa Ujung", "desc": "Kisah ini telah selesai. Sembilan nadi tetap terbuka.", "progress": 1, "goal": 1, "target": null, "ready": false}
+		return {"title": "Jalan Tanpa Ujung", "desc": "Kisah utama sudah tamat, tapi sektemu jalan terus. Kejar Primordial Origin, kisah sampingan, atau daerah yang belum kamu kuasai.", "progress": 1, "goal": 1, "target": null, "ready": false}
 	var ready := quest_ready()
 	var desc: String = Bus.isi_tombol(q.desc)
 	if ready and q.type != "talk" and q.npc != "": desc = "Selesai. Temui %s." % D.NPCS[q.npc].name
@@ -728,13 +734,20 @@ func tujuan_peta() -> String:
 	return "" if q.is_empty() else _tempat_misi(q, quest_ready())
 
 func _tempat_misi(q: Dictionary, ready: bool) -> String:
-	if ready: return q.lapor
+	if ready: return lapor_di(q)
 	match q.type:
 		"go": return q.what
 		"stage": return ""
 		"sekte": return q.peta if q.what.get_slice(":", 0) in ["bangunan", "jumlah", "bangunan_total", "murid", "murid_inti"] else ""
 		"collect": return _daerah_khas(q.what) if q.what in KHAS else q.peta
 	return q.peta
+
+## Pelapor bisa sudah pindah peta: ikuti dia, atau tetap di peta lapor bila ia sedang tidak di mana-mana.
+func lapor_di(q: Dictionary) -> String:
+	var ada: Dictionary = D.NPCS.get(q.npc, {}).get("ada", {})
+	if not ada.has(q.lapor) or syarat(ada[q.lapor]): return q.lapor
+	for p: String in ada: if syarat(ada[p]): return p
+	return q.lapor
 
 static var KHAS: Array = Wil.PROVINSI.values().map(func(p: Dictionary) -> String: return p.khas)
 ## Daerah terdekat di provinsi penghasil bahan khas ini; daerah sekarang bila memang di sana.
@@ -907,6 +920,7 @@ func _selesai() -> Array:
 	if q.type == "collect": take_item(q.what, q.goal)
 	quest += 1
 	tunda = q.id
+	if q.id == "arga" and _lepas_melati(): Bus.toast.emit("Su Moli sudah pergi. Titipannya yang belum selesai dilepas dari jurnal.")
 	var next := _q()
 	counts["base"] = counts.get(next.get("what", ""), 0)
 	Sfx.play("quest_done")      # sebelum hadiah, supaya bunyi pungutnya tertutup
@@ -917,6 +931,15 @@ func _selesai() -> Array:
 	Bus.quest_changed.emit()
 	save_game()
 	return q.done
+
+## Su Moli tidak pernah muncul lagi sesudah Mo Chen kalah; kisah darinya yang belum dilaporkan akan tersangkut selamanya.
+func _lepas_melati() -> bool:
+	var ada := false
+	for id: String in sampingan.keys():
+		if sampingan[id] >= 0 and D.SIDE[id].npc == "melati":
+			sampingan.erase(id)
+			ada = true
+	return ada
 
 func _hadiahi(r: Dictionary) -> void:
 	for id in r:

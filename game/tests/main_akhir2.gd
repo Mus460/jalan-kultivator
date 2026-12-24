@@ -65,7 +65,7 @@ func _bos(kind: String, tahap: int, kali: int) -> void:
 	var menang := 0
 	for ke in kali:
 		seed(ke + int(arg("seed", "7")))
-		main.start("api", false)
+		main.start(arg("root", "api"), false)
 		GS.bendera["benua"] = true
 		S.berdiri = true
 		S.perang.s.tenang = 9999
@@ -96,12 +96,10 @@ func _duel(e: Node2D, kind: String, elak: float) -> Dictionary:
 	var sudah := {}
 	var goyang := Vector2.ZERO
 	var sisi := 1.0
-	var jeda_pil := 0.0
 	while h.t < 420.0:
 		if GS.counts.get(kind, 0) > 0: h.menang = true; break
 		if p.dead: break
 		h.t += 1.0 / 60.0
-		jeda_pil -= 1.0 / 60.0
 		if GS.hp < hp - 0.5:
 			var b: float = (hp - GS.hp) / GS.max_hp()
 			if b > 0.02: h.kena += 1
@@ -134,8 +132,8 @@ func _duel(e: Node2D, kind: String, elak: float) -> Dictionary:
 		elif dekat < 190.0 and int(h.t * 60.0) % 20 == 0:
 			for id in GS.skills: if id != "tanah" and p.cooldowns.get(id, 0.0) <= 0.0 and GS.qi >= D.SKILLS[id].qi: p.cast(id); break
 		p.move_override = mv
-		if jeda_pil <= 0.0 and GS.hp < GS.max_hp() * 0.4 and GS.item_count("p_heal2") > 0:
-			GS.use_pill("p_heal2"); h.pil += 1; jeda_pil = 1.0; hp = GS.hp
+		if GS.jeda_pil <= 0.0 and GS.hp < GS.max_hp() * 0.4 and GS.item_count("p_heal2") > 0:
+			if GS.use_pill("p_heal2"): h.pil += 1; hp = GS.hp
 		if GS.qi < 25.0 and GS.item_count("p_qi2") > 0: GS.use_pill("p_qi2")
 		await physics_frame
 	p.move_override = Vector2.ZERO

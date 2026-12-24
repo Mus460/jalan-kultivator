@@ -83,6 +83,15 @@ func cerita(pl: Node2D) -> void:
 	var p: Node2D = get_first_node_in_group("pendamping")
 	ok(p.id == "laras" and p.position.distance_to(pl.position) < 60.0, "teman berdiri di dekat pemain")
 	ok(world.npcs.any(func(n: Dictionary) -> bool: return n.id == "laras" and n.get("ikut", false) and n.pos == p.position), "teman terdaftar sebagai warga yang ikut")
+	p.ucap = "Aku di kiri, setengah langkah di belakang. Itu bukan formasi, itu kebiasaan lama."
+	p._ucap_t = 60.0
+	ui.hud.prompt.visible = true; ui.hud.prompt_text = "Bicara dengan Elder Ruan"
+	for d: Vector2 in [Vector2.ZERO, Vector2(60, -40), Vector2(-90, 10)]:
+		ui.hud.prompt.position = ui.hud.world_to_ui(p.position + Vector2(0, -38)) + d
+		ui.hud._update_bubble()
+		var r: Rect2 = ui.hud._kotak_bubble()
+		ok(not Rect2(r.position + ui.hud.bubble.position, r.size + Vector2(0, 14)).intersects(ui.hud._kotak_prompt()), "celetukan teman tidak menutupi petunjuk E %s" % d)
+	p._ucap_t = 0.0
 	pl.position += Vector2(600, 0)
 	await wait(0.4)
 	ok(p.position.distance_to(pl.position) < 60.0, "teman yang tertinggal jauh menyusul")

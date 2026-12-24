@@ -71,7 +71,7 @@ const QUESTS := [
 	{"id": "misi_pertama", "title": "Yang Berangkat dan yang Pulang", "desc": "Kirim murid menyelesaikan 3 misi luar. Buka papan misi di panel sekte, pilih misi yang peluangnya bagus, dan tunggu regunya pulang. Mission Hall menambah jumlah regu. Setelah itu temui Old Gu.", "type": "sekte", "what": "misi_selesai", "goal": 3, "npc": "gutao",
 		"reward": {"stone": 1200, "p_luka": 3, "ped1": 2, "xp": 15000},
 		"say": {
-			"gutao": ["Permintaan tolong dari desa-desa sudah menumpuk. Pilih yang ringan dulu, Ketua. Peluangnya tertulis di papan misi. Kalau di bawah separuh, jangan.", "Murid yang pergi butuh beberapa hari. Kalau tidak mau menunggu, bersemedilah."],
+			"gutao": ["Permintaan tolong dari desa-desa sudah menumpuk. Pilih yang ringan dulu, Ketua. Peluangnya tertulis di papan misi. Kalau di bawah separuh, jangan.", "Murid yang pergi butuh beberapa hari. Kalau tidak mau menunggu, bersemedilah.", {"jika": "!stage:30", "isi": ["Sambil menunggu regu, Ketua juga jangan diam di tempat. Naik ke Mystic Immortal butuh Mystic Dew Pill. Teh dan bunga teratai kita punya, Jade Root-nya dari Jade River."]}],
 			"xiaoman": ["Kirim aku, kirim aku! Aku janji pulang bawa oleh-oleh. Yang dibeli!"],
 			"yuze": ["Aku siap berangkat. Asalkan siang. Bukan karena apa-apa. Pencahayaannya lebih bagus untuk gerakanku."],
 			"heshi": ["Bekal sudah. Jenderal ikut?"],
@@ -160,7 +160,7 @@ const QUESTS := [
 			"yuze": ["Tulisanku paling bagus di sekte ini, jadi aku yang memeriksa ejaannya. Terutama nomor tujuh. Aku tidak mau ada yang salah."],
 			"qian7": ["Aku nggak apa-apa kok kalau nggak ada di papan. Eh, salah. Master bilang jangan begitu. Aku ulang. Aku mau ada di papan."]},
 		"done": [
-			{"w": "", "t": "Papan absen dipasang di dinding aula yang baru: puluhan lembar kayu kecil bertulisan nama, tergantung di paku. Yang ada di rumah menghadap depan. Yang pergi, dibalik. Jadi siapa pun yang lewat tahu siapa yang sedang ditunggu."},
+			{"w": "", "t": "Papan absen dipasang di dinding aula yang baru: deretan lembar kayu kecil bertulisan nama, tergantung di paku. Yang ada di rumah menghadap depan. Yang pergi, dibalik. Jadi siapa pun yang lewat tahu siapa yang sedang ditunggu."},
 			"Aturannya satu. Sebelum pintu dikunci malam hari, semua yang terbalik harus dibaca keras-keras. Tidak boleh ada yang tidur sebelum itu.",
 			{"jika": "ingat_qian", "isi": [
 				{"w": "", "t": "Lembar nomor tujuh lain sendiri. Kayunya dari tiang asrama lama, yang ikut diganti waktu aula dibesarkan. Ukirannya tulisan tanganmu, agak miring. He Shi memotongnya dengan hati-hati supaya tidak ada huruf yang hilang."},

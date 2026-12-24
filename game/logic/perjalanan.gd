@@ -60,7 +60,9 @@ func tolak_pulang() -> String:
 
 # ---------- jalan otomatis ----------
 var _misi := false             # mengikuti misi, juga menyeberang daerah; false = ke satu titik peta
-var _q := -1                   # misi saat berangkat: begitu berganti, berhenti
+var _kisah := ""               # kisah sampingan yang diikuti; "" = misi utama
+var _q := []                   # keadaan misi saat berangkat: begitu berganti, berhenti
+var _petik := {}               # {id, peta, t, at}: tanaman atau bijih terdekat, dicari ulang tiap detik
 var _tuju := Vector2.INF
 var _lintas := Vector2.ZERO    # arah keluar bila tujuannya jalan ke daerah sebelah
 var _keluar := false
@@ -89,6 +91,7 @@ func sedang() -> bool: return _misi or _tuju != Vector2.INF
 
 func henti(kata := "") -> void:
 	_misi = false
+	_kisah = ""
 	_tuju = Vector2.INF
 	_jalur.clear()
 	if kata != "": Bus.toast.emit(kata)
@@ -96,14 +99,20 @@ func henti(kata := "") -> void:
 ## Tombol dan kotak misi: berangkat, atau berhenti bila sedang berjalan.
 func saklar() -> void:
 	if sedang(): henti("Berhenti")
-	elif _boleh():
-		var t: Variant = _sasaran()
-		if t == null:
-			Bus.toast.emit(_tanpa_tujuan())
-			return
-		_misi = true
-		_q = GS.quest
-		_berangkat(t)
+	else: ke_misi()
+
+## Berjalan ke misi utama, atau ke kisah sampingan bila id-nya disebut.
+func ke_misi(kisah := "") -> void:
+	henti()
+	if not _boleh(): return
+	var t: Variant = sasaran(kisah)
+	if t == null:
+		Bus.toast.emit(tanpa_tujuan(kisah))
+		return
+	_misi = true
+	_kisah = kisah
+	_q = _tahap()
+	_berangkat(t)
 
 func ke_titik(p: Vector2) -> void:
 	henti()
@@ -113,10 +122,51 @@ func _boleh() -> bool:
 	if GS.tribulation: Bus.toast.emit("Hindari petirnya dulu")
 	return _pemain() != null and not _pl.dead and not GS.tribulation
 
-func _sasaran() -> Variant: return get_parent().ui.hud.hint._goal(_pemain()) if GS.quest == 2 and not GS.quest_ready() else GS.quest_info().get("target")
+func _tahap() -> Array: return [GS.quest, GS.sampingan_status(_kisah) if _kisah != "" else ""]
+func _isi(kisah: String) -> Dictionary: return D.SIDE[kisah] if kisah != "" else GS._q()
+func _siap(kisah: String) -> bool: return GS.sampingan_status(kisah) == "siap" if kisah != "" else GS.quest_ready()
 
-func _tanpa_tujuan() -> String:
-	var q: Dictionary = GS._q()
+## Tempat yang dituju sekarang, null bila tidak ada satu titik yang bisa ditunjuk.
+func sasaran(kisah := "") -> Variant:
+	var at: Variant = petik(kisah)
+	if at != null: return at
+	if kisah == "": return GS.quest_info().get("target")
+	var di: String = GS._tempat_misi(D.SIDE[kisah], _siap(kisah))
+	if di != "" and di != World.peta: return GS._arah_ke(di)
+	for k: Dictionary in GS.kisah_berjalan(): if k.id == kisah: return k.target
+	return null
+
+## Tanaman atau bijih yang masih kurang untuk misi ini dan bisa dipetik di alam; "" bila tidak ada.
+func _bahan(kisah: String) -> String:
+	var q := _isi(kisah)
+	if q.is_empty() or _siap(kisah) or q.peta != World.peta: return ""
+	if q.type == "sword": return "ore" if GS.item_count("ore") < GS.sword_price().get("ore", 0) else ""
+	return q.what if q.type == "collect" and q.what in World.HARVEST.values() else ""
+
+## Titik bahan misi yang terdekat di peta ini, null bila tidak perlu atau tidak tumbuh di sini.
+func petik(kisah := "") -> Variant:
+	var id := _bahan(kisah)
+	if id == "" or _pemain() == null: return null
+	var o: int = World.HARVEST.find_key(id)
+	var now := Time.get_ticks_msec()
+	if _petik.get("id") == id and _petik.peta == World.peta:
+		var ada: bool = _petik.at != null and World.obj[World.idx(_petik.at)] == o
+		if ada and sedang() or now < _petik.t and (ada or _petik.at == null): return _petik.at      # selama berjalan sasarannya tidak berganti-ganti
+	var at: Variant = null
+	var bd := INF
+	var i := World.obj.find(o)
+	while i >= 0:
+		var c := World.center(Vector2i(i % World.N, i / World.N))
+		var d := c.distance_squared_to(_pl.position) * (1.0 if World.water[i] <= World.DEEP else 4.0)      # yang di air dalam harus direnangi: pilih bila jauh lebih dekat
+		if d < bd: bd = d; at = c
+		i = World.obj.find(o, i + 1)
+	_petik = {"id": id, "peta": World.peta, "t": now + 1000, "at": at}
+	return at
+
+func tanpa_tujuan(kisah := "") -> String:
+	var q := _isi(kisah)
+	var id := _bahan(kisah)
+	if id != "": return "%s tidak tumbuh di sini. Cari di daerah lain atau beli di pasar" % D.ITEMS[id].name
 	return "Kamu sudah di wilayahnya. Cari di sekitar sini" if q.get("type", "") in ["kill", "collect"] else "Misi ini tidak menunjuk satu tempat. Baca keterangannya" if not q.is_empty() else "Tidak ada misi yang berjalan"
 
 func _berangkat(t: Vector2) -> void:
@@ -134,7 +184,7 @@ func _arahkan(t: Vector2) -> void:
 		for s: String in World.masuk: if World.masuk[s] == t: _lintas = Vector2(get_parent().SISI[s])
 		_cukup = 24.0
 		if World.bos.values().has(t): _cukup = 210.0      # jangan diantar sampai ke mulutnya
-		elif not GS.quest_ready() and GS._q().get("type", "") in ["kill", "collect"] and GS.quest != 2: _cukup = 110.0
+		elif not _siap(_kisah) and _isi(_kisah).get("type", "") in ["kill", "collect"] and petik(_kisah) == null: _cukup = 110.0
 	_hitung()
 
 func _dunia_baru() -> void:
@@ -149,7 +199,7 @@ func _dunia_baru() -> void:
 	_tuju = Vector2.INF
 	_jalur.clear()
 	_cek = 0.0
-	if World.lv_dasar > GS.stage + 6: henti("Jalan otomatis berhenti: daerah ini berbahaya. Tekan %s kalau tetap mau lewat" % Bus.tombol("jalan"))
+	if World.lv_dasar > GS.stage + 6: henti("Jalan otomatis berhenti: daerah ini berbahaya. %s kalau tetap mau lewat" % ("Tekan " + Bus.tombol("jalan") if _kisah == "" else "Mulai lagi dari Jurnal"))
 
 ## Dibaca player.gd tiap langkah: arah yang ditekan seolah-olah oleh pemain.
 func arah() -> Vector2:
@@ -168,7 +218,7 @@ func _physics_process(dt: float) -> void:
 	if _tugas >= 0 and WorkerThreadPool.is_task_completed(_tugas): _terima()
 	if not sedang() or _pemain() == null: return
 	_t += dt
-	if _pl.dead or GS.tribulation or _misi and GS.quest != _q: return henti()
+	if _pl.dead or GS.tribulation or _misi and _tahap() != _q: return henti()
 	if _pl._calm < _t - 0.05: return henti("Kamu diserang, jalan otomatis berhenti")
 	_cek -= dt
 	if _tuju != Vector2.INF and not _keluar:
@@ -180,8 +230,8 @@ func _physics_process(dt: float) -> void:
 	if _cek > 0.0: return
 	_cek = 0.5
 	if _misi and not _keluar:
-		var t: Variant = _sasaran()
-		if t == null: return henti("Sampai di " + D.PETA[World.peta].nama if not GS._q().type in ["kill", "collect"] else _tanpa_tujuan())
+		var t: Variant = sasaran(_kisah)
+		if t == null: return henti("Sampai di " + D.PETA[World.peta].nama if not _isi(_kisah).type in ["kill", "collect"] else tanpa_tujuan(_kisah))
 		if _tuju == Vector2.INF or _tuju.distance_to(t) > 40.0: return _arahkan(t)
 	if _tugas >= 0: return
 	_macet = _macet + 1 if _pl.position.distance_to(_lalu) < 6.0 else 0

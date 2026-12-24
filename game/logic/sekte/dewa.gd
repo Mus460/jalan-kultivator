@@ -16,7 +16,8 @@ const MUKJIZAT := {
 	"tanda": ["Sign in the Sky", "Awan di atas satu daerah sekte lain membentuk bangku kosong. Hubungan dengan pemiliknya membaik.", 180, 6, "asing"],
 	"takdir": ["Fated Meeting", "Seorang calon murid berbakat besar bermimpi tentang gerbangmu, lalu datang.", 420, 24, ""],
 }
-const GELAR := [[0, "Dewa Kampung"], [500, "Penjaga Sembilan Nadi"], [2000, "Living God of Cloudrest"], [6000, "Dewa yang Menjawab"], [15000, "Sovereign of Nine Provinces"], [40000, "Langit yang Duduk Bersama Orang"]]
+## Gelar tertinggi harus tercapai: 32 daerah penuh kemajuan + kuil tingkat 9 kira-kira 15 ribu pengikut, sisanya nama baik.
+const GELAR := [[0, "Dewa Kampung"], [500, "Penjaga Sembilan Nadi"], [2000, "Living God of Cloudrest"], [6000, "Dewa yang Menjawab"], [10000, "Sovereign of Nine Provinces"], [16000, "Langit yang Duduk Bersama Orang"]]
 const DOA := [
 	"Seorang nelayan berdoa minta ikan. Ikannya juga berdoa. Kamu bingung harus mendengar yang mana.",
 	"Seorang nenek berdoa supaya cucunya mau pulang makan malam. Kamu mengirim angin untuk mengingatkannya.",
@@ -66,6 +67,8 @@ func _boleh(id: String) -> Dictionary:
 	if sisa > 0: return _tidak("Tunggu %d hari lagi" % sisa)
 	if s.iman < MUKJIZAT[id][2]: return _tidak("Iman kurang %d" % (MUKJIZAT[id][2] - s.iman))
 	if id == "sembuh" and _terluka().is_empty(): return _tidak("Tidak ada murid yang terluka")
+	if id == "tenang" and not Sekte.wilayah.milik("kita").any(func(w: String) -> bool: return Sekte.wilayah.info(w).resah >= 1.0): return _tidak("Semua daerahmu sudah tenang")
+	if id == "mimpi" and not Sekte.murid.semua().any(func(m: Dictionary) -> bool: return m.setia < 100.0): return _tidak("Semua muridmu sudah setia sepenuhnya" if Sekte.murid.jumlah() > 0 else "Belum ada murid")
 	return {"ok": true, "why": ""}
 
 func boleh(id: String, wilayah := "") -> Dictionary:
@@ -75,6 +78,7 @@ func boleh(id: String, wilayah := "") -> Dictionary:
 	var p: String = Sekte.wilayah.pemilik(wilayah)
 	if MUKJIZAT[id][4] == "kita" and p != "kita": return _tidak("Hanya untuk daerahmu sendiri")
 	if MUKJIZAT[id][4] == "asing" and p in ["", "kita"]: return _tidak("Pilih daerah milik sekte lain")
+	if id == "tanda" and Sekte.faksi.hubungan(p) >= 100: return _tidak("Hubungan dengan pemiliknya sudah sebaik mungkin")
 	if id in ["hujan", "panen"] and Sekte.kas.ruang() <= 0: return _tidak("Gudang penuh")
 	return c
 

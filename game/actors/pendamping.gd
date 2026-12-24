@@ -345,7 +345,7 @@ func _serang() -> void:
 							if kena.has(e) or e.hp <= 0.0 or e.hit_dist(p) > 16.0: continue
 							kena[e] = true
 							e.hurt(dmg, "api", arah * 60.0)
-							if e.hp > 0.0: e.apply_status("burn", 0.5))      # satu denyut; terbakar terus menggerogoti persen darah
+							if e.hp > 0.0 and not e.is_boss: e.apply_status("burn", 0.5))      # satu denyut; pada bos persen darahnya melebihi tenaga teman jalan lain
 
 ## combat.shoot mewariskan tinggi dan laju pemain; ini tembakan orang lain.
 func _lepaskan(cb: Node, arah: Vector2) -> void:

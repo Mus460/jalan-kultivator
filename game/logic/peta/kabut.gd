@@ -14,22 +14,29 @@ const ITEMS := {
 }
 const NPCS := {
 	"bayu": {"name": "Lin Feng", "title": "First Sword of Moon Sword Sect", "art": "npc_bayu", "role": "cerita", "suka": {"ore": 1}, "ada": {"kabut": "sebelum:ambar", "embun": "sesudah:ambar"}, "obrol": [
-		["", ["Punggungnya tegak, napasnya pelan-pelan. ...Maaf, kebiasaan. Aku sering melatih murid baru.", "Anak tangga di sini ada seratus delapan. Tadi kamu melompati satu, yang ketiga puluh. Tidak apa-apa, semua orang juga begitu."]],
+		["", ["Punggungnya tegak, napasnya pelan-pelan. ...Maaf, kebiasaan. Aku sering melatih murid baru.", "Anak tangga di sini ada dua ratus tiga. Tadi kamu melompati satu, yang ketiga puluh. Tidak apa-apa, semua orang juga begitu."]],
 		["sesudah:duel", ["Aku memperhatikan caramu memegang pedang. Sebenarnya salah, tapi kok bisa menang, ya? Aku masih memikirkannya.", "Aku punya lelucon baru, tapi belum siap diceritakan. Datang lagi lusa, ya. Kulatih dulu."]],
 		["sesudah:makam", ["Semalam aku mimpi bertanya pada Master soal Ah Yue. Tapi aku keburu bangun sebelum beliau menjawab.", "Aku baik-baik saja. ...Orang yang sedang tidak baik-baik saja biasanya juga bilang begitu, ya?"]],
-		["sesudah:ambar", ["Pulau ini ramai sekali. Ada suara katak, hujan, orang tertawa di dapur. Anehnya, tidurku malah nyenyak.", "Hari ini aku sudah bertanya tiga kali. Yang ketiga cuma tanya sendok disimpan di mana, tapi tetap kuhitung."]],
+		["sesudah:ambar", ["Pulau ini ramai sekali. Ada suara katak, hujan, orang tertawa di dapur. Anehnya, tidurku malah nyenyak.", "Hari ini aku sudah bertanya tiga kali. Yang ketiga cuma tanya sendok disimpan di mana, tapi tetap kuhitung.",
+			{"jika": "bambu_berdua", "t": "Kemarin aku pulang sebentar ke lembah dan menggores namamu di bambu itu, di sebelah nama Ah Yue. Tingginya kukira-kira. Lain kali kamu harus berdiri sendiri di sana, supaya ukurannya benar."}]],
+		["ranu_gugur", ["Tidak ada lagi yang bertanya apakah tidurku nyenyak. Jadi sekarang aku yang menanyakannya, setiap pagi, ke semua orang. ...Kamu tidurnya nyenyak?"]],
+		["pasangan:bayu", ["Pagi ini aku bangun lebih dulu dan mau menyiapkan sarapan untukmu. Buburnya gosong. Yang tidak gosong kusisihkan untukmu. Jumlahnya tiga sendok.", "Aku masih sering gugup di dekatmu. Kata Wen Yu, itu normal. Tapi Wen Yu juga gugup di dekat bebek."]],
 		["tamat", ["Aku menulis surat untuk Ah Yue, lalu kubacakan di beranda. Memang tidak ada yang menjawab, tapi aku lega. Semua yang ingin kutanyakan sudah kutanyakan.", "Kenapa pedang tidak pernah diajak rapat? ...Karena suka memotong pembicaraan. Jangan tertawa dulu, belum selesai. Oh, ternyata sudah."]]]},
 	"wulung": {"name": "Master Yun", "title": "Sect Master of Moon Sword Sect", "art": "npc_wulung", "role": "cerita", "obrol": [
 		["", ["Silakan duduk kalau mau. Tehnya pahit, jadi jangan kaget.", "Dulu aula ini penuh murid. Sekarang sepi, sampai suara langkahku sendiri menggema."]],
 		["sesudah:boneka", ["Kudengar delapan boneka penjaga sudah berhenti. Kamu yang mengalahkannya, ya? Hm. Kemampuanmu boleh juga.", "Lin Feng belum menemuiku pagi ini. Biasanya dia sudah datang sebelum air tehnya mendidih. Ada apa, ya?"]],
 		["sesudah:wulung", ["Di Sword Tomb ada tiga ratus empat belas pedang. Kulap satu per satu setiap hari. Pedang Ah Yue kulap dua kali.", "Tehku sekarang pakai gula. Dulu Xiao Bao selalu minta gula, tapi kularang terus, kubilang nanti rasa tehnya rusak. Harusnya kuberi saja."]],
-		["sesudah:ambar", ["Aku bukan ketua lagi. Sekarang Ah Qing yang menyuruhku menyapu halaman. Katanya sapuanku tidak bersih. Memang benar, sih.", "Kemarin Lady Hu datang. Dia belum memaafkanku. Tapi dia duduk minum teh sampai cangkirnya habis, baru pulang."]],
+		["sesudah:ambar", ["Aku bukan ketua lagi. Sekarang Ah Qing yang menyuruhku menyapu halaman. Katanya sapuanku tidak bersih. Memang benar, sih.", "Kemarin Lady Hu datang. Dia belum memaafkanku. Tapi dia duduk minum teh sampai cangkirnya habis, baru pulang.",
+			{"jika": "galuh_makam", "t": "Semalam anginnya kencang. Pedang kayu Xiao Bao ikut bergoyang di sebelah pedang Ah Yue. Talinya sudah kuperiksa pagi ini, masih kuat."},
+			{"jika": "galuh_aula", "t": "Cangkir Xiao Bao masih kutaruh di dekat toples gula. Kemarin ada murid kecil yang meminumnya diam-diam. Kubiarkan saja, lalu kuisi lagi."}]],
 		["tamat", ["Aku mengajar anak-anak lagi, dua kali seminggu. Pelajaran pertamanya angkat tangan, lalu bertanya. Dulu itu yang tidak pernah kuajarkan.", "Kemarin ada murid yang bertanya kenapa langit biru. Kujawab aku tidak tahu. Ternyata enak juga, ya, boleh bilang tidak tahu."]]]},
 	"suri": {"name": "Ah Qing", "title": "Loudmouth Disciple", "art": "npc_suri", "role": "toko", "obrol": [
 		["", ["Kakak tahu nggak? Pasti nggak tahu. Aku kan belum cerita!", "Ini toko sekte, buka tiap hari, tapi tutup kalau Master lewat. Jadi jangan bilang-bilang kalau ini toko, ya, Kak."]],
 		["sesudah:duel", ["Tiket tandingnya habis, Kak! Laku tiga lembar. Dua di antaranya sih kubeli sendiri, biar kelihatan ramai.", "Sekarang Kak Lin suka senyum-senyum sendiri kalau dia kira nggak ada orang. Aku lihat, lho. Aku mah selalu lihat."]],
 		["sesudah:makam", ["Semua orang sekarang ngomongnya pelan-pelan, jadi aku ikutan. Nih. Suara. Pelanku. ...Aduh, tenggorokanku malah sakit.", "Dulu tempat tidur Ah Yue di sebelah tempat tidurku. Dia ngorok, lho. Baru ke Kakak ini aku cerita."]],
-		["sesudah:ambar", ["Aku jadi wakil ketua, Kak! Sementara, sih. Aku sudah bikin dua puluh peraturan. Yang sembilan belas soal makan siang.", "Kak Lin kirim surat. Isinya satu lelucon sama satu pertanyaan, 'kamu sudah makan belum?'. Leluconnya jelek banget, tapi pertanyaannya bikin aku senang."]],
+		["sesudah:ambar", ["Aku jadi wakil ketua, Kak! Sementara, sih. Aku sudah bikin dua puluh peraturan. Yang sembilan belas soal makan siang.", "Kak Lin kirim surat. Isinya satu lelucon sama satu pertanyaan, 'kamu sudah makan belum?'. Leluconnya jelek banget, tapi pertanyaannya bikin aku senang.",
+			{"jika": "pipit_pulang", "t": "Xiao Que sekarang jaga tangga pakai syal, Kak! Kemarin ada tamu kesandung, dia langsung berhenti terus nungguin sampai orangnya bangun."},
+			{"jika": "pipit_istirahat", "t": "Kemarin aku ke bengkel lagi, cerita ke Xiao Que soal dua puluh peraturanku. Dia nggak protes sama sekali. Pendengar terbaik, deh."}]],
 		["tamat", ["Murid barunya ada empat belas, Kak! Tangganya sampai penuh! Apa aku jual tiket naik tangga saja, ya?", "Kalau Kakak capek menyelamatkan dunia, mampir sini saja. Ada bakpao. Sudah dingin, sih, tapi banyak."]]]},
 }
 const ENEMIES := {
@@ -55,7 +62,7 @@ const SPAWN := {
 const SIDE := {
 	"jemuran": {"title": "Jemuran Sekte", "desc": "Kalahkan 6 Bamboo Spider yang mencuri jemuran sekte, lalu kembali ke Ah Qing.", "type": "kill", "what": "laba", "goal": 6, "dari": "suri", "buka": "sesudah:kabut",
 		"reward": {"stone": 500, "p_heal": 2, "xp": 1500},
-		"tawar": ["Kak! Kakak yang baru datang itu! Tolongin aku, dong. Kakak nggak takut laba-laba, kan? Sama nggak geli pegang celana orang?",
+		"tawar": ["Kak! Kakak yang dari pulau hujan! Tolongin aku, dong. Kakak nggak takut laba-laba, kan? Sama nggak geli pegang celana orang?",
 			"Hari ini giliranku nyuci baju sekte. Kujemur di antara dua bambu, terus kutinggal makan sebentar. Eh, pas balik, jemurannya lagi jalan sendiri ke hutan!",
 			{"w": "kau", "t": "Hah? Jemurannya jalan sendiri?"},
 			"Digotong laba-laba, Kak! Ada enam, besarnya semeja! Sekarang satu sekte terpaksa pakai baju tidur, terus pura-pura bilang itu seragam musim gugur."],

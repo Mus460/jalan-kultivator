@@ -47,6 +47,7 @@ func _init() -> void:
 		_paksa_lepas("Topengmu kamu simpan. Pertempuran bukan tempat bersandiwara."))
 	Bus.pertempuran_usai.connect(func(_i: Dictionary) -> void: _tempur = false)
 	Bus.tribulation_started.connect(func(_n: int) -> void: _paksa_lepas("Petir langit tidak bisa dibohongi. Topengmu terlepas."))
+	Bus.game_started.connect(func() -> void: if s.topeng != "": _undi_kisah())      # tiba di kota sambil menyamar
 	Bus.enemy_killed.connect(func(_k: String, lv: int, _p: Vector2) -> void:
 		if s.topeng != "" and lv > TOPENG[s.topeng].tampak: s.curiga = minf(0.3, s.curiga + 0.01))
 
@@ -167,6 +168,7 @@ func diremehkan(id: String, teks := "", balik := "") -> bool:
 func _undi_kisah() -> void:
 	if s.undi >= maxi(1, Sekte.hari) or not _ramai() or _kisah_sah(): return
 	s.undi = maxi(1, Sekte.hari)
+	Sekte.kocok("diremehkan:" + _prov())
 	var sisa: Array = KISAH.keys().filter(func(id: String) -> bool: return not s.sudah.has("%s@%s" % [id, _prov()]))
 	if sisa.is_empty() or Sekte.rng.randf() >= PELUANG_KISAH + efek("kisah"): return
 	diremehkan(sisa[Sekte.rng.randi() % sisa.size()])
@@ -186,7 +188,7 @@ func harian(hari: int) -> void:
 	if Sekte.rng.randf() < peluang():
 		s.terbongkar += 1
 		s.dikenal[_prov()] = hari + INGAT
-		Sekte.kabar("Penyamaranmu sebagai %s terbongkar. Seorang anak kecil menunjukmu sambil berteriak, \"Itu kan ketua sekte!\"" % TOPENG[s.topeng].nama, "buruk", true)
+		Sekte.kabar("Penyamaranmu sebagai %s terbongkar. Seorang anak kecil menunjukmu sambil berteriak, \"Itu kan ketua sekte!\" Nama baikmu turun 3, dan wajahmu diingat orang %d hari." % [TOPENG[s.topeng].nama, INGAT], "buruk", true)
 		_copot()
 		ubah_nama(-3, "ketahuan menyamar")
 		return
@@ -200,6 +202,9 @@ func terap(kunci: String, nilai: Variant) -> bool:
 	match kunci:
 		"nama": ubah_nama(int(nilai), "cerita")
 		"diremehkan": diremehkan(str(nilai))
+		"buka_topeng": if s.topeng != "":
+			s.dikenal[_prov()] = Sekte.hari + INGAT
+			_copot()
 		_: return false
 	return true
 

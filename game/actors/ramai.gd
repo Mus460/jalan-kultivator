@@ -1018,21 +1018,27 @@ func _jawab(o: Orang) -> String:
 		"keluarga": return _pilih(Kata.ANAKKU.get(Sekte.keluarga.satu(o.id).get("tahap_umur", ""), Kata.ANAKKU.kecil))
 		"calon": return _pilih(Kata.LUTUT if o.laku == "duduk" else Kata.CALON)
 		"anak": return _pilih(Kata.ANAK)
-		"prajurit": return _pilih(Kata.PRAJURIT)
+		"prajurit": return _pilih(Kata.PRAJURIT if _tuan != "kita" or _topeng != "" and World.peta != Wil.RUMAH else Kata.PRAJURIT_KITA if Sekte.perang.ancaman().is_empty() else Kata.PRAJURIT_SIAGA)
 	if _topeng != "" and randf() < 0.35: return _pilih(Kata.SAMAR[_topeng])
 	if _hujan and randf() < 0.5: return _pilih(Kata.BASAH)
 	if _kabar != "" and randf() < 0.55: return _pilih(Kata.KABAR[_kabar])
 	if o.peran == "lapak": return _pilih(Kata.PEDAGANG)
-	if o.jenis == "murid_lain": return _pilih(Kata.MURID_LAIN)
+	if o.jenis == "murid_lain": return _pilih(Kata.MURID_LAIN_KENAL if _topeng == "" and GS.syarat("sesudah:final") else Kata.MURID_LAIN)
 	if _resah > 50.0 and randf() < 0.6: return _pilih(Kata.RESAH)
+	if _topeng == "" and World.peta == Wil.RUMAH and randf() < 0.6: return _pilih(Kata.TAMU)
 	if _tuan == "kita" and _topeng == "" and World.peta != Wil.RUMAH and randf() < 0.4: return _pilih(Kata.KITA)
 	if World.is_night() and randf() < 0.5: return _pilih(Kata.TIDUR)
+	if o.jenis == "warga" and randf() < 0.4:
+		var cerita := []
+		for c: Array in Kata.CERITA: if GS.syarat(c[0]): cerita = c[1]
+		if not cerita.is_empty(): return _pilih(cerita)
 	return _pilih({"bangsawan": Kata.BANGSAWAN, "pedagang": Kata.PEDAGANG}.get(o.jenis, Kata.WARGA))
 
 ## Luka dan kejadian yang masih baru didahulukan; selebihnya diundi antara watak, asal, tugas, dan kesetiaan.
 func _jawab_murid(m: Dictionary) -> String:
 	if m.is_empty(): return "..."
 	if m.luka > 0 and randf() < 0.7: return _pilih(Kata.LUKA)
+	if randf() < 0.4 and not Sekte.perang.ancaman().is_empty(): return _pilih(Kata.ANCAMAN)
 	for z in range(m.riwayat.size() - 1, maxi(-1, m.riwayat.size() - 4), -1):
 		var c: String = m.riwayat[z]
 		if not c.begins_with("Hari ") or Sekte.hari - int(c.get_slice(" ", 1)) > 8 or _sudah.has(str(m.no) + c): continue
@@ -1096,13 +1102,13 @@ func _gambar_tulisan() -> void:
 		var t: String = "Sapa " + (o.nama if o.nama != "" else {"pedagang": "pedagang", "bangsawan": "bangsawan", "prajurit": "prajurit", "anak": "anak itu", "murid_lain": "murid itu"}.get(o.jenis, "warga"))
 		var p := _di_layar(o.pos, -14.0 if _gedung else 40.0).round()      # di depan gedung petunjuk HUD sudah ada di atas kepala
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		var kunci := Bus.tombol("sapa" if _gedung else "interact")
+		var kunci := "" if Bus.sentuh else Bus.tombol("sapa" if _gedung else "interact")
 		var kw := maxf(30.0, f.get_string_size(kunci, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 14.0)
 		w += kw - 30.0
 		var x := p.x - (w + 58) * 0.5
 		_tulis.draw_rect(Rect2(x, p.y - 22, w + 58, 44), Color(K.INK, 0.88))
 		_tulis.draw_rect(Rect2(x, p.y + 19, w + 58, 3), K.GOLD if o.jenis in ["murid", "keluarga"] else K.JADE)
-		_tulis.draw_rect(Rect2(x + 7, p.y - 15, kw, 30), K.PAPER)
+		if kunci != "": _tulis.draw_rect(Rect2(x + 7, p.y - 15, kw, 30), K.PAPER)
 		K.text_mid(_tulis, "isi", kunci, Vector2(x + 7 + kw * 0.5, p.y), 22, K.INK)
 		K.text_at(_tulis, "isi", t, Vector2(x + 17 + kw, p.y + 9), 24, K.PAPER)
 		pakai.append(Rect2(x, p.y - 22, w + 58, 44))

@@ -244,7 +244,7 @@ func _jaga() -> void:
 	_isi_jaga()
 
 func _tombol(nama_: String, teks: String, cb: Callable, tombol: String) -> Button:
-	var b := K.button((tombol + "  " if tombol != "" else "") + teks, cb)
+	var b := K.button((tombol + "  " if tombol != "" and not Bus.sentuh else "") + teks, cb)
 	b.name = nama_
 	b.focus_mode = FOCUS_NONE           # selama lapak buka semuanya punya tombol papan tik sendiri
 	return b
@@ -279,7 +279,7 @@ func _isi_jaga() -> void:
 		var v := K.vbox(0)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.size_flags_horizontal = SIZE_EXPAND_FILL
-		v.add_child(K.label("%s  %s" % [Bus.tombol("interact") if i == 0 else str(i + 1), o.nama], 24, K.GOLD))
+		v.add_child(K.label(("" if Bus.sentuh else "%s  " % (Bus.tombol("interact") if i == 0 else str(i + 1))) + o.nama, 24, K.GOLD))
 		var barang := K.hbox(6)
 		barang.add_child(K.pic(K.icon(o.barang), Vector2(34, 34)))
 		barang.add_child(K.label("%d %s" % [o.n, _nama(o.barang)], 21))
@@ -549,7 +549,7 @@ func _setel_harga(h: int) -> void:
 	_bawah.find_child("geser", true, false).queue_redraw()
 	var t := _bawah.find_child("sebut", true, false)
 	if t: t.find_child("judul", true, false).text = _teks_sebut(o)
-func _teks_sebut(o: Dictionary) -> String: return Bus.tombol("interact") + "  " + ("Bertahan di %d" % harga if harga >= o.minta else "Sebut %d" % harga)
+func _teks_sebut(o: Dictionary) -> String: return Bus.awalan("interact") + ("Bertahan di %d" % harga if harga >= o.minta else "Sebut %d" % harga)
 
 func _kolom_tombol(o: Dictionary) -> Control:
 	var L: RefCounted = Sekte.lapak
@@ -559,8 +559,8 @@ func _kolom_tombol(o: Dictionary) -> Control:
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
-	v.add_child(_aksi_tombol("sebut", _teks_sebut(o), "Panah kiri kanan mengubah harga", L.boleh("tawar", harga), func() -> void: _lakukan("tawar", harga), true))
-	v.add_child(_aksi_tombol("setuju", "Spasi  Jual %d" % o.tawar, "Terima tawarannya", L.boleh("setuju"), func() -> void: _lakukan("setuju")))
+	v.add_child(_aksi_tombol("sebut", _teks_sebut(o), "Geser koinnya untuk mengubah harga" if Bus.sentuh else "Panah kiri kanan mengubah harga", L.boleh("tawar", harga), func() -> void: _lakukan("tawar", harga), true))
+	v.add_child(_aksi_tombol("setuju", ("" if Bus.sentuh else "Spasi  ") + "Jual %d" % o.tawar, "Terima tawarannya", L.boleh("setuju"), func() -> void: _lakukan("setuju")))
 	var ada := _bonus_bisa()
 	g.add_child(_aksi_tombol("puji", "1  Puji", "Jujur soal barangnya", L.boleh("puji"), func() -> void: _lakukan("puji")))
 	g.add_child(_aksi_tombol("bonus", "2  Bonus", "Tambah sedikit gratis", {"ok": true} if ada else {"ok": false, "why": "Sudah diberi" if L.boleh("bonus", "").why.begins_with("Dia") else "Tak ada barang kecil"}, func() -> void: _pilih_bonus = true; _layar_tawar()))
@@ -571,6 +571,7 @@ func _kolom_tombol(o: Dictionary) -> Control:
 
 ## Tombol dua baris: tulisannya, lalu artinya atau alasan kenapa mati.
 func _aksi_tombol(nama_: String, judul: String, ket: String, c: Dictionary, cb: Callable, utama := false) -> Button:
+	if Bus.sentuh and judul[1] == " ": judul = judul.substr(3)      # "1  Puji"
 	var b := _tombol(nama_, "", cb, "")
 	if utama:
 		b.add_theme_stylebox_override("normal", K.art_box("button_red", 2, 8, Vector2(22, 8)))

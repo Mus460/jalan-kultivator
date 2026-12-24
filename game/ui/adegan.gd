@@ -62,7 +62,7 @@ func _ready() -> void:
 	_gelar = K.label("", 22, K.MUTED)
 	_gelar.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(_nama); h.add_child(_gelar); h.add_child(K.gap())
-	_lihat = K.button("%s  Riwayat" % Bus.tombol("jurnal"), _buka_riwayat)
+	_lihat = K.button(Bus.awalan("jurnal") + "Riwayat", _buka_riwayat)
 	_lihat.focus_mode = FOCUS_NONE
 	_lihat.add_theme_font_size_override("font_size", 20)
 	h.add_child(_lihat)
@@ -174,7 +174,7 @@ func _process(dt: float) -> void:
 func _line_done() -> void:
 	_text.visible_characters = -1
 	if not _antre.is_empty() and _antre[0] is Dictionary and _antre[0].has("pilih"): _maju()
-	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "%s  lanjut      %s  percepat" % [Bus.tombol("interact"), Bus.tombol("menu")]
+	elif not _antre.is_empty() or GS.tunda != "" or _id == "": _more.text = "Ketuk untuk lanjut" if Bus.sentuh else "%s  lanjut      %s  percepat" % [Bus.tombol("interact"), Bus.tombol("menu")]
 	else: _tutup()
 
 ## Pilihan jawaban. Yang syaratnya belum terpenuhi tetap terlihat bila punya "hati", supaya pemain tahu jalan itu ada.
@@ -187,7 +187,7 @@ func _tawarkan(opsi: Array) -> bool:
 	for o: Dictionary in opsi:
 		var ya := GS.syarat(o.get("jika", ""))
 		if not ya and not "hati:" in o.jika: continue
-		var t: String = o.t if ya else o.t + "   (kalian belum cukup dekat)"
+		var t: String = o.t if ya else o.t + _kurang_hati(o.jika)
 		var b := K.button(t, func() -> void: _pilih(o))
 		_choices.add_child(b)      # sebelum gaya dibaca: tema diwariskan dari induk
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -214,6 +214,12 @@ func _tawarkan(opsi: Array) -> bool:
 			break
 	return true
 
+func _kurang_hati(jika: String) -> String:
+	for s: String in jika.split(" & "):
+		var b := s.split(":")
+		if b[0] == "hati" and not GS.syarat(s): return "   (kalian belum cukup dekat: %d dari %s hati)" % [GS.hati.get(b[1], 0), b[2]]
+	return "   (belum bisa sekarang)"
+
 # ---------- riwayat ----------
 func _catat(n: String, t: String, pilihan: bool) -> void:
 	ui.riwayat.append([n, t, pilihan])
@@ -238,7 +244,7 @@ func _buka_riwayat() -> void:
 	var h := K.hbox(18)
 	h.add_child(K.label("Riwayat", 40, K.PAPER, "judul"))
 	h.add_child(K.gap())
-	var x := K.button("%s  Tutup" % Bus.tombol("menu"), _tutup_riwayat)
+	var x := K.button(Bus.awalan("menu") + "Tutup", _tutup_riwayat)
 	x.focus_mode = FOCUS_NONE
 	h.add_child(x)
 	v.add_child(h)
@@ -258,7 +264,7 @@ func _buka_riwayat() -> void:
 		r.add_child(n)
 		r.add_child(K.para(b[1], 24, K.JADE if b[2] else K.PAPER if b[0] != "" else Color("b9d6c8")))
 		isi.add_child(r)
-	v.add_child(K.label("%s %s atau roda tetikus untuk menggulir" % [Bus.tombol("up"), Bus.tombol("down")], 20, K.MUTED))
+	v.add_child(K.label("Geser ke atas atau bawah untuk menggulir" if Bus.sentuh else "%s %s atau roda tetikus untuk menggulir" % [Bus.tombol("up"), Bus.tombol("down")], 20, K.MUTED))
 	var bilah := _riwayat.get_v_scroll_bar()
 	bilah.changed.connect(func() -> void: bilah.value = bilah.max_value)      # tinggi teks baru diketahui sesudah ditata; mulai dari yang terbaru
 

@@ -61,6 +61,12 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.ui = self
 	root.add_child(hud)
+	if Bus.sentuh:
+		var s := preload("res://ui/sentuh.gd").new()
+		s.ui = self
+		s.hud = hud
+		root.add_child(s)
+		get_window().size_changed.connect(_perbesar)
 	_load_cfg()
 	get_window().size_changed.connect(_dibesarkan)
 	Bus.game_started.connect(_on_started)
@@ -117,12 +123,30 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	panel.kind = k
 	panel.arg = arg
 	root.add_child(panel)
+	if Bus.sentuh:
+		_perbesar()
+		_perbesar.call_deferred()      # bingkai yang mengikuti panjang isinya baru tertata sesudah ini
 	hud.for_panel(k)
 	if _sekte(k): Sfx.play("panel_sekte")
 	elif k in PANEL_KINDS and k != "talk": Sfx.play("page")
 	if cfg.petunjuk and KENALAN.get(k, "") != "" and not GS.bendera.has("kenalan_" + k):
 		GS.bendera["kenalan_" + k] = true
 		_kenalkan(KENALAN[k])
+
+## Layar kecil: panel dibesarkan sampai bingkainya hampir memenuhi layar.
+func _perbesar() -> void:
+	if panel == null: return
+	var luas := get_viewport().get_visible_rect().size
+	var perlu := Vector2.ONE
+	for c in panel.get_children():
+		if not c is Control or c.anchor_left != 0.5 or c.anchor_right != 0.5: continue
+		perlu.x = maxf(perlu.x, 2.0 * maxf(-c.offset_left, c.offset_right))
+		perlu.y = maxf(perlu.y, 2.0 * maxf(-c.offset_top, c.offset_bottom) if c.anchor_top == 0.5 else 860.0)
+	var s := clampf(minf(luas.x / (perlu.x + 24.0), luas.y / (perlu.y + 24.0)), 1.0, 1.35)
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.scale = Vector2.ONE * s
+	panel.position = Vector2.ZERO
+	panel.size = luas / s
 
 func _kenalkan(t: String) -> void:
 	_tip = PanelContainer.new()
@@ -133,6 +157,27 @@ func _kenalkan(t: String) -> void:
 	_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_tip.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_tip.offset_top = 6
+	var bingkai: Control = panel.get("frame")
+	if bingkai == null or bingkai.get_global_rect().position.y >= 50.0: return
+	# bingkai setinggi layar: tidak ada ruang di atasnya, jadi masuk ke bagian kosong bilah judul
+	var tip := _tip
+	tip.hide()
+	await get_tree().process_frame      # bilah judulnya baru tertata
+	if not is_instance_valid(tip) or tip != _tip: return
+	tip.show()
+	var kosong: Array = panel.head.get_children().filter(func(c: Control) -> bool: return not c is Label and c.size_flags_horizontal & Control.SIZE_EXPAND)
+	if kosong.is_empty() or kosong[0].size.x < 420.0: return
+	var l: Label = tip.get_child(0)
+	l.add_theme_font_size_override("font_size", 20)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var r: Rect2 = kosong[0].get_global_rect()
+	tip.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	tip.grow_horizontal = Control.GROW_DIRECTION_END
+	for i in 2:      # lebar sebelum dilipat baru dilupakan satu bingkai kemudian, lalu tingginya ikut jumlah baris
+		tip.size = Vector2(r.size.x, 0)
+		await get_tree().process_frame
+		if not is_instance_valid(tip): return
+	tip.position = Vector2(r.position.x, r.get_center().y - tip.size.y * 0.5)
 
 func buka_gedung(b: Dictionary) -> void:
 	var g: Variant = GEDUNG.get(b.id, "bangun") if b.lv > 0 else "bangun"

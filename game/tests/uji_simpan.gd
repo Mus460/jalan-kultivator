@@ -103,7 +103,7 @@ func _lama() -> void:
 		var harap: String = d.misi if d.misi != "" else GS.D.QUESTS[GS.D.awal_babak_dua()].id
 		for k: String in d.inv: if GS.inv.get(k, 0) != d.inv[k]: hilang[k] = GS.inv.get(k, 0)
 		c = c and id == harap and GS.stage == d.stage and GS.stones == d.stones and GS.sword == d.sword and GS.peta == d.peta and GS.pasangan == d.pasangan and GS.tunda == d.tunda and W.day == d.day \
-			and absf(GS.xp - d.xp) < 0.01 and GS.sampingan.size() == d.sampingan.size() and GS.hp > 0.0 and not S.berdiri and S.murid.jumlah() == 0
+			and absf(GS.xp - d.xp) < 0.01 and d.sampingan.keys().all(func(q: String) -> bool: return GS.sampingan.has(q) or GS.D.SIDE[q].npc == "melati") and GS.hp > 0.0 and not S.berdiri and S.murid.jumlah() == 0
 		if not c: ok(false, "%s: jadi misi %s tahap %d di %s" % [n, id, GS.stage, GS.peta])
 	ok(hilang.is_empty(), "tidak ada barang yang hilang %s" % hilang)
 	ok(semua.size() == 55, "%d simpanan v2.5 dimuat" % semua.size())

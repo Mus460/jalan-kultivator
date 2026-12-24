@@ -207,14 +207,19 @@ func serbu(faksi: String, tanah: Array, kita: Array) -> bool:
 	var luar := calon.filter(func(w: String) -> bool: return w != Wil.RUMAH)
 	if not luar.is_empty() and Sekte.rng.randf() < 0.75: calon = luar
 	var w: String = calon[Sekte.rng.randi() % calon.size()]
-	var bela := _daya_acuan(w)
-	var kirim := minf(bela * Sekte.rng.randf_range(0.7, 1.15) * pow(0.88, s.gagal), Sekte.faksi.daya(faksi) * 0.45)
+	var bela := daya_jaga(w)
+	var kirim := minf(_daya_serbu(w) * Sekte.rng.randf_range(0.7, 1.15) * pow(0.88, s.gagal), Sekte.faksi.daya(faksi) * 0.45)
 	if kirim < bela * 0.35: return false
 	_kirim(w, faksi, kirim, _peringatan())
 	return true
 
 ## Daerah kosong pun didatangi rombongan yang pantas, bukan satu orang.
 func _daya_acuan(w: String) -> float: return maxf(daya_jaga(w), 80.0 + Ranah.daya(GS.stage) * 0.8)
+## Ukuran pasukan faksi dan perampok. Di luar rumah patokannya penduduk setempat, dan penjagaan di atas patokan hanya dibalas separuhnya, supaya garnisun, benteng, dan tembok benar-benar menaikkan peluang bertahan.
+func _daya_serbu(w: String) -> float:
+	var patok := 80.0 + Ranah.daya(GS.stage) * 0.8
+	if w != Wil.RUMAH: patok = minf(patok, Ranah.daya(Wil.TK_LV[Wil.tingkat(w)]) * 2.0)
+	return sqrt(patok * maxf(patok, daya_jaga(w)))
 
 func _kirim(w: String, faksi: String, daya: float, hari: int) -> Dictionary:
 	var p := _baru(w, faksi, false, Sekte.hari + hari)
@@ -240,7 +245,7 @@ func _perampok(hari: int) -> void:
 	s.rampok = hari + Sekte.rng.randi_range(14, 22)
 	var kita: Array = Sekte.wilayah.milik("kita")
 	var w: String = kita[Sekte.rng.randi() % kita.size()] if not kita.is_empty() else Wil.RUMAH
-	_kirim(w, "", _daya_acuan(w) * maxf(0.25, Sekte.rng.randf_range(0.5, 0.8) * pow(0.85, s.gagal)), _peringatan())
+	_kirim(w, "", _daya_serbu(w) * maxf(0.25, Sekte.rng.randf_range(0.5, 0.8) * pow(0.85, s.gagal)), _peringatan())
 
 func _misi_bertahan() -> bool:
 	if GS.quest >= GS.D.QUESTS.size(): return false
@@ -435,6 +440,7 @@ func _batal(p: Dictionary) -> bool:
 			p.faksi = pemilik
 			return false
 		tambah(p.kita.prajurit)
+		if p.panji: Sekte.kas.simpan_barang("panji", 1)      # tidak jadi dikibarkan
 		s.p.erase(p)      # dihapus dulu: selama masih tercatat, murid dianggap di medan dan ditolak tugas lamanya
 		_pulang(p)
 		Sekte.kabar("Pasukan kita pulang dari %s tanpa bertempur." % Wil.nama(p.wilayah), "perang")

@@ -221,9 +221,12 @@ func saran() -> Array:
 	if sehari > 0 and Sekte.kas.isi() < sehari * 3: tambah.call(("Kas tidak cukup untuk gaji dan perawatan besok" if Sekte.kas.isi() < sehari else "Kas cuma cukup %d hari untuk gaji dan perawatan" % (Sekte.kas.isi() / sehari)) + ". Setor uangmu ke kas.", "gudang", "kas")
 	if not ada.call("asrama"): tambah.call("Bangun Disciple Dormitory supaya ada tempat tidur murid.", "bangun", "asrama")
 	elif not M.calon().is_empty() and M.jumlah() < M.tempat(): tambah.call("Terima calon murid: %d orang menunggu di gerbang." % M.calon().size(), "murid", "gerbang")
-	elif M.tempat() > 0 and M.jumlah() >= M.tempat():
-		var naik: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.id == "asrama" and B.boleh_naik(b.no).ok)
-		tambah.call("Tempat tidur murid penuh. " + ("Naikkan tingkat asrama." if naik else "Tambah asrama baru."), "bangun", naik[0].no if naik else "asrama")
+	elif M.tempat() > 0 and M.jumlah() >= M.tempat() and M.tempat() < M.MAKS:
+		var di: Variant = _perbesar("asrama")
+		if di != null: tambah.call("Tempat tidur murid penuh. " + ("Naikkan tingkat asrama." if di is int else "Tambah asrama baru."), "bangun", di)
+	if Sekte.kas.ruang() * 20 < Sekte.kas.muat_gudang():
+		var di: Variant = _perbesar("gudang")
+		if di != null: tambah.call("Gudang hampir penuh, hasil berikutnya bakal terbuang. " + ("Naikkan Storehouse." if di is int else "Bangun Storehouse."), "bangun", di)
 	if not ada.call("sawah") and bekal >= makan * 3: tambah.call("Bangun Spirit Rice Field supaya murid tidak perlu beli makan.", "bangun", "sawah")
 	var rusak: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.rusak > 0.3)
 	if rusak: tambah.call("%d bangunan rusak. Isi kas supaya tukang bisa memperbaikinya." % rusak.size(), "gudang", "kas")
@@ -235,6 +238,17 @@ func saran() -> Array:
 	if out.size() < 3: _saran_misi(tambah)
 	return out
 
+## Bangunan yang dinaikkan (nomor) atau ditambah (id) supaya muat lebih banyak; null = sudah dikerjakan tukang atau semuanya paling tinggi.
+func _perbesar(id: String) -> Variant:
+	var B: RefCounted = Sekte.bangunan
+	var ini: Array = B.daftar().filter(func(b: Dictionary) -> bool: return b.id == id)
+	if ini.any(func(b: Dictionary) -> bool: return b.sisa > 0): return null
+	var naik: Array = ini.filter(func(b: Dictionary) -> bool: return B.boleh_naik(b.no).ok)
+	if naik: return naik[0].no
+	if ini.size() < Bgn.B[id][5]: return id
+	var sisa: Array = ini.filter(func(b: Dictionary) -> bool: return b.lv < Bgn.B[id][3])
+	return sisa[0].no if sisa else null
+
 ## Misi utama: buka layar tempat mengerjakannya, atau jurnal bila dikerjakan di luar.
 func _saran_misi(tambah: Callable) -> void:
 	var q: Dictionary = GS._q()
@@ -243,10 +257,10 @@ func _saran_misi(tambah: Callable) -> void:
 	if ke == "" or kunci(ke) != "": ke = "jurnal"
 	tambah.call(GS.quest_info().desc, ke, what.get_slice(":", 1) if ke == "bangun" else null)
 
-## Gaji, makan yang tidak tertutup gudang, dan perawatan bangunan untuk satu hari.
+## Gaji murid dan prajurit, makan yang tidak tertutup gudang, dan perawatan bangunan untuk satu hari.
 func _pengeluaran() -> int:
 	var b: Dictionary = Sekte.murid.biaya_harian()
-	return b.gaji + maxi(0, b.porsi - Sekte.kas.bekal()) * Sekte.murid.HARGA_PORSI + Sekte.bangunan.perawatan()
+	return b.gaji + Sekte.perang.upah_harian() + maxi(0, b.porsi - Sekte.kas.bekal()) * Sekte.murid.HARGA_PORSI + Sekte.bangunan.perawatan()
 
 func _kotak(b: Button, isi: Control, warna := K.LINE) -> void:
 	b.add_theme_stylebox_override("normal", K.box(K.INK3, warna, 2))

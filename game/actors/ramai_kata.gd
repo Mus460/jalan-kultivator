@@ -73,9 +73,21 @@ const RIWAYAT := [
 	["Kalah latih tanding", "Aku kalah latih tanding kemarin. Nanti sore minta ulang lagi, sampai dia bosan."],
 	["Melamun di bawah hujan", "Hujan kemarin mengajariku satu kalimat. Sekalian bikin aku pilek."],
 	["Rambutnya sudah putih", "Barang-barangku mulai kubagikan, Ketua. Tenang, sapunya belum. Sapunya masih kupakai."],
+	# dari kejadian berpilihan (logic/sekte/peristiwa/)
+	["Tertangkap mencuri", "Obat Ibu sudah terbeli, Ketua. Soal laci kas itu, aku masih malu sampai sekarang."],
+	["Ibunya pindah ke desa", "Ibu titip acar buat Ketua. Satu gentong. Aku sudah bilang kebanyakan, tapi ya begitulah Ibu."],
+	["Duel resmi memperebutkan", "Selai persiknya sudah kami bagi rata. Ternyata kalau dibagi malah lebih enak."],
+	["Hampir pergi", "Tasku sudah kubongkar, Ketua. Bajunya sudah masuk lemari lagi. Aku tidak jadi ke mana-mana."],
+	["Dilatih langsung oleh Ketua", "Kakiku masih gemetar dari latihan subuh kemarin. Besok jam yang sama, kan?"],
+	["Menolak kontrak", "Orang yang bawa kontrak itu kirim surat lagi. Suratnya kupakai buat ganjal meja."],
+	["Jatuh dari atap", "Atapnya tidak bocor lagi, Ketua. Kakiku yang sekarang agak bocor. Eh, bengkak."],
+	["Pernah bernyanyi semalaman", "Malam ini aku latihan nyanyi lagi di gudang. Ketua datang, ya? Lagunya sudah nambah dua."],
+	["Bertahan sepuluh jurus", "Sepuluh jurus lawan murid Azure Sword Palace! Yang kesebelas jangan dibahas, ya, Ketua."],
+	["Mengajar murid paling lambat", "Anak yang kuajari itu akhirnya bisa, Ketua! Aku sampai lebih senang daripada dia."],
 	["Bertengkar dengan ", "Soal selimut itu, tetap aku yang benar. Tapi sudah kami bagi dua."],
 ]
 
+const ANCAMAN := ["Katanya ada pasukan yang sedang menuju ke tempat kita. Pedangku sudah kuasah dua kali, Ketua.", "Kalau mereka datang, aku berdiri di sebelah siapa, Ketua? Aku cuma mau tahu dulu.", "Semua orang pura-pura santai sejak dengar ada serangan. Aku juga pura-pura, kok."]
 const SETIA_RENDAH := ["Oh, Ketua. Masih ingat sama kami rupanya.", "Tadi ada yang menawariku pindah ke sekte lain. Belum kujawab.", "Gaji, makan, tidur. Tiga itu saja, Ketua. Aku tidak minta yang aneh-aneh.", "Aku masih di sini, sih. Untuk sekarang."]
 const SETIA_TINGGI := ["Kalau Ketua butuh apa-apa, aku duluan yang dipanggil, ya.", "Aku pernah punya rumah, Ketua. Tapi baru di sini aku merasa pulang.", "Ada yang menjelek-jelekkan Ketua di kedai. Sudah kuajak keluar, dan sekarang dia minta dikenalkan sama Ketua.", "Bangku Ketua sudah kulap. Kalau nanti basah lagi, kulap lagi."]
 const LUKA := ["Aduh, jangan suruh aku ketawa, Ketua. Jahitannya masih baru.", "Tabibnya bilang aku harus duduk diam. Ini baru sejam, rasanya sudah setahun.", "Sebentar lagi aku bisa latihan lagi. Tinggal tunggu tangan kiriku setuju."]
@@ -114,6 +126,11 @@ const WARGA := ["Bakpao di ujung jalan itu enak, tapi antrenya bikin tua.", "Ana
 const BANGSAWAN := ["Kipasku ini buatan Zhaojing. Yang asli, bukan yang dijual di pasar.", "Hati-hati jubahku. Lebih mahal dari rumahmu, mungkin.", "Cari sutra yang bagus itu susah. Semua bilang asli, semua luntur."]
 const PEDAGANG := ["Mari, mari! Lihat dulu, menawar belakangan!", "Barangnya baru turun dari karavan, masih ada debunya!", "Murah, Kak! Kalau lebih murah lagi, aku yang menangis!", "Garam! Teh! Sisir! Sisirnya juga bisa buat kucing!"]
 const PRAJURIT := ["Jalan terus, jangan berkerumun.", "Semua aman. Kecuali kakiku, pegal.", "Kalau lihat pencopet, teriak saja. Kami dengar. Biasanya."]
+const PRAJURIT_KITA := ["Hormat, Ketua! Semua pos sudah terisi.", "Tidak ada yang aneh hari ini, Ketua. Cuma seekor kambing mencoba masuk tanpa izin.", "Giliran jagaku sampai sore, Ketua. Habis itu giliran dapur, soalnya lapar."]
+const PRAJURIT_SIAGA := ["Musuh sedang di jalan, Ketua. Kami sudah siap.", "Tombak sudah dibagikan, Ketua. Tinggal menunggu mereka kelihatan."]
+## Pendatang di Cloudrest: mereka tahu sedang bicara dengan siapa.
+const TAMU := ["Ini Ketua, ya? Aku cuma mau lihat-lihat, kok. Tangganya saja sudah bikin aku kagum. Sama capek.", "Aku naik ke sini mau belanja, eh malah betah. Udaranya enak, Ketua.", "Tadi aku menginjak daun yang baru disapu. Kakek yang bawa sapu itu menatapku lama sekali.", "Anakku mau mendaftar jadi murid tahun depan, Ketua. Sekarang dia masih takut sama ayam.", "Permisi, Ketua. Jalan ke pasar lewat mana, ya? Dari tadi aku balik lagi ke tangga yang sama."]
+const MURID_LAIN_KENAL := ["Kamu yang dari Cloudrest itu, kan? Guruku menyuruhku menonton caramu berdiri. Berdiri saja, katanya.", "Kakak seperguruanku kalah taruhan waktu final di Zhaojing. Dia masih belum mau dengar kata Cloudrest."]
 const MURID_LAIN := ["Sekteku tidak menerima tamu hari ini. Ketuanya lagi tidak enak hati.", "Kamu dari sekte mana? Wah, belum pernah dengar. Maaf."]
 const ANAK := ["Kejar aku kalau bisa!", "Kakak, pedangnya asli? Boleh pegang? Sedikit saja?", "Aku kapten, kamu silumannya!", "Permenku jatuh. Belum tiga hitungan, masih boleh!"]
 const TIDUR := ["Hoaam. Kedainya tutup sebentar lagi, lho.", "Malam-malam begini jangan jalan sendirian, ya."]
@@ -125,6 +142,21 @@ const KABAR := {
 	"wabah": ["Jangan dekat-dekat, ya. Separuh gang kami lagi batuk.", "Pil sudah habis di semua toko. Kalau ada yang jual, berapa pun kubeli."],
 	"panen": ["Panen melimpah! Ambil labunya satu, rumahku sudah penuh labu.", "Beras murah, orang senang. Yang cemberut cuma tikusnya, kekenyangan."],
 }
+## [syarat, ucapan]: yang terakhir terpenuhi yang berlaku, seperti obrol tokoh. Orang biasa cuma tahu yang kedengaran sampai pasar.
+const CERITA := [
+	["sesudah:lelang", ["Sudah dengar soal lelang Dewmarket? Ada yang mati-matian menawar papan nama tua. Papan, lho, bukan emas!", "Katanya di Cloudrest ada orang lagi. Padahal waktu aku kecil, gunung itu cuma ada tukang sapunya."]],
+	["sesudah:malam_obor", ["Katanya sekte kecil di Cloudrest diserang malam-malam, tapi sampai sekarang masih berdiri. Obornya kelihatan dari jendela rumahku, lho.", "Sepupuku mau mendaftar ke Cloudrest. Kutanya kenapa. Katanya di sana kalau kamu tidak pulang, dicari."]],
+	["sesudah:final", ["Kamu nonton final di Zhaojing tidak? Yan Shuo kalah, tapi dia yang ketawanya paling keras!", "Sejak turnamen itu anakku menamai semua sapunya. Yang paling panjang namanya Cloudrest."]],
+	["sesudah:lebih_kuat", ["Beras naik lagi, naik lagi. Katanya ada orang yang memborong semuanya. Memangnya dia mau makan sebanyak apa?"]],
+	["sesudah:perang_harga", ["Harga beras akhirnya turun! Tadi pagi aku masak nasi sepanci penuh, terus cuma kulihatin dulu.", "Katanya Jin Fugui kalah perang harga. Aku mau ikut kasihan, tapi perutku masih ingat."]],
+	["sesudah:wasiat", ["Kaisar sudah tidak ada. Tetanggaku menangis seharian, padahal ketemu saja belum pernah.", "Katanya dulu Kaisar tidur terus waktu rapat. Sekarang orang-orang kangen dengkurannya."]],
+	["misi:tiga_panji", ["Golden Crow, pasukan Zhao Kun, sama bandit, semuanya bergerak bareng. Aku sudah mengemas panci.", "Anakku tanya kenapa orang dewasa berperang. Aku belum bisa jawab dari kemarin."]],
+	["sesudah:sesudah_perang", ["Perangnya sudah selesai. Aku masih suka kaget kalau dengar pintu dibanting.", "Tetanggaku pulang dari perang. Dia tidak cerita apa-apa, cuma minta tambah nasi. Ya kutambah."]],
+	["sesudah:satu_atap", ["Kemarin orang Azure Sword sama orang Golden Crow satu meja di kedai. Yang ribut malah tukang masaknya, saking kagetnya."]],
+	["sesudah:utusan_bersih", ["Kata orang ada utusan langit datang menagih, terus ditolak sama ketua Cloudrest. Langit, lho! Ditolak!", "Aku mulai berdoa ke dewa yang di Cloudrest. Katanya yang itu mau dengar."]],
+	["sesudah:hujan_hukuman", ["Waktu hujan petir itu aku sembunyi di kolong ranjang. Sudah penuh. Suamiku duluan."]],
+	["tamat2", ["Katanya langit sekarang ada pintunya, dan pintunya tidak dikunci. Nenekku mau titip rantang buat Kakek.", "Tadi malam bintangnya beda. Anakku bilang bintangnya sekarang lagi duduk."]],
+]
 const KITA := ["Itu Ketua! Jalan kami sudah diperbaiki, terima kasih, ya!", "Sejak panji kalian dipasang, malam di sini jadi tenang."]
 const RESAH := ["Pajak, pajak, pajak. Napas juga sebentar lagi kena.", "Kemarin tetanggaku dibawa prajurit. Cuma karena mengeluh. Jadi aku tidak mengeluh, ya."]
 const KAGUM := ["A-auranya... kakiku lemas.", "Minggir, minggir! Ada kultivator hebat lewat!", "Itu manusia atau dewa? Jangan ditunjuk, Nak!", "Lampunya sampai ikut goyang waktu dia lewat..."]

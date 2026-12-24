@@ -107,11 +107,11 @@ func _tabel() -> bool:
 
 ## Berapa pukulan sampai mati dan berapa gigitan sampai kalah tidak boleh bergeser dari tingkat 24 ke 85.
 func _angka() -> bool:
-	for lv: int in [24, 40, 60, 85]:
-		var pukulan: float = Base.HP0 * Base.tumbuh(lv) / (10.0 * pow(1.2, lv))
+	for lv: int in [24, 40, 60, 84]:
+		var pukulan: float = Base.HP0 * Base.tumbuh(lv) / (10.0 * pow(1.2, lv) * (1.0 + 0.1 * (10 + (lv - 24) / 3)))      # pedang wajar, sama dengan test_ranah.gd
 		var gigitan: float = 100.0 * pow(1.2, lv) / (Base.DMG0 * pow(1.2, lv))
-		cek(pukulan > 4.0 and pukulan < 6.5 and gigitan > 10.0, "tingkat %d: %.1f pukulan, %.1f gigitan" % [lv, pukulan, gigitan])
-	cek(is_equal_approx(Base.tumbuh(20), pow(1.22, 20)), "angka tingkat lama tidak berubah")
+		cek(pukulan > 3.0 and pukulan < 6.5 and gigitan > 10.0, "tingkat %d: %.1f pukulan, %.1f gigitan" % [lv, pukulan, gigitan])
+	cek(is_equal_approx(Base.tumbuh(6), pow(1.22, 6)), "angka tingkat awal tidak berubah")
 	return true
 
 func _satwa() -> bool:

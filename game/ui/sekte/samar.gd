@@ -68,7 +68,7 @@ func _detail_samar(id: String) -> void:
 	var kini: Dictionary = S.topeng()
 	_ketahuan("Peluang ketahuan besok", kini.peluang)
 	if kini.kisah == "":
-		detail.add_child(K.para("Topeng ini paling seru dibuka saat ada yang meremehkanmu. Berjalanlah di kota atau desa, nanti juga ada.", 23, K.MUTED))
+		detail.add_child(K.para("Topeng ini paling seru dibuka saat ada yang meremehkanmu. Datanglah ke kota atau desa. Tiap hari ada kemungkinan kejadiannya, paling banyak satu.", 23, K.MUTED))
 		_act("Lepas diam-diam", true, "", func() -> void:
 			Bus.toast.emit(S.lepas().teks)
 			_segar())

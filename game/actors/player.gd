@@ -121,7 +121,16 @@ func _reset_view() -> void:
 		_sash_old.append(a.duplicate())
 
 # ---------------------------------------------------------------- API
-func aim_pos() -> Vector2: return aim_override if aim_override != Vector2.INF else get_global_mouse_position()
+func aim_pos() -> Vector2: return aim_override if aim_override != Vector2.INF else _incar() if Bus.sentuh else get_global_mouse_position()
+
+## Layar sentuh tidak punya kursor: musuh terdekat, atau lurus ke depan.
+func _incar() -> Vector2:
+	var at := position + facing * 60.0
+	var dekat := 190.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var d := position.distance_to(e.position)
+		if d < dekat and float(e.get("hp")) > 0.0: dekat = d; at = e.position
+	return at
 
 func hurt(dmg: float, element: String, from: Vector2) -> void:
 	if dead or _inv > 0.0 or dmg <= 0.0: return

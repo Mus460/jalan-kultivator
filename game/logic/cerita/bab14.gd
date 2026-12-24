@@ -70,6 +70,7 @@ const QUESTS := [
 					{"pilih": [
 						{"t": "Ada seorang putri yang menghitung beras. Aku sering memikirkannya.", "set": "niat_nikah", "hati": {"lian": 2}, "isi": ["Zhao Lian. Dia masih di Zhaojing, di lumbung atau di jendela dapur. Datanglah tanpa rombongan. Bawa teh atau beras yang bagus. Jangan bawa pidato."]},
 						{"t": "Ada tukang masak yang alisnya sering hangus.", "set": "niat_nikah", "hati": {"shuo": 2}, "isi": ["Yan Shuo. Berarti tidak jauh, dia sedang memakai dapur kita. Beri dia garam atau arak. Dan makan sampai habis, itu paling penting."]},
+						{"t": "Ada teman lama dari perjalananku dulu. Aku belum pernah bilang apa-apa.", "set": "niat_nikah", "isi": ["Jangan tiru aku, Ketua. Empat puluh tahun aku cuma beli garam. Datangi orangnya, bawakan yang dia suka. Kalau sudah dekat, ajak jalan-jalan."]},
 						{"t": "Aku suka hidup sendiri. Yang penting rumahnya ramai.", "set": "sendiri", "isi": [{"w": "", "t": "Old Gu menatapmu, mencari-cari sesuatu yang sedih di wajahmu. Tidak ada. Dia mengangguk, kelihatan lega."}, "Aku tidak punya cincin yang dipakai juga, dan akhir-akhir ini aku tidak pernah merasa sendirian. Terlalu berisik."]}]}]}]},
 			{"w": "", "t": "Dari luar terdengar Xiaoman berteriak bahwa gudang sapunya terkunci dan itu mencurigakan. Old Gu mengembalikan sapu nomor tujuh belas ke tempatnya. Kali ini gagangnya kosong."},
 			"Rasanya lebih ringan. Sapunya, maksudku."]},
@@ -82,7 +83,7 @@ const QUESTS := [
 				"lain": [
 					"Jangan melamar sambil terburu-buru. Jalan-jalan berdua dulu, sehari sekali, dari panel keluarga. Bawa hadiah yang dia suka. Kalau hatinya sudah delapan, baru keluarkan cincinnya.",
 					{"jika": "pasangan", "isi": ["Kalau Ketua berubah pikiran, tidak apa-apa. Tidak ada tenggatnya. Aku saja empat puluh tahun."],
-						"lain": ["Zhao Lian ada di Zhaojing. Yan Shuo ada di dapur kita. Kalau Ketua berubah pikiran, juga tidak apa-apa. Aku tidak akan menulisnya di buku."]},
+						"lain": ["Zhao Lian ada di Zhaojing. Yan Shuo ada di dapur kita. Teman lama Ketua juga masih di Morning Dew, naik Cloud Boat saja. Kalau Ketua berubah pikiran, juga tidak apa-apa. Aku tidak akan menulisnya di buku."]},
 					{"pilih": [
 						{"t": "Aku masih mau mencoba. Doakan saja.", "isi": ["Aku tidak pandai berdoa. Tapi berandanya sudah kusapu, siapa tahu Ketua mengajaknya duduk di sana."]},
 						{"t": "Aku berubah pikiran. Rumah ini sudah lengkap begini.", "set": "sendiri", "isi": ["Baik. Rumah yang tuan rumahnya tenang itu sudah lengkap. Kalau nanti berubah lagi, cincinnya tetap punya Ketua."]}]}]}],

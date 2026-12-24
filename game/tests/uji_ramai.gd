@@ -98,6 +98,16 @@ func _tingkah() -> void:
 	R._suasana()
 	ok(R._undak == 0 and R._topeng == "pengemis", "menyamar: aura tidak terasa")
 	S.samar.s.topeng = ""
+	# obrolan ikut keadaan
+	for c: Array in R.Kata.CERITA: ok(GS.D.misi(c[0].get_slice(":", 1)) >= 0 or c[0] == "tamat2", "syarat obrolan cerita " + c[0])
+	o.jenis = "warga"; o.peran = "rute"
+	var misi: int = GS.quest
+	GS.quest = GS.D.misi("wasiat") + 1
+	R._suasana()
+	var kata := {}
+	for i in 400: kata[R._jawab(o)] = true
+	ok(R.Kata.CERITA.any(func(c: Array) -> bool: return c[0] == "sesudah:wasiat" and c[1].all(func(t: String) -> bool: return kata.has(t))) and not R.Kata.CERITA[0][1].any(func(t: String) -> bool: return kata.has(t)), "warga membahas kejadian terbaru saja")
+	GS.quest = misi
 	# memberi jalan
 	o = _taruh_dekat(pl)
 	o.kagum = 99.0; o.jalur.clear(); o.t = 99.0; o.tahan = 0.0

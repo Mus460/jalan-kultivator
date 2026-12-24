@@ -97,7 +97,7 @@ const QUESTS := [
 			"fugui": ["Lima kafilah? Manis sekali. Silakan. Makin banyak yang datang, makin banyak yang bisa kubeli."]},
 		"done": [
 			{"w": "", "t": "Kafilah kelima sampai dengan selamat. Orang yang membawa kabarnya turun dari unta di depan gerbang, penuh debu, dan memandang tangga gunungmu dengan rasa tidak suka."},
-			{"w": "nadira", "t": "Kamu taruh rumahmu di atas. Tentu saja. Orang yang kukenal tidak ada yang tinggal di tempat datar."},
+			{"w": "nadira", "t": "Kamu taruh rumahmu di atas. Sudah kuduga. Orang yang kukenal tidak ada yang tinggal di tempat datar."},
 			{"w": "kau", "t": "Duan Yan! Kamu menyeberangi laut?"},
 			{"w": "nadira", "t": "Gurunku sekarang sudah jadi laut lagi. Untaku tersinggung. Jadi kami cari pasir baru. Kafilahmu bagus, omong-omong. Lima berangkat, lima sampai. Yang luka cuma perasaan satu unta."},
 			"Lima sampai. Berarti harga beras turun?",
@@ -177,7 +177,7 @@ const QUESTS := [
 			{"w": "", "t": "Orang tua itu menggeleng."},
 			{"w": "", "t": "Zhao Lian mengeluarkan amplop lusuh dari balik bajunya. Dia membukanya sekarang, dengan jari yang penuh debu beras. Isinya cuma tiga baris. Dia membacanya, melipatnya, lalu membersihkan sekam dari lututnya, sebutir demi sebutir."},
 			{"w": "lian", "t": "Ini ditulis enam minggu yang lalu. Di sini katanya empat minggu lagi. Ayah telat dua minggu. Dia memang tidak pernah datang tepat waktu ke acara yang tidak dia suka.", "r": "sedih"},
-			{"jika": "pasangan:lian", "isi": [{"w": "", "t": "Kamu memegang tangannya. Kalian menuruni bukit seperti itu. Dia berhenti dua kali di tengah jalan, dan kamu tidak bertanya kenapa."}],
+			{"jika": "pasangan:lian", "isi": [{"w": "", "t": "Kamu memegang tangannya. Kalian menuruni bukit seperti itu. Dia berhenti dua kali di tengah jalan, dan kamu tidak bertanya kenapa."}, {"w": "lian", "t": "Kita ke Zhaojing, ya. Ayah minta bertemu kamu juga. Katanya ada barang milik Cloudrest yang harus dikembalikan sebelum dia tidur."}],
 				"lain": [{"w": "lian", "t": "Ikutlah denganku ke Zhaojing. Ayah minta bertemu denganmu juga. Katanya ada barang milik Cloudrest yang harus dikembalikan sebelum dia tidur."}]}]},
 
 	{"id": "wasiat", "title": "Tidur yang Sungguhan", "desc": "Emperor Zhao Heng memanggilmu. Temui dia di istana Zhaojing, tiga daerah di sebelah barat Cloudrest Peak.", "type": "talk", "npc": "zhaoheng", "peta": "w33",
@@ -242,7 +242,7 @@ const QUESTS := [
 	{"id": "emas_dan_beras", "title": "Bantal yang Tipis", "desc": "Capai ranah Great Saint (tahap 51). Racik Saint Bone Pill lalu Great Vow Pill di Alchemy Pavilion saat harus menerobos ranah besar. Sun Ember untuk pil itu berasal dari Crimson Basin di selatan. Setelah itu temui Old Gu.", "type": "stage", "goal": 51, "npc": "gutao",
 		"reward": {"stone": 12000, "p_latih": 5, "core3": 3, "xp": 800000},
 		"say": {
-			"gutao": ["Sun Ember ada di Crimson Basin, selatan. Iron Heart di Iron Spine, Frost Marrow di Frostcrown. Kalau tidak sempat berjalan sejauh itu, beli di kota provinsinya, atau kirim murid.", "Harga beras turun lagi dua keping pagi ini. Kutulis pakai tinta merah. Biasanya merah untuk kerugian, tapi hari ini aku kehabisan warna yang gembira."],
+			"gutao": ["Sun Ember ada di Crimson Basin, selatan. Iron Heart di Iron Spine, Frost Marrow di Frostcrown, Star Dust di Stargaze Highlands, Dragon Vein Ink di Imperial Heartland. Kalau tidak sempat berjalan sejauh itu, beli di kota provinsinya, atau kirim murid.", "Harga beras turun lagi dua keping pagi ini. Kutulis pakai tinta merah. Biasanya merah untuk kerugian, tapi hari ini aku kehabisan warna yang gembira."],
 			"xiaoman": ["Di Zhaojing sekarang ada Hari Tidur Siang, Master. Sehari penuh nggak boleh ada upacara. Semua orang tidur. Itu hari terbaik buat nyopet, dan aku... ikut tidur. Aku kecewa sama diriku sendiri."],
 			"yuze": ["Aku mendengar dari orang selatan. Golden Crow memulangkan semua murid yang sedang cuti. Mereka tidak pernah memberi cuti, jadi sebenarnya aku tidak tahu apa artinya itu."],
 			"lian": [{"jika": "pasangan:lian", "isi": ["Sandal Ayah kutaruh di dekat pintu kamar kita. Boleh, ya? Aku tahu tidak ada yang akan memakainya. Aku cuma suka kalau di dekat pintu ada sandal lebih."], "lain": ["Aku membereskan laci Ayah. Isinya catatan rapat selama tiga puluh tahun, ditulis di balik bungkus permen. Semuanya lengkap. Dia tidak pernah melewatkan satu kata pun."]}],

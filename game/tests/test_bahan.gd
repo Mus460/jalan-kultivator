@@ -25,7 +25,7 @@ func run() -> void:
 	gs.save_path = "user://save_test_bahan.json"
 	sek.set_process(false)
 	kas = sek.kas
-	for u: Callable in [uji_setor, uji_pulang, uji_kejar, uji_sumber, uji_petugas, uji_beras, uji_beras_adil, uji_simpan]:
+	for u: Callable in [uji_setor, uji_pulang, uji_kejar, uji_sumber, uji_petugas, uji_beras, uji_beras_adil, uji_penuh, uji_simpan]:
 		awal()
 		await u.call()
 		for x: String in sek.periksa(): ok(false, "%s: %s" % [u.get_method(), x])
@@ -220,6 +220,32 @@ func uji_beras_adil() -> void:
 			kas.sasaran()
 		esok()
 		ok(kas.isi() >= 0 and gs.stones >= 0, "uang negatif hari %d" % h)
+
+## Gudang penuh dan goresan kecil tidak boleh menghilangkan barang mahal, ranjang, atau regu.
+func uji_penuh() -> void:
+	gedung("asrama", 3); gedung("tenun", 7); gedung("aula_misi", 1)
+	orang(16)
+	sek.murid.isi_otomatis()
+	kas.masuk(1_000_000, "cerita")
+	for x: String in ["sutra", "core4", "core5"]: kas.simpan_barang(x, sek.bangunan.RESEP.jub5[1][x])
+	sek.bangunan.pesan("jub5")
+	for i in 8:
+		kas.simpan_barang("batu", kas.ruang())
+		sek.bangunan.harian(sek.hari)
+	ok(kas.gudang("jub5") == 0 and sek.bangunan.pesanan().size() == 1 and sek.bangunan.pesanan()[0].tunggu.contains("gudang penuh"), "jubah jadi menunggu ruang: %s" % [sek.bangunan.pesanan()])
+	kas.ambil_barang("batu", 50)
+	sek.bangunan.harian(sek.hari)
+	ok(kas.gudang("jub5") == 1 and sek.bangunan.pesanan().is_empty(), "ada ruang: jubah masuk gudang")
+	var m: Dictionary = sek.murid.semua()[0]
+	ok(sek.murid.beri_barang(m.no, "jub5"), "jubah dipakai murid")
+	kas.simpan_barang("batu", kas.ruang())
+	sek.murid.usir(m.no)
+	ok(kas.gudang("jub5") + gs.item_count("jub5") == 1, "murid pergi saat gudang penuh: jubahnya tidak hilang")
+	var regu: int = sek.murid.regu()
+	var ranjang: int = sek.murid.tempat()
+	for b: Dictionary in sek.bangunan.daftar(): b.rusak = 0.02
+	sek.bangunan._lupa()
+	ok(sek.murid.regu() == regu and sek.murid.tempat() == ranjang, "goresan 2%%: regu %d ranjang %d" % [sek.murid.regu(), sek.murid.tempat()])
 
 func uji_simpan() -> void:
 	gedung("aula", 2)

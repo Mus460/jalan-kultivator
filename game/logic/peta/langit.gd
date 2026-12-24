@@ -23,6 +23,7 @@ const NPCS := {
 	"arga": {"name": "Mo Chen", "title": "First Disciple", "art": "npc_arga", "role": "cerita", "ada": {"embun": "tamat & akhir_damai"}, "suka": {"herb": 1}, "obrol": [
 		["", ["Aku sedang belajar membuat teh encer, seperti yang disukai Su Moli. Hari ini sudah hampir berhasil. Mau mencoba?"]],
 		["paham_arga", ["Waktu di jembatan, kamu bilang aku cuma mengulang kesalahanku. Kata-katamu itu masih sering kupikirkan sambil mencuci cangkir. Kamu benar. Terima kasih sudah berani mengatakannya."]],
+		["catur_arga", ["Wen Yu menunjukkan papan catur Master Ruan. Tiga puluh tahun giliranku ditunggu. Kumajukan kudaku, dan ternyata seri. Beliau sengaja mengaturnya begitu, supaya aku tidak malu waktu pulang."]],
 		["sampingan:layangan", ["Layang-layang murid kecil itu tersangkut di cerobong dapur. Aku yang disuruh naik mengambilnya. Katanya aku kan sudah berpengalaman mengurus benang.", {"w": "", "t": "Mo Chen tersenyum sedikit, lalu tampak kaget sendiri karena ternyata dia masih bisa tersenyum."}]],
 		["sampingan:layangan & sekar_tahu", ["Madam Su menyuruhku mengupas bawang tiga jam, dan selama itu dia tidak bicara sama sekali. Setelah selesai, dia menaruh semangkuk sup di depanku, lalu pergi.", "Kurasa itu caranya bilang aku boleh tinggal di sini. Supnya kuhabiskan."]],
 	]},

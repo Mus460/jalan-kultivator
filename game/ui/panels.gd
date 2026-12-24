@@ -57,7 +57,7 @@ func _frame(sz: Vector2, title: String, ch: String) -> void:
 	head.add_child(K.pic(K.icon("stone"), Vector2(36, 36)))
 	_purse = K.label("", 28, K.GOLD)
 	head.add_child(_purse)
-	var x := K.button(Bus.tombol("menu") + "  Tutup", ui.close)
+	var x := K.button(Bus.awalan("menu") + "Tutup", ui.close)
 	head.add_child(x)
 	body.add_child(head)
 
@@ -329,7 +329,7 @@ func _fill_bag(to_action := false) -> void:
 		var n: int = GS.item_count(id)
 		if (n > 0 or GS.kunci.has(id)) and id != "stone":
 			r.append({"id": id, "icon": id, "name": D.ITEMS[id].name, "sub": "Pil untuk murid" if id in PIL_MURID else JENIS_TAS.get(D.ITEMS[id].kind, ""), "right": "×%d" % n if URUTAN_CARI[urutan_] != "Harga" else "%s sebuah" % K.num(GS.harga_umum(id)), "n": n, "h": GS.harga_umum(id), "dim": n == 0})
-	_sajikan(r, "Tasmu masih kosong. Petik Spirit Dew Grass di padang dengan E, atau kalahkan siluman untuk mendapat bahan.", to_action)
+	_sajikan(r, "Tasmu masih kosong. Petik Spirit Dew Grass di padang dengan %s, atau kalahkan siluman untuk mendapat bahan." % Bus.tombol("interact"), to_action)
 
 ## Tambahan dari satu alat, misalnya "Serangan +8%".
 func _bonus_alat(id: String) -> String:
@@ -376,7 +376,7 @@ func _detail_bag(id: String) -> void:
 			_fill_bag(true))
 	elif it.kind == "terobosan":
 		detail.add_child(K.gap())
-		detail.add_child(K.para("Simpan. Pil ini terpakai sendiri saat kamu menerobos dengan B.", 22, K.GOLD))
+		detail.add_child(K.para("Simpan. Pil ini terpakai sendiri saat kamu menerobos dengan %s." % Bus.tombol("breakthrough"), 22, K.GOLD))
 
 # ---------- racik ----------
 func _craft() -> void:
@@ -519,7 +519,7 @@ func _detail_learn(id: String) -> void:
 		return
 	var s: Dictionary = D.SKILLS[id]
 	var lv: int = GS.skills.get(id, 0)
-	_title_block(id, GS.skill_name(id), "Tombol %d, unsur %s" % [SKILL_ORDER.find(id) + 1, EL_NAME[s.element].to_lower()], GS.skill_desc(id))
+	_title_block(id, GS.skill_name(id), "Tombol %s, unsur %s" % [Bus.tombol("skill%d" % (SKILL_ORDER.find(id) + 1)), EL_NAME[s.element].to_lower()], GS.skill_desc(id))
 	_stat("Biaya Qi", str(s.qi))
 	_stat("Jeda", "%s detik" % str(s.cd).replace(".", ","))
 	if lv > 0: _stat("Kekuatan", "×%s serangan" % ("%.1f" % GS.skill_mult(id)).replace(".", ","))
@@ -535,7 +535,7 @@ func _detail_learn(id: String) -> void:
 	var need_stage: int = price.stage
 	var ok_stage: bool = GS.stage >= need_stage
 	_act("Naikkan ke tingkat %d" % (lv + 1) if lv > 0 else "Pelajari", GS.stones >= cost and ok_stage,
-		"Spirit stonemu belum cukup." if ok_stage else "Butuh %s." % D.Ranah.nama_tahap(need_stage), func():
+		"Spirit stonemu belum cukup. Jual bahan atau selesaikan misi." if ok_stage else "Butuh %s." % D.Ranah.nama_tahap(need_stage), func():
 			GS.learn(id)
 			_fill_learn(true))
 
@@ -569,7 +569,7 @@ func _map() -> void:
 		l.add_child(g); l.add_child(K.label(p[1], 24))
 		v.add_child(l)
 	v.add_child(K.gap())
-	var info := K.para("Klik satu titik untuk berjalan ke sana. Atau pilih tanda dengan panah, lalu Enter.", 24, K.MUTED)
+	var info := K.para("Ketuk satu titik untuk berjalan ke sana." if Bus.sentuh else "Klik satu titik untuk berjalan ke sana. Atau pilih tanda dengan panah, lalu Enter.", 24, K.MUTED)
 	info.custom_minimum_size.y = 110
 	v.add_child(info)
 	var tell := func(n: String): info.text = n; info.add_theme_color_override("font_color", K.PAPER)
@@ -600,7 +600,7 @@ func _jalan_ke(p: Vector2) -> void:
 	ui.get_parent().jalan.ke_titik(p)
 
 func _tukar_peta(t: String) -> void:
-	var b := K.button(t, _tukar_ke)
+	var b := K.button(t.trim_prefix("Tab  ") if Bus.sentuh else t, _tukar_ke)
 	head.add_child(b)
 	head.move_child(b, head.get_child_count() - 2)
 
@@ -829,7 +829,7 @@ func _tujuan(id: String) -> void:
 	for r: Array in p.lv: if GS.syarat(r[0]): lv = r
 	_stat("Tingkat musuh", "%d sampai %d" % [int(lv[1]), int(lv[1] + lv[2])])
 	_stat("Tingkatmu", str(GS.stage))
-	var kisah := GS.kisah_berjalan().filter(func(k: Dictionary) -> bool: return (D.SIDE[k.id].lapor if k.ready else D.SIDE[k.id].peta) == id)
+	var kisah := GS.kisah_berjalan().filter(func(k: Dictionary) -> bool: return (GS.lapor_di(D.SIDE[k.id]) if k.ready else D.SIDE[k.id].peta) == id)
 	if not kisah.is_empty(): detail.add_child(K.para("Kisah di sini: " + ", ".join(kisah.map(func(k: Dictionary) -> String: return k.title)) + ".", 22, Color("ff9fc4")))
 	if id == GS.tujuan_peta(): detail.add_child(K.para("Misimu menunggu di sini.", 24, K.GOLD))
 	var why := "" if id == World.peta else "Tidak bisa berlayar di tengah petir." if GS.tribulation else "Uangmu kurang untuk ongkosnya." if GS.stones < ui.get_parent().jalan.biaya(World.peta, id).batu else ""
@@ -859,6 +859,7 @@ func _detail_jurnal(id: String) -> void:
 			detail.add_child(K.para(GS.bab_sekarang(), 24, K.JADE))
 			detail.add_child(K.para(q.title, 36, K.GOLD))
 			detail.add_child(K.para(q.desc, 26))
+			_jalan_misi()
 		"sejauh", "bab":
 			var ini := id == "sejauh"
 			detail.add_child(K.para(GS.bab_sekarang() if ini else "Bab " + x, 24, K.JADE))
@@ -873,6 +874,7 @@ func _detail_jurnal(id: String) -> void:
 				_stat("Diminta oleh", D.NPCS[D.SIDE[x].dari].name)
 				_stat("Tempat", D.PETA[D.SIDE[x].lapor if k.ready else D.SIDE[x].peta].nama)
 				if k.goal > 1: _stat("Kemajuan", "%d / %d" % [k.progress, k.goal])
+				_jalan_misi(x)
 		"tamat":
 			detail.add_child(K.para(D.SIDE[x].title, 36, K.GOLD))
 			detail.add_child(K.para(D.SIDE[x].desc, 26, K.MUTED))
@@ -890,6 +892,13 @@ func _detail_jurnal(id: String) -> void:
 			_stat("Hadiah kesukaan", ", ".join(D.NPCS[x].get("suka", {}).keys().map(func(k: String) -> String: return D.ITEMS[k].name)) if GS.hadiah.has(x) else "Belum tahu")
 			_stat("Hadiah hari ini", "Sudah" if GS.hadiah.get(x, 0) == World.day else "Belum")
 			if GS.boleh_ajak(x): _stat("Perjalanan", "Ikut denganmu" if GS.teman == x else "Bisa diajak ikut")
+
+func _jalan_misi(kisah := "") -> void:
+	var jalan: Node = ui.get_parent().jalan
+	var ada: bool = jalan.sasaran(kisah) != null
+	_act("Jalan ke sana", ada, "" if ada else jalan.tanpa_tujuan(kisah) + ".", func() -> void:
+		ui.close()
+		jalan.ke_misi(kisah))
 
 # ---------- hadiah ----------
 func _hadiah() -> void:

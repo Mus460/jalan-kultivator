@@ -165,15 +165,15 @@ const AGUNG := {
 
 ## power = pengali atk() pada tingkat 1 (sudah termasuk di GS.skill_mult), qi = biaya, cd = detik, cost = batu roh tingkat 1.
 const SKILLS := {
-	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.8, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin.",
+	"api": {"name": "Fireball", "element": "api", "qi": 10, "cd": 0.9, "power": 1.6, "cost": 60, "stage": 1, "desc": "Meledak dan menyulut rumput serta pohon. Hati-hati arah angin.",
 		"evo": [["Blazing Lotus", "Ledakannya mekar jadi teratai api yang membakar sekelilingnya."], ["Nine Suns Inferno", "Teratai api, lalu sembilan matahari jatuh memburu musuh di sekitarnya."], ["Vermilion Phoenix", "Sembilan matahari, lalu burung api menyapu lurus ke depan dan membakar jejaknya."], ["Heaven-Burning Sun", "Satu matahari kecil turun dan meledak. Tanah di bawahnya ikut menyala."]]},
-	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 1.8, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin.",
+	"es": {"name": "Frost Palm", "element": "es", "qi": 14, "cd": 2.5, "power": 2.2, "cost": 90, "stage": 2, "desc": "Membekukan musuh, juga air di bawahnya jadi jalan licin.",
 		"evo": [["Glacial Bloom", "Tiga jalur es melebar seperti kipas dan membekukan lebih lama."], ["Absolute Zero Domain", "Es meledak ke segala arah. Musuh yang beku pecah dan terluka lagi."], ["Frozen River Dragon", "Es meledak, lalu naga es melingkar dan membekukan lagi yang sempat lolos."], ["Eternal Winter", "Musim dingin turun di sekitarmu. Yang bergerak melambat, yang beku pecah."]]},
-	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 4.0, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu.",
+	"petir": {"name": "Heavenly Thunder", "element": "petir", "qi": 22, "cd": 3.5, "power": 3.2, "cost": 180, "stage": 4, "desc": "Merambat lewat air ke siapa pun di dalamnya. Termasuk kamu.",
 		"evo": [["Chain Lightning", "Petirnya meloncat ke tiga musuh terdekat."], ["Tribulation Dragon", "Naga petir bangkit dari titik sambaran, dan petirnya meloncat ke enam musuh."], ["Nine Heavens Judgment", "Naga petir, disusul sembilan sambaran yang mencari musuh satu per satu."], ["Thunder Emperor's Decree", "Langit sendiri yang memukul. Petirnya meloncat ke semua musuh di dekat sambaran."]]},
 	"angin": {"name": "Gale Slash", "element": "angin", "qi": 12, "cd": 1.4, "power": 1.5, "cost": 90, "stage": 2, "desc": "Menembus barisan, mendorong musuh, dan membesarkan api.",
 		"evo": [["Triple Gale Fangs", "Tiga bilah angin sekaligus, menyebar ke depan."], ["Heaven-Splitting Typhoon", "Tiga bilah angin, disusul topan yang menyeret musuh ke pusarannya."], ["Three Sky Cyclones", "Tiga topan berputar bersama dan menarik musuh ke tengahnya."], ["Void Wind Severance", "Satu tebasan angin selebar layar yang memotong semua di jalurnya."]]},
-	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 6.0, "power": 1.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir.",
+	"tanah": {"name": "Earth Wall", "element": "tanah", "qi": 16, "cd": 5.0, "power": 2.4, "cost": 120, "stage": 3, "desc": "Dinding batu yang menahan musuh dan membelokkan banjir.",
 		"evo": [["Stone Spear Array", "Tombak batu menyembul di balik dinding dan membuat musuh pusing."], ["Mountain Emperor Seal", "Dinding, tombak batu, lalu segel gunung jatuh dari langit."], ["Nine Peaks Array", "Segel gunung, lalu sembilan puncak menyembul mengurung musuh."], ["World-Bearing Mountain", "Gunung utuh jatuh dari langit dan mengguncang seluruh medan."]]},
 }
 const SKILL_MAX := 20

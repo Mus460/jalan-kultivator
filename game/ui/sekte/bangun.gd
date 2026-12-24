@@ -25,6 +25,7 @@ var papan: PanelContainer
 var alasan: Label
 var taruh_: Button
 var _bongkar := -1            # nomor bangunan yang menunggu kepastian dibongkar
+var _dari := Vector2.ZERO      # tempat jari pertama menyentuh
 var _seret := false
 
 func _bangun() -> void:
@@ -136,8 +137,7 @@ func _guna(id: String, lv: int, banding: bool) -> void:
 	for e: String in Bgn.B[id][10]:
 		var x: Array = EFEK.get(e, [])
 		if e.begins_with("hasil:"): x = [_nama(e.substr(6)) + " sehari", 1, ""]
-		var n: float = Bgn.B[id][10][e] * x[1]
-		_stat(x[0], ("%s%s  →  " % [_satuan(n * (lv - 1)), x[2]] if banding else "") + _satuan(n * lv) + x[2])
+		_stat(x[0], ("%s%s  →  " % [_satuan(Bgn.nilai_efek(id, e, lv - 1) * x[1]), x[2]] if banding else "") + _satuan(Bgn.nilai_efek(id, e, lv) * x[1]) + x[2])
 
 func _rinci_baru(id: String) -> void:
 	var x: Array = Bgn.B[id]
@@ -206,6 +206,9 @@ func _rinci_rencana() -> void:
 		else: detail.add_child(K.para("Bahannya hanya cukup kalau jatah Main Hall ikut dipakai.", 23, MERAH))
 		if n: detail.add_child(K.label("Biaya semuanya", 24, K.JADE))
 		_bahan(r.biaya, true)
+		var orang: int = r.no.reduce(func(a: int, no: int) -> int: return a + int(Bgn.B[B.satu(no).id][8]), 0)
+		var luang := _luang().size()
+		if orang > luang: detail.add_child(K.para("Sesudah naik butuh %d petugas lagi, padahal yang menganggur %s. Tanpa tambahan petugas, hasilnya tetap segitu." % [orang, "%d orang" % luang if luang else "tidak ada"], 22, K.GOLD))
 		if B.rencana_naik().cadangan:
 			detail.add_child(K.para("Bahan untuk Main Hall berikutnya disisihkan." if _sisihkan else "Bahan untuk Main Hall berikutnya ikut terpakai.", 22, K.MUTED if _sisihkan else K.GOLD))
 			var b := K.button("Pakai juga jatah Main Hall" if _sisihkan else "Sisihkan jatah Main Hall", func() -> void: _sisihkan = not _sisihkan; _ulang("jatah"))
@@ -333,12 +336,12 @@ func _buat_papan() -> void:
 	alasan.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(alasan)
 	var h := K.hbox(16)
-	var t := K.para("Tetikus atau panah untuk menggeser. Tahan klik kanan untuk melihat sekeliling.", 21, K.MUTED)
+	var t := K.para("Ketuk tempatnya, lalu Taruh. Geser jari untuk melihat sekeliling." if Bus.sentuh else "Tetikus atau panah untuk menggeser. Tahan klik kanan untuk melihat sekeliling.", 21, K.MUTED)
 	t.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(t)
-	taruh_ = K.button(Bus.tombol("interact") + "  Taruh", _taruh, true)
+	taruh_ = K.button(Bus.awalan("interact") + "Taruh", _taruh, true)
 	h.add_child(taruh_)
-	h.add_child(K.button(Bus.tombol("menu") + "  Kembali", _selesai))
+	h.add_child(K.button(Bus.awalan("menu") + "Kembali", _selesai))
 	for b in [h.get_child(1), h.get_child(2)]: b.focus_mode = FOCUS_NONE      # papan tombol dipakai menggeser bayangan
 	v.add_child(h)
 
@@ -395,8 +398,21 @@ func _input(e: InputEvent) -> void:
 	elif e.keycode == KEY_F11 or e.alt_pressed: return
 	get_viewport().set_input_as_handled()
 
+## Jari: geser = melihat sekeliling, ketuk = memindahkan bayangan. Menaruh hanya lewat tombolnya.
+func _sentuh(e: InputEvent) -> void:
+	var skala: float = tata.get_viewport().get_parent().stretch_shrink / scale.x
+	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if not _seret and _dari.distance_to(e.position) < 24.0: return
+		_seret = true
+		tata.gulir(-e.relative / skala, true)
+	elif e is InputEventMouseButton and e.pressed: _dari = e.position
+	elif e is InputEventMouseButton:
+		if not _seret: tata.arahkan(e.position / skala)
+		_seret = false
+
 func _gui_input(e: InputEvent) -> void:
 	if tata == null: return
+	if Bus.sentuh: return _sentuh(e)
 	var skala: float = tata.get_viewport().get_parent().stretch_shrink      # dunia digambar sekian kali lebih kecil dari antarmuka
 	if e is InputEventMouseMotion:
 		if _seret: tata.gulir(-e.relative / skala, true)

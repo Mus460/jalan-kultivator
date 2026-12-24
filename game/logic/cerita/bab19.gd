@@ -7,9 +7,9 @@ const QUESTS := [
 	{"id": "doa_pertama", "title": "Suara Kecil", "desc": "Naikkan ranahmu sampai Demigod Early. Kumpulkan Qi, lalu racik First Prayer Pill di Alchemy Pavilion untuk menerobos. Bahannya dari Cloudrest, Stargaze Highlands, dan Thousand Beast Wilds, ditambah seratus Spirit Rice.", "type": "stage", "goal": 72, "npc": "",
 		"reward": {"stone": 36000, "embun_awan": 8, "p_qi2": 6, "xp": 60000000},
 		"say": {
-			"gutao": ["Tiga ketukan itu belum kudengar lagi, Ketua. Aku tidur di dekat gerbang sekarang. Bukan takut. Kalau ada yang datang menagih, aku mau lihat dulu kuitansinya.", "First Prayer Pill butuh Cloud Dew, Star Dust, Primeval Fang, dan beras seratus. Berasnya sudah kusisihkan. Aku tidak tahu kenapa pil butuh sebanyak itu. Mungkin pilnya lapar."],
+			"gutao": ["Tiga ketukan itu belum kudengar lagi, Ketua. Aku tidur di dekat gerbang sekarang. Bukan takut. Kalau ada yang datang menagih, aku mau lihat dulu kuitansinya.", "First Prayer Pill butuh Cloud Dew, Star Dust, Primeval Fang, dan beras seratus. Berasnya ambil dari gudang sekte, lalu bawa di tas. Aku tidak tahu kenapa pil butuh sebanyak itu. Mungkin pilnya lapar."],
 			"xiaoman": ["Kalau Master sudah jadi setengah dewa, aku manggilnya apa? 'Setengah Master'? ...Oke, oke, tetap Master."],
-			"heshi": ["Berasnya aku yang angkat. Master latihan saja."],
+			"heshi": ["Beras seratus itu berat. Kalau capek, panggil aku. Master latihan saja."],
 			"yuze": ["Demigod. Setengahnya apa? Setengah atas atau setengah bawah? Ini pertanyaan ilmiah."],
 			"qian7": ["Waktu hujan malam itu, ada nenek yang tanya nama Master sama aku. Dia minta dituliskan di kertas. Katanya biar nggak salah alamat. Alamat apa, ya?"]},
 		"done": [

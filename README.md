@@ -1,6 +1,6 @@
 # Jalan Kultivator
 
-RPG aksi kultivator (xianxia) pixel art untuk Windows, dibuat dengan Godot 4.8. Cerita berbahasa Indonesia, nama dan istilah bergaya manhua.
+RPG aksi kultivator (xianxia) pixel art untuk Windows dan Android, dibuat dengan Godot 4.8. Cerita berbahasa Indonesia, nama dan istilah bergaya manhua.
 
 ![Morning Dew Sect, gaya 2,5D](shots/gaya_25d.png)
 
@@ -15,7 +15,7 @@ Ada dua gaya gambar, dipilih di Pengaturan: **2,5D** (sudut pandang miring, bang
 
 ## Main
 
-Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Tombol dan tujuan awal ada di [CARA_MAIN.md](CARA_MAIN.md).
+Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Untuk HP dan tablet Android, unduh `Jalan.Kultivator.apk`. Tombol dan tujuan awal ada di [CARA_MAIN.md](CARA_MAIN.md).
 
 ## Isi
 

@@ -126,7 +126,7 @@ func _attack_end() -> void:
 		_windup("tebas", 0.45, mgr.player_pos() - position)
 		_chain = 0
 		return
-	if _chain > 0 and mgr.player_ok():
+	if _chain > 0 and atk in ["tebas", "bayang", "ruang"] and mgr.player_ok():      # petir pergantian babak bisa menyela rantai
 		_chain -= 1
 		if atk == "bayang": _muncul(mgr.player_pos(), 105.0)
 		_windup(atk, {"tebas": 0.36, "bayang": 0.5, "ruang": 0.65}[atk], mgr.player_pos() - position)

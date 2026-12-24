@@ -55,6 +55,15 @@ const UI_IKUT := {"ui_up": "up", "ui_down": "down", "ui_left": "left", "ui_right
 const TETAP := [KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_F11, KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]      # dibaca langsung oleh layar
 const HURUF := {KEY_SPACE: "Spasi", KEY_ESCAPE: "Esc", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
 	KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BACKSLASH: "\\", KEY_QUOTELEFT: "`"}
+## Nama yang sama di layar sentuh; tombolnya digambar ui/sentuh.gd.
+const SENTUH := {"left": "tongkat kiri", "right": "tongkat kiri", "up": "tongkat kiri", "down": "tongkat kiri", "attack": "tombol pedang", "dash": "Hindar",
+	"skill1": "ikon jurus", "skill2": "ikon jurus", "skill3": "ikon jurus", "skill4": "ikon jurus", "skill5": "ikon jurus", "meditate": "Semedi", "breakthrough": "Terobos ranah", "interact": "tombol hijau", "sapa": "Sapa",
+	"fly": "Terbang", "bag": "Tas", "map": "Peta", "jalan": "kotak misi", "jurnal": "Jurnal", "heal": "pil merah", "qi": "pil biru", "menu": "Jeda",
+	"agung1": "ikon jurus agung", "agung2": "ikon jurus agung", "agung3": "ikon jurus agung", "agung4": "ikon jurus agung", "sekte": "Sekte", "kabar": "Kabar", "perintah1": "Maju", "perintah2": "Bertahan", "perintah3": "Mundur"}
+const GANTI := {"[up] [left] [down] [right]": "Tongkat kiri", "[skill1] [skill2] [skill3] [skill4] [skill5]": "Ikon jurus", "[agung1] [agung2] [agung3] [agung4]": "Ikon jurus agung", " Panah juga bisa.": "",
+	" atau klik kiri": "", " / klik kiri": "", "Klik kiri / ": "", "angin, dan tanah, ke arah kursor": "angin, dan tanah. Ketuk untuk musuh terdekat, geser untuk membidik", "ke arah kursor": "ke musuh terdekat",
+	"Klik": "Ketuk", "klik": "ketuk", "Tab menukar": "Tombol di atasnya menukar"}      # naskah yang menyebut papan tik atau tetikus
+var sentuh := OS.has_feature("mobile") or "--sentuh" in OS.get_cmdline_user_args()
 var _pilihan := {}      # tindakan -> tombol pilihan pemain
 var _ui := {}           # ui_* -> tombol yang sedang dititipkan ke tindakan bawaan Godot
 
@@ -62,16 +71,20 @@ func _enter_tree() -> void:
 	for a in KEYS: InputMap.add_action(a)
 	var m := InputEventMouseButton.new()
 	m.button_index = MOUSE_BUTTON_LEFT
-	InputMap.action_add_event("attack", m)
+	if not sentuh: InputMap.action_add_event("attack", m)
 	pasang({})
 
 func kode(a: String) -> int: return _pilihan.get(a, KEYS[a][0])
 func nama_tombol(k: int) -> String: return HURUF.get(k, OS.get_keycode_string(k))
-func tombol(a: String) -> String: return nama_tombol(kode(a))
+func tombol(a: String) -> String: return SENTUH[a] if sentuh else nama_tombol(kode(a))
+## Nama tombol di depan tulisan sebuah tombol layar; di layar sentuh tulisannya saja cukup.
+func awalan(a: String) -> String: return "" if sentuh else tombol(a) + "  "
 func nama(a: String) -> String: return NAMA.get(a, a.capitalize())
 
 ## "[meditate]" di dalam naskah menjadi tombol yang berlaku.
+func isi_judul(t: String) -> String: return isi_tombol(t).left(1).to_upper() + isi_tombol(t).substr(1)
 func isi_tombol(t: String) -> String:
+	if sentuh: for a in GANTI: t = t.replace(a, GANTI[a])
 	if not "[" in t: return t
 	for a in KEYS: t = t.replace("[%s]" % a, tombol(a))
 	return t

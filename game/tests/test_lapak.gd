@@ -346,6 +346,11 @@ func uji_besok() -> void:
 	var cari: Array = l.tutup().cari
 	ok(not cari.is_empty() and D.ITEMS[cari[0]].name in str(l.besok("w73")), "yang dicari disebut: %s" % [l.besok("w73")])
 	ok(l.besok("w43").is_empty(), "hanya di kota itu")
+	buka({"beras": 5})
+	for kerja: String in Data.KERJA: for i in 40:      # tidak menyuruh pemula mencari pedang legenda
+		var id: String = l._dicari({"langganan": "", "kerja": kerja, "pilih": i * 251, "dana": 60})
+		ok(Barang.dagang(id) and Barang.harga(id) <= 180 and Barang.tk(id) <= 5, "%s mencari %s" % [kerja, id])
+	l.tutup()
 	l.s.suasana["w73"] = ["ramai", sek.hari + 1]
 	ok("lebih ramai" in l.besok("w73")[0], "besok ramai")
 
@@ -411,6 +416,7 @@ func uji_pesanan() -> void:
 	ok(not l.boleh_sanggupi(l.papan("w73")[-1].no).ok, "satu pesanan untuk penjaja")
 	for i in 20: esok()
 	ok(gs.stones == 0 and l.nama_dagang("w73") == 22 and l.sanggupan().is_empty(), "jaminan hangus")
+	ok(sek.log_kabar.filter(func(k: Dictionary) -> bool: return "paling lambat besok" in k.t).size() == 1, "diingatkan sehari sebelumnya")
 	# lewat karavan, juga barang yang tidak dijual di kota itu
 	kas.masuk(5000, "hasil")
 	sek.bangunan.e.karavan = 1.0

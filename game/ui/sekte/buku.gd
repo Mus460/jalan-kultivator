@@ -190,4 +190,4 @@ func _rinci_nama(k: String) -> void:
 		detail.add_child(K.para("Makin terkenal, tikarmu makin luas, orang makin percaya menitip pesanan, dan balai lelang mulai mengundangmu.", 23, K.MUTED))
 	else:
 		_stat("Uang belanja orang kota sehari", K.num(L.jatah(k)))
-		detail.add_child(K.para({"curiga": "Mereka masih curiga gara-gara bualanmu.", "ramai": "Lapakmu sedang dibicarakan orang."}.get(L.suasana(k), "Pembeli yang pulang dengan puas akan bercerita ke tetangganya. Dari situ namamu naik, dan orang berani belanja lebih banyak."), 23, K.MUTED))
+		detail.add_child(K.para({"curiga": "Mereka masih curiga gara-gara bualanmu.", "ramai": "Lapakmu sedang dibicarakan orang."}.get(L.suasana(k), "Pembeli yang pulang dengan puas akan bercerita ke tetangganya. Dari situ namamu naik, dan orang berani belanja lebih banyak. Barang receh yang tidak terasa di kantong mereka jarang diceritakan."), 23, K.MUTED))

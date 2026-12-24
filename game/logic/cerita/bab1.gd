@@ -43,7 +43,7 @@ const QUESTS := [
 		"done": ["Utang tehku delapan? Ah, Madam Su itu, tehnya baru kucium saja sudah dihitung secangkir.",
 			"Kamu hebat juga, Nak. Padahal pedangmu tumpul begitu, lebih cocok dipakai mengaduk sup.",
 			"Minta Boss Qian menempanya, ya. Bawa Spirit Iron Ore, ambilnya dari batu-batu di lereng. Kalau dia sebut harga, tawar dulu. Habis itu tawar lagi."]},
-	{"id": "tempa", "title": "Besi yang Berdenging", "desc": "Kumpulkan Spirit Iron Ore di lereng berbatu, lalu tempa pedangmu sekali pada Boss Qian.", "type": "sword", "what": "", "goal": 1, "npc": "pedagang",
+	{"id": "tempa", "title": "Besi yang Berdenging", "desc": "Kumpulkan 3 Spirit Iron Ore di lereng berbatu, lalu tempa pedangmu sekali pada Boss Qian. Ongkosnya 40 spirit stone.", "type": "sword", "what": "", "goal": 1, "npc": "pedagang",
 		"reward": {"stone": 90, "p_qi": 2, "xp": 80},
 		"say": {
 			"tetua": ["Punya pedang bagus belum tentu menang, Nak. Tapi kalau pedangnya jelek, kalahnya hampir pasti."],

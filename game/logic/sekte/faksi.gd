@@ -354,10 +354,13 @@ func _janji(id: String, hari: int) -> void:
 				_ubah_status(id, "netral")
 				Sekte.kabar("%s berhenti mengirim upeti. Mereka merasa sudah lebih kuat dari kita." % F[id].nama, "buruk", true)
 		"gencatan":
-			if hari >= f.sampai: _ubah_status(id, "netral")
+			if hari >= f.sampai:
+				_ubah_status(id, "netral")
+				Sekte.kabar("Gencatan senjata dengan %s sudah habis. Untuk sekarang kalian netral." % F[id].nama, "perang")
 		"perang":
 			if hari - f.sejak > 40 and f.lelah == 0: f.lelah = 1      # perang yang menggantung lama-lama membosankan
-			if f.lelah >= 4 or f.prajurit < F[id].prajurit / 5:
+			var dikejar: bool = Sekte.perang.s.p.any(func(p: Dictionary) -> bool: return p.menyerang and p.faksi == id)      # pasukan kita sudah di jalan: gencatan sekarang membuang bekalnya
+			if (f.lelah >= 4 or f.prajurit < F[id].prajurit / 5) and hari - f.sejak >= 3 and not dikejar:
 				_ubah_status(id, "gencatan")
 				Sekte.kabar("%s kehabisan tenaga dan menarik pasukannya. Gencatan senjata 10 hari." % F[id].nama, "baik", true)
 		"netral":

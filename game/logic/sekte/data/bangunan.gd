@@ -1,16 +1,16 @@
 extends RefCounted
 ## Bangunan sekte. Kolom: nama, kelompok, tapak petak [lebar, dalam], tingkat maks, aula minimum, batas jumlah, biaya {spirit stone, kayu, batu, ...} tingkat 1,
 ## hari kerja tingkat 1, murid petugas per tingkat, gambar (b_<nama>.png dan iso), efek per tingkat, keterangan.
-## Biaya tingkat n = biaya x 1,75^(n-1); hari = hari x (1 + 0,5(n-1)). Efek dijumlah menurut tingkat; lihat RANCANGAN.md bagian Efek.
+## Biaya tingkat n = biaya x 1,75^(n-1); hari = hari x (1 + 0,5(n-1)). Efek dijumlah menurut tingkat (nilai_efek); lihat RANCANGAN.md bagian Efek.
 const KELOMPOK := ["inti", "pangan", "produksi", "latihan", "dagang", "pertahanan", "kehidupan", "agung"]
 const B := {
 	"aula": ["Main Hall", "inti", [9, 4], 10, 0, 1, {"stone": 500, "kayu": 20, "batu": 20}, 1, 0, "b_s_aula", {"batas_wilayah": 1, "nama": 5}, "Jantung sekte. Tingkatnya membatasi tingkat semua bangunan lain."],
 	"asrama": ["Disciple Dormitory", "inti", [6, 3], 8, 1, 12, {"stone": 300, "kayu": 30, "batu": 10}, 1, 0, "b_s_asrama", {"tempat": 6}, "Tempat tidur murid. Tanpa ini tidak ada yang bisa diterima."],
 	"gudang": ["Storehouse", "inti", [5, 3], 8, 1, 6, {"stone": 250, "kayu": 25, "batu": 15}, 1, 0, "b_s_gudang", {"gudang": 400}, "Menambah isi gudang sekte."],
-	"perbendaharaan": ["Treasury", "inti", [4, 3], 8, 3, 1, {"stone": 2500, "batu": 80, "ore": 30}, 2, 0, "b_s_harta", {"brankas": 1}, "Melindungi spirit stone dari pencurian dan penjarahan."],
+	"perbendaharaan": ["Treasury", "inti", [4, 3], 8, 3, 1, {"stone": 2500, "batu": 80, "ore": 30}, 2, 0, "b_s_harta", {"brankas": 0.75}, "Melindungi spirit stone dari pencurian dan penjarahan."],
 	"sawah": ["Spirit Rice Field", "pangan", [6, 5], 6, 1, 12, {"stone": 150, "kayu": 10}, 1, 2, "b_s_sawah", {"hasil:beras": 14}, "Padi roh untuk makan murid."],
 	"kebun": ["Herb Garden", "pangan", [5, 4], 8, 1, 8, {"stone": 220, "kayu": 12, "batu": 6}, 1, 2, "b_s_kebun", {"hasil:herb": 5, "hasil:lotus": 2}, "Kebun obat."],
-	"kebun_teh": ["Tea Terrace", "pangan", [6, 4], 6, 2, 4, {"stone": 500, "kayu": 25}, 1, 2, "b_s_teh", {"hasil:teh": 4}, "Teras teh. Murid betah."],
+	"kebun_teh": ["Tea Terrace", "pangan", [6, 4], 6, 2, 4, {"stone": 500, "kayu": 25}, 1, 2, "b_s_teh", {"hasil:teh": 4}, "Teras teh. Laku di kota, dan murid senang kalau diberi secangkir."],
 	"kolam": ["Carp Pond", "pangan", [5, 4], 5, 1, 4, {"stone": 200, "batu": 20}, 1, 1, "b_s_kolam", {"hasil:ikan": 6}, "Kolam ikan. Beberapa ikannya mungkin naga."],
 	"dapur": ["Great Kitchen", "pangan", [5, 3], 6, 1, 2, {"stone": 260, "kayu": 18, "batu": 12}, 1, 1, "b_s_dapur", {"hemat_pangan": 0.05, "betah": 1}, "Makan jadi hemat dan enak."],
 	"tambang": ["Spirit Mine", "produksi", [5, 4], 8, 2, 3, {"stone": 800, "kayu": 40, "batu": 10}, 2, 3, "b_s_tambang", {"hasil:ore": 5, "hasil:batu": 8}, "Tambang di kaki puncak."],
@@ -49,4 +49,6 @@ static func biaya(id: String, lv: int) -> Dictionary:
 	var out := {}
 	for b: String in B[id][6]: out[b] = ceili(B[id][6][b] * pow(1.75, lv - 1))
 	return out
+## Efek e di tingkat lv. Hasil bumi tambah 15% tiap tingkat, supaya tingkat atas tidak kalah oleh ongkos rawatnya.
+static func nilai_efek(id: String, e: String, lv: int) -> float: return B[id][10][e] * lv * (1.0 + 0.15 * (lv - 1) if e.begins_with("hasil:") else 1.0)
 static func hari(id: String, lv: int) -> int: return ceili(B[id][7] * (1.0 + 0.5 * (lv - 1)))

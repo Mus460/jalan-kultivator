@@ -10,7 +10,7 @@ const TEMA := [preload("res://logic/sekte/peristiwa/rumah.gd"), preload("res://l
 	preload("res://logic/sekte/peristiwa/perang.gd"), preload("res://logic/sekte/peristiwa/dewa.gd"), preload("res://logic/sekte/peristiwa/ganjil.gd")]
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const D := preload("res://logic/data.gd")
-const SEKTE := ["uang", "barang", "orang", "kasih", "nanti", "nama", "hubungan", "resah", "setia", "calon", "ancam", "prajurit", "iman"]
+const SEKTE := ["uang", "barang", "orang", "kasih", "nanti", "nama", "hubungan", "resah", "setia", "calon", "ancam", "prajurit", "iman", "buka_topeng"]
 const ANTRE_MAKS := 3
 const PELUANG := 0.55
 const JEDA := 48                 # hari, bila kejadian tidak menyebut jeda
@@ -43,7 +43,7 @@ func harian(hari: int) -> void:
 	if Sekte.rng.randf() >= PELUANG: return
 	var calon := P.keys().filter(func(id: String) -> bool:
 		var e: Dictionary = P[id]
-		return e.get("bobot", 1) > 0 and e.get("di", "") in di and not s.nanti.has(id) and s.jalan.get("id", "") != id \
+		return e.get("bobot", 1) > 0 and e.get("di", "") in di and (not Sekte.sedang_semedi() or e.get("genting", false) or not e.get("sekali", false)) and not s.nanti.has(id) and s.jalan.get("id", "") != id \
 			and (not s.sudah.has(id) or not e.get("sekali", false) and hari - s.sudah[id] >= e.get("jeda", JEDA)) \
 			and not s.antre.any(func(a: Dictionary) -> bool: return a.id == id))
 	while not calon.is_empty():      # syarat baru diperiksa sesudah terundi supaya hari tetap murah
@@ -83,12 +83,12 @@ func _masuk(id: String, penting: bool, lama := {}, paksaan := false) -> void:
 	if d.has("anak") and not _anak(d.anak).any(func(a: Dictionary) -> bool: return a.no == e.anak):
 		var l := _anak(d.anak)
 		e.anak = -1 if l.is_empty() else int(l[Sekte.rng.randi() % l.size()].no)
-	if Sekte.sedang_semedi() and not d.get("genting", false) and not paksaan: return _sendiri(e)
+	if Sekte.sedang_semedi() and not d.get("genting", false) and not penting: return _sendiri(e)      # akhir rantai menunggu pemain pulang
 	s.antre.append(e)
 	if d.get("genting", false): Sekte.bangunkan(d.judul)
 	Bus.sekte_berubah.emit()
 
-## Ditinggal semedi: yang ringan diurus orang rumah dengan pilihan pertama yang aman.
+## Ditinggal semedi: yang ringan dan bisa terulang diurus orang rumah dengan pilihan pertama yang aman.
 func _sendiri(e: Dictionary) -> void:
 	s.kini = {"no": e.no, "anak": e.anak}
 	Sekte.kabar("Diurus orang rumah selagi kamu tidak ada: %s." % P[e.id].judul)
@@ -226,6 +226,7 @@ func _ringkas(x: Dictionary, e: Dictionary) -> String:
 		if o.has("pergi"): out.append("%s pergi" % n)
 	if x.has("kasih"): out.append("kasih %s %+d" % [_teks("{anak}", e), x.kasih])
 	if x.has("calon"): out.append("ada calon murid di gerbang")
+	if x.has("buka_topeng"): out.append("penyamaranmu terbuka")
 	if x.has("ancam"): out.append("serangan sedang menuju ke sini")
 	return ", ".join(out)
 

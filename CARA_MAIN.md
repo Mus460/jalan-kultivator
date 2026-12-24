@@ -16,7 +16,7 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | Q | Duduk bermeditasi, tekan lagi untuk berdiri |
 | B | Terobos ke lapis berikutnya saat Cultivation penuh |
 | E | Bicara, petik, tambang |
-| H / R | Telan Healing Pill / Qi Pill |
+| H / R | Telan Healing Pill (jeda 5 detik) / Qi Pill |
 | F | Terbang di atas pedang, mulai ranah Foundation Establishment |
 | Z X C V | Empat jurus agung, terbuka di babak dua |
 | G | Halaman sekte: semua urusan sekte dan dagang dari satu tempat |
@@ -28,6 +28,23 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | 1 sampai 4 (saat dialog) | Memilih jawaban |
 
 Semua tombol bisa diganti di Esc > Pengaturan > Ubah tombol. Petunjuk di layar ikut berubah. Panduan singkatnya ada di Esc > Cara main.
+
+## HP dan tablet Android
+
+Pindahkan `Jalan.Kultivator.apk` ke HP atau tablet (Android 7 ke atas), ketuk berkasnya, lalu izinkan pemasangan dari sumber ini. Permainannya selalu mendatar dan ukurannya mengikuti layar.
+
+| Sentuhan | Guna |
+|---|---|
+| Geser di kiri bawah | Berjalan |
+| Tombol pedang | Menebas musuh terdekat, boleh ditahan |
+| Ikon jurus | Ketuk: ke musuh terdekat. Tahan lalu geser: membidik sendiri, keluar saat jari diangkat |
+| Hindar, Semedi, Terbang | Sama seperti Spasi, Q, dan F di PC. Terbang muncul mulai Foundation Establishment |
+| Tombol hijau | Bicara, petik, tambang, buka gedung. Hanya muncul kalau ada sesuatu di dekatmu |
+| Pil merah / biru | Healing Pill / Qi Pill |
+| Kotak misi | Berjalan sendiri ke tujuan, ketuk lagi untuk berhenti |
+| Tombol kembali Android | Menutup layar, atau jeda |
+
+Kalau perangkatnya panas atau tersendat, pilih Jeda > Pengaturan > Skala mutu **Hemat** dan Gaya gambar **Klasik**. Simpanan di HP dan di PC terpisah. Permainan tersimpan sendiri saat kamu pindah aplikasi.
 
 ## Tujuan awal
 
@@ -57,14 +74,15 @@ Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lant
   - Gale Slash → Triple Gale Fangs → Heaven-Splitting Typhoon
   - Earth Wall → Stone Spear Array → Mountain Emperor Seal
 - **Hong Ling, Lin Feng, Bai Xue**: ngobrol, beri hadiah yang mereka sukai, dan selesaikan kisah mereka. Kedekatannya terlihat di Jurnal. Yang sudah akrab bisa diajak ikut berjalan dan bertarung, dan salah satunya bisa menjadi pasanganmu. Boleh juga tidak memilih siapa pun.
-- **Kisah sampingan**: 24 kisah, ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal.
+- **Kisah sampingan**: ditawarkan warga saat kamu mengobrol. Daftarnya ada di Jurnal. Pilih satu kisah di sana lalu tekan **Jalan ke sana**, atau klik namanya di kanan layar: kamu berjalan sendiri ke tujuannya, juga menyeberang daerah. Kalau tempatnya di pulau lain, kamu diantar ke Cloud Boat.
+- **Bahan misi**: kalau misinya minta tanaman atau bijih, tanda emas dan jalan otomatis menunjuk yang terdekat. Tekan E untuk mengambilnya, lalu O lagi untuk yang berikutnya.
 
 ## Babak dua: membangun sekte (bab 9 sampai 20)
 
 Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dekat perpustakaan. Kalau mulai dari awal, tamatkan delapan bab dulu.
 
 - **Benua Nine Provinces**: 63 daerah dengan kota, pasar, dan kekaisaran. Berjalan ke tepi daerah untuk menyeberang ke daerah sebelah. Angka merah di peta berarti musuhnya jauh lebih kuat darimu.
-- **Jalan otomatis**: tekan O atau klik kotak misi di kanan layar. Kamu berjalan sendiri ke tujuan misi, juga menyeberang daerah. Berhenti kalau kamu menekan tombol gerak, diserang, atau sampai. Di peta daerah (M, lalu Tab), klik satu titik untuk berjalan ke sana.
+- **Jalan otomatis**: tekan O atau klik kotak misi di kanan layar, sejak bab pertama. Kamu berjalan sendiri ke tujuan misi, juga menyeberang daerah. Berhenti kalau kamu menekan tombol gerak, diserang, atau sampai. Di peta daerah (M, lalu Tab), klik satu titik untuk berjalan ke sana.
 - **Lari**: berjalan lurus sebentar di luar pertarungan membuatmu berlari. Begitu diburu musuh, lajumu biasa lagi.
 - **Pulang ke sekte**: sesudah sektemu berdiri, buka peta (M) dan tekan "Pulang ke sekte". Gratis, sekali sehari.
 - **Cloud Boat dari mana saja**: naikkan Main Hall ke tingkat 2, lalu bangun Cloud Dock lewat G. Sesudah berdiri, buka peta (M), pilih daerahnya, tekan "Berlayar ke sini". Bisa ke rumah, daerahmu, Nine Veins Port, dan daerah yang pernah kamu datangi. Ada ongkos spirit stone dan waktu beberapa jam menurut jaraknya; Cloud Dock yang lebih tinggi membuatnya lebih murah dan cepat.

@@ -66,7 +66,7 @@ func _process(dt: float) -> void:
 		a.mark = ""
 		for id: String in a.kisah:
 			var st := GS.sampingan_status(id)
-			if st == "tawar" and D.SIDE[id].dari == a.id: a.mark = "kisah"
+			if st == "tawar" and D.SIDE[id].dari == a.id and a.mark == "": a.mark = "kisah"
 			elif st == "siap" and D.SIDE[id].npc == a.id: a.mark = "siap"
 		if q.get("npc", "") == a.id and q.lapor == World.peta:
 			if GS.quest_ready(): a.mark = "siap"

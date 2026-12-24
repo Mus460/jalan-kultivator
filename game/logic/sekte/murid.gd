@@ -56,7 +56,7 @@ func muat(d: Dictionary) -> void:
 func semua() -> Array: return s.murid
 func satu(no: int) -> Dictionary: return _idx.get(no, {})
 func jumlah() -> int: return s.murid.size()
-func tempat() -> int: return mini(MAKS, int(Sekte.bangunan.efek("tempat")))
+func tempat() -> int: return mini(MAKS, roundi(Sekte.bangunan.efek("tempat")))      # dibulatkan: goresan kecil jangan menghilangkan ranjang atau regu
 func calon() -> Array: return s.calon
 func almarhum() -> Array: return s.mati
 func teman_regu() -> Array: return s.murid.filter(func(m: Dictionary) -> bool: return m.tugas == "ikut")
@@ -141,6 +141,7 @@ func tambah_jasa(no: int, n: int) -> void: if _idx.has(no): _idx[no].jasa = maxi
 # ---------- Gerbang ----------
 func boleh_terima() -> Dictionary:
 	if tempat() == 0: return _tidak("Belum ada asrama. Bangun Disciple Dormitory dulu")
+	if jumlah() >= MAKS: return _tidak("Gunungmu sudah penuh. Paling banyak %d murid" % MAKS)
 	if jumlah() >= tempat(): return _tidak("Ranjang asrama penuh. Bangun atau naikkan Disciple Dormitory")
 	return {"ok": true, "why": ""}
 
@@ -219,7 +220,7 @@ func _keluar(m: Dictionary) -> void:
 	_lupa()
 	for j: Dictionary in s.jalan: j.anggota.erase(m.no)
 	for a: String in m.alat:
-		if m.alat[a] != "": Sekte.kas.simpan_barang(m.alat[a], 1)
+		if m.alat[a] != "": Sekte.kas.terap("gudang", {m.alat[a]: 1})
 		m.alat[a] = ""
 	if _idx.has(m.sahabat): _idx[m.sahabat].sahabat = 0
 
@@ -534,7 +535,7 @@ func _wafat(m: Dictionary, sebab: String) -> void:
 	Bus.murid_gugur.emit(m.no)
 
 # ---------- Misi luar ----------
-func regu() -> int: return 1 + int(Sekte.bangunan.efek("regu"))
+func regu() -> int: return 1 + roundi(Sekte.bangunan.efek("regu"))
 func papan_misi() -> Array:
 	if Sekte.berdiri and s.papan.is_empty(): _isi_papan()
 	return s.papan

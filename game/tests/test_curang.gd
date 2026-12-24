@@ -309,6 +309,7 @@ func _uji_tunggu() -> void:
 		sek.kas.masuk(20000, "cerita")
 		orang(8)
 		sek.murid.isi_otomatis()
+		for id: String in sek.peristiwa.P: if sek.peristiwa.P[id].get("sekali", false) and not sek.peristiwa.P[id].get("genting", false): sek.peristiwa.s.sudah[id] = 0      # yang cuma sekali memang menunggu pemain hadir, jadi hanya datang di hari biasa
 		gs.xp = 0.0
 		gs.hp = 5.0
 		var batu: int = gs.stones

@@ -140,7 +140,7 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "Kalau begitu aku ketuanya. Tagih aku.", "isi": ["Baik. Tagihan pertama: satu atap. Tidak perlu besar. Aku tidak ingat lagi rasanya tidur tanpa melihat bintang."]},
 				{"t": "Aku belum tahu cara jadi ketua.", "isi": ["Tidak ada yang tahu. Yang bilang tahu biasanya yang paling cepat bangkrut. Mulai dari atap. Setelah itu orang. Setelah itu masalah."]},
-				{"t": "Tempat ini untuk siapa saja yang mau pulang.", "isi": ["Itu bukan rencana, itu pengeluaran. ...Tapi bagus. Aku suka pengeluaran yang jelas tujuannya."]}]},
+				{"t": "Tempat ini untuk siapa saja yang mau pulang.", "isi": ["Itu sih namanya pengeluaran. ...Tapi bagus. Aku suka pengeluaran yang jelas tujuannya."]}]},
 			{"w": "", "t": "Old Gu membalik bukunya ke halaman baru. Halaman paling bersih di seluruh buku itu. Di kolom kerugian dia tidak menulis apa-apa. Di atasnya dia menulis: 'Hari pertama.'"},
 			{"musik": ""}, {"w": "", "t": "Lalu dia membuka gudang sapunya. Di balik empat puluh sapu patah tersusun kayu dan batu yang dia pungut dari reruntuhan sejak muda. 'Dua puluh batang, dua puluh balok. Cukup untuk satu atap. Aku menghitungnya tiap musim dingin.'"},
 			{"sekte": {"berdiri": true, "gudang": {"kayu": 20, "batu": 20}, "kabar": "Setelah empat ratus tahun, sebuah sekte berdiri lagi di Cloudrest Peak."}}]},
@@ -217,9 +217,9 @@ const QUESTS := [
 			{"jika": "pasangan:kirana", "isi": [{"w": "kirana", "t": "Hujan di sini rasanya beda! Yang di pulau rasanya asin sedikit, yang ini seperti batu. Old Gu, coba buka mulut! Begini! Nah, betul, seperti itu!", "r": "senyum"}]},
 			{"jika": "pasangan:lian | pasangan:shuo", "isi": [{"w": "", "t": "Orang yang kamu sayangi duduk di sebelahmu, ikut basah, dan tidak bertanya apa-apa. Kadang itu yang paling kamu butuhkan."}]},
 			{"jika": "!pasangan", "isi": [{"w": "xiaoman", "t": "Master, geser. Bangkunya muat, kok. Eh, He Shi, kamu jangan duduk di ujung, nanti kami semua terbang ke seberang!"}]},
-			{"w": "", "t": "Bangku itu dibuat untuk tiga orang. Malam itu ada lima yang duduk, berimpitan, dan seekor ayam di sandarannya. Tidak ada yang mau masuk duluan."},
+			{"w": "", "t": "Bangku itu dibuat untuk tiga orang. Malam itu semuanya muat, berimpitan, dengan seekor ayam di sandarannya. Tidak ada yang mau masuk duluan."},
 			{"musik": ""}, {"efek": "kilat"},
 			{"w": "", "t": "Tepat sebelum hujannya reda, jauh di atas awan, terdengar satu ketukan. Hanya sekali. Bukan petir, karena langit di sebelah sana cerah. Rasanya seperti ada orang yang memeriksa apakah sebuah rumah kosong sudah berpenghuni lagi."},
-			{"w": "gutao", "t": "Genteng bocor, sembilan. Teh hujan, lima cangkir. Kerugian malam ini..."},
+			{"w": "gutao", "t": "Genteng bocor, sembilan. Baju basah, semuanya. Kerugian malam ini..."},
 			{"w": "", "t": "Dia berpikir lama, lalu mencoret kata 'kerugian' itu dan menutup bukunya."}]},
 ]

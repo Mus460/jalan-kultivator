@@ -108,7 +108,7 @@ const P := {
 			{"t": "Bisikkan ke tukang garam: 'Kerikilmu jatuh, Paman.'", "nama": 1, "resah": -2, "isi": ["Dia pucat, membersihkan piringannya, lalu menimbang ulang dengan tangan gemetar. Ibu itu pulang membawa garam lebih. Besoknya ada papan baru: 'Timbangan sudah insaf'."]},
 			{"t": "Diam saja, asal garamku ditambah.", "barang": {"garam": 12}, "nama": -2, "isi": ["Tukang garam itu mengisi kantongmu sampai penuh tanpa menimbang. Si ibu memandangi kantongmu, lalu memandangi kamu. Dia tidak bodoh."]}]}]},
 
-	"sakit_gigi_ma": {"judul": "Honest Ma Sakit Gigi", "jika": "sesudah:kios_sendiri", "di": "kota", "jeda": 80, "isi": [
+	"sakit_gigi_ma": {"judul": "Honest Ma Sakit Gigi", "jika": "sesudah:kios_sendiri & !sekte:bertopeng:1", "di": "kota", "jeda": 80, "isi": [
 		"Honest Ma, penjaja yang paling rajin menyindirmu, duduk di lapaknya dengan pipi sebesar mangga. Hari ini dia tidak menyindir siapa-siapa.",
 		"\"Tolohhng,\" katanya. \"Jahha lapakku. Hebentar. Mau ke tabib gigi. Aku tahu kita muhuh.\"",
 		{"pilih": [

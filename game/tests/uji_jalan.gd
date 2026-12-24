@@ -1,6 +1,6 @@
 extends SceneTree
 ## Perjalanan lewat main.tscn: Cloud Boat dipanggil dari peta, pulang ke sekte, jalan otomatis, lari.
-## ./run.sh headless --fixed-fps 60 -s res://tests/uji_jalan.gd -- --bagian=perahu|layar|jalan|seberang|lari [--dari=0 --sampai=4]
+## ./run.sh headless --fixed-fps 60 -s res://tests/uji_jalan.gd -- --bagian=perahu|layar|jalan|seberang|lari|misi [--dari=0 --sampai=4]
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 var gagal := 0
 var GS: Node
@@ -51,7 +51,7 @@ func _mulai() -> void:
 	Sekte.berdiri = true
 	var b := arg("bagian", "")
 	if b == "semua": await _semua()
-	for x: String in ["perahu", "layar", "jalan", "seberang", "lari"]: if b in ["", x]: await call("_layar_peta" if x == "layar" else "_" + x)
+	for x: String in ["perahu", "layar", "jalan", "seberang", "lari", "misi"]: if b in ["", x]: await call("_layar_peta" if x == "layar" else "_" + x)
 	main.queue_free()
 	await process_frame
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
@@ -305,6 +305,55 @@ func _semua() -> void:
 			if j.is_empty() or j[-1].distance_to(x[1]) > (210.0 if x[1] in W.bos.values() else 40.0): cek(false, "%s: %s ke %s berhenti di %s" % [id, x[0], x[1], j[-1] if j else null])
 		await process_frame
 	cek(n > 0, "%d jalan, paling lama %d ms di utas lain" % [n, lama])
+
+## Penunjuk bahan misi, dan kisah sampingan yang diikuti dari Jurnal.
+func _misi() -> void:
+	print("bahan misi")
+	var asal: int = GS.quest
+	GS.quest = GS.D.misi("tempa")
+	GS.sword = 0
+	GS.inv = {"ore": 2}
+	await ke("embun")
+	pl().position = W.lapang(W.spawn)
+	var bijih: Variant = J.sasaran()
+	cek(bijih != null and W.obj[W.idx(bijih)] == W.O.ORE, "bijih kurang satu: bijih terdekat yang ditunjuk")
+	main.ui.hud._slow(pl())
+	cek(main.ui.hud.minimap.target == bijih, "peta kecil dan jalan otomatis menunjuk tempat yang sama")
+	J.saklar()
+	await tunggu(90.0)
+	cek(pl().position.distance_to(bijih) < 26.0, "diantar sampai bisa ditambang, sisa %d px %s" % [pl().position.distance_to(bijih), pesan.slice(-1)])
+	GS.inv.ore = 3
+	cek(J.sasaran() == GS._npc_pos("pedagang"), "bijih cukup: ke Boss Qian")
+	print("kisah sampingan")
+	GS.quest = asal
+	GS.sampingan = {"kuah": 0, "kisah_tengah": 0, "kisah_lampu_jendela": 0}
+	GS.inv = {}
+	cek(J.sasaran("kuah") == W.gerbang, "kisah di pulau lain: ke Cloud Boat dulu")
+	await ke("lentera")
+	cek(W.obj[W.idx(J.sasaran("kuah"))] == W.O.HERB, "di pulaunya: rumput terdekat")
+	GS.inv = {"herb": 6}
+	cek(J.sasaran("kuah") == GS._npc_pos("lodra"), "lengkap: ke pemintanya")
+	await ke("w63")
+	for i in W.obj.size(): if W.obj[i] == W.O.FLAMEFLOWER: W.obj[i] = W.O.NONE      # sebagian benih menumbuhkan beberapa kuntum di sini
+	cek(J.sasaran("kisah_lampu_jendela") == null and "tidak tumbuh di sini" in J.tanpa_tujuan("kisah_lampu_jendela"), J.tanpa_tujuan("kisah_lampu_jendela"))
+	main.ui.open("jurnal")
+	for x: Array in [["kisah_lampu_jendela", true], ["kisah_tengah", false]]:
+		var i: int = main.ui.panel.rows.find_custom(func(r: Dictionary) -> bool: return r.id == "kisah:" + x[0])
+		main.ui.panel._select(i)
+		cek(main.ui.panel.action.disabled == x[1], "tombol jurnal %s %s" % [x[0], "mati dengan alasannya" if x[1] else "menyala"])
+	main.ui.panel.action.pressed.emit()
+	await bingkai(3)
+	cek(main.ui.kind == "" and J.sedang() and J._kisah == "kisah_tengah", "dari jurnal langsung berjalan")
+	var t := 0.0
+	while J.sedang() and t < 250.0:
+		sepi()
+		await bingkai(1)
+		t += 1.0 / 60.0
+	cek(W.peta == "w53" and GS.sampingan_status("kisah_tengah") == "siap", "menyeberang daerah sampai ke tempat kisahnya, %d detik %s" % [t, pesan.slice(-3)])
+	cek(GS.quest == asal, "misi utama tidak tersentuh")
+	J.saklar()
+	cek(J._kisah == "", "tombol O tetap untuk misi utama")
+	J.henti()
 
 func _lari() -> void:
 	print("lari")

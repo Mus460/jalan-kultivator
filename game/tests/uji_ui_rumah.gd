@@ -196,6 +196,10 @@ func _initialize() -> void:
 	await _ramai(main)
 	ui.open("sekte")
 	await _foto("hub_ramai")
+	S.kas.simpan_barang("batu", S.kas.ruang())
+	var gd: Array = ui.panel.saran().filter(func(x: Dictionary) -> bool: return x.t.begins_with("Gudang hampir penuh"))
+	ok(gd.size() == 1 and gd[0].arg is String and S.bangunan.boleh(gd[0].arg).why != "%s sudah sebanyak yang boleh" % S.bangunan.D.B.gudang[0] or gd and gd[0].arg is int, "gudang penuh: ada saran yang bisa dikerjakan %s" % [gd])
+	S.kas.ambil_barang("batu", S.kas.gudang("batu") / 2)
 	ui.open("bangun", null, "sekte")
 	p = ui.panel
 	await _tab(p, "Bangunanmu (%d)" % S.bangunan.daftar().size())

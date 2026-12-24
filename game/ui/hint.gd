@@ -15,10 +15,9 @@ var _row: HBoxContainer
 var _shown := ""
 var _walked := 0.0
 var _last := Vector2.INF
-var _herb: Variant = null
-var _herb_t := 0.0
 var _fresh := 0.0            # detik tanda dunia tetap tampil sesudah misi berganti
 var _tick := 0.0
+var _y := 130.0 if Bus.sentuh else -144.0
 var _dermaga_t := 0.0        # lama petunjuk Cloud Dock sudah tampil
 
 func _ready() -> void:
@@ -29,14 +28,14 @@ func _ready() -> void:
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_theme_stylebox_override("panel", K.box(Color(K.INK, 0.9), K.GOLD, 2, Vector2(14, 8)))
 	add_child(box)
-	box.set_anchors_preset(PRESET_CENTER_BOTTOM)
+	box.set_anchors_preset(PRESET_CENTER_TOP if Bus.sentuh else PRESET_CENTER_BOTTOM)
 	box.grow_horizontal = GROW_DIRECTION_BOTH
-	box.grow_vertical = GROW_DIRECTION_BEGIN
-	box.offset_top = -144; box.offset_bottom = -144
+	box.grow_vertical = GROW_DIRECTION_END if Bus.sentuh else GROW_DIRECTION_BEGIN
+	box.offset_top = _y; box.offset_bottom = _y
 	_row = K.hbox(8)
 	box.add_child(_row)
 	box.hide()
-	Bus.game_started.connect(func(): done.clear(); _walked = 0.0; _last = Vector2.INF; _herb = null)
+	Bus.game_started.connect(func(): done.clear(); _walked = 0.0; _last = Vector2.INF)
 	Bus.quest_changed.connect(func(): _fresh = 6.0)
 
 func _input(e: InputEvent) -> void:
@@ -89,9 +88,9 @@ func _show(id: String, pl: Node2D) -> void:
 	var keys := []
 	var text := ""
 	match id:
-		"jalan": keys = ["up", "left", "down", "right"].map(Bus.tombol); text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
-		"serang": keys = ["Klik kiri", Bus.tombol("attack")]; text = "Menebas ke arah kursor"
-		"jurus": keys = [Bus.tombol("skill%d" % (hud.SKILL_ORDER.find(GS.root_element) + 1))]; text = "%s ke arah kursor" % GS.skill_name(GS.root_element)
+		"jalan": keys = ["Tongkat kiri"] if Bus.sentuh else ["up", "left", "down", "right"].map(Bus.tombol); text = "Berjalan. Ikuti tanda emas" if GS.quest == 0 else "Berjalan"
+		"serang": keys = [Bus.tombol("attack")] if Bus.sentuh else ["Klik kiri", Bus.tombol("attack")]; text = Bus.isi_tombol("Menebas ke arah kursor")
+		"jurus": keys = [Bus.tombol("skill%d" % (hud.SKILL_ORDER.find(GS.root_element) + 1))]; text = Bus.isi_tombol("%s ke arah kursor") % GS.skill_name(GS.root_element)
 		"hindar": keys = [Bus.tombol("dash")]; text = "Menghindar, kebal sesaat"
 		"sembuh": keys = [Bus.tombol("heal")]; text = "Telan Healing Pill"
 		"duduk": keys = [Bus.tombol("meditate")]; text = "Duduk bermeditasi di tanah kering. Dekat kristal biru jauh lebih cepat"
@@ -118,35 +117,21 @@ func _show(id: String, pl: Node2D) -> void:
 	_row.add_child(K.label(text, 24))
 	var was := box.visible
 	box.visible = id != ""
-	box.offset_left = 0; box.offset_right = 0; box.offset_top = -144; box.offset_bottom = -144   # menyusut lagi ke tengah
+	box.offset_left = 0; box.offset_right = 0; box.offset_top = _y; box.offset_bottom = _y   # menyusut lagi ke tengah
 	if box.visible != was: hud.place_toasts()
 
 # ---------- tanda tujuan di dunia ----------
-func _goal(pl: Node2D) -> Variant:
-	if GS.quest != 2 or GS.quest_ready(): return hud.minimap.target
-	if Time.get_ticks_msec() * 0.001 > _herb_t:   # misi memetik tidak punya tujuan tetap: tunjuk rumput terdekat
-		_herb_t = Time.get_ticks_msec() * 0.001 + 1.0
-		_herb = null
-		var t := World.tile(pl.position)
-		var bd := INF
-		for y in range(maxi(0, t.y - 24), mini(World.N, t.y + 25)):
-			for x in range(maxi(0, t.x - 24), mini(World.N, t.x + 25)):
-				if World.obj[y * World.N + x] != World.O.HERB: continue
-				var c := World.center(Vector2i(x, y))
-				if c.distance_squared_to(pl.position) < bd: bd = c.distance_squared_to(pl.position); _herb = c
-	return _herb
-
 func _draw_mark() -> void:
 	var pl: Node2D = hud.player()
 	if pl == null or not hud.ui.cfg.petunjuk or not hud.visible or hud.ui.kind != "" or GS.tribulation or hud.prompt.visible or pl.get("meditating"): return
 	if GS.quest > 2 and _fresh <= 0.0: return
-	var g: Variant = _goal(pl)
+	var g: Variant = hud.minimap.target
 	if not g is Vector2: return
 	var me: Vector2 = hud.world_to_ui(pl.position) + Vector2(0, -60)
 	var at: Vector2 = hud.world_to_ui(g)
 	var bob := sin(Time.get_ticks_msec() * 0.006) * 8.0
-	if Rect2(Vector2(60, 190), size - Vector2(120, 330)).has_point(at):
-		_chevron(at + Vector2(0, (-84 if GS.quest == 2 and not GS.quest_ready() else -205) + bob), PI * 0.5)
+	if Rect2(Vector2(60, 190), size - Vector2(500 if Bus.sentuh else 120, 330)).has_point(at):
+		_chevron(at + Vector2(0, (-84 if hud.petik else -205) + bob), PI * 0.5)
 	else: _chevron(me + me.direction_to(at) * (190.0 + bob), me.direction_to(at).angle())
 
 func _chevron(p: Vector2, a: float) -> void:

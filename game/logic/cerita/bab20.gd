@@ -122,7 +122,7 @@ const QUESTS := [
 			{"w": "", "t": "Kertasnya kuning. 'Perintah asli: hujan satu malam, tanpa pemberitahuan.' Lalu dicoret, dengan tangan yang lain. 'Diganti tujuh hari. Ketuk tiga kali sebelumnya. Mulai pelan-pelan. Pagi diberi jeda.'"},
 			{"w": "", "t": "Di bawahnya ada satu catatan lagi. 'Hari kesembilan: panggil pulang para pengejar.' Lalu: 'Tutup laut di belakang mereka dengan badai. Jangan ada yang bisa menyusul.' Di sebelahnya ada kolom berjudul 'Alasan'. Kolom itu kosong."},
 			{"w": "kau", "t": "Dia memberi mereka waktu untuk lari."},
-			{"w": "lingxiao", "t": "Tujuh hari, untuk hujan yang seharusnya satu malam. Tiga ratus orang sempat mengungsi. Badai yang kalian kira mengurung kalian di pulau itu yang menyembunyikan kalian. Saya sudah membaca kertas ini ribuan kali. Dan saya selalu berhenti di kolom yang kosong itu."},
+			{"w": "lingxiao", "t": "Tujuh hari, untuk hujan yang seharusnya satu malam. Lebih dari seratus orang sempat mengungsi. Badai yang kalian kira mengurung kalian di pulau itu yang menyembunyikan kalian. Saya sudah membaca kertas ini ribuan kali. Dan saya selalu berhenti di kolom yang kosong itu."},
 			{"jika": "papan_semua", "isi": [{"w": "", "t": "Kamu teringat dinding nama di Ancestral Hall, tempat nama lawan ditulis berdampingan dengan nama kalian. Mungkin akan ada satu papan yang harus kamu tulis ulang keterangannya."}],
 				"lain": [{"w": "", "t": "Kamu teringat papan yang dikerok itu. Seseorang di Cloudrest dulu begitu marah sampai menghapus nama pendirinya. Dia tidak pernah tahu soal kertas ini. Tidak ada yang memberi tahu mereka."}]},
 			{"pilih": [
@@ -158,7 +158,7 @@ const QUESTS := [
 			{"w": "yuncang", "t": "Cuma itu. Cloudrest itu cuma itu. Aku tidak pernah berniat mendirikan sekte."},
 			{"w": "yuncang", "t": "Waktu langit mulai lapar, kuminta rumahku duluan. Kupikir mereka pasti mau. Lalu aku terlalu malu untuk bilang bahwa yang meminta itu aku. Mereka menolak. Mereka benar. Dan aku menandatangani hujannya, supaya sekte lain tidak ikut menolak dan langitnya tidak jatuh.", "r": "sedih"},
 			{"w": "yuncang", "t": "Tujuh hari itu satu-satunya yang bisa kucuri untuk mereka. Aku tidak pernah tahu cukup atau tidak. Berapa orang yang selamat? ...Tidak. Jangan dijawab."},
-			{"w": "kau", "t": "Semuanya, atau hampir. Yang tidak sampai, namanya kami simpan. Kemarin dulu seribu orang makan di rumahmu. Acarnya empat gentong."},
+			{"w": "kau", "t": "Seratus lima puluh dua. Yang tidak sampai, namanya kami simpan semua. Dan anak cucu yang sampai masih ada. Kemarin dulu seribu orang makan di rumahmu. Acarnya empat gentong."},
 			{"musik": "duka"},
 			{"w": "", "t": "Orang yang empat ratus tahun menakuti sebuah benua itu menutup wajahnya dengan kedua tangan. Tidak ada petir. Tidak ada suara agung. Cuma seorang tua yang menangis di anak tangga, dengan ingus."},
 			{"w": "", "t": "Lenganmu mulai bergetar. Lalu bebannya mendadak berkurang. Ling Xiao berdiri di sebelah kirimu, ikut mendorong. Di kananmu pelayan yang tadi mengelap lantai. Lalu lima puluh topeng putih berlari menaiki tangga."},

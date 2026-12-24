@@ -13,7 +13,7 @@ const TOKOH := ["gutao", "xiaoman", "heshi", "yuze", "qian7", "bibisun", "lian",
 const BENDERA := ["sendiri", "ranu_gugur", "akhir_damai"]
 const HITUNG := ["murid", "gugur", "kas", "prajurit", "menang", "bertahan", "wilayah", "menikah", "iman", "bertopeng"]
 const EFEK := {"uang": TYPE_INT, "barang": TYPE_DICTIONARY, "orang": TYPE_DICTIONARY, "kasih": TYPE_INT, "nanti": TYPE_DICTIONARY, "nama": TYPE_INT, "hubungan": TYPE_DICTIONARY, "resah": TYPE_INT,
-	"setia": TYPE_INT, "calon": TYPE_DICTIONARY, "ancam": TYPE_DICTIONARY, "prajurit": TYPE_INT, "iman": TYPE_INT, "beri": TYPE_DICTIONARY}
+	"setia": TYPE_INT, "calon": TYPE_DICTIONARY, "ancam": TYPE_DICTIONARY, "prajurit": TYPE_INT, "iman": TYPE_INT, "buka_topeng": TYPE_BOOL, "beri": TYPE_DICTIONARY}
 const Asal: Dictionary = preload("res://logic/sekte/data/nama_murid.gd").ASAL
 const HARGA := preload("res://logic/sekte/data/barang.gd")
 ## Modul tiruan: hanya yang dipakai peristiwa.
@@ -23,7 +23,7 @@ const TIRUAN := {
 	"keluarga": "var l := []\nvar nikah := 1\nfunc anak() -> Array: return l\nfunc hitung(a: String) -> int: return nikah if a == \"menikah\" else -1",
 	"faksi": "const F := preload(\"res://logic/sekte/data/faksi.gd\")\nfunc daftar() -> Array: return F.F.keys()\nfunc info(i) -> Dictionary: return F.F[i]\nfunc status(_i) -> String: return \"netral\"\nfunc terap(k, _v) -> bool: return k == \"hubungan\"",
 	"perang": "func hitung(a: String) -> int: return 999 if a in [\"prajurit\", \"menang\", \"bertahan\"] else -1\nfunc terap(k, _v) -> bool: return k in [\"prajurit\", \"ancam\"]",
-	"samar": "func topeng() -> Dictionary: return {\"id\": \"petani\"}\nfunc terap(k, _v) -> bool: return k == \"nama\"",
+	"samar": "var pakai := true\nfunc topeng() -> Dictionary: return {\"id\": \"petani\"} if pakai else {}\nfunc terap(k, _v) -> bool:\n\tif k == \"buka_topeng\": pakai = false\n\treturn k in [\"nama\", \"buka_topeng\"]",
 	"dewa": "func anugerah() -> Dictionary: return {\"serang\": 0.0, \"darah\": 0.0, \"qi\": 0.0}\nfunc hitung(a: String) -> int: return 999 if a == \"iman\" else -1\nfunc terap(k, _v) -> bool: return k == \"iman\"",
 	"wilayah": "func hitung(a: String) -> int: return 9 if a == \"wilayah\" else -1\nfunc terap(k, _v) -> bool: return k == \"resah\"",
 	"bangunan": "func hitung(a: String) -> int: return 9 if a.begins_with(\"bangunan:\") else -1",
@@ -244,8 +244,9 @@ func _terjangkau() -> void:
 	for id: String in P: if P[id].get("bobot", 1) > 0: sisa[id] = true
 	for q in range(D.QUESTS.size(), -1, -1):
 		GS.quest = q
-		for nikah in 2:
-			Sekte.keluarga.nikah = nikah
+		for n in 4:
+			Sekte.keluarga.nikah = n % 2
+			Sekte.samar.pakai = n < 2
 			for id: String in sisa.keys(): if E._boleh(id): sisa.erase(id)
 	cek(sisa.is_empty(), "syarat tidak pernah terpenuhi: " + ", ".join(sisa.keys()))
 	GS.quest = D.QUESTS.size()
@@ -340,6 +341,12 @@ func _mesin() -> void:
 	cek(E.ambil().is_empty(), "kejadian rumah tidak muncul di kota")
 	GS.peta = "w63"
 	cek(E.ambil().get("id", "") == "sapu_gutao", "kejadian rumah muncul di rumah")
+	# melepas topeng di dalam kejadian sungguh melepasnya
+	E.baru()
+	Sekte.samar.pakai = true
+	E.paksa("warung_sombong")
+	GS.terap(E.ambil().isi[-2].pilih[2])
+	cek(Sekte.samar.topeng().is_empty() and not E._boleh("warung_sombong") and E._boleh("gerbang_kota"), "topeng terlepas lewat pilihan")
 	# barang di luar kemampuan: pilihannya terkunci
 	E.baru()
 	var simpan: int = Sekte.kas.n
@@ -355,6 +362,21 @@ func _mesin() -> void:
 	Sekte._semedi = true
 	E._masuk("surat_wenyu", false)
 	cek(E.antre().is_empty() and E.hitung("peristiwa:surat_wenyu") == 1 and Sekte.kas.isi() == simpan and Sekte._henti == "", "semedi: yang ringan memilih yang aman")
+	# yang cuma sekali dan akhir rantai tidak boleh habis tanpa dilihat pemain
+	E.baru()
+	E.s.nanti["tambang_kabar"] = {"hari": Sekte.hari, "no": -1, "anak": -1}
+	E.harian(Sekte.hari)
+	cek(E.antre().size() == 1 and E.antre()[0].id == "tambang_kabar", "semedi: akhir rantai menunggu pemain")
+	E.baru()
+	var awal: int = Sekte.hari
+	for i in 60:
+		Sekte.hari = awal + i
+		E.s.antre.clear()
+		E.harian(Sekte.hari)
+	cek(not E.s.sudah.is_empty() and E.s.sudah.keys().all(func(id: String) -> bool: return not P[id].get("sekali", false)), "semedi: kejadian sekali disimpan")
+	Sekte.hari = awal
+	E.baru()
+	Sekte._henti = ""
 	E._masuk("desertir", false)
 	cek(E.antre().size() == 1 and Sekte._henti != "", "semedi: yang genting membangunkan")
 	Sekte._semedi = false

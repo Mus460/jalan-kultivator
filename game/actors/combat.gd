@@ -16,8 +16,8 @@ const DROP_SEC := 180.0
 const MAX_DROPS := 120
 ## Jurus agung: detik hantaman sesudah ditekan (gambar di resep.agung memakai angka yang sama), jangkauan, lama, pengali atk per kena.
 const AGUNG := {
-	"aura": {"kena": 0.6, "r": 205.0, "lama": 5.0, "dmg": 6.0}, "pedang": {"kena": 0.9, "r": 86.0, "lama": 2.1, "dmg": 3.5},
-	"dharma": {"kena": 1.2, "r": 54.0, "lama": 12.0, "dmg": 13.0}, "domain": {"kena": 1.1, "r": 185.0, "lama": 10.0, "dmg": 5.0},
+	"aura": {"kena": 0.6, "r": 205.0, "lama": 5.0, "dmg": 6.0}, "pedang": {"kena": 0.9, "r": 86.0, "lama": 2.1, "dmg": 5.0},
+	"dharma": {"kena": 1.2, "r": 54.0, "lama": 12.0, "dmg": 17.0}, "domain": {"kena": 1.1, "r": 185.0, "lama": 10.0, "dmg": 5.0},
 }
 const PEDANG_N := 36
 
@@ -357,7 +357,7 @@ func _mekar(p: Vector2, dmg: float, g: int, arah := Vector2.RIGHT) -> void:
 		for i in 6: Bus.explosion.emit(p + Vector2.from_angle(i * TAU / 6.0) * 38.0, 20.0, "api")
 		_luka(p, 58.0, dmg * 0.45, "api", 90.0))
 	if g < 3: return
-	if g == 5: return _matahari_besar(p, dmg * 2.4)
+	if g == 5: return _matahari_besar(p, dmg * 1.9)
 	if g == 4: later(0.35, _burung.bind(p, arah, dmg * 0.9))
 	for i in 9:
 		later(0.3 + i * 0.12, func() -> void:

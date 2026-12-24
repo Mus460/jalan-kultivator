@@ -289,7 +289,7 @@ func _rinci_karavan(no: int) -> void:
 	detail.add_child(K.label(Wil.nama(ke), 36, K.PAPER, "judul"))
 	_setel(detail, "ke", "Provinsi " + Wil.PROVINSI[Wil.provinsi(ke)].nama, "%d/%d" % [kota_.find(ke) + 1, kota_.size()], [["<", -1], [">", 1]], func(d: int) -> void:
 		_isi.tujuan = kota_[posmod(kota_.find(ke) + d, kota_.size())]
-		for id: String in _isi.muatan.keys(): if not id in Sekte.pasar.barang(_isi.tujuan): _isi.muatan.erase(id))
+		for id: String in _isi.muatan.keys(): if not _diterima(_isi.tujuan, id): _isi.muatan.erase(id))
 	var orang: Array = Sekte.murid.semua().filter(func(m: Dictionary) -> bool: return m.tugas == "" and Sekte.murid.boleh_tempur(m))
 	orang.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Sekte.murid.daya(a.no) > Sekte.murid.daya(b.no))
 	_isi.jaga = mini(_isi.jaga, orang.size())
@@ -301,7 +301,7 @@ func _rinci_karavan(no: int) -> void:
 	for c in v.get_children(): v.remove_child(c); c.queue_free()
 	v.add_child(K.label("Muatan %d dari %d" % [total, Sekte.pasar.MUATAN], 24, K.GOLD))
 	for id: String in Sekte.kas.isi_gudang():
-		if Sekte.kas.gudang(id) < 1 or not id in Sekte.pasar.barang(ke): continue
+		if Sekte.kas.gudang(id) < 1 or not _diterima(ke, id): continue
 		_setel(v, "m_" + id, _nama(id), "%d/%d" % [_isi.muatan.get(id, 0), Sekte.kas.gudang(id)], [["-10", -10], ["+10", 10], ["Semua", Sekte.pasar.MUATAN]], func(d: int) -> void:
 			var kini: int = _isi.muatan.get(id, 0)
 			var jadi := clampi(kini + d, 0, mini(Sekte.kas.gudang(id), kini + Sekte.pasar.MUATAN - total))
@@ -315,13 +315,16 @@ func _rinci_karavan(no: int) -> void:
 		if kira.laku < total: detail.add_child(K.para("Uang pedagang di sana terbatas, sisanya dibawa pulang.", 21, K.MUTED))
 		_stat("Hasil jualan", K.num(kira.hasil))
 		_stat("Ongkos jalan", K.num(kira.biaya))
-		_stat("Untung" if kira.untung >= 0 else "Rugi", K.num(absi(kira.untung)), K.PAPER if kira.untung >= 0 else MERAH)
+		_stat("Untung di atas nilai barang" if kira.untung >= 0 else "Rugi dari nilai barang", K.num(absi(kira.untung)), K.PAPER if kira.untung >= 0 else MERAH)
 		_batang("Peluang selamat", 1.0 - kira.risiko, _persen(1.0 - kira.risiko))
 	_act("Berangkatkan", kira.why == "", kira.why, func() -> void:
 		var h: Dictionary = Sekte.pasar.kirim_karavan(ke, _isi.muatan, regu)
 		if h.ok: _di = ""
 		else: Bus.toast.emit(h.why); Sfx.play("denied")
 		_segar(true))
+
+## Dibeli pedagangnya, atau sudah dipesan orang di sana.
+static func _diterima(ke: String, id: String) -> bool: return id in Sekte.pasar.barang(ke) or Sekte.lapak.dipesan(ke, id)
 
 func _karavan_jalan(no: int) -> void:
 	for k: Dictionary in Sekte.pasar.karavan():

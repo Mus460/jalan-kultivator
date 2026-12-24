@@ -296,6 +296,18 @@ func _initialize() -> void:
 	ui.hud.add_toast("Uji pesan singkat")
 	await foto("19_pesan_di_panel")
 	ok(ui.hud.toasts.get_child(-1).get_global_rect().end.y < 140.0, "pesan singkat di atas, bukan di tombol bawah")
+	for k: String in ["sekte", "murid", "pasar", "lapak", "bag", "semedi"]:
+		GS.bendera.erase("kenalan_" + k)
+		ui.open(k)
+		var tepi: float = ui.panel.frame.get_global_rect().position.y
+		if ui._tip:
+			await foto("19a_kenalan_" + k)
+			var q: Rect2 = ui._tip.get_global_rect()
+			ok(q.position.y >= 0.0 and (q.end.y <= tepi + 4.0 or q.position.y > tepi + 12.0 and q.end.x < ui.panel.head.get_child(-1).get_global_rect().position.x), "pengenalan tidak menimpa tepi atas panel %s (%d-%d, tepi %d)" % [k, q.position.y, q.end.y, tepi])
+		ui.hud.add_toast("Pesan di " + k)
+		await foto("19b_pesan_" + k)
+		var p: Rect2 = ui.hud.toasts.get_child(-1).get_global_rect()
+		ok(p.position.y >= 0.0 and (p.end.y <= tepi or p.position.y > tepi + 24.0), "pesan tidak menimpa tepi atas panel %s (%d-%d, tepi %d)" % [k, p.position.y, p.end.y, tepi])
 	await tutup()
 	# layar penuh
 	GS.stage = 84

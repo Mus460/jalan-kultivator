@@ -1,4 +1,4 @@
-# Ambil hanya template rilis Windows dari .tpz resmi lewat HTTP Range (zipfile mengecek CRC).
+# Ambil hanya template rilis (Windows; tambah argumen "android" untuk Android) dari .tpz resmi lewat HTTP Range (zipfile mengecek CRC).
 import io, sys, urllib.request, zipfile
 URL="https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
 class R(io.RawIOBase):
@@ -15,7 +15,7 @@ class R(io.RawIOBase):
         b[:len(d)]=d; s.p+=len(d); return len(d)
 z=zipfile.ZipFile(io.BufferedReader(R(),4<<20))
 for n in z.namelist():
-    if n.endswith(("windows_release_x86_64.exe","version.txt")):
+    if n.endswith(("android_release.apk",) if "android" in sys.argv else ("windows_release_x86_64.exe","version.txt")):
         with z.open(n) as f, open(sys.argv[1]+"/"+n.split("/")[-1],"wb") as o:
             while (d:=f.read(4<<20)): o.write(d)
         print("ok",n,flush=True)

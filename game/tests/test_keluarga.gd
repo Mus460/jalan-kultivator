@@ -37,6 +37,7 @@ class Perang extends "res://logic/sekte/modul.gd":
 		return true
 	func prajurit() -> int: return n
 	func bertempur() -> bool: return false
+	func jalan() -> Array: return []
 
 func ok(c: bool, what: String) -> void:
 	if not c:
@@ -69,6 +70,7 @@ func run() -> void:
 	sk = root.get_node("/root/Sekte")
 	gs.save_path = "user://save_test_keluarga_%d.json" % OS.get_process_id()
 	sk.set_process(false)
+	root.get_node("/root/Sfx").set_process(false)      # bunyi membaca modul sungguhan, di sini sebagian tiruan
 	var kosong: Array = sk.URUTAN.filter(func(n: String) -> bool: return sk.get(n) == null)
 	if not kosong.is_empty():
 		print("GAGAL modul tidak termuat: ", kosong)
@@ -80,7 +82,7 @@ func run() -> void:
 	sk.perang = Perang.new()
 	uji_nikah()
 	uji_calon_baru()
-	uji_anak()
+	await uji_anak()
 	uji_topeng()
 	uji_panen_topeng()
 	uji_dewa()
@@ -138,6 +140,18 @@ func uji_calon_baru() -> void:
 	sk.bangunan.l["rumah_ketua"] = 1
 	sk.kas.simpan_barang("cincin", 1)
 	ok(k.lamar("shuo").ok and gs.pasangan == "shuo", "menikah dengan shuo memakai cincin gudang")
+	# Teman babak satu yang tidak dipilih di malam aurora tidak terkunci selamanya.
+	mulai()
+	gs.hati.bayu = 6
+	gs.hati.laras = 6
+	ok(k.calon().is_empty(), "sebelum malam aurora belum boleh")
+	gs.bendera["malam_aurora"] = true
+	ok(k.calon() == ["bayu"], "laras yang belum pulang tidak bisa didekati")
+	gs.bendera["laras_pulang"] = true
+	gs.hati.bayu = 5
+	ok(k.calon() == ["laras"], "teman lama butuh hati 6")
+	gs.pasangan = "kirana"
+	ok(k.calon() == ["kirana"], "yang sudah punya pasangan hanya dengan pasangannya")
 	mulai()
 	gs.bendera["sendiri"] = true
 	gs.bendera["tanpa_anak"] = true
@@ -156,8 +170,20 @@ func uji_anak() -> void:
 	ok(a.tahap_umur == "benih" and k.umur(a.no) == 0, "mulai sebagai benih")
 	ok(k.asuh(a.no, "siram").ok and not k.asuh(a.no, "siram").ok and not k.asuh(a.no, "baca").ok, "asuh sekali sehari dan menurut umur")
 	var h := 0
+	var lahir_tampil := []
+	var cb := func(_id: String, l: Array) -> void: lahir_tampil.append(l)
+	bus.adegan.connect(cb)
+	gs.tribulation = true
 	while a.tahap_umur == "benih" and h < 20:
 		sehari(); h += 1
+	ok(a.sambut, "adegan lahir menunggu petir selesai")
+	gs.tribulation = false
+	gs.playing = true
+	k.harian(sk.hari)
+	k.harian(sk.hari)
+	await process_frame
+	ok(lahir_tampil.size() == 1 and not a.has("sambut"), "adegan lahir diputar sekali sesudah aman")
+	bus.adegan.disconnect(cb)
 	ok(h == k.BENIH_HARI - 1, "disiram sekali mekar sehari lebih cepat: %d" % h)
 	ok(k.namai(a.no, "  Xiao Hu ") and a.nama == "Xiao Hu" and not k.namai(a.no, " "), "namai")
 	var lahir: int = a.lahir
@@ -224,6 +250,25 @@ func uji_topeng() -> void:
 	ok(not m.pakai("pengemis").ok, "wajah masih diingat")
 	for i in m.INGAT: sehari()
 	ok(m.pakai("pengemis").ok and not m.diremehkan("lelang"), "kejadian yang sama tidak berhadiah dua kali")
+	sk.terap({"nama": 1, "buka_topeng": true})
+	ok(m.topeng().is_empty() and not m.boleh_pakai("kuli").ok, "topeng yang dibuka lewat adegan diingat orang")
+	# berangkat menyamar dari rumah: kejadian diundi begitu tiba di kota, sekali sehari
+	var kena := 0
+	for i in 40:
+		sk.hari += 10
+		gs.peta = "w63"
+		m.s.dikenal = {}
+		m.pakai("pengemis")
+		var di_rumah: bool = m.s.undi == sk.hari
+		gs.peta = "w73"
+		bus.game_started.emit()
+		ok(not di_rumah and m.s.undi == sk.hari, "diundi waktu tiba")
+		var k: Dictionary = m.s.kisah
+		bus.game_started.emit()
+		ok(m.s.kisah == k, "tiba dua kali tidak mengundi ulang")
+		kena += int(m._kisah_sah())
+		m.lepas()
+	ok(kena in range(20, 39), "peluang diremehkan waktu tiba: %d dari 40" % kena)
 	m.ubah_nama(-9999, "uji")
 	ok(m.nama_di("awan") == 0 and m.nama_baik() == 0, "nama baik tidak minus")
 	sk.bangunan.e["nama"] = 25.0
@@ -282,7 +327,10 @@ func uji_dewa() -> void:
 	ok(d.iman() == d.iman_maks() and d.pengikut() == d.sasaran_pengikut(), "iman dan pengikut berhenti di batas")
 	ok(not d.lakukan("hujan", "").ok and not d.lakukan("hujan", "w33").ok and not d.lakukan("tanda", "w63").ok and d.iman() == d.iman_maks(), "sasaran salah tidak dipungut")
 	ok(not d.lakukan("sembuh").ok, "tidak ada yang terluka")
-	sk.murid.masukkan({"luka": 3, "sehat": 0.2})
+	ok(not d.lakukan("tenang").ok and not d.lakukan("mimpi").ok and d.iman() == d.iman_maks(), "mukjizat tanpa guna tidak memakan iman")
+	sk.wilayah.s.w.w73.merge({"pemilik": "kita", "resah": 40.0}, true)      # langsung, sebab bangunan dan murid di sini tiruan
+	sk.wilayah._milik.clear()
+	sk.murid.masukkan({"luka": 3, "sehat": 0.2, "setia": 50, "tugas": ""})
 	var beras: int = sk.kas.gudang("beras")
 	var hub: int = sk.faksi.hubungan("zhao")
 	var n := 0
@@ -362,12 +410,14 @@ func uji_asli() -> void:
 		for x: String in ["keluarga", "samar", "dewa"]: for y: String in sk.get(x).periksa(): ok(false, "asli %s: %s" % [x, y])
 	sk.murid.satu(a.murid).luka = 3
 	sk.murid.satu(a.murid).sehat = 0.3
+	sk.wilayah.ganti_pemilik("w73", "kita", "uji")
+	sk.wilayah.s.w.w73.resah = 40.0
 	var calon: int = sk.murid.calon().size()
 	var prajurit: int = sk.perang.prajurit()
 	for x: Dictionary in sk.dewa.mukjizat():
 		sk.dewa.terap("iman", 9999)
 		var r: Dictionary = sk.dewa.lakukan(x.id, {"kita": "w63", "asing": "w33"}.get(x.sasaran, ""))
 		ok(r.ok, "mukjizat sungguhan %s: %s" % [x.id, r.why])
-	ok(sk.murid.calon().size() == calon + 1 and sk.perang.prajurit() == prajurit + 40 and sk.murid.satu(a.murid).luka == 0, "akibat mukjizat di modul sungguhan")
+	ok(sk.murid.calon().size() == calon + 1 and sk.perang.prajurit() == prajurit + 40 and sk.murid.satu(a.murid).luka == 0 and sk.wilayah.s.w.w73.resah < 40.0, "akibat mukjizat di modul sungguhan")
 	ok(sk.dewa.periksa().is_empty(), "iman tidak bocor")
 	tuntas += 1

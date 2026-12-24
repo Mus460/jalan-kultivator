@@ -233,7 +233,7 @@ func _rinci_serang(w: String) -> void:
 	if panji: detail.add_child(K.para("Satu %s dari gudang ikut dibawa, kekuatan naik 10%%." % D.ITEMS.panji.name, 21, K.GOLD))
 	_need_line("stone", "Bekal", Sekte.kas.isi(), P.bekal(n, regu.size()))
 	var why: String = P.boleh_serang(w, n, regu).why
-	if regu: detail.add_child(K.para("Murid yang ikut bisa terluka atau gugur. Mereka sampai besok.", 21, K.MUTED))
+	detail.add_child(K.para(("Murid yang ikut bisa terluka atau gugur. " if regu else "") + ("Kamu sudah di sana, jadi pertempuran langsung mulai." if P._pemain_di(w) else "Pasukan sampai besok. Kalau mau ikut, tunggu di sana sampai hari berganti."), 21, K.MUTED))
 	_act("Berangkatkan pasukan", why == "", why, func() -> void:
 		var h: Dictionary = P.serang(w, n, regu)
 		if not h.ok: Bus.toast.emit(h.why); Sfx.play("denied"); return
@@ -254,6 +254,7 @@ func _rinci_ancaman(no: int) -> void:
 	_batang("Peluang menang", r, _persen(r))
 	if not P._pemain_di(w): _batang("Kalau kamu ikut bertempur di sana", P.peluang(d[0] + Ranah.daya(GS.stage) * P.PEMAIN, d[1]), _persen(P.peluang(d[0] + Ranah.daya(GS.stage) * P.PEMAIN, d[1])))
 	else: detail.add_child(K.para("Kamu ada di sini, jadi kamu ikut bertempur.", 23, K.GOLD))
+	if p.tempur == 0 and not P._pemain_di(w): detail.add_child(K.para("Untuk ikut, tunggu di sana sampai hari berganti. Kalau tidak, pasukanmu bertempur tanpa kamu.", 21, K.MUTED))
 	if p.menyerang:
 		detail.add_child(K.para("Kalau menang, daerah ini jadi milikmu. Kalau kalah, yang selamat pulang ke rumah.", 23, K.MUTED))
 		return
@@ -275,7 +276,7 @@ func _rinci_prajurit(id: String) -> void:
 	_stat("Bertugas di luar", str(luar))
 	_stat("Kekuatan tiap prajurit", K.num(P.daya_satu()))
 	_stat("Upah semua prajurit sehari", "%s spirit stone" % K.num((P.prajurit() + luar) * P.UPAH))
-	detail.add_child(K.para("Kalau upahnya tidak terbayar, prajurit di rumah pergi sepersepuluh tiap hari.", 21, K.MUTED))
+	detail.add_child(K.para("Kalau kas tidak cukup untuk upah dua hari, sepersepuluh prajurit pergi tiap hari, juga yang berjaga di daerah.", 21, K.MUTED))
 	var muat: int = P.kapasitas() - P.prajurit()
 	_jumlah(mini(muat, Sekte.kas.isi() / P.HARGA))
 	_need_line("stone", "Ongkos merekrut", Sekte.kas.isi(), n * P.HARGA)

@@ -138,7 +138,7 @@ func daya_tahan(id: String) -> float:
 		d += w.prajurit * daya_prajurit()
 		for no: int in murid_di(id): d += Sekte.murid.daya(no)
 	else: d += Sekte.faksi.daya(p) * _bagian(id)
-	return d * (1.0 + 0.1 * w.benteng) * (1.0 - w.resah / 200.0)
+	return d * (1.0 + (0.2 if p == KITA else 0.1) * w.benteng) * (1.0 - w.resah / 200.0)
 
 # ---------- ekonomi ----------
 ## 0..1: bagian hasil yang benar-benar sampai. Daerah resah bermalas-malasan, daerah jauh bocor di jalan.

@@ -84,7 +84,7 @@ func _efek() -> Dictionary:
 		var out := {}
 		for b: Dictionary in s.b:
 			var k := daya_kerja(b)
-			for e: String in D.B[b.id][10]: out[e] = out.get(e, 0.0) + D.B[b.id][10][e] * b.lv * k
+			for e: String in D.B[b.id][10]: out[e] = out.get(e, 0.0) + D.nilai_efek(b.id, e, b.lv) * k
 		_ingat.efek = out
 	return _ingat.efek
 
@@ -379,7 +379,7 @@ func bongkar(no: int) -> bool:
 		var n := int(kembali[k] * KEMBALI * (1.0 - b.rusak))
 		if n < 1: continue
 		if k == "stone": Sekte.kas.masuk(n, "bangun")
-		else: Sekte.kas.simpan_barang(k, n)
+		else: Sekte.kas.terap("gudang", {k: n})      # yang tidak muat ke tas, tidak dibuang
 	return _ubah()
 
 func pindah(no: int, petak: Vector2i) -> bool:
@@ -540,7 +540,7 @@ func pesan(id: String, n := 1) -> Dictionary:
 func batal(ke: int) -> bool:
 	if ke < 0 or ke >= s.pesan.size(): return false
 	var p: Dictionary = s.pesan.pop_at(ke)
-	if p.maju > 0.0: for k: String in RESEP[p.id][1]: Sekte.kas.simpan_barang(k, RESEP[p.id][1][k])
+	if p.maju > 0.0: Sekte.kas.terap("gudang", RESEP[p.id][1])
 	Bus.sekte_berubah.emit()
 	return true
 
@@ -558,6 +558,10 @@ func _bengkel(jalur: String) -> void:
 			ada -= kerja
 			p.maju += kerja
 			if p.maju < tenaga(p.id) - 0.0001: break
+			if Sekte.kas.ruang() < 1:      # barang jadinya menunggu di bengkel, tidak dibuang
+				p.tunggu = "Sudah jadi, tapi gudang penuh"
+				break
+			p.tunggu = ""
 			p.maju = 0.0
 			p.n -= 1
 			Sekte.kas.simpan_barang(p.id, 1)

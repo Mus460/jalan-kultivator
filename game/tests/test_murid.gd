@@ -25,6 +25,9 @@ class Kas extends "res://logic/sekte/modul.gd":
 		return true
 	func gudang(id: String) -> int: return g.get(id, 0)
 	func simpan_barang(id: String, n: int) -> int: g[id] = gudang(id) + n; return n
+	func terap(k: String, v: Variant) -> bool:
+		if k == "gudang": for id: String in v: simpan_barang(id, v[id])
+		return k == "gudang"
 	func ambil_barang(id: String, n: int) -> bool:
 		if gudang(id) < n: return false
 		g[id] -= n

@@ -85,7 +85,7 @@ const QUESTS := [
 				{"t": "Ikut aku ke sana, yuk.", "hati": {"laras": 1}, "isi": [{"w": "laras", "t": "Nanti aku menyusul, ya. Masih ada urusan yang harus kubereskan. Aku memang sering bilang begitu, tapi kadang beneran, kok.", "r": "sedih"}]},
 				{"t": "Makasih banyak ya, Hong Ling.", "isi": [{"w": "laras", "t": "Jangan makasih dulu. Aku nggak sebaik yang kamu kira.", "r": "sedih"}]}]},
 			{"w": "laras", "t": "Pulang dulu sana, racik pilmu. Moon Sword Sect cuma mau menerima tamu yang udah punya Golden Core. Itu lho, yang bikin perut bersinar.", "r": "senyum"}, {"set": "teman_laras"}]},
-	{"id": "inti", "title": "Matahari Kecil di Perut", "desc": "Racik Golden Core Pill, terobos ke tahap Golden Core, lalu lapor ke Wen Yu di Morning Dew Isle.", "type": "stage", "what": "", "goal": 12, "npc": "kitab",
+	{"id": "inti", "title": "Matahari Kecil di Perut", "desc": "Racik Golden Core Pill pada Madam Su, terobos ke Golden Core, lalu lapor ke Wen Yu di Morning Dew Isle.", "type": "stage", "what": "", "goal": 12, "npc": "kitab",
 		"reward": {"stone": 700, "p_heal": 4, "p_qi": 4, "xp": 1200},
 		"say": {
 			"tetua": ["Nanti petirnya menyambar lima kali, Nak. Sampai yang ketiga masih lumayan. Yang keempat dan kelima baru terasa betul, jadi jangan lengah."],

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Bab 8: Langit yang Dijahit. Format: CERITA.md.
 const JUDUL := "Langit yang Dijahit"
+## Titipan Su Moli untuk kakaknya. Bisa disampaikan waktu meracik, atau sesudah pulang bila pilnya diracik tanpa mengobrol.
+const PESAN_SEKAR := [{"w": "kau", "t": "Su Moli titip pesan. Pil buatanmu dulu tidak salah. Dia gagal karena menoleh ke Mo Chen dan tidak mau pergi. Jadi itu bukan salahmu."}, "...", {"w": "", "t": "Madam Su meletakkan sendoknya. Tangannya mulai menghitung kelopak di meja, lalu berhenti di tengah. Biasanya dia mengulang dari awal. Kali ini tidak."}, "Dasar anak bodoh. Lagi disambar petir malah menoleh ke pacarnya. Memang begitu anaknya. ...Terima kasih ya, sudah menyampaikan.", {"set": "sekar_tahu"}]
 const QUESTS := [
 	{"id": "naik", "title": "Lebih Tinggi dari Hujan", "desc": "Naik Cloud Boat ke Fallen Sky City.", "type": "go", "what": "langit", "npc": "", "peta": "langit",
 		"reward": {"stone": 2000, "p_heal": 5, "xp": 24000},
@@ -57,14 +59,15 @@ const QUESTS := [
 	{"id": "abadi", "title": "Last Dawn Pill", "desc": "Racik Last Dawn Pill di Madam Su, terobos ke Earth Immortal, lalu kembali ke Su Moli di Sky City.", "type": "stage", "what": "", "goal": 24, "npc": "melati", "peta": "embun", "lapor": "langit",
 		"reward": {"stone": 5000, "p_heal": 8, "p_qi": 8, "xp": 30000},
 		"say": {
-			"alkemis": [{"jika": "pesan_melati & !sekar_tahu", "isi": [{"w": "kau", "t": "Su Moli titip pesan. Pil buatanmu dulu tidak salah. Dia gagal karena menoleh ke Mo Chen dan tidak mau pergi. Jadi itu bukan salahmu."}, "...", {"w": "", "t": "Madam Su meletakkan sendoknya. Tangannya mulai menghitung kelopak di meja, lalu berhenti di tengah. Biasanya dia mengulang dari awal. Kali ini tidak."}, "Dasar anak bodoh. Lagi disambar petir malah menoleh ke pacarnya. Memang begitu anaknya. ...Terima kasih ya, sudah menyampaikan.", {"set": "sekar_tahu"}], "lain": ["Bahannya taruh saja di meja, nggak usah dihitung lagi. Aku percaya sama kamu."]}],
+			"alkemis": [{"jika": "pesan_melati & !sekar_tahu", "isi": PESAN_SEKAR, "lain": ["Bahannya taruh saja di meja, nggak usah dihitung lagi. Aku percaya sama kamu."]}],
 			"pedagang": ["Aku sempat bikin bangku besi buat beranda, Bos, biar nggak gampang basah. Tapi akhirnya kusimpan di gudang. Rasanya lebih benar kalau yang di situ tetap bangku basahnya Ruan."],
 			"kitab": ["Kamu mau disambar sembilan petir lagi? Kami semua bakal menonton dan mendoakan. Bangkunya sudah kami lap, lho. Percuma sih, sebentar juga basah lagi."],
 			"melati": ["Aku tunggu di taman, tidak usah buru-buru. Di sini kan selalu pagi."]},
 		"done": [
 			"Kamu berhasil! Selamat, ya. Dulu aku gagal di petir kesembilan, jadi aku tahu betul seberat apa rasanya.",
 			"Dulu aku ingin naik ke langit supaya bisa melihat semuanya dari atas. Ternyata yang paling ingin kulihat malah ada di bawah. Mo Chen, sedang menuang teh.",
-			"Sekarang dia menunggumu di depan Heaven's Scar. Tolong jangan melawannya karena benci, ya. Hentikan dia karena kamu kasihan padanya."]},
+			"Sekarang dia menunggumu di depan Heaven's Scar. Tolong jangan melawannya karena benci, ya. Hentikan dia karena kamu kasihan padanya.",
+			"Oh ya, kalau masih ada titipanku yang belum sempat kamu kerjakan, selesaikan dulu sebelum ke sana. Begitu Mo Chen melepasku, aku sudah tidak ada di taman ini lagi."]},
 	{"id": "arga", "title": "Teh untuk Dua Orang", "desc": "Hadapi Mo Chen di depan Heaven's Scar.", "type": "kill", "what": "arga", "goal": 1, "npc": "", "peta": "langit",
 		"reward": {"stone": 8000, "core": 12, "xp": 40000},
 		"say": {"melati": ["Aku ada di setiap kelopak yang jatuh. Kalau kamu lelah waktu melawannya, lihat ke atas. Aku menemanimu."]},
@@ -99,7 +102,7 @@ const QUESTS := [
 	{"id": "pagi_lagi", "title": "Pagi di Morning Dew Sect", "desc": "Pulanglah ke Morning Dew Isle dan temui Wen Yu.", "type": "talk", "npc": "kitab", "peta": "embun",
 		"reward": {"stone": 10000},
 		"say": {
-			"alkemis": ["Akhirnya pulang juga! Kurus begitu, kamu nggak makan, ya? Sini, duduk. Jangan di situ. ...Ah, sudahlah, duduk di mana saja boleh. Yang penting kamu pulang."],
+			"alkemis": ["Akhirnya pulang juga! Kurus begitu, kamu nggak makan, ya? Sini, duduk. Jangan di situ. ...Ah, sudahlah, duduk di mana saja boleh. Yang penting kamu pulang.", {"jika": "pesan_melati & !sekar_tahu", "isi": PESAN_SEKAR}],
 			"pedagang": ["Aku pasang papan baru, Bos: 'Penempa Heaven-Mending Sword'. Harganya nggak kunaikkan, lho. Aneh, ya? Jangan-jangan aku lagi sakit."],
 			"melati": ["..."]},
 		"done": [

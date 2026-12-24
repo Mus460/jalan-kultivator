@@ -15,7 +15,7 @@ const P := {
 			{"t": "Cerah. Garam juga tidak bisa menunggu.", "barang": {"garam": 30}, "iman": -4, "isi": ["Garamnya putih menggunung. Si kakak mengangkut air dari sungai seharian. Malamnya si adik ikut mengangkut."]},
 			{"t": "Hujan di sebelah kiri pagar, cerah di kanan.", "iman": 10, "nama": 2, "resah": 3, "isi": ["Garis hujannya lurus seperti penggaris. Orang berdatangan untuk melihat. Dalam seminggu ada empat puluh tetangga lain yang mengirim denah kebunnya."]}]}]},
 
-	"nabi_palsu": {"judul": "Kitab yang Tidak Pernah Kamu Tulis", "jika": "sekte:bangunan:kuil_dewa:1 & sekte:iman:200", "di": "kota", "sekali": true, "isi": [
+	"nabi_palsu": {"judul": "Kitab yang Tidak Pernah Kamu Tulis", "jika": "sekte:bangunan:kuil_dewa:1 & sekte:iman:200 & !sekte:bertopeng:1", "di": "kota", "sekali": true, "isi": [
 		"Di alun-alun, seorang pria berjubah emas berkhotbah atas namamu. Menurut kitabnya, kamu melarang orang makan bawang, dan setiap pengikut wajib menyerahkan sepersepuluh hartanya. Kepadanya.",
 		{"pilih": [
 			{"t": "Muncul di sebelahnya, sambil makan bawang.", "iman": 15, "nama": 3, "resah": 2, "isi": ["Kerumunan melihatmu mengunyah. Pria itu mencoba menafsirkannya sebagai ujian. Tidak berhasil. Pengikutnya yang sudah telanjur membuang bawang minta ganti rugi."]},

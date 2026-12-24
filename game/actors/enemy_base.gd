@@ -27,6 +27,8 @@ const K := {
 	"naga": {"tex": Vector2i(48, 40), "hp": 90.0, "dmg": 2.4, "spd": 62.0, "sight": 210.0, "r": 15.0, "mass": 20.0, "wade": 2.0, "poise": 9.0,
 		"res": {"api": 0.6, "es": 0.7, "petir": 1.15, "angin": 0.8}, "stones": 180, "core": 6.0, "scale": 9.0},
 }
+## hp keduanya di surga.gd sudah memuat pengerasan yang ada di tumbuh().
+const TEBAL := {"lingxiao": 0.5, "yuncang": 0.34}
 ## Bunyi ancang-ancang per serangan; diputar bersama _windup() dan memuncak tepat saat serangan lepas (audio_v2/TIMING.md).
 const CUE := {"seruduk": "boar_charge", "tanduk": "boar_snort", "orb": "fox_charge", "gigit": "snake_hiss", "semprot": "snake_gurgle", "hantam": "golem_raise", "bola": "spirit_charge", "jurus": "rogue_focus", "pil": "rogue_pill"}
 const VOICE := {"icewolf": "wolf", "firespirit": "spirit", "wolfking": "king"}   # selain ini nama jenisnya
@@ -112,14 +114,15 @@ static func stat(k: String) -> Dictionary:
 	return v
 
 ## Darah tumbuh sedikit lebih cepat dari serangan pemain (1,2 per tahap) sampai tingkat 24, lalu sejajar supaya tingkat 85 tidak jadi karung pasir.
-static func tumbuh(lv: int) -> float: return pow(1.22, mini(lv, 24)) * pow(1.2, maxi(0, lv - 24))
+## Lalu mengeras sampai 3x antara tingkat 6 dan 40, mengimbangi pedang dan jurus yang naik di luar tahap; tanpa ini gerombolan dan bos akhir tumbang sebelum sempat menyerang.
+static func tumbuh(lv: int) -> float: return pow(1.22, mini(lv, 24)) * pow(1.2, maxi(0, lv - 24)) * (1.0 + 2.0 * clampf((lv - 6) / 34.0, 0.0, 1.0))
 
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	mgr = m; kind = k; level = lv; transform = World.tegak(p); home = p
 	d = stat(k)
 	laku = d.get("laku", k)
 	elemen = d.get("elemen", "")
-	max_hp = HP0 * tumbuh(lv) * d.hp
+	max_hp = HP0 * tumbuh(lv) * d.hp * TEBAL.get(k, 1.0)
 	hp = max_hp
 	dmg = DMG0 * pow(1.2, lv) * d.dmg
 	radius = d.r
@@ -273,7 +276,7 @@ func _status(dt: float) -> void:
 		apply_status("burn", 2.5)
 	if burn_t > 0.0:
 		burn_t -= 0.5
-		_damage(maxf(1.0, max_hp * (0.004 if is_boss else 0.025)) * float(d.res.get("api", 1.0)), "api")
+		_damage(maxf(1.0, max_hp * (0.002 if is_boss else 0.025)) * float(d.res.get("api", 1.0)), "api")
 
 func hurt(amount: float, element: String, knock: Vector2) -> void:
 	if dead: return

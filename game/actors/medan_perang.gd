@@ -736,7 +736,7 @@ class Papan extends Control:
 		h.set_anchors_preset(PRESET_CENTER_TOP)
 		h.offset_left = -W * 0.5; h.offset_right = W * 0.5; h.offset_top = 124; h.offset_bottom = 172
 		for p: Array in PERINTAH:
-			var b := K.button("%s   %s" % [Bus.tombol(p[2]), p[1]], func() -> void: medan.perintahkan(p[0]))
+			var b := K.button(Bus.awalan(p[2]) + p[1], func() -> void: medan.perintahkan(p[0]))
 			b.focus_mode = FOCUS_NONE
 			b.custom_minimum_size = Vector2(190, 48)
 			h.add_child(b)

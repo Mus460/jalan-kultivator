@@ -26,7 +26,7 @@ const QUESTS := [
 	{"id": "jiwa", "title": "Bayi di Balik Kelopak Mata", "desc": "Racik Nascent Soul Pill pada Madam Su, lalu terobos ke Nascent Soul. Setelah itu temui Elder Ruan.", "type": "stage", "what": "", "goal": 15, "npc": "tetua",
 		"reward": {"stone": 1200, "p_heal": 5, "p_qi": 5, "xp": 3000},
 		"say": {
-			"tetua": ["Waktu jiwamu lahir nanti, dia akan menangis seperti bayi. Tidak usah malu, Nak. Punyaku dulu menangis dua hari."],
+			"tetua": ["Waktu jiwamu lahir nanti, dia akan menangis seperti bayi. Tidak usah malu, Nak. Punya Shen dulu menangis dua hari."],
 			"alkemis": ["Nascent Soul Pill butuh Dragon Scale. Kadang Tidal Serpent menjatuhkannya kalau dikalahkan. Qian juga jual, tapi harganya itu, lho, seperti merampok."],
 			"pedagang": ["Dragon Scale asli, Bos, ada sertifikatnya! Memang aku sendiri yang tulis sertifikatnya, tapi barangnya asli, kok."],
 			"kitab": ["Menurut catatan sekte, yang pernah sampai Nascent Soul di sini cuma Master Shen. Halamannya masih kosong sekali. Nanti namamu kutulis tepat di bawah nama beliau!"]},

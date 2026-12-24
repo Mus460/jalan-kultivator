@@ -61,7 +61,7 @@ const QUESTS := [
 			{"gambar": ""},
 			{"w": "xiaoman", "t": "Oke, pelajaran selesai. Sekarang kita cari duit yang halal. Aku belum pernah coba. Katanya lebih capek."}]},
 
-	{"id": "lapak", "title": "Uang yang Halal", "desc": "Kumpulkan laba dagang 1.500 spirit stone. Bawa hasil ladang sekte ke Dewmarket City atau Nine Veins Port, buka lapak dari layar pasar, dan jual sisanya ke pedagang. Mau berdagang antar kota? Beli di provinsi penghasilnya, jual di provinsi lain. Contohnya garam dari Nine Veins Port ke Bamboo Rain City.", "type": "sekte", "what": "untung", "goal": 1500, "npc": "",
+	{"id": "lapak", "title": "Uang yang Halal", "desc": "Kumpulkan laba dagang 1.500 spirit stone. Bawa hasil ladang sekte ke Dewmarket City atau Nine Veins Port, buka lapak dari layar pasar, dan jual sisanya ke pedagang. Mau antar kota? Beli di provinsi penghasilnya, jual di provinsi lain. Contohnya garam dari Nine Veins Port ke Bamboo Rain City.", "type": "sekte", "what": "untung", "goal": 1500, "npc": "",
 		"reward": {"stone": 700, "kertas": 20, "xp": 10000},
 		"say": {
 			"xiaoman": ["Jangan jual di kota yang sama dengan tempat belinya, Master, pasti rugi. Kota tetangga yang masih satu provinsi juga sama saja harganya. Bawa ke provinsi lain. Kalau harganya sudah turun, ganti barang, atau tunggu besok.", "Barang kecil yang mahal enak dibawa. Beras murah, tapi semua orang butuh. Pelan-pelan saja."],

@@ -164,10 +164,10 @@ const QUESTS := [
 			{"w": "", "t": "Jauh di utara, dua ratus sembilan bintang yang tidak berkedip kelihatan sedikit lebih terang daripada kemarin. Seperti mata orang yang baru mencium bau masakan."},
 			{"gambar": ""}]},
 
-	{"id": "satu_atap", "title": "Satu Atap", "desc": "Naikkan ranahmu sampai Dao Ancestor Early. Kumpulkan Qi dengan bermeditasi dan bertarung, lalu racik Unborn Name Pill di Alchemy Pavilion untuk menerobos. Bahannya dari Drifting Sands, Thousand Beast Wilds, dan Imperial Heartland. Setelah itu temui Old Gu di Cloudrest Peak.", "type": "stage", "goal": 69, "npc": "gutao",
+	{"id": "satu_atap", "title": "Satu Atap", "desc": "Naikkan ranahmu sampai Dao Ancestor Early. Kumpulkan Qi dengan bermeditasi dan bertarung, lalu racik Four Seasons Pill dan sesudahnya Unborn Name Pill di Alchemy Pavilion saat harus menerobos ranah besar. Setelah itu temui Old Gu di Cloudrest Peak.", "type": "stage", "goal": 69, "npc": "gutao",
 		"reward": {"stone": 32000, "core4": 3, "p_heal2": 6, "xp": 35000000},
 		"say": {
-			"gutao": ["Ketua fokus berlatih saja dulu. Aku sedang menyiapkan makan malam untuk semua sekte. Bukan pesta. Pesta itu mahal. Ini makan malam, cuma orangnya seribu.", "Unborn Name Pill butuh Dune Bone, Primeval Fang, dan Dragon Vein Ink. Kalau malas mencari sendiri, kota di provinsinya biasanya menjual. Murid juga bisa disuruh."],
+			"gutao": ["Ketua fokus berlatih saja dulu. Aku sedang menyiapkan makan malam untuk semua sekte. Bukan pesta. Pesta itu mahal. Ini makan malam, cuma orangnya seribu.", "Four Seasons Pill dulu: Jade Root, Sun Ember, Cloud Dew, Frost Marrow, dan Cloud Mist Tea dua puluh. Empat musim, empat penjuru. Tehnya boleh yang encer.", "Sesudah itu Unborn Name Pill. Itu butuh Dune Bone, Primeval Fang, dan Dragon Vein Ink. Kalau malas mencari sendiri, kota di provinsinya biasanya menjual. Murid juga bisa disuruh."],
 			"xiaoman": ["Aku panitia tempat duduk, Master. Aku taruh Azure di sebelah Golden Crow, Crimson di sebelah Frost. Sengaja. Kalau ribut, aku taruhan sama Lu Heizi."],
 			"heshi": ["Atapnya kuperpanjang. Tiga kali. Biar semua di dalam."],
 			"yuze": ["Tenang, Dao Ancestor itu cuma soal waktu. Untukku juga cuma soal waktu. Waktunya saja yang beda. Sedikit."],
@@ -192,7 +192,7 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "Tidak usah ditulis. Ayo keluar.", "isi": [{"w": "", "t": "Wen Yu menaruh bukunya di tempat kering, melepas sepatunya, menaruhnya di sebelah buku, lalu berlari ke tengah hujan sambil berteriak karena ada bebek."}]},
 				{"t": "Elder Ruan pasti suka melihat ini.", "isi": [{"w": "kitab", "t": "Dia pasti pura-pura mengeluh dulu. 'Aduh, bangkunya jadi basah.' Terus dia duduk. ...Ayo kita duduk juga, deh."}]},
-				{"t": "(Bawa teko ke luar, tuangkan teh hujan untuk siapa saja.)", "isi": [{"w": "", "t": "Teh hujan yang encer itu diminum ketua sekte, tukang kayu, dan seorang kaisar. Pendapat mereka sama: rasanya tidak enak. Semuanya minta tambah."}, {"w": "gutao", "t": "Teh, dua genggam. Diminum seribu orang. Itu rekor."}]}]},
+				{"t": "(Bawa teko ke luar, tuangkan teh hujan untuk siapa saja.)", "isi": [{"w": "", "t": "Teh hujan yang encer itu diminum ketua sekte, tukang kayu, dan tamu dari istana. Pendapat mereka sama: rasanya tidak enak. Semuanya minta tambah."}, {"w": "gutao", "t": "Teh, dua genggam. Diminum seribu orang. Itu rekor."}]}]},
 			{"jika": "pasangan", "isi": [{"w": "", "t": "Orang yang kamu sayangi menarik tanganmu ke tengah pelataran. Kalian berdua basah kuyup, tidak ada yang bicara, dan tidak ada yang merasa perlu masuk."}],
 				"lain": [{"w": "", "t": "Xiaoman menarik lengan kirimu, Yuze lengan kananmu, dan Qi An mendorong dari belakang. Kamu mendarat di genangan paling besar. Tepuk tangannya meriah sekali."}]},
 			{"w": "", "t": "Malam itu satu atap menampung sembilan provinsi, dan ternyata orang-orangnya malah senang di luar atap."},

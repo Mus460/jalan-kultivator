@@ -54,10 +54,11 @@ const QUESTS := [
 		"done": [
 			{"w": "kirana", "t": "Tadi badanmu sempat tembus pandang! Jangan begitu lagi, aku kaget. Jantungku baru seminggu ini berdetak lagi, lho.", "r": "kaget"},
 			{"w": "kirana", "t": "Sekarang kamu sudah bisa menembus badai ke puncak. Bai Shuang ada di takhtanya. Yang dia ingat tinggal satu, 'jangan biarkan esnya mencair'. Badanmu hangat, jadi dia pasti mengira kamu musim semi yang datang mencairkan semuanya."}]},
-	{"id": "permaisuri", "title": "Ia Mengira Kamu Musim Semi", "desc": "Naik ke takhta di puncak gunung dan kalahkan Frozen Empress, lalu kembali ke Bai Xue.", "type": "kill", "what": "permaisuri", "goal": 1, "npc": "kirana", "peta": "puncak",
+	{"id": "permaisuri", "title": "Ia Mengira Kamu Musim Semi", "desc": "Naik ke takhta di puncak gunung, di utara aula es, lalu kalahkan Frozen Empress.", "type": "kill", "what": "permaisuri", "goal": 1, "npc": "", "peta": "puncak",
 		"reward": {"stone": 4000, "core": 8, "xp": 26000},
 		"say": {"kirana": ["Kalau sempat, tolong bilang ke Kakak kalau aku sudah makan. Dulu setiap bertemu, itu yang selalu dia tanyakan duluan."], "tuan_salju": ["Yang Mulia tidak suka api, suara berisik, dan tamu yang datang tanpa janji. Maaf, Anda membawa ketiganya. Semoga berhasil."]},
 		"done": [
+			{"w": "", "t": "Bai Shuang terduduk lemas di takhtanya. Di belakangmu terdengar langkah kaki tergesa-gesa. Bai Xue menyusul naik ke puncak, napasnya sampai putus-putus."},
 			{"w": "permaisuri", "t": "Bai Xue... kamu sudah makan?"},
 			{"w": "kirana", "t": "Sudah, Kak. Tadi aku makan sup, ada garamnya. Kakak pasti suka.", "r": "sedih"},
 			{"w": "permaisuri", "t": "Syukurlah. ...Kalau begitu, Kakak boleh tidur, ya."},

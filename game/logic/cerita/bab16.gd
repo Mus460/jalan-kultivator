@@ -74,7 +74,7 @@ const QUESTS := [
 			"yuze": ["Kalau dia pakai topeng, jangan lihat mukanya. Lihat tangannya. Di jempol kirinya ada bekas minyak. Tidak bisa hilang. Aku pernah menawarinya sabun."],
 			"heshi": ["Bilang padanya, mangkuknya ditunggu."]},
 		"done": [
-			{"w": "", "t": "Airnya setinggi mata kaki, jernih, dan dingin. Dari bawah lantai terdengar gumaman ratusan suara. Kamu berlutut mendengarkan. Itu bukan doa. Itu nama, dibaca terus-menerus, bergantian, tanpa pernah berhenti."},
+			{"w": "", "t": "Airnya setinggi mata kaki, jernih, dan dingin. Dari bawah lantai terdengar gumaman ratusan suara. Kamu berlutut mendengarkan. Kamu kira mereka berdoa. Ternyata mereka membaca nama, bergantian, tanpa pernah berhenti."},
 			{"w": "", "t": "Kamu bersembunyi di balik tiang. Puluhan orang bertopeng putih berdiri melingkar. Di tengah mereka ada altar batu, dan di bawah altar itu bulan bersinar dari dalam air."},
 			{"gambar": "cg_b16_1"},
 			{"w": "", "t": "Seseorang berlutut di atas altar, membelakangimu. Di sebelah kirinya sebilah papan nama kecil dari kayu. Di sebelah kanannya sebuah topeng putih. Rambutnya basah. Jempol kirinya hitam oleh minyak lampu."},

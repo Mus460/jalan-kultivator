@@ -3,11 +3,11 @@ extends RefCounted
 ## Hadiah menurut tingkat daerah (uji_kisah.gd): tk 1 600/4 rb xp, 2 900/10 rb, 3 1500/30 rb, 4 2500/110 rb, 5 4500/400 rb.
 const SIDE := {
 	# ---------- Cloudrest ----------
-	"kisah_lonceng": {"title": "Lonceng yang Bunyinya Aneh", "desc": "Periksa menara lonceng tua di Fogbell Coast. Old Fu merasa bunyinya sudah lama berubah. Lalu kembali ke Old Fu.", "type": "tempat", "what": "menara_lonceng", "dari": "wg_lonceng", "peta": "w82", "buka": "misi:dapur_kosong",
+	"kisah_lonceng": {"title": "Lonceng yang Bunyinya Aneh", "desc": "Periksa menara lonceng desa di tebing Fogbell Coast, bukan lonceng besar di depan gua. Old Fu merasa bunyinya sudah lama berubah. Lalu kembali ke Old Fu.", "type": "tempat", "what": "menara_lonceng", "dari": "wg_lonceng", "peta": "w82", "buka": "misi:dapur_kosong",
 		"reward": {"stone": 600, "p_heal2": 1, "xp": 4000},
 		"tawar": ["Kamu bisa mendengar, kan? Bagus. Aku tidak. Sebelas tahun lalu ada petir jatuh dekat sekali, dan sejak itu dunia jadi sepi.",
 			"Tapi lonceng tetap kubunyikan. Talinya dari gubukku sampai ke menara di tebing. Kutarik sembilan kali, dan getarannya terasa di telapak kaki.",
-			"Nah, getarannya itu lho. Lonceng besar harusnya terasa seperti beruk jatuh. Yang ini seperti... panci. Lututku tidak kuat naik ke sana. Tolong kamu lihat, ya?"],
+			"Nah, getarannya itu lho. Lonceng sungguhan harusnya terasa seperti beruk jatuh. Yang ini seperti... panci. Lututku tidak kuat naik ke sana. Tolong kamu lihat, ya?"],
 		"say": ["Menaranya di tebing, ikuti saja arah kabutnya. Kalau sudah lihat loncengnya, ceritakan apa adanya. Jangan dimanis-maniskan."],
 		"done": [{"w": "", "t": "Di menara itu loncengnya masih tergantung, tapi pemukulnya sudah tidak ada. Mungkin sudah bertahun-tahun jatuh ke laut."},
 			{"w": "", "t": "Di bawahnya ada wajan besi yang penyok, sendok sayur yang gagangnya licin karena sering dipegang, dan daftar jaga di dinding. Nama seluruh desa ada di situ, bergiliran, sebelas tahun. Bahkan nama anak-anak."},
@@ -17,7 +17,7 @@ const SIDE := {
 			{"w": "kau", "t": "Kalau sudah tahu, kenapa talinya masih kamu tarik?"},
 			"Soalnya kalau aku berhenti, mereka juga berhenti. Yang kena giliran itu jadi naik ke tebing, mengobrol dengan yang giliran sebelumnya, bawa ubi. Dulu orang desa ini jarang saling menyapa.",
 			"Sendok sayurnya aku yang beli. Tiap musim semi kutaruh yang baru di anak tangga. Mereka kira itu rezeki dari laut.",
-			{"w": "", "t": "Besoknya kamu memasang pemukul baru. Malam itu lonceng Fogbell berbunyi sembilan kali, dalam dan bulat. Lalu, setelah jeda sebentar, dari atas tebing terdengar bunyi wajan. Satu kali. Untuk Old Fu."}]},
+			{"w": "", "t": "Besoknya kamu memasang pemukul baru. Malam itu lonceng desa berbunyi sembilan kali, dalam dan bulat. Lalu, setelah jeda sebentar, dari atas tebing terdengar bunyi wajan. Satu kali. Untuk Old Fu."}]},
 	"kisah_tengah": {"title": "Penghuni Tengah Jembatan", "desc": "Temui orang yang tinggal di tengah jembatan Willow Bridge dan tidak mau membayar tol, lalu laporkan ke Liu Sanqian.", "type": "tempat", "what": "tengah_jembatan", "dari": "liusan", "peta": "w53", "buka": "sesudah:tetangga_baru",
 		"reward": {"stone": 900, "teh": 10, "xp": 10000},
 		"tawar": ["Tetangga, aku punya masalah yang membuatku tidak bisa tidur. Ada orang di tengah jembatanku.",
@@ -58,7 +58,7 @@ const SIDE := {
 		"done": [{"w": "", "t": "Di atap tidak ada orang. Hanya bekas kaki kecil yang ringan, kulit kacang, dan satu halaman robekan buku hitung sekolah. Isinya: 'Boss Jiu, umur 9 sampai 13, kira-kira empat puluh keping. Sudah dibayar: enam puluh dua.'"},
 			{"w": "", "t": "Kamu kenal tulisan itu. Huruf-hurufnya miring karena yang menulis selalu buru-buru. Tang Xiaoman."},
 			{"pilih": [
-				{"t": "Pelakunya pencopet kecil yang dulu sering mencuri di sini. Dia sedang mencicil.", "isi": [{"w": "", "t": "Boss Jiu terdiam. Lalu dia membuka laci paling bawah dan mengeluarkan buku tua."}, "Anak kurus yang larinya kencang itu? Aku mencatatnya juga. Tiga puluh delapan keping. Dia kelebihan dua puluh empat! Bagaimana sih, dari dulu tidak bisa berhitung!"]},
+				{"t": "Pelakunya pencopet kecil yang dulu sering mencuri di sini. Dia mau melunasi utangnya.", "isi": [{"w": "", "t": "Boss Jiu terdiam. Lalu dia membuka laci paling bawah dan mengeluarkan buku tua."}, "Anak kurus yang larinya kencang itu? Aku mencatatnya juga. Tiga puluh delapan keping. Dia kelebihan dua puluh empat! Bagaimana sih, dari dulu tidak bisa berhitung!"]},
 				{"t": "Aku tidak bisa bilang siapa. Tapi uangnya bersih.", "isi": ["Oh. Jadi kamu kenal orangnya.", "Kurus, larinya kencang, kalau tersenyum giginya kelihatan semua? ...Aku tidak bertanya. Aku cuma menyebutkan ciri-ciri tikus di gudangku."]}]},
 			"Dulu tiap malam kutinggalkan roti di pinggir lapak. Istriku mengomel, katanya nanti dicuri. Lho, memang itu maksudnya. Tapi anak itu maunya mencuri uangnya, rotinya ditinggal. Gengsinya tinggi sekali.",
 			{"w": "", "t": "Malam berikutnya, di laci Boss Jiu ada sepotong roti dan surat: 'ROTINYA DIMAKAN. KEMBALIANNYA DUA PULUH EMPAT. JANGAN MENCURI KE TOKOKU LAGI, NANTI KULAPORKAN KARENA MENAMBAH.'"},
@@ -98,7 +98,7 @@ const SIDE := {
 				{"t": "Mulai sekarang, sewanya dibayar kas sekte.", "sekte": {"kas": -60, "nama": 2}, "isi": [{"w": "", "t": "Old Gu menatap angka itu lama. Dia membuat kolom baru di bukunya, dan menulis judulnya pelan-pelan: 'Untuk yang masih di jalan'."}]}]},
 			{"w": "", "t": "Nenek itu sampai di Cloudrest dua hari kemudian, menggandeng cucunya yang belum pernah melihat gunung. Yang pertama dia tanyakan: 'Di sini boleh duduk?' Old Gu menunjuk bangku. Dia tidak sanggup menjawab."},
 			{"sekte": {"calon": {"bakat": 55}}}]},
-	"kisah_jenderal": {"title": "Rahasia Jenderal", "desc": "Kumpulkan 10 Spirit Rice. Jenderal tidak mau keluar dari kandang, dan He Shi tidak mau bilang kenapa. Serahkan ke Xiaoman yang sudah menunggu di depan kandang.", "type": "collect", "what": "beras", "goal": 10, "dari": "heshi", "npc": "xiaoman", "peta": "w63", "buka": "sesudah:nama_yang_lupa",
+	"kisah_jenderal": {"title": "Rahasia Jenderal", "desc": "Kumpulkan 10 Spirit Rice. Jenderal tidak mau keluar dari kandang, dan He Shi tidak mau bilang kenapa. Serahkan ke Xiaoman yang sudah menunggu di depan kandang.", "type": "collect", "what": "beras", "goal": 10, "dari": "heshi", "npc": "xiaoman", "peta": "w63", "buka": "sesudah:bajak_lonceng",
 		"reward": {"stone": 500, "daging": 10, "xp": 4000},
 		"tawar": ["Master. Jenderal tidak keluar. Tiga hari.",
 			{"w": "xiaoman", "t": "Terus enam telur di dapur hilang, Master! Old Gu mencurigai aku! AKU! Kali ini bukan aku!", "r": "marah"},
@@ -322,7 +322,7 @@ const SIDE := {
 			{"w": "", "t": "Di balik papan pintu itu, kamu menemukan gulungan yang sudah dimakan umur. Kamu membacanya di depan Weigher Cao."},
 			{"w": "kau", "t": "'Tahun ketiga Kaisar Zhao yang pertama. Belalang dan petani sepakat: dua belas karung setahun, dan sawah tidak disentuh. Ditandatangani Kepala Desa.' Di bawahnya ada cap kaki. Enam cap kaki."},
 			{"w": "wg_cao", "t": "Perjanjian... dengan BELALANG?", "r": "kaget"},
-			{"w": "kau", "t": "Sembilan puluh tahun mereka mematuhinya. Lalu kamu pasang gembok."},
+			{"w": "kau", "t": "Hampir empat ratus tahun mereka mematuhinya. Lalu kamu pasang gembok."},
 			{"w": "", "t": "Weigher Cao duduk di atas karung. Dia membuka bukunya yang rapi, melihat dua ratus karung yang hilang bulan ini, lalu melihat dua belas."},
 			{"pilih": [
 				{"t": "Buka gemboknya. Bayar yang tertunda.", "isi": [{"w": "", "t": "Cao sendiri yang mengangkat karungnya ke luar. Dua belas. Lalu, sesudah berpikir, dia menambah satu, dan menulis di buku: 'denda keterlambatan'."}]},
@@ -369,7 +369,7 @@ const SIDE := {
 		"reward": {"stone": 4500, "tinta_naga": 4, "xp": 400000},
 		"tawar": ["Aku mau menunjukkan sesuatu, tapi jangan tertawa. Tiap hari kesepuluh, istana membagi beras gratis. Kemarin aku menyamar jadi rakyat jelata dan ikut antre.",
 			"Antreannya rapi sekali. Orang di depanku menyilakan aku duluan. Orang di belakangku memakai sepatu tambalan, tapi tambalannya dari sutra. Lalu dia bersin, dan aku kenal bersinnya. Istri Menteri Pajak.",
-			"Kulihat baik-baik. Empat puluh orang di antrean itu, dan empat puluh-empatnya pejabat yang menyamar untuk memeriksa apakah pembagiannya berjalan baik. Tidak ada seorang pun yang lapar. Jadi yang lapar makan di mana? Tolong carikan. Wajahku terlalu dikenal di gang belakang."],
+			"Kulihat baik-baik. Empat puluh orang di antrean itu, dan semuanya pejabat yang menyamar untuk memeriksa apakah pembagiannya berjalan baik. Tidak ada seorang pun yang lapar. Jadi yang lapar makan di mana? Tolong carikan. Wajahku terlalu dikenal di gang belakang."],
 		"say": ["Coba cari ke gang belakang, ikuti bau nasinya. Orang lapar tidak pernah salah alamat. Yang salah alamat biasanya kami."],
 		"done": [{"w": "kau", "t": "Ketemu. Dapur di belakang tempat cuci. Tiga ratus orang makan di situ tiap hari. Yang memasak seorang nenek, dan berasnya diantar tiap malam oleh orang yang tidak mau menyebut nama."},
 			{"w": "lian", "t": "Tiga ratus orang. Dari mana berasnya? Aku mencatat semua beras di kota ini. Tidak ada yang hilang.", "r": "kaget"},

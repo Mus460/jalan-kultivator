@@ -19,18 +19,28 @@ const NPCS := {
 		["sesudah:penari", ["Bikin lentera itu gampang, cuma butuh kertas sama bambu. Yang susah itu cari orang yang mau repot merawatnya tiap malam.", "Iya, aku membetulkan sumbu pakai tusuk konde. Jangan bilang-bilang penata rambutku, ya. Eh, penata rambutku kan aku sendiri."]],
 		["sesudah:arwah", ["Arwah pelaut itu sebenarnya nggak jahat. Mereka cuma nggak tahu kalau perjalanannya udah selesai.", "Semalam aku hitung lagi lenteranya dari jendela. Ada seribu dua ratus enam, semuanya menyala. Harusnya aku tenang, tapi tetap aja nggak bisa tidur."]],
 		["sesudah:festival", ["Panggungnya udah kusapu habis festival. Tapi bekas sepatumu di papan ketiga nggak kubersihkan. Biar aja di situ.", "Kamu nggak bakat jadi penari, tapi seenggaknya kamu nggak pernah menginjak kakiku."]],
-		["tamat", ["Lentera di kota ini masih menyala semua. Barusan kuhitung satu-satu, dan kali ini jumlahnya pas.", "Sini, duduk. Nggak usah bayar, dan aku nggak lagi menipumu. Aku juga belum terbiasa jadi orang jujur begini."]]]},
+		["laras_pulang", ["Di sini lenteranya sedikit banget. Baru mulai ngitung, eh, udah habis. Makanya kuhitung dua kali.", "Madam Su menyuruh aku cuci piring tiap habis makan. Katanya biar aku nggak sempat mikir yang sedih-sedih. Lumayan manjur, sih."]],
+		["dingin_laras & laras_pulang & sebelum:janji", ["Eh, kamu. Aku cuma mau ambil sapu kok, habis ini langsung pergi. ...Aku tahu kamu masih kesal. Nggak apa-apa, wajar."]],
+		["ranu_gugur", ["Kunci dapur dari Elder Ruan selalu kubawa. Padahal dapurnya nggak pernah dikunci. Beliau cuma mau aku punya kunci, kayaknya."]],
+		["pasangan:laras", ["Semalam aku kebangun, terus ngecek kamu masih ada apa nggak. Ternyata masih. Ya udah, aku tidur lagi. Jangan diketawain.", {"jika": "lentera_laras", "t": "Waktu festival kamu menulis namaku di lentera, kan? Malam itu juga kukejar sampai ujung kanal, terus kuambil. Masih kusimpan, lho.", "r": "senyum"}]],
+		["tamat", [{"jika": "peta:lentera", "isi": ["Lentera buat para arwah udah dipadamkan semua. Yang masih menyala ini buat orang hidup, biar nggak ada yang kecebur kanal. Barusan kuhitung, dan kali ini jumlahnya pas."], "lain": ["Lentera di beranda barusan kuhitung satu-satu, dan kali ini jumlahnya pas."]}, "Sini, duduk. Nggak usah bayar, dan aku nggak lagi menipumu. Aku juga belum terbiasa jadi orang jujur begini."]]]},
 	"sumi": {"name": "Captain Meng", "title": "Harbor Master", "art": "npc_sumi", "role": "cerita", "obrol": [
 		["", ["Ikat perahumu yang benar, jangan sampai airnya menetes ke atap rumah orang!", "Menjelang subuh nanti air pasang naik dua jengkal lagi. Aku tahu dari kaki kayuku, kalau mau pasang suka ngilu. Kaki yang asli malah tidak terasa apa-apa."]],
 		["sesudah:penari", ["Hong Ling minta berapa keping darimu? Cuma segitu? Wah, berarti dia suka sama kamu! Orang lain biasanya diperas habis.", "Mercusuar di timur itu dulu dijaga tiga orang. Sekarang penunggunya tinggal burung, tapi burungnya lebih rajin daripada mereka bertiga."]],
 		["sesudah:arwah", ["Mualimku yang topinya miring itu akhirnya bisa pulang juga. Terlambat sebelas tahun, tapi di buku absen tetap kutulis hadir."]],
 		["misi:karam & sebelum:karam", ["Bangkai kapalnya di selatan. Ikuti jembatan kayu sampai habis. Kalau rantainya mulai berbunyi, lari ke samping, jangan mundur! Suamiku itu kalau melempar jangkar selalu lurus."]],
-		["sesudah:karam", ["Jendela yang menghadap laut itu sekarang kupakai buat jemur ikan. Anginnya bagus. Tahu begitu dari dulu!", "Sekarang tidurku nyenyak sekali. Aku malah agak kesal, kok bisa senyenyak ini padahal suamiku sudah tidak ada."]]]},
+		["sesudah:karam", ["Jendela yang menghadap laut itu sekarang kupakai buat jemur ikan. Anginnya bagus. Tahu begitu dari dulu!", "Sekarang tidurku nyenyak sekali. Aku malah agak kesal, kok bisa senyenyak ini padahal suamiku sudah tidak ada.",
+			{"jika": "kaki_kepiting", "t": "Kemarin ada kepiting lewat di dermaga pakai kaki kayu jati. Jalannya tegak sekali. Kusapa, dia tidak menoleh. Sombong, mentang-mentang kakinya bagus!"},
+			{"jika": "daftar_sumi", "t": "Daftar empat puluh satu nama dari gurun itu sudah sampai. Lenteranya kunyalakan semua. Ternyata tiga nama masih dikenal orang sini, cucunya jualan ikan di pasar!"}]],
+		["tamat", ["Malam langit dijahit itu, semua lentera arwah kami padamkan bareng-bareng. Sekota hening. Terus ada yang kecebur kanal, jadi besoknya sebagian kami nyalakan lagi.",
+			"Utang dadu si Ruan sudah kucoret. Bunganya juga. Dasar, mau menang saja harus menunggu dia pergi dulu."]]]},
 	"lodra": {"name": "Uncle Lu", "title": "Night Noodle Vendor", "art": "npc_lodra", "role": "toko", "obrol": [
 		["", ["Mau mi kuah? Ada yang pedas, ada yang sedih.", "Yang sedih itu mi tanpa cabai. Tanpa telur dan daging juga, sih. Biasanya dipesan orang yang uangnya tinggal sedikit."]],
 		["sesudah:arwah", ["Kemarin ada arwah pelaut duduk di bangku itu. Dia pesan mi, tapi lupa kalau dia sudah tidak bisa makan. Tetap kubuatkan. Anehnya, waktu kuambil lagi, mangkuknya kosong. Jangan tanya aku kenapa."]],
 		["sesudah:festival", ["Waktu malam festival aku jual seratus sebelas mangkuk. Ada satu orang yang tidak sanggup bayar, dia makan sambil menangis. Ya sudah, kuanggap lunas."]],
-		["sesudah:karam", ["Di dapur, aturanku cuma satu: api jangan pernah ditinggal. Di pekerjaanku yang dulu aturannya banyak sekali, tapi soal orang yang ditinggalkan tidak pernah dibahas."]],
+		["sesudah:karam", ["Di dapur, aturanku cuma satu: api jangan pernah ditinggal. Di pekerjaanku yang dulu aturannya banyak sekali, tapi soal orang yang ditinggalkan tidak pernah dibahas.",
+			{"jika": "kuah_dimakan", "t": "Mangkuk di ujung meja itu masih kubuat tiap malam. Bedanya, sekarang siapa saja yang lapar boleh duduk di situ."},
+			{"jika": "kuah_ditemani", "t": "Sekarang tiap malam aku makan dulu di sebelah mangkuk itu, baru buka kedai. Kata pembeli kuahku jadi lebih enak. Mungkin karena yang masak tidak lapar."}]],
 		["tamat", ["Katanya kamu yang membetulkan langit, ya? Hebat. Kalau sempat, sekalian atapku dong, masih bocor.", "Ayo duduk, malam ini makan mi gratis buat kamu. Tapi cuma malam ini, ya. Aku juga harus belanja."]]]},
 }
 const ENEMIES := {
@@ -66,7 +76,8 @@ const SIDE := {
 			{"w": "laras", "t": "Berputar dua kali? Ke kiri atau ke kanan?", "r": "kaget"},
 			{"w": "kau", "t": "Ke kanan."},
 			{"w": "laras", "t": "Ke kanan... Iya. Lentera buatannya memang selalu berputar ke kanan.", "r": "sedih"},
-			{"w": "", "t": "Tadi kamu melewati papan pengumuman. Ternyata malam ini tidak ada pertunjukan, kursi penonton saja masih ditumpuk. Hong Ling berbohong."},
+			{"jika": "sesudah:karam", "isi": [{"w": "laras", "t": "Sekarang kamu pasti udah tahu itu lentera siapa. Ah Deng membuatnya sebelum banjir. Dia mau menghanyutkannya sendiri, tapi nggak sempat. Makasih ya, udah mengantarnya sampai ke danau.", "r": "sedih"}],
+			"lain": [{"w": "", "t": "Tadi kamu melewati papan pengumuman. Ternyata malam ini tidak ada pertunjukan, kursi penonton saja masih ditumpuk. Hong Ling berbohong."},
 			{"pilih": [
 				{"t": "Lentera itu sebenarnya punya siapa?", "set": "lentera_ditanya", "isi": [
 					{"w": "laras", "t": "Punya pembeli. Orangnya belum datang mengambil.", "r": "senyum"},
@@ -77,7 +88,7 @@ const SIDE := {
 					{"w": "laras", "t": "Kamu payah kalau bohong. Tapi bohong yang ini bikin aku senang. Makasih, ya.", "r": "senyum"}]},
 				{"t": "Duduk di dekat tumpukan kursi dan temani dia.", "set": "lentera_diam", "hati": {"laras": 1}, "isi": [
 					{"w": "", "t": "Hong Ling menurunkan satu kursi, lalu duduk di sebelahmu. Kalian berdua memandangi panggung kosong sampai lilinnya hampir habis."},
-					{"w": "laras", "t": "Ini pertunjukan terbaik tahun ini. Nggak ada yang menari, jadi nggak ada yang salah langkah.", "r": "senyum"}]}]},
+					{"w": "laras", "t": "Ini pertunjukan terbaik tahun ini. Nggak ada yang menari, jadi nggak ada yang salah langkah.", "r": "senyum"}]}]}]},
 			{"w": "laras", "t": "Besok aku hitung lagi, deh. Siapa tahu jumlahnya udah pas.", "r": "biasa"}]},
 	"kaki": {"title": "Kaki Cadangan", "desc": "Kalahkan 7 Reef Crab di pantai sampai kaki kayu cadangan Captain Meng ketemu, lalu kembali kepadanya.", "type": "kill", "what": "kepiting", "goal": 7, "dari": "sumi", "buka": "sesudah:penari",
 		"reward": {"stone": 320, "ore": 3, "xp": 800},
@@ -143,5 +154,5 @@ const SIDE := {
 			{"w": "kau", "t": "Tapi papan suamimu masih kosong. Aku tidak tahu harus mengukir gambar apa."},
 			{"w": "sumi", "t": "Kan sudah ada gambarnya, bodoh. Bekas hangus lentera itu."},
 			{"jika": "kaki_sumi", "isi": [{"w": "", "t": "Meng mengantarmu sampai ujung dermaga. Sepanjang jalan langkahnya agak belok ke kiri."}]},
-			{"jika": "genggam_laras", "isi": [{"w": "sumi", "t": "Oh ya, satu lagi. Kalau suatu hari Hong Ling pergi tanpa pamit, nyalakan satu lentera di jendela buat dia. Tapi setahun saja. Jangan sampai sebelas tahun seperti aku."}]}]},
+			{"jika": "genggam_laras & !laras_khianat", "isi": [{"w": "sumi", "t": "Oh ya, satu lagi. Kalau suatu hari Hong Ling pergi tanpa pamit, nyalakan satu lentera di jendela buat dia. Tapi setahun saja. Jangan sampai sebelas tahun seperti aku."}]}]},
 }

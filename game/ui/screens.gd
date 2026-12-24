@@ -13,7 +13,7 @@ const BANTUAN := [
 		["Murid", "Terima calon, lalu beri tugas. Yang menganggur pun tetap makan dan digaji."], ["Misi", "Kirim beberapa murid sekaligus. Regu yang kuat lebih mungkin pulang selamat."], ["[interact] di depan gedung", "Membuka urusan gedung itu. [sapa] untuk menyapa orang di dekatnya."], ["[kabar]", "Kabar dan kejadian yang menunggu keputusanmu."]]],
 	["Berjualan", [["Pedagang kota", "Bicara dengan [interact] untuk membeli, menjual, atau menggelar lapak."], ["Harga", "Beli di kota yang barangnya melimpah, jual di kota yang kekurangan. Buku dagang mencatat harga yang pernah kamu lihat."],
 		["Lapak", "Pasang harga, lalu tawar-menawar. Gerak tangan pembeli lebih jujur daripada wajahnya."], ["Karavan", "Murid mengantar barang ke kota lain. Butuh Cloud Dock yang ada petugasnya."], ["Pesanan", "Dibayar di atas harga umum bila barangnya datang tepat waktu."], ["Lelang", "Tiap tujuh hari. Tentukan batas tawaranmu sebelum mulai."]]],
-	["Perjalanan", [["Tanda emas", "Menunjuk tujuan misi. Rinciannya di jurnal, [jurnal]."], ["[jalan]", "Jalan otomatis ke tujuan misi."], ["[map]", "Peta. Tab menukar peta daerah dan peta benua."], ["Cloud Boat", "Datangi perahunya, lalu tekan [interact] untuk berlayar ke tempat yang sudah terbuka."], ["Menyeberang", "Di benua, jalan terus sampai tepi untuk masuk ke daerah sebelah."],
+	["Perjalanan", [["Tanda emas", "Menunjuk tujuan misi. Rinciannya di jurnal, [jurnal]."], ["[jalan]", "Jalan otomatis ke tujuan misi, juga ke bahan yang harus kamu petik. Untuk kisah sampingan, tekan Jalan ke sana di jurnal."], ["[map]", "Peta. Tab menukar peta daerah dan peta benua."], ["Cloud Boat", "Datangi perahunya, lalu tekan [interact] untuk berlayar ke tempat yang sudah terbuka."], ["Menyeberang", "Di benua, jalan terus sampai tepi untuk masuk ke daerah sebelah."],
 		["[fly]", "Terbang di atas pedang, mulai Foundation Establishment. Memakan Qi."], ["Angka merah", "Siluman di daerah itu jauh lebih kuat darimu."], ["[bag]", "Tas: barang, perlengkapan, dan pil."]]],
 	["Perang", [["Sebelum berangkat", "Lihat perkiraan menangnya di layar Perang. Murid yang gugur tidak kembali."], ["[perintah1]", "Pasukan maju."], ["[perintah2]", "Pasukan bertahan di tempat."], ["[perintah3]", "Mundur. Dihitung kalah, tapi sisa pasukan selamat."],
 		["Bertahan", "Tembok, menara, dan penjaga menentukan nasib rumah saat kamu pergi."], ["Merebut daerah", "Daerah milikmu membayar pajak, tapi bisa direbut balik. Taruh penjaga di sana."], ["Topeng", "Lawan yang meremehkanmu lebih mudah dikejutkan. Pakai lewat halaman sekte."]]],
@@ -266,7 +266,7 @@ func _roots() -> void:
 	var foot := K.hbox(20)
 	foot.add_child(K.button("Kembali", ui.close))
 	foot.add_child(K.gap())
-	var hint := K.label("Panah kiri/kanan memilih, Enter memulai", 22, K.MUTED)
+	var hint := K.label("Ketuk untuk memulai" if Bus.sentuh else "Panah kiri/kanan memilih, Enter memulai", 22, K.MUTED)
 	foot.add_child(hint)
 	v.add_child(foot)
 
@@ -329,8 +329,8 @@ func _menu() -> void:
 	h.add_child(g)
 	for p in [["[up] [left] [down] [right]", "Berjalan"], ["[attack] / klik kiri", "Menebas"], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus, ke arah kursor"], ["[dash]", "Menghindar"], ["[meditate]", "Bermeditasi (ketuk atau tahan)"],
 			["[breakthrough]", "Menerobos ranah"], ["[fly]", "Terbang (dari Foundation)"], ["[jalan]", "Jalan otomatis ke misi"], ["[interact]", "Bicara, petik, tambang"], ["[heal] / [qi]", "Healing Pill / Qi Pill"], ["[bag] / [map] / [jurnal]", "Tas / Peta / Jurnal"], ["[menu]", "Jeda, tutup panel"]] + ([["[sekte] / [kabar]", "Sekte / Kabar"], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung"]] if Sekte.berdiri else []):
-		g.add_child(K.label(Bus.isi_tombol(p[0]), 23, K.GOLD))
-		g.add_child(K.label(p[1], 23))
+		g.add_child(K.label(Bus.isi_judul(p[0]), 23, K.GOLD))
+		g.add_child(K.label(Bus.isi_tombol(p[1]), 23))
 
 func _settings() -> void:
 	var v := _framed(Vector2(1040, 1010), "Pengaturan", "調")
@@ -354,18 +354,18 @@ func _settings() -> void:
 		v.add_child(h)
 		if first == null: first = s
 	_choice(v, "Gaya gambar", "gaya", [[1, "2,5D"], [0, "Klasik (ringan)"]])
-	_choice(v, "Tampilan", "full", [[false, "Jendela"], [true, "Layar penuh"]])
+	if not Bus.sentuh: _choice(v, "Tampilan", "full", [[false, "Jendela"], [true, "Layar penuh"]])
 	_choice(v, "Kilat & guncangan", "kurangi", [[false, "Penuh"], [true, "Dikurangi"]])
 	_choice(v, "Petunjuk pemula", "petunjuk", [[true, "Tampil"], [false, "Sembunyi"]])
 	_choice(v, "Ringkasan cerita", "ringkas", [[true, "Saat melanjutkan"], [false, "Hanya di jurnal"]])
-	_choice(v, "Jendela ditinggal", "jeda", [[true, "Jeda sendiri"], [false, "Jalan terus"]])
+	if not Bus.sentuh: _choice(v, "Jendela ditinggal", "jeda", [[true, "Jeda sendiri"], [false, "Jalan terus"]])
 	_choice(v, "Skala mutu", "quality", [[0, "Hemat"], [1, "Sedang"], [2, "Tinggi"]])
 	if ui.playing: _choice(v, "Kesulitan", "", [["santai", "Santai"], ["biasa", "Biasa"], ["berat", "Berat"]], GS.kesulitan, func(x: String) -> void: GS.kesulitan = x)
 	v.add_child(K.para("Santai: luka yang kamu terima 0,6 kali dan mati tidak mengurangi kultivasi. Berat: luka 1,4 kali. Hadiahnya sama saja." if ui.playing else "Tingkat kesulitan dipilih di sini sesudah permainan berjalan, karena tersimpan di tiap slot.", 20, K.MUTED))
-	v.add_child(K.para("Hemat: 30 bingkai per detik, pakai bila laptop panas. Sedang: 60. Tinggi: mengikuti layar.", 20, K.MUTED))
+	v.add_child(K.para("Hemat: 30 bingkai per detik, pakai bila perangkat panas. Sedang: 60. Tinggi: mengikuti layar.", 20, K.MUTED))
 	v.add_child(K.gap())
 	var kaki := K.hbox(12)
-	kaki.add_child(K.button("Ubah tombol", func(): ui.open("tombol", null, "settings")))
+	if not Bus.sentuh: kaki.add_child(K.button("Ubah tombol", func(): ui.open("tombol", null, "settings")))
 	kaki.add_child(K.button("Selesai", ui.close, true))
 	for b in kaki.get_children(): b.size_flags_horizontal = SIZE_EXPAND_FILL
 	v.add_child(kaki)
@@ -453,7 +453,7 @@ func _bantuan() -> void:
 			for c in isi.get_children(): isi.remove_child(c); c.queue_free()
 			for y: Array in x[1]:
 				var r := K.hbox(20)
-				var l := K.para(Bus.isi_tombol(y[0]), 23, K.GOLD)
+				var l := K.para(Bus.isi_judul(y[0]), 23, K.GOLD)
 				l.size_flags_horizontal = SIZE_FILL
 				l.size_flags_vertical = SIZE_SHRINK_BEGIN
 				l.custom_minimum_size.x = 270
@@ -599,7 +599,7 @@ func _sejauh() -> void:
 	v.add_child(K.label("Kamu sekarang di %s, hari %d." % [D.PETA[World.peta].nama, World.day], 24, K.MUTED))
 	v.add_child(K.label("Tujuanmu: " + q.title, 28, K.GOLD, "judul"))
 	v.add_child(K.para(q.desc, 24))
-	var l := K.label("Tekan tombol apa saja untuk mulai", 22, K.JADE)
+	var l := K.label("Ketuk layar untuk mulai" if Bus.sentuh else "Tekan tombol apa saja untuk mulai", 22, K.JADE)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(l)
 
@@ -612,6 +612,7 @@ func _ending() -> void:
 		"kirana": "Bai Xue selalu bangun sebelum matahari terbit karena takut ketinggalan pagi. Sampai sekarang belum pernah ketinggalan.",
 		"lian": "Zhao Lian masih mencatat semua pengeluaran rumah. Di halaman terakhir ada satu baris tanpa angka: tidak ada yang perlu dikurangi.",
 		"shuo": "Yan Shuo memasak buat satu sekte setiap malam. Masakannya tetap keasinan sedikit, tapi belum pernah ada sisa."}.get(GS.pasangan, "Rumahmu selalu ramai, dan semua orang di dalamnya hafal di mana cangkirmu ditaruh."), 28))
+	if dua: v.add_child(K.para("Siang hari kamu jadi langit. Malamnya kamu tetap pulang." if GS.bendera.has("akhir_takhta") else "Semua sekte bergiliran menahan langit. Jadwalnya ditempel di sebelah jadwal cuci piring." if GS.bendera.has("akhir_pilar") else "Pintu langit sekarang terbuka dua arah."))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 60)

@@ -304,7 +304,7 @@ func _beli_beras() -> void:
 		if Wil.jarak(k, Wil.RUMAH) > BERAS_JAUH or P.tertutup_karavan(k) or P.stok(k, "beras") < 1: continue
 		if kota == "" or P.harga_beli(k, "beras") < P.harga_beli(kota, "beras"): kota = k
 	if kota == "": return _ket("Tidak ada kota dekat yang menjual beras.")
-	var dana: int = mini(s.auto.batas, s.isi - int(butuh.gaji) - Sekte.bangunan.perawatan())
+	var dana: int = mini(s.auto.batas, s.isi - int(butuh.gaji) - Sekte.bangunan.perawatan() - Sekte.perang.upah_harian())
 	var n := 0
 	var atas: int = mini(mini(porsi * BERAS_SAMPAI - bekal(), ruang()), P.stok(kota, "beras"))
 	while n < atas:

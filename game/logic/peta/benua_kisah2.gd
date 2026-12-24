@@ -72,7 +72,7 @@ const SIDE := {
 			{"pilih": [
 				{"t": "Jawab dia, Pak.", "isi": [{"w": "wg_gema", "t": "SUDAH! SUDAH KULEPAS!", "r": "sedih"}, {"w": "", "t": "Dia memang melepasnya. Dia berdiri di salju dengan kaus kaki, menangis dan tertawa. Jawabannya akan sampai sepuluh tahun lagi. Dia tidak keberatan."}]},
 				{"t": "Diam, dan pelan-pelan tinggalkan mereka berdua.", "isi": [{"w": "", "t": "Waktu kamu menoleh terakhir kali, Woodcutter Feng sudah duduk di ambang pintu yang menghadap padang, sepatunya dijajarkan rapi di sebelahnya."}]}]},
-			"Dia mengomel hampir tiap hari selama tiga puluh tahun. Dulu kadang aku mengeluh. Sekarang aku punya satu bulan omelan lagi. Aku orang paling kaya di Frozen Crown."]},
+			"Dia mengomel hampir tiap hari selama tiga puluh tahun. Dulu kadang aku mengeluh. Sekarang aku punya satu bulan omelan lagi. Aku orang paling kaya di Frostcrown."]},
 	# ---------- Iron Spine ----------
 	"kisah_palu": {"title": "Pedang yang Dipukul Sambil Merem", "desc": "Kumpulkan 2 Iron Heart untuk Tie Shan. Dia menempa dengan mata tertutup, dan melarang siapa pun bertanya kenapa.", "type": "collect", "what": "inti_besi", "goal": 2, "dari": "tieshan", "peta": "w10", "buka": "misi:beranda",
 		"reward": {"stone": 4500, "inti_besi": 3, "xp": 400000},
@@ -154,7 +154,7 @@ const SIDE := {
 		"say": ["Tendanya kecil, jemurannya banyak. Ketuk dulu, ya. Kita tetap harus memberi contoh."],
 		"done": [{"w": "", "t": "Perampok bertopeng itu seorang nenek pendek. Dia melihatmu, melihat lubang di lengan bajumu, dan sebelum kamu sempat bertanya apa-apa, dia sudah memegang jarum."},
 			{"w": "kau", "t": "Sha Lang. Aku menemukan orangnya. Dia bilang... kamu belum makan sayur."},
-			{"w": "", "t": "Pemimpin bandit yang paling ditakuti di Singing Sands itu berdiri tegak seperti anak yang ketahuan."},
+			{"w": "", "t": "Pemimpin bandit yang paling ditakuti di Drifting Sands itu berdiri tegak seperti anak yang ketahuan."},
 			{"w": "shalang", "t": "IBU?!", "r": "kaget"},
 			{"w": "mama_sha", "t": "Sembilan tahun tidak pulang! Katanya jadi pedagang kurma! Pedagang kurma apa yang bajunya bau kuda dan pinggangnya kurus begini?!", "r": "marah"},
 			{"w": "shalang", "t": "Ibu merampok kafilahku! Ibu melanggar Aturan Kesatu! Mengetuk dulu!", "r": "marah"},
@@ -210,12 +210,12 @@ const SIDE := {
 			{"w": "kau", "t": "Mereka tidak mencuri, Nek. Jin-jin itu tahu di mana semua orang itu jatuh. Mereka mengantar loncengnya ke sana. Satu-satu, ke pemiliknya."},
 			{"w": "", "t": "Granny Bells duduk di pasir. Lama sekali yang terdengar cuma sebelas lonceng yang tersisa."},
 			"Tujuh puluh tahun aku memanggil mereka pulang. Kukira mereka tersesat.",
-			"Mereka bukan tersesat. Mereka capek. Sudah sampai di tempat masing-masing, dan ada orang tua cerewet yang tiap malam membunyikan lonceng.",
+			"Ternyata mereka capek. Sudah sampai di tempat masing-masing, dan ada orang tua cerewet yang tiap malam membunyikan lonceng.",
 			{"pilih": [
-				{"t": "Mereka pasti senang ada yang memanggil.", "isi": [{"w": "wg_untas", "t": "Tentu saja. Aku kalau dipanggil juga senang. Tapi sesudah itu orang juga ingin dibiarkan tidur, kan?", "r": "senyum"}]},
+				{"t": "Mereka pasti senang ada yang memanggil.", "isi": [{"w": "wg_untas", "t": "Aku kalau dipanggil juga senang. Tapi sesudah itu orang juga ingin dibiarkan tidur, kan?", "r": "senyum"}]},
 				{"t": "Sebelas yang tersisa ini, mau kita antar sama-sama?", "isi": [{"w": "", "t": "Kalian berangkat waktu bulan naik. Granny Bells di atas unta, kamu menuntun, dan di depan, jin debu berputar-putar menunjukkan jalan seperti anak anjing."}]}]},
 			{"w": "", "t": "Lonceng yang keseratus kecil sekali. Granny Bells tidak menyebutkan namanya. Dia menggantungnya sendiri, membetulkan letaknya dua kali, dan berkata, 'Nah. Tidurlah. Ibu sudah tidak akan membangunkan kamu lagi.'"},
-			{"w": "", "t": "Angin datang dari selatan. Dari seluruh gurun, dekat dan jauh, seratus lonceng berbunyi bersamaan. Itulah sebabnya, kalau ada pelancong yang bertanya, tempat itu disebut Singing Sands."}]},
+			{"w": "", "t": "Angin datang dari selatan. Dari seluruh gurun, dekat dan jauh, seratus lonceng berbunyi bersamaan. Sejak malam itu, para pelancong bilang pasir di Drifting Sands bisa bernyanyi."}]},
 	# ---------- Beast Root Forest ----------
 	"kisah_izin": {"title": "Harimau di Tengah Jalan", "desc": "Kalahkan 10 Hundred-Hand Centipede di Thousand Beast Ridge. Seekor harimau besar menutup jalan, dan Man Qiu bilang dia sedang menunggu izin.", "type": "kill", "what": "kelabang", "goal": 10, "dari": "manqiu", "peta": "w25", "buka": "misi:surat_istana",
 		"reward": {"stone": 14000, "taring_purba": 6, "xp": 5500000},

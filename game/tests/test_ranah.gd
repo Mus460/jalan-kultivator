@@ -179,6 +179,12 @@ func test_pil() -> void:
 	gs.qi = 0.0
 	gs.inv = {"p_heal2": 2, "p_qi2": 2, "p_latih": 2, "p_latih2": 1, "p_akar": 1, "p_r8": 1, "beras": 1}
 	ok(gs.use_pill("p_heal2") and gs.hp == gs.max_hp() and not gs.use_pill("p_heal2") and gs.inv.p_heal2 == 1, "Great Healing Pill")
+	gs.hp = 1.0
+	ok(not gs.use_pill("p_heal2") and gs.inv.p_heal2 == 1, "pil penyembuh berjeda")
+	gs.jeda_pil = 0.0
+	gs.hp = 1.0
+	ok(gs.use_pill("p_heal") and gs.hp == gs.max_hp() and not gs.inv.has("p_heal2"), "tombol Healing Pill memakai Great Healing Pill bila yang biasa habis")
+	gs.inv.p_heal2 = 1
 	ok(gs.use_pill("p_qi2") and gs.qi == gs.max_qi() and not gs.use_pill("p_qi2") and gs.inv.p_qi2 == 1, "Great Qi Pill")
 	ok(gs.use_pill("p_latih") and is_equal_approx(gs.xp, gs.meditation_rate(1.0) * gs.SEMEDI_DETIK), "Meridian Pill = satu hari")
 	ok(not gs.use_pill("p_latih") and not gs.use_pill("p_latih2") and gs.inv.p_latih == 1, "satu butir sehari")

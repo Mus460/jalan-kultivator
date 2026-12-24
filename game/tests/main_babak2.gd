@@ -194,7 +194,7 @@ func tick() -> void:
 	aim_t -= 1.0 / 60.0
 	if aim_t <= 0.0: aim_t = 0.15; aim_j = Vector2.from_angle(randf() * TAU) * randf_range(0.0, 9.0)
 	if GS.hp < GS.max_hp() * 0.42 and not pl.dead and GS.item_count("p_heal") > 0:
-		GS.use_pill("p_heal"); pills += 1
+		if GS.use_pill("p_heal"): pills += 1
 	if GS.can_breakthrough().ok and not GS.can_breakthrough().major and threats().is_empty(): GS.try_breakthrough()
 
 ## Jawaban: kata kunci menurut varian, selain itu acak. simpan_adegan = keluar dan muat lagi di tengah adegan misi, sekali tiap misi.

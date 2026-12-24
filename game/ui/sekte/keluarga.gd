@@ -94,7 +94,7 @@ func _pasangan(id: String) -> void:
 func _rumah() -> void:
 	var u: RefCounted = Sekte.keluarga
 	detail.add_child(K.label("Beranda rumah", 36, K.PAPER, "judul"))
-	if not u.menikah() and u.calon().is_empty(): detail.add_child(K.para("Belum ada orang yang dekat denganmu. Hati seseorang biasanya terbuka pelan-pelan, lewat obrolan dan perjalanan bersama.", 24, K.MUTED))
+	if not u.menikah() and u.calon().is_empty(): detail.add_child(K.para("Belum ada orang yang dekat denganmu. Temui orang yang kamu suka dan bawakan hadiah kesukaannya, satu sehari. Teman lama dari perjalananmu bisa diajak jalan-jalan dari sini kalau hatinya sudah %d." % u.HATI_DEKAT, 24, K.MUTED))
 	detail.add_child(K.para("Soul Lotus ditanam berdua, lalu mekar menjadi seorang anak. Kalau kamu ingin membuka rumah untuk anak yatim, tanyakan ke Little School. Tidak punya anak juga tidak apa-apa.", 24))
 	_kotak_balas("rumah")
 	detail.add_child(K.gap())

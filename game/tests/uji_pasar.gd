@@ -66,6 +66,9 @@ func _initialize() -> void:
 	p.action.pressed.emit()
 	ok(S.pasar.kios()[0].sisa > 0, "kios terisi")
 	await _tab(p, "Karavan")
+	S.kas.simpan_barang("inti_besi", 2)
+	S.lapak.s.pesanan["w83"] = [{"no": 9001, "barang": "inti_besi", "n": 2, "bayar": 300, "jaminan": 30, "sampai": S.hari + 9, "pemesan": "Uji", "teks": "", "ambil": true, "kas": false}]
+	ok(not "inti_besi" in S.pasar.barang("w83") and p._diterima("w83", "inti_besi") and not p._diterima("w73", "inti_besi"), "barang pesanan boleh dimuat walau pedagang di sana tidak membelinya")
 	for t in ["ke_1", "ke_1", "jaga_1", "jaga_1", "jaga_1"]: await _tekan(p, t)
 	for id in ["sutra", "sutra", "keramik"]: if p.body.find_child("m_%s_1" % id, true, false): await _tekan(p, "m_%s_1" % id)
 	await _foto("karavan")

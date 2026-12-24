@@ -12,6 +12,7 @@ var checks := 0
 var tag := ""
 
 func _initialize() -> void:
+	if "--sentuh" in OS.get_cmdline_user_args(): sizes = [Vector2i(2400, 1080), Vector2i(1920, 1200), Vector2i(1024, 768)]      # HP, tablet, dan layar lipat
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dir="): dir = a.substr(6)
 		if a.begins_with("--ukuran="): sizes = [Vector2i(int(a.get_slice("=", 1).get_slice("x", 0)), int(a.get_slice("x", 1)))]
@@ -41,7 +42,7 @@ func walk(c: Control, view: Rect2) -> void:
 		if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
 			var w: float = c.get_theme_font("font").get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
 			if w > c.size.x + 1.0: bad("%s teks %d px di kotak %d" % [name_, w, c.size.x])
-		elif c.get_line_count() * c.get_line_height() > c.size.y + 2.0: bad("%s %d baris melebihi kotaknya" % [name_, c.get_line_count()])
+		elif c.max_lines_visible < 0 and c.get_line_count() * c.get_line_height() > c.size.y + 2.0: bad("%s %d baris melebihi kotaknya" % [name_, c.get_line_count()])
 	if p and not ui.hud.is_ancestor_of(c) and not p is ScrollContainer and p.size.x > 0.0 and p.size.y > 0.0 and not p.get_parent() is ScrollContainer and not p.get_global_rect().grow(4.0).encloses(r):
 		bad("%s keluar dari induknya %s > %s" % [name_, r, p.get_global_rect()])
 	if not view.grow(1.0).encloses(r) and not _in_scroll(c): bad("%s keluar layar %s" % [name_, r])
@@ -96,8 +97,9 @@ func check(n: String, s := 0.12, nav := true) -> void:
 		var h: Control = ui.hud
 		if h.visible:
 			var l := [["darah", h.hp], ["qi", h.qi], ["xp", h.xp], ["terobos", h.brk], ["catatan", h.brk_note], ["keadaan", h.state_lbl], ["peta", h.minimap],
-				["jam", h.clock.get_parent()], ["misi", h.quest_box], ["jurus", h.slots[0].get_parent()], ["menu", h.bottom[1]], ["bos", h.boss_box], ["judul", h._banner if is_instance_valid(h._banner) else null], ["petunjuk", h.hint.box], ["nama ranah", h.stage], ["batu", h.stones], ["kisah", h.kisah_box], ["teman", h.teman_box if gs.teman + gs.pasangan != "" else null]]
+				["jam", h.clock.get_parent()], ["misi", h.quest_box], ["jurus", null if bus.sentuh else h.slots[0].get_parent()], ["menu", h.bottom[1]], ["bos", h.boss_box], ["judul", h._banner if is_instance_valid(h._banner) else null], ["petunjuk", h.hint.box], ["nama ranah", h.stage], ["batu", h.stones], ["kisah", h.kisah_box], ["teman", h.teman_box if gs.teman + gs.pasangan != "" else null]]
 			for t in h.toasts.get_children(): l.append(["pesan", t])
+			if bus.sentuh: for t in h.slots + h.agung + [h.heal_slot, h.qi_slot]: l.append(["ikon " + t.id, t])
 			if ui.kind == "talk": l.append(["dialog", ui.panel.frame])
 			overlap(l)
 		if dir != "":
@@ -159,7 +161,7 @@ func newbie(pl: Node2D) -> void:
 	await hint("petik")
 	await check("05e_petik", 0.2, false)
 	var home := pl.position
-	pl.position = ui.hud.hint._goal(pl) + Vector2(0, 6)
+	pl.position = ui.hud.minimap.target + Vector2(0, 6)
 	await key(KEY_E); await wait(1.2)
 	ok(gs.item_count("herb") >= 1, "tanda emas menunjuk rumput yang bisa dipetik")
 	await hint("")
