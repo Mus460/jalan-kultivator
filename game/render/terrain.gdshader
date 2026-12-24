@@ -4,6 +4,12 @@ shader_type canvas_item;
 uniform sampler2D cliff_map : filter_linear, repeat_disable;  // r = dataran tinggi, g = ada tebing, b = dekat tebing (lihat _bake_cliff)
 uniform sampler2D cliff_tex : filter_nearest, repeat_disable; // muka batu 128 x 32 per bahan
 uniform vec2 sun = vec2(0.5, 0.35);
+uniform float malam;         // 0 siang .. 1 malam
+uniform sampler2D refl_tex : filter_nearest, repeat_disable;
+uniform vec4 lampu_p[64];
+uniform vec4 lampu_c[64];
+uniform int n_lp = 0;
+const mat2 KE_LAYAR = mat2(vec2(1.0, 0.5), vec2(-1.0, 0.5));
 const float TALL = 24.0;    // tinggi muka batu di layar
 varying vec2 wp;
 
@@ -80,13 +86,51 @@ vec3 cliffs(vec2 p, vec3 c, inout float shade) {
 	return c;
 }
 
+// Permukaan tanah timbul: sisi yang menghadap matahari atau lampu lebih terang.
+vec3 timbul(vec2 p, vec3 c, float shade) {
+	vec3 L = vec3(0.3, 0.6, 0.1);
+	vec2 g = vec2(dot(ground_color(p + vec2(1.0, 0.0), -99.0), L), dot(ground_color(p + vec2(0.0, 1.0), -99.0), L)) - dot(c, L);
+	float m = clamp((g.x + g.y) * -2.6, -0.5, 0.5) * 0.5 * (1.0 - malam) * (1.0 - shade * 0.7);
+	c *= 1.0 + floor(m * 6.0 + bayer(p)) / 6.0 * 0.55;
+	if (malam < 0.05) return c;
+	vec3 lt = vec3(0.0);
+	for (int i = 0; i < n_lp; i++) {
+		vec2 d = lampu_p[i].xy - p; float a = 1.0 - length(d) / lampu_p[i].z;
+		if (a > 0.0) lt += lampu_c[i].rgb * max(dot(normalize(d + 0.01), -g) * 7.0, 0.0) * a * lampu_p[i].w;
+	}
+	return c + c * min(lt, vec3(1.4)) * 0.5 * malam;
+}
+// Lantai basah memantulkan bangunan dan jejak lampu.
+vec3 pantul(vec2 p, vec3 c) {
+	int k = gtile(ivec2(floor(p / 16.0)));
+	if (wet < 0.2 || k == SNOW || k == LAVA) return c;
+	float lic = ((k == PATH || k == STONE || k == BRIDGE) ? 0.55 : 0.25) * wet;
+	float gen = smoothstep(0.50, 0.68, ns(p + vec2(130.0, 710.0), 24.0) * 0.8 + ns(p, 7.0) * 0.2) * 0.6 + 0.4;
+	vec2 ro = p + floor((vec2(ns(p + t * 9.0, 6.0), ns(p.yx - t * 8.0, 6.0)) - 0.5) * 5.0 + 0.5);
+	vec4 rf = texture(refl_tex, (ro + 0.5 - win_origin) / win_size);
+	c = mix(c, rf.rgb * vec3(0.80, 0.90, 1.0) * mix(1.0, 1.9, malam), rf.a * 0.78 * gen * lic);
+	vec3 kilat = vec3(0.0);
+	for (int i = 0; i < n_lp; i++) {
+		vec2 d = KE_LAYAR * (ro - lampu_p[i].xy);
+		kilat += lampu_c[i].rgb * exp(-abs(d.x + (ns(p + t * 12.0, 5.0) - 0.5) * 7.0) / 3.2) * smoothstep(78.0, 22.0, d.y) * smoothstep(10.0, 26.0, d.y) * min(lampu_p[i].w, 1.3);
+	}
+	float m = max(kilat.r, max(kilat.g, kilat.b));
+	c += kilat / max(m, 0.01) * min(floor(m * 5.0 + bayer(p)) / 5.0, 1.0) * lic * gen * mix(0.25, 2.6, malam);
+	return c + c * 0.55 * malam * lic;
+}
+
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 void fragment() {
 	vec2 p = floor(wp);
 	vec4 w = water_at(p);
 	vec3 c = ground_color(p, w.y < 0.02 ? -99.0 : w.w);
 	float shade = shadow_at(p);
+	vec4 sc = vec4(shadow_col.rgb * 2.0, shadow_col.a);
+	if (miring) {
+		if (w.y < 0.5) c = pantul(p, timbul(p, c, shade));
+		sc = mix(vec4(sc.rgb, sc.a * 1.24), vec4(0.30, 0.34, 0.50, 0.59), malam);
+	}
 	c = cliffs(p, c, shade);
-	c = mix(c, c * shadow_col.rgb * 2.0, shade * shadow_col.a);
+	c = mix(c, c * sc.rgb, shade * sc.a);
 	COLOR = vec4(c, 1.0);
 }

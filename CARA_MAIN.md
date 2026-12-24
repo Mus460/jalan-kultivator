@@ -42,7 +42,7 @@ Petunjuk pemula bisa disembunyikan di Pengaturan.
 
 Saat melanjutkan simpanan, layar **Sejauh ini** mengingatkan ceritanya sampai mana dan apa tujuanmu; tombol apa pun menutupnya. Ringkasan bab yang sudah lewat ada di Jurnal. Selama orang berbicara, L membuka **Riwayat** percakapan. Kalau jendelanya kamu tinggal, permainan menjeda sendiri. Layar Sejauh ini dan jeda itu bisa dimatikan di Pengaturan.
 
-Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut atas, dengan bayangan dan cahaya lebih lengkap) atau **Klasik (ringan)**. Bisa diganti kapan saja saat bermain; tempat dan simpananmu tidak berubah.
+Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut atas, dengan tepi bayangan lembut, bayangan dari lampu di malam hari, pendar lentera, berkas sinar matahari, dan lantai basah yang memantul saat hujan) atau **Klasik (ringan)**. Bisa diganti kapan saja saat bermain; tempat dan simpananmu tidak berubah.
 
 ## Cerita dan perjalanan
 

@@ -74,7 +74,7 @@ void fragment() {
 	// pantulan pohon, tebing & bangunan
 	vec2 ro = p + vec2(floor(n.x * 5.0 + sin(p.y * 0.55 + t * 2.2) * 0.8 + 0.5), floor(n.y * 3.0 + 0.5));
 	vec4 rf = texture(refl_tex, (ro + 0.5 - win_origin) / win_size);
-	c = mix(c, rf.rgb * vec3(0.60, 0.78, 0.86), rf.a * 0.55 * smoothstep(0.0, 0.25, d));
+	c = mix(c, rf.rgb * vec3(0.60, 0.78, 0.86), rf.a * (miring ? 0.72 : 0.55) * smoothstep(0.0, 0.25, d));
 
 	// kerlip & punggung ombak
 	float lit = dot(g * 1.6 + wv * 2.0, vec2(0.6, 0.8));

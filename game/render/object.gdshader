@@ -6,6 +6,7 @@ uniform float night;
 // Gaya 2,5D. Benda dianggap menggembung: normal ditaksir dari jarak ke tepi siluet dan terang-gelap gambarnya.
 uniform float relief = -1.0;      // terang matahari 0..1; -1 = gaya klasik
 uniform float senja;
+uniform float malam;
 uniform vec4 lampu_p[64];
 uniform vec4 lampu_c[64];
 uniform int n_lp = 0;
@@ -91,6 +92,14 @@ void fragment() {
 		}
 		float kaki = -q.y;
 		c.rgb *= mix(0.72, 1.0, smoothstep(0.0, 7.0, kaki));      // teduh di pangkal, tempat cahaya langit terhalang
+	}
+	if (relief >= 0.0 && k != GRASS && c.a > 0.5) {      // garis cahaya di tepi yang menghadap matahari atau lampu
+		vec2 px = TEXTURE_PIXEL_SIZE;
+		if (min(texture(TEXTURE, uv - px).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a) < 0.5) c.rgb += mix(vec3(0.34, 0.31, 0.20), vec3(0.62, 0.32, 0.10), min(senja, 1.0)) * relief * 0.65 * (0.4 + c.rgb);
+		if (texture(TEXTURE, uv + vec2(px.x, 0.0)).a < 0.5) c.rgb *= 1.0 - 0.18 * relief;
+		float ll = length(ldir);
+		if (ll > 0.02 && texture(TEXTURE, uv + px * floor(ldir / ll * 1.45 + 0.5)).a < 0.5) c.rgb += lcol * 0.62 * (1.0 - relief);
+		if (c.r > 0.72 && c.g > 0.42 && c.r > c.b * 1.5) c.rgb *= 1.0 + 0.52 * smoothstep(0.4, 0.8, malam);      // jendela dan lentera menyala
 	}
 	COLOR = vec4(c.rgb, c.a * data.a);
 }

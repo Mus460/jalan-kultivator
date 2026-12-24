@@ -18,6 +18,7 @@ const WINDOWS := {
 enum S { LANTERN, CRYSTAL, LAVA, WINDOW, FORGE, FLOWER }
 
 var _mat := ShaderMaterial.new()
+var _akhir: ShaderMaterial      # sentuhan akhir, hanya gaya 2,5D
 var _sky := Gradient.new()
 var _statics: Array[Array] = []  # [pos, radius, warna, energi, jenis, fase]
 var _near: Array[Array] = []
@@ -39,6 +40,18 @@ func _ready() -> void:
 	add_child(copy)
 	_mat.shader = preload("res://render/light_screen.gdshader")
 	material = _mat
+	if World.miring:
+		_akhir = ShaderMaterial.new()
+		_akhir.shader = preload("res://render/akhir.gdshader")
+		var salin: BackBufferCopy = copy.duplicate()
+		var kaca := Node2D.new()
+		kaca.material = _akhir
+		kaca.draw.connect(func() -> void: kaca.draw_rect(Rect2(Vector2.ZERO, World.luas(get_viewport_rect()) + Vector2(16, 16)), Color.WHITE))
+		get_viewport().size_changed.connect(kaca.queue_redraw)
+		for n: Node2D in [salin, kaca]:
+			n.show_behind_parent = false
+			n.z_index = 15      # di atas jurus yang menyala, di bawah angka damage
+			add_child(n)
 	_lp.resize(MAXL)
 	_lc.resize(MAXL)
 	_sky.offsets = PackedFloat32Array([0.0, 0.19, 0.235, 0.27, 0.33, 0.5, 0.66, 0.725, 0.765, 0.80, 0.85, 1.0])
@@ -91,6 +104,8 @@ func _put(p: Vector2, r: float, c: Color, e: float, heat := 0.0) -> void:
 
 func daylight() -> float: return smoothstep(0.22, 0.32, World.tod) * (1.0 - smoothstep(0.70, 0.82, World.tod))
 
+func senja() -> float: return clampf(1.0 - absf(World.tod - 0.27) / 0.08, 0.0, 1.0) + clampf(1.0 - absf(World.tod - 0.74) / 0.08, 0.0, 1.0)
+
 func _process(dt: float) -> void:
 	if not World.ready_data(): return
 	_t += dt
@@ -122,6 +137,12 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("haze", 0.06 + World.fog * 0.16 + World.rain * 0.05)
 	_mat.set_shader_parameter("saturation", lerpf(0.72, 1.0, day) - gloom * 0.3)
 	_mat.set_shader_parameter("vignette", lerpf(0.42, 0.24, day))
+	if _akhir:
+		_akhir.set_shader_parameter("hari", day)
+		_akhir.set_shader_parameter("senja", senja())
+		_akhir.set_shader_parameter("mendung", maxf(World.cloud, World.rain))
+		_akhir.set_shader_parameter("t", fmod(_t, 3600.0))
+		_akhir.set_shader_parameter("asal", (-get_canvas_transform().origin).floor())
 
 func _gather(view: Rect2, dark: float) -> void:
 	var tick := floorf(_t * 11.0) # kedip bertahap, bukan halus

@@ -532,11 +532,13 @@ func _uniforms(dt: float, view: Rect2) -> void:
 		_bayangan(view)
 		var l: Node = get_tree().get_first_node_in_group("lighting")
 		if l:
-			_mat.set_shader_parameter("lampu_p", l._lp)
-			_mat.set_shader_parameter("lampu_c", l._lc)
-			_mat.set_shader_parameter("n_lp", mini(l._n, 24))
+			for m: ShaderMaterial in [_mat, _mat_s, _ter.material]:
+				m.set_shader_parameter("lampu_p", l._lp)
+				m.set_shader_parameter("lampu_c", l._lc)
+				m.set_shader_parameter("n_lp", mini(l._n, 24))
+				m.set_shader_parameter("malam", 1.0 - l.daylight())
 			_mat.set_shader_parameter("relief", l.daylight() * (1.0 - 0.7 * maxf(World.cloud, World.rain)))
-			_mat.set_shader_parameter("senja", clampf(1.0 - absf(World.tod - 0.27) / 0.08, 0.0, 1.0) + clampf(1.0 - absf(World.tod - 0.74) / 0.08, 0.0, 1.0))
+			_mat.set_shader_parameter("senja", l.senja())
 	var push: Array[Vector4] = []
 	for n: Node2D in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("enemies"):
 		if push.size() >= 14: break

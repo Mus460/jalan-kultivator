@@ -13,7 +13,7 @@ static func _major() -> Dictionary:
 	for i in range(1, Ranah.R.size()): out[Ranah.awal(i)] = [Ranah.R[i][3], Ranah.R[i][4]]
 	return out
 const AUTOSAVE := 20.0
-const VERSI := "3.1"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
+const VERSI := "3.2"        # ditulis di simpanan; naikkan bersama rilis, supaya simpanan versi sebelumnya disalin dulu
 const SLOT := 3
 const LUKA := {"santai": 0.6, "biasa": 1.0, "berat": 1.4}      # tingkat kesulitan -> pengali luka yang diterima pemain
 

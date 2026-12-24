@@ -426,7 +426,7 @@ func snap(name_: String) -> void:
 func wait(sec: float) -> void: await create_timer(sec).timeout
 
 func _key(action: String, down: bool) -> void:
-	var e: InputEventKey = InputMap.action_get_events(action)[0].duplicate()
+	var e: Variant = InputMap.action_get_events(action)[0].duplicate()
 	e.pressed = down
 	Input.parse_input_event(e)
 

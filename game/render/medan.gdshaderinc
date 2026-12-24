@@ -54,7 +54,20 @@ vec4 water_at(vec2 p) {
 	return vec4(d, m, ic, (m - 0.5) / max(length(g), 0.12) * 16.0);
 }
 
-float shadow_at(vec2 p) { return texture(shadow_tex, (p + 0.5 - win_origin) / win_size).a; }
+float shadow_px(vec2 p) { return texture(shadow_tex, (p + 0.5 - win_origin) / win_size).a; }
+// Gaya 2,5D: tepi bayangan melebar jadi pita ber-dither, ditambah teduh tipis di sekeliling benda.
+float shadow_at(vec2 p) {
+	float a = shadow_px(p);
+	if (!miring) return a;
+	float s = a * 2.0, o = 0.0;
+	for (int i = 0; i < 14; i++) {
+		vec2 d = vec2(cos(float(i) * 2.39996), sin(float(i) * 2.39996)) * sqrt((float(i) + 0.5) / 14.0) * 2.6;
+		s += shadow_px(p + d);
+		o += shadow_px(p + d * 3.2);
+	}
+	s = max(clamp((s / 16.0 - 0.12) * 1.32, 0.0, 1.0), o / 14.0 * 0.55) * 5.0;
+	return min((floor(s) + step(bayer(p), fract(s))) / 5.0, 1.0);
+}
 
 vec3 atlas_px(int k, vec2 p) {
 	if (k == PATH) return texelFetch(paving, ivec2(mod(p, 256.0)), 0).rgb;

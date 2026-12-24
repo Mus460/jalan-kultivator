@@ -43,7 +43,7 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, min(1.0, saturation + m));
 	float raw = max(0.80, max(c.r, max(c.g, c.b)) * max(ambient.r, max(ambient.g, ambient.b)));
 	c *= ambient + sum * strength + flash * vec3(0.95, 1.0, 1.35);
-	c += sum * haze * strength;
+	c += sum * haze * strength * (1.0 + 0.25 * gaya);
 	float hot = max(max(c.r, max(c.g, c.b)) - raw, 0.0) * (1.0 - min(flash * 4.0, 1.0));   // lampu di atas salju melandai, tidak jadi putih rata
 	c *= (raw + hot / (1.0 + 4.0 * hot)) / (raw + hot);
 	if (gaya > 0.5) {
