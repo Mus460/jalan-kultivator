@@ -123,3 +123,35 @@ Berdagang harus enak dimainkan sendiri, bukan sekadar tabel. Modul baru `lapak` 
 8. **Lelang** di Zhaojing (w33) dan Ledger City (w43) tiap 7 hari: menitipkan barang langka atau menawar melawan tokoh yang wataknya terbaca.
 9. **Murid penjaga kios.** Watak murid memengaruhi laku dan kejadian; pemain bisa duduk menggantikan dan memainkan tawar-menawar yang sama di kios rumah.
 Batas supaya tidak bisa dicurangi: uang pembeli eceran punya jatah harian per kota sendiri yang sepadan dengan ukuran bagian 4 (lapak sendiri kira-kira 1 sampai 1,5 kali untung sehari dari jual borongan pada tahap itu), harga tertinggi yang mau dibayar tidak pernah melewati harga beli kota untuk barang yang juga dijual kota itu, tawar-menawar tidak bisa diulang untuk pembeli yang sama, simpan-muat tidak mengundi ulang, dan aturan 4 (toko lama) tetap berlaku. Semedi melewati hari tidak menjalankan sesi lapak.
+
+### API `Sekte.lapak` (sudah jadi dan diuji `tests/test_lapak.gd`; bagian ini mengikuti kodenya)
+Semua aksi mengembalikan `{ok, why, ...}`. Tiap aksi punya pasangan `boleh_*` dengan argumen sama: pakai `why`-nya untuk menerangkan tombol mati. Harga tawar-menawar selalu **harga total** untuk `n` barang; harga papan **satuan**. `kota` = id daerah; `w63` = kios rumah. Sesudah berubah: `Bus.sekte_berubah`. Layar membaca lewat fungsi ini, jangan membaca `s.sesi.orang` (di sana ada harga rahasia).
+
+**Nama dagang**: `nama_dagang(kota="")`, `tingkat(kota="")` 0..5, `gelar(kota="")`, `menuju(kota="")` nilai untuk tingkat berikutnya (0 = puncak); kota kosong = seluruh benua. `suasana(kota)` `""|"ramai"|"curiga"`.
+
+**Sebelum buka**: `meja()` jumlah macam barang (3..6). `boleh_buka(kota)`. `pantas(kota,id)` harga awal yang masuk akal, `harga_atas(kota,id)`, `minat(kota,id,harga)` 0 cepat laku, 1 pas untuk ditawar, 2 banyak yang mengeluh, 3 banyak yang lewat. `jatah(kota)`, `sisa_jatah(kota)` uang belanja orang kota hari ini. `buka(kota, [{id, n, harga, gudang: bool}], pas=false)`; `pas` = harga pas, sesi jalan sendiri, orang hanya membeli bila harganya terasa murah (kira-kira `minat` 0).
+
+**Selama buka**: panggil `maju(dt)` tiap bingkai (dt detik, hanya selama pemain tidak sedang bicara) -> `[{jenis, no, teks, uang}]`, jenis `datang` (ikut antre) | `beli` (langsung ambil) | `lihat` (tidak jadi) | `pergi` (bosan menunggu) | `habis` (saatnya `tutup()`). `antrean()` -> `[no]`. `layani(no)` membuka percakapan. `habis()`. `tutup()` kapan saja -> ringkasan (juga `s.terakhir`): `{kota, hari, uang, laba, nama, laku, lewat, puas 0..100, saing "menang|seri|kalah|", barang: [{id, laku, sisa, bonus}]}`.
+`tampak(no)` -> `{no, st "antre|bicara|selesai", nama, kerja, rupa (gambar o_/npc_), wajah (id wajah_ atau ""), langganan, akrab, ciri, watak, kiat (dua ini kosong sampai pemain mengenalnya atau bergelar Saudagar), teks, barang, n, tawar, minta, bual, raut (senyum biasa sedih kaget marah), gerak, badan, cerita, butuh}`. **Tampilkan `gerak` dan `badan` dengan jelas: gerak selalu jujur tentang harganya, badan jujur tentang sisa sabarnya, sedangkan `raut` dan `teks` bisa bersandiwara menurut watak.** `cerita` hanya untuk langganan.
+Jawaban: `setuju()`, `tawar(harga)` (di atas `tawar`, paling tinggi `minta`; menyebut `minta` lagi = bertahan), `puji()`, `bonus(id)` (`bonus_n(id)` = jumlahnya), `bual()`, `relakan()`; cek dengan `boleh("tawar", harga)`, `boleh("bonus", id)`, `boleh("puji")` dan seterusnya. Hasil `{ok, why, hasil "lanjut|laku|pergi", teks, uang, kabar (bisikan harga dari langganan), kejadian (hasil maju: satu aksi memakan 5 detik bagi yang antre)}`.
+
+**Langganan**: `langganan()` -> `[{id, nama, ciri, kota, rupa, wajah, suka_barang, watak, akrab, datang, beli, bantu, tipu, bab, hari, suka}]`, `kenal(id)`.
+**Buku**: `catat(kota)` (panggil saat layar pasar kota dibuka), `ingat_harga(id)` -> `[{kota, hari, beli, jual, kapan "kemarin lusa"}]` terbaik dulu, `grafik()` -> 24 `{hari, uang, laba, jalur}` (paling lama dulu), `terlaris()` -> `[{id, n, uang, laba}]`, `s.rugi` `{id, n, laba, hari, kota}` atau `{}`.
+**Pesanan**: `papan(kota)` -> `[{no, barang, n, bayar, jaminan, sampai, pemesan, teks, ambil}]`, `sanggupan()` (semua kota, + kota), `pesanan_maks()`, `sanggupi(no, kas=false)`, `antar(no, gudang=false)`. Karavan ke kota itu mengantarkan pesanan yang disanggupi dengan sendirinya, dan `pasar.perkiraan` sudah menghitungnya.
+**Saingan**: `saingan(kota)` -> `{}` atau `{id, nama, rupa, wajah, barang, harga, kita, dia, sampai, sindir, target}`; menang sesi = uang mencapai `target` dengan puas 50 ke atas, tiga kemenangan mengusirnya. Bab 15 memasang Ledger di w33, w43, w73.
+**Lelang**: `jadwal_lelang()` -> `[{kota, hari}]`, `titip_lelang(kota, id, n, dasar, gudang=false)` (barang tingkat 3 ke atas, dua per lelang, potongan 10%). Hari lelang: `lelang()` -> `{kota, i (lot sekarang, -1 selesai), berikut, palu (tidak ada lagi yang mau naik), lot: [{barang, n, dasar, harga, juara, nama_juara, titipan, usai}], peserta: [{id, nama, rupa, wajah, ciri, raut, gerak, mundur}]}`; `tawar_lelang(harga)`, `diam_lelang()` satu balasan, `lewat_lelang()` sampai palu -> `{ok, why, usai, juara ("kita" = pemain), harga, titipan}`.
+**Penjaga kios**: `penjaga()` -> `[{kios, no, nama, watak, laku (pengali), kabar}]`, `atur_jaga(kios, no_murid)`.
+**Kait lain**: `hitung`: lapak, pesanan, lelang, saingan, nama_dagang, tingkat_dagang, langganan. Efek adegan `{"sekte": {"nama_dagang": n}}` untuk kota tempat pemain berada.
+
+### Isi `data/pembeli.gd`
+Teks boleh ditambah bebas; angka `WATAK` dan `kaya` menentukan ekonomi, jadi jalankan `test_lapak.gd` sesudah mengubahnya. `LANGGANAN[id]`: `nama, kota: [id kota], kerja (kunci KERJA), watak (kunci WATAK), rupa (gambar), wajah (id atau ""), suka: [id atau jenis barang], dari (id yang mengenalkannya, "" = datang sendiri), ciri, kabar: [{t, t_bantu?, t_tipu?, butuh?}] (paling sedikit 3 babak, satu babak tiap kali dilayani dan membeli), tutup: [sapaan sesudah semua babak]`. `t_bantu` dipakai bila pemain pernah menjual kepadanya saat `butuh`, `t_tipu` bila pernah menipunya. `butuh` ditaruh di tengah cerita, bukan di babak pertama. Baru enam contoh; targetnya 40. `UCAP[watak][kunci]` menimpa `UCAP.umum`; tanda `{b}` barang, `{n}` jumlah, `{h}` uang.
+
+### Angka hasil ukur (untung sehari, bot tanpa waktu tempuh dan modal tak terbatas)
+| tahap | tahu semua rahasia | menebak wajar | terima tawaran pertama | harga pas | selalu menipu |
+|---|---|---|---|---|---|
+| 27 | 257 | 209 | 94 | 131 | 134 |
+| 39 | 1087 | 965 | 340 | 641 | - |
+| 57 | 5929 | 3432 | 2244 | 2814 | 2657 |
+| 81 | 6899 | 4085 | 2689 | 3668 | - |
+
+Pagar: `ECERAN` 1,05 kali harga umum selalu di bawah harga beli kota (1,12, topeng termurah 1,07); pesanan 1,06 bila kotanya juga menjual barang itu; satu sesi paling banyak 60% jatah sehari; uang yang diambil sendiri di kios rumah mengurangi belanja kios otomatis.

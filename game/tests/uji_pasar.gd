@@ -17,6 +17,7 @@ func _initialize() -> void:
 	main.start("api", false)
 	GS.stage = 32
 	S.berdiri = true
+	S.hari = 3
 	main.pergi("w73")
 	for i in 20: await process_frame
 	ui = main.find_children("*", "CanvasLayer", true, false).filter(func(x: Node) -> bool: return x.get("PANEL_KINDS") != null)[0]
@@ -34,6 +35,7 @@ func _initialize() -> void:
 	for x in [["teh", 60], ["sutra", 40], ["beras", 120], ["keramik", 30], ["ped2", 12], ["p_heal", 25]]: S.kas.simpan_barang(x[0], x[1])
 	GS.stones = 2400
 	GS.add_item("ore", 40); GS.add_item("core", 8); GS.add_item("teh", 25)
+	S.lapak._tulis_harga("w53", "teh"); S.lapak._tulis_harga("w33", "teh")
 	S.pasar.s.berita.append({"kota": "w73", "jenis": "pesta", "sampai": S.hari + 4})
 	ui.open("pasar", "w73")
 	await _foto("beli")
@@ -41,14 +43,17 @@ func _initialize() -> void:
 	await _pilih(p, "beras")
 	await _tekan(p, "n_3")
 	await _tekan(p, "n_3")
-	ok(p.n == 21, "jumlah 21, dapat %d" % p.n)
+	var mau: int = mini(21, p._beli_maks("beras"))      # stok kota diacak
+	ok(p.n == mau and mau > 1, "jumlah %d, dapat %d" % [mau, p.n])
 	await _foto("beli_beras")
-	var h: int = S.pasar.harga_beli("w73", "beras", 21)
+	var h: int = S.pasar.harga_beli("w73", "beras", mau)
 	p.action.pressed.emit()
-	ok(GS.stones == 2400 - h and GS.item_count("beras") == 21, "beli 21 beras seharga %d" % h)
+	ok(GS.stones == 2400 - h and GS.item_count("beras") == mau, "beli %d beras seharga %d" % [mau, h])
 	await _tab(p, "Jual")
 	await _pilih(p, "teh")
 	await _tekan(p, "n_4")
+	ok(S.lapak.s.buku.has("w73") and p.detail.get_children().any(func(x: Node) -> bool: return x is Label and x.text == "Yang kamu ingat"), "harga kota lain teringat di tab jual")
+	for t in ["ke_lapak", "ke_pesanan", "ke_buku"]: ok(p.body.find_child(t, true, false) != null, "ada tombol " + t)
 	await _foto("jual")
 	var u: int = GS.stones; var jual: int = p.n
 	h = S.pasar.harga_jual("w73", "teh", jual)
@@ -69,6 +74,13 @@ func _initialize() -> void:
 	p._select(1)
 	await _foto("karavan_jalan")
 	ui.close()
+	for i in 284: S.murid.masukkan(S.murid.buat({"tahap": 14, "lahir": S.hari - 24 * 25}))
+	ui.open("pasar", "w73")
+	for t in ["Kios sekte", "Karavan"]:
+		await _tab(ui.panel, t)
+		ok(not ui.panel.rows.is_empty() and ui.panel.detail.get_child_count() > 3, "%s dengan %d murid" % [t, S.murid.semua().size()])
+		await _foto("300_" + t.get_slice(" ", 0).to_lower())
+	ui.close()
 	ui.open("pasar", "w63")
 	ok(ui.panel.bagian == "kios", "di rumah langsung kios")
 	print("LULUS" if gagal == 0 else "GAGAL %d" % gagal)
@@ -87,6 +99,7 @@ func _tab(p: Control, t: String) -> void:
 	for b: Button in p.find_children("*", "Button", true, false): if b.text == t: b.button_pressed = true; b.pressed.emit()
 	await process_frame
 func _foto(t: String) -> void:
+	await process_frame                 # fokus awal panel dipasang tertunda
 	if dir == "": return
 	for i in 12: await process_frame
 	await RenderingServer.frame_post_draw

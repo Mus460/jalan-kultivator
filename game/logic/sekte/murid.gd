@@ -31,6 +31,7 @@ const RIWAYAT_MAKS := 24
 var _idx := {}                    # no -> murid hidup
 var _k := {}                      # efek bangunan dan suasana; dibuang tiap ada yang berubah
 var _wk := {}                     # no -> angka watak gabungan
+static var DAYA := range(Ranah.PUNCAK + 1).map(Ranah.daya)
 static var BUTUH := range(Ranah.PUNCAK + 1).map(func(t: int) -> float: return 0.6 * pow(1.035, t))      # hari latihan dasar per tahap
 static var UMUR := range(Ranah.PUNCAK + 1).map(func(t: int) -> int: return Ranah.R[Ranah.ranah(t)][5])
 static var GAJI := range(Ranah.PUNCAK + 1).map(func(t: int) -> float: return 2.0 * pow(1.05, t))
@@ -196,6 +197,15 @@ func usir(no: int) -> bool:
 	Bus.sekte_berubah.emit()
 	return true
 
+## Pergi atas kemauan sendiri; tidak ada yang tersinggung.
+func pergi(no: int) -> bool:
+	var m := satu(no)
+	if m.is_empty() or m.tokoh != "" or m.asal == "anak" or jenis_tugas(m.tugas) in JAUH or _di_medan(no): return false
+	_keluar(m)
+	Sekte.kabar("%s pamit dan turun gunung. Di tikungan terakhir ia masih sempat melambai." % m.nama, "dunia")
+	Bus.sekte_berubah.emit()
+	return true
+
 ## Lepas dari semua daftar. Perlengkapan sekte ditinggal di gudang.
 func _keluar(m: Dictionary) -> void:
 	for i in s.murid.size(): if s.murid[i].no == m.no: s.murid.remove_at(i); break
@@ -313,8 +323,8 @@ func daya(no: int) -> float:
 	var m := satu(no)
 	if m.is_empty(): return 0.0
 	var alat := 1.0
-	for a: String in ALAT: alat += ALAT[a][_tk_alat(m.alat[a])]
-	return Ranah.daya(m.tahap) * (1.0 + _watak(m).tempur) * (0.9 + 0.002 * m.bakat) * alat * (1.0 + _konteks().tempur) * (0.8 + 0.004 * m.setia) * maxf(0.2, m.sehat) * (0.5 if m.luka > 0 else 1.0)
+	for a: String in ALAT: if m.alat[a] != "": alat += ALAT[a][_tk_alat(m.alat[a])]
+	return DAYA[m.tahap] * (1.0 + _watak(m).tempur) * (0.9 + 0.002 * m.bakat) * alat * (1.0 + _konteks().tempur) * (0.8 + 0.004 * m.setia) * maxf(0.2, m.sehat) * (0.5 if m.luka > 0 else 1.0)
 
 func gaji(m: Dictionary) -> float: return GAJI[m.tahap] * PANGKAT_GAJI[m.pangkat] * (1.0 + _watak(m).gaji)
 func porsi(m: Dictionary) -> float: return (1.0 + 0.02 * m.tahap) * (1.0 + _watak(m).makan)
@@ -630,6 +640,7 @@ func harian(hari: int) -> void:
 	var kurang := lapar > 0.0 or tunggak > 0.0
 	var betah: float = k.betah
 	var batas: int = k.batas
+	var kali: float = (1.0 + k.latih) * k.guru
 	var pergi := []
 	var tua := []
 	var naik := 0
@@ -645,9 +656,14 @@ func harian(hari: int) -> void:
 			var tahap: int = m.tahap
 			if tahap < batas:
 				var butuh: float = BUTUH[tahap]
-				var xp: float = m.xp + _laju(m, w, k, t)
+				# rumus _laju() ditulis di tempat: panggilan fungsi untuk 300 murid memakan setengah milidetik
+				var xp: float = m.xp + _bakat_laju(m, w) * kali * LATIH_TUGAS[t] * (0.6 + 0.008 * m.setia) * m.sehat * (0.8 if hari - m.lahir > 0.6 * HARI_TAHUN * (UMUR[tahap] + m.tambah) else 1.0)
 				m.xp = minf(butuh, xp)
-				if xp >= butuh - 0.0001 and _terobos(m): naik += 1
+				if xp >= butuh - 0.0001:
+					if not terobosan_besar(tahap):      # naik tahap biasa selalu berhasil, dan terjadi puluhan kali sehari
+						m.xp = 0.0
+						m.tahap = tahap + 1
+					elif _terobos(m): naik += 1
 		if t != "" and (t == "b" and (hari + m.no) % 2 == 0 or t == "garnisun" or t == "ikut"): m.jasa += 1
 		var setia: float = m.setia
 		if kurang:

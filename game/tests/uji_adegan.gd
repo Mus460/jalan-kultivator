@@ -1,6 +1,6 @@
 extends SceneTree
 ## Mainkan setiap adegan misi dan kisah sampingan lewat antarmuka sungguhan, dengan setiap cabang pilihan.
-## Tiap adegan wajib berakhir, menutup diri, dan melepas jeda. ./run.sh headless --fixed-fps 60 -s res://tests/uji_adegan.gd [-- --only=janji]
+## Tiap adegan wajib berakhir, menutup diri, dan melepas jeda. ./run.sh headless --fixed-fps 60 -s res://tests/uji_adegan.gd [-- --only=janji] [--bagian=1/4]
 var gagal := 0
 var ui: Node
 var GS: Node
@@ -16,13 +16,17 @@ func cek(ok: bool, s: String) -> void:
 	print("GAGAL: ", s)
 
 func _jalan() -> void:
-	create_timer(170.0, true, false, true).timeout.connect(func() -> void: print("GAGAL waktu habis"); quit(1))
+	create_timer(150.0, true, false, true).timeout.connect(func() -> void: print("GAGAL waktu habis"); quit(1))
 	await process_frame
 	GS = root.get_node("GS")
 	D = load("res://logic/data.gd")
 	GS.save_path = "user://save_uji_adegan_%d.json" % OS.get_process_id()
 	var hanya := ""
-	for a in OS.get_cmdline_user_args(): if a.begins_with("--only="): hanya = a.substr(7)
+	var bagian := PackedStringArray(["1", "1"])      # supaya satu jalan selesai dalam semenit
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="): hanya = a.substr(7)
+		if a.begins_with("--bagian="): bagian = a.substr(9).split("/")
+	var giliran := func(i: int) -> bool: return i % int(bagian[1]) == int(bagian[0]) - 1
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -34,19 +38,21 @@ func _jalan() -> void:
 	GS.set_process(false)          # tidak ada misi otomatis di sela-sela
 	for i in D.QUESTS.size():
 		var q: Dictionary = D.QUESTS[i]
-		if hanya != "" and q.id != hanya: continue
-		for orang in ["", "laras", "bayu", "kirana"]:      # syarat dalam adegan bergantung pada pasangan dan kedekatan
+		if hanya != "" and q.id != hanya or not giliran.call(i): continue
+		for orang in ["", "laras", "bayu", "kirana"] + (["lian", "shuo"] if i >= D.awal_babak_dua() else []):      # syarat dalam adegan bergantung pada pasangan dan kedekatan
 			await _cabang(q.id, q.npc, q.done, i + 1, orang, true)
 		for n in q.say: await _cabang("%s say %s" % [q.id, n], n, q.say[n], i, "", false)
+	var ke := 0
 	for id in D.SIDE:
 		var s: Dictionary = D.SIDE[id]
-		if hanya != "" and id != hanya: continue
+		ke += 1
+		if hanya != "" and id != hanya or not giliran.call(ke): continue
 		for b in [["tawar", s.dari], ["say", s.dari], ["done", s.npc]]:
 			if not s.get(b[0], []).is_empty(): await _cabang("%s %s" % [id, b[0]], b[1], s[b[0]], D.QUESTS.size() - 1, "", false)
 	var luput := 0
 	if hanya == "":
-		await _tawaran()
-		for q: Dictionary in D.QUESTS: luput += _luput(q.id, q.done)      # tiap kalimat terbaca di salah satu jalan
+		if bagian[0] == "1": await _tawaran()
+		for i in D.QUESTS.size(): if giliran.call(i): luput += _luput(D.QUESTS[i].id, D.QUESTS[i].done)      # tiap kalimat terbaca di salah satu jalan
 	print("%d adegan dimainkan, %d kalimat tampil, %d tidak pernah tampil" % [mainan, baris.size(), luput])
 	print("GAGAL %d" % gagal if gagal else "LULUS")
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
@@ -66,10 +72,10 @@ func _luput(id: String, l: Array) -> int:
 func _keadaan(misi: int, orang: String, tunda: String) -> void:
 	GS.quest = misi
 	GS.tunda = tunda
-	GS.bendera = {"kenal_laras": true, "kenal_bayu": true, "kenal_kirana": true, "punya_cermin": true, "tamat_dilihat": true}
+	GS.bendera = {"kenal_laras": true, "kenal_bayu": true, "kenal_kirana": true, "punya_cermin": true, "tamat_dilihat": true, "tamat2_dilihat": true}
 	if orang != "": GS.bendera.merge({"maaf_laras": true, "laras_pulang": true, "janji_nadira": true, "akhir_damai": true, "pesan_melati": true})
 	var h := 8 if orang != "" else 0
-	GS.hati = {"laras": h, "bayu": h, "kirana": h}
+	for k: String in GS.hati: GS.hati[k] = h
 	GS.pasangan = orang
 	GS.teman = orang
 

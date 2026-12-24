@@ -7,7 +7,7 @@ class Watch extends Logger:
 	func _log_error(fn: String, file: String, line: int, code: String, why: String, _n: bool, kind: int, _bt: Array[ScriptBacktrace]) -> void:
 		if kind != ERROR_TYPE_WARNING or not why.contains("leaked"): found.append("%s:%d %s %s %s" % [file, line, fn, code, why])
 
-const D := preload("res://logic/data.gd")
+var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 var log_ := Watch.new()
 var W: Node
 var GS: Node
@@ -171,6 +171,7 @@ func tribulation(to_stage: int) -> void:
 
 func _run() -> void:
 	await process_frame
+	D = load("res://logic/data.gd")
 	W = root.get_node("World"); GS = root.get_node("GS"); bus = root.get_node("Bus")
 	GS.save_path = "user://save_uji_main_%d.json" % OS.get_process_id()      # salinan proyek lain bisa diuji bersamaan
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
@@ -325,10 +326,10 @@ func _run() -> void:
 
 	print("Tamat")
 	for t in [18, 21, 24]: await tribulation(t)
-	GS.quest = D.QUESTS.size() - 1
+	GS.quest = D.awal_babak_dua() - 1
 	bus.quest_changed.emit()
 	await talk("kitab")
-	ok(GS.quest == D.QUESTS.size() and GS.stage == 24, "cerita tamat: " + GS.stage_name())
+	ok(GS.quest == D.awal_babak_dua() and GS.stage == 24, "cerita tamat: " + GS.stage_name())
 	await until(func() -> bool: return ui.kind == "", 3.0)
 	await wait(60.0)      # hidup terus setelah tamat, siang-malam dan cuaca berjalan
 	for m in log_.found: print("  LOG  ", m)

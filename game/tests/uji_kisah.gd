@@ -1,6 +1,6 @@
 extends SceneTree
 ## Naskah benua: tokoh, letak, kisah sampingan, dan hadiahnya. ./run.sh headless -s res://tests/uji_kisah.gd
-const Tokoh := preload("res://logic/peta/benua_tokoh.gd")
+var Tokoh: GDScript
 const Wajib := ["gutao", "xiaoman", "heshi", "yuze", "qian7", "bibisun", "lian", "shuo", "zhaoheng", "kun", "fugui", "wuming", "yanzhuo", "lingxiao", "yuncang",
 	"jianwuchen", "huomei", "tieshan", "manqiu", "miaoyin", "leiyin", "xinglan", "hanyuxi", "shalang", "liusan", "fengbaobao", "hebairong", "ou", "luheizi", "shidadan"]
 var gagal := 0
@@ -17,6 +17,7 @@ func _jalan() -> void:
 	await process_frame
 	GS = root.get_node("GS")
 	D = load("res://logic/data.gd")
+	Tokoh = load("res://logic/peta/benua_tokoh.gd")
 	GS.save_path = "user://save_uji_kisah.json"
 	GS.new_game("api", 7)
 	var Wil: GDScript = D.Wil

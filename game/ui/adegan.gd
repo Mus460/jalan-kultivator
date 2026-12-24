@@ -230,9 +230,7 @@ func _tutup() -> void:
 		return
 	_more.hide()
 	var n: Dictionary = D.NPCS.get(_id, {})
-	if LAYANAN.has(n.get("role", "")):
-		var s: Array = LAYANAN[n.role]
-		_aksi.add_child(K.button(s[0], func() -> void: ui.open(s[1], _id), true))
+	for s: Array in _layanan(n.get("role", "")): _aksi.add_child(K.button(s[0], func() -> void: ui.open(s[1], s[2]), _aksi.get_child_count() == 0))
 	if GS.hati.has(_id) and GS.hadiah.get(_id, 0) != World.day: _aksi.add_child(K.button("Beri hadiah", func() -> void: ui.open("hadiah", _id)))
 	if GS.boleh_ajak(_id):
 		var ikut: bool = GS.teman == _id
@@ -242,6 +240,14 @@ func _tutup() -> void:
 	_aksi.add_child(K.button("Pamit", ui.close))
 	for b in _aksi.get_children(): b.custom_minimum_size.x = 220
 	_aksi.get_child(0).grab_focus()
+
+## [[tulisan tombol, layar, arg]]. Pedagang kota benua melayani pasar kotanya, perajinnya juga menempa.
+func _layanan(role: String) -> Array:
+	if not LAYANAN.has(role): return []
+	if role == "toko" and D.Wil.ada(World.peta) and D.Wil.kota(World.peta): return [["Lihat pasar", "pasar", World.peta], ["Gelar lapak", "lapak", World.peta]]
+	var out := [LAYANAN[role] + [_id]]
+	if role == "racik" and D.Wil.ada(World.peta): out.append(["Tempa pedang", "shop", _id])
+	return out
 
 ## Dipanggil ui.gd untuk E/Enter/Spasi/klik selama belum sampai pilihan. true = dipakai.
 func advance() -> bool:

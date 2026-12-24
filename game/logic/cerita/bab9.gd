@@ -142,12 +142,13 @@ const QUESTS := [
 				{"t": "Aku belum tahu cara jadi ketua.", "isi": ["Tidak ada yang tahu. Yang bilang tahu biasanya yang paling cepat bangkrut. Mulai dari atap. Setelah itu orang. Setelah itu masalah."]},
 				{"t": "Tempat ini untuk siapa saja yang mau pulang.", "isi": ["Itu bukan rencana, itu pengeluaran. ...Tapi bagus. Aku suka pengeluaran yang jelas tujuannya."]}]},
 			{"w": "", "t": "Old Gu membalik bukunya ke halaman baru. Halaman paling bersih di seluruh buku itu. Di kolom kerugian dia tidak menulis apa-apa. Di atasnya dia menulis: 'Hari pertama.'"},
-			{"musik": ""}, {"sekte": {"berdiri": true, "kabar": "Setelah empat ratus tahun, sebuah sekte berdiri lagi di Cloudrest Peak."}}]},
+			{"musik": ""}, {"w": "", "t": "Lalu dia membuka gudang sapunya. Di balik empat puluh sapu patah tersusun kayu dan batu yang dia pungut dari reruntuhan sejak muda. 'Dua puluh batang, dua puluh balok. Cukup untuk satu atap. Aku menghitungnya tiap musim dingin.'"},
+			{"sekte": {"berdiri": true, "gudang": {"kayu": 20, "batu": 20}, "kabar": "Setelah empat ratus tahun, sebuah sekte berdiri lagi di Cloudrest Peak."}}]},
 
 	{"id": "atap_pertama", "title": "Atap Pertama", "desc": "Bangun Main Hall di Cloudrest Peak. Butuh 500 spirit stone, 20 Ironwood, dan 20 Cloud Stone. Setor spirit stone ke kas sekte dulu lewat panel sekte, lalu pilih Main Hall di daftar bangunan. Tukang butuh sehari, setelah itu temui Old Gu.", "type": "sekte", "what": "bangunan:aula", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 500, "kayu": 35, "batu": 15, "beras": 20, "xp": 8000},
 		"say": {
-			"gutao": ["Uang pribadimu dan uang sekte itu dua dompet yang berbeda, Ketua. Setor dulu ke kas sekte, baru bisa dipakai membangun. Kayu dan batu boleh langsung dari tasmu.", "Kalau bahannya kurang, tiap hari gunung ini memberi sedikit kayu dan batu. Tukangnya butuh sehari. Kamu boleh keliling dulu, atau bersemedi sampai besok."]},
+			"gutao": ["Uang pribadimu dan uang sekte itu dua dompet yang berbeda, Ketua. Setor dulu ke kas sekte, baru bisa dipakai membangun. Kayu dan batunya sudah ada di gudang.", "Kalau bahannya kurang, tiap hari gunung ini memberi sedikit kayu dan batu. Tukangnya butuh sehari. Kamu boleh keliling dulu, atau bersemedi sampai besok."]},
 		"done": [
 			{"w": "", "t": "Main Hall berdiri. Kecil, kayunya masih berbau getah, dan pintunya agak miring ke kiri. Old Gu keluar masuk tujuh kali cuma untuk merasakan ada di dalam dan di luar."},
 			"Pintu miring, satu. Kita biarkan. Rumah yang terlalu lurus bikin orang takut menyenderkan payung.",

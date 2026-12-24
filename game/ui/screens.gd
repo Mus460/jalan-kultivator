@@ -9,8 +9,7 @@ const ROOTS := {
 	"angin": ["風", "Wind Root", "Mulai dengan Gale Slash. Menembus barisan, mendorong musuh, dan membesarkan api.", "Cepat dan murah. Jaga jarak, terus bergerak."],
 	"tanah": ["土", "Earth Root", "Mulai dengan Earth Wall. Batu yang menahan musuh dan membelokkan arus banjir.", "Paling aman bertahan. Lebih sabar saat menyerang."],
 }
-const REALMS := ["Qi Condensation", "Foundation Establishment", "Golden Core", "Nascent Soul", "Spirit Severing", "Void Refinement", "Earth Immortal"]
-const REALM_CH := ["氣", "基", "丹", "嬰", "神", "虛", "仙"]
+## Ranah sesudah ini kalimatnya di logic/sekte/data/ranah.gd.
 const REALM_TEXT := [
 	"",
 	"Fondasi di tubuhmu sudah kokoh. Mulai sekarang Qi-mu punya tempat menetap.",
@@ -188,7 +187,7 @@ func _framed(sz: Vector2, title: String, ch: String) -> VBoxContainer:
 	return v
 
 func _menu() -> void:
-	var v := _framed(Vector2(1120, 700), "Jeda", "止")
+	var v := _framed(Vector2(1120, 730), "Jeda", "止")
 	var h := K.hbox(48)
 	h.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(h)
@@ -215,12 +214,12 @@ func _menu() -> void:
 	g.add_theme_constant_override("v_separation", 6)
 	h.add_child(g)
 	for p in [["W A S D", "Berjalan"], ["J / klik kiri", "Menebas"], ["1 sampai 5", "Jurus, ke arah kursor"], ["Spasi", "Menghindar"], ["Q", "Bermeditasi (ketuk atau tahan)"],
-			["B", "Menerobos ranah"], ["F", "Terbang (dari Foundation)"], ["E", "Bicara, petik, tambang"], ["H / R", "Healing Pill / Qi Pill"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]]:
+			["B", "Menerobos ranah"], ["F", "Terbang (dari Foundation)"], ["E", "Bicara, petik, tambang"], ["H / R", "Healing Pill / Qi Pill"], ["I / M / L", "Tas / Peta / Jurnal"], ["Esc", "Jeda, tutup panel"]] + ([["G / N", "Sekte / Kabar"], [" ".join(ui.cfg.agung.map(func(k: int) -> String: return OS.get_keycode_string(k))), "Jurus agung"]] if Sekte.berdiri else []):
 		g.add_child(K.label(p[0], 23, K.GOLD))
 		g.add_child(K.label(p[1], 23))
 
 func _settings() -> void:
-	var v := _framed(Vector2(960, 816), "Pengaturan", "調")
+	var v := _framed(Vector2(960, 890), "Pengaturan", "調")
 	for p in [["master", "Volume utama"], ["music", "Musik"], ["sfx", "Efek suara"]]:
 		var h := K.hbox(20)
 		var l := K.label(p[1], 25); l.custom_minimum_size.x = 260
@@ -244,9 +243,47 @@ func _settings() -> void:
 	_choice(v, "Kilat & guncangan", "kurangi", [[false, "Penuh"], [true, "Dikurangi"]])
 	_choice(v, "Petunjuk pemula", "petunjuk", [[true, "Tampil"], [false, "Sembunyi"]])
 	_choice(v, "Skala mutu", "quality", [[0, "Hemat"], [1, "Sedang"], [2, "Tinggi"]])
+	_tombol_agung(v)
 	v.add_child(K.para("Hemat: 30 bingkai per detik, pakai bila laptop panas. Sedang: 60. Tinggi: mengikuti layar.", 20, K.MUTED))
 	v.add_child(K.gap())
 	v.add_child(K.button("Selesai", ui.close, true))
+
+const TERPAKAI := [KEY_L, KEY_R, KEY_TAB, KEY_ENTER, KEY_F11, KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]      # dibaca langsung, tidak ada di Bus.KEYS
+var _tunggu := -1            # tombol agung yang sedang diganti
+var _agung: Array[Button] = []
+func _tombol_agung(v: Control) -> void:
+	var h := K.hbox(12)
+	var l := K.label("Tombol jurus agung", 25); l.custom_minimum_size.x = 260
+	h.add_child(l)
+	for i in 4:
+		var b := K.button(OS.get_keycode_string(ui.cfg.agung[i]), func() -> void:
+			_batal_tunggu()
+			_tunggu = i
+			_agung[i].text = "Tekan...")
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.tooltip_text = D.AGUNG.values()[i].name
+		b.focus_exited.connect(_batal_tunggu)
+		_agung.append(b)
+		h.add_child(b)
+	v.add_child(h)
+
+func _batal_tunggu() -> void:
+	_tunggu = -1
+	for i in _agung.size(): _agung[i].text = OS.get_keycode_string(ui.cfg.agung[i])
+
+## Tombol jurus agung lain yang diminta ditukar tempat; tombol lain ditolak.
+func _ganti_tombol(k: int) -> void:
+	var baru: Array = ui.cfg.agung.duplicate()
+	var lama := baru.find(k)
+	if lama < 0 and (k in TERPAKAI or Bus.KEYS.keys().any(func(a: String) -> bool: return not a.begins_with("agung") and k in Bus.KEYS[a])):
+		Sfx.play("denied")
+		Bus.toast.emit("Tombol %s sudah dipakai untuk hal lain" % OS.get_keycode_string(k))
+		return
+	if lama >= 0: baru[lama] = baru[_tunggu]
+	baru[_tunggu] = k
+	ui.set_cfg("agung", baru)
+	Sfx.play("click")
+	_batal_tunggu()
 
 func _choice(v: Control, title: String, key: String, opts: Array) -> void:
 	var h := K.hbox(12)
@@ -281,10 +318,10 @@ func _dead() -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
 
 func _ascend() -> void:
-	var r: int = clampi(int(arg), 0, 6)
+	var r: int = clampi(int(arg), 0, D.Ranah.R.size() - 1)
 	var v := _col(Rect2(-560, 90, 1120, 420), 12)
-	var t := K.label(REALMS[r], 78, K.PAPER, "judul")
-	var s := K.para(REALM_TEXT[r], 28, K.GOLD)
+	var t := K.label(D.Ranah.R[r][0], 78, K.PAPER, "judul")
+	var s := K.para(REALM_TEXT[r] if r < REALM_TEXT.size() else D.Ranah.R[r][2], 28, K.GOLD)
 	var gains := "Darah %s     Qi %s     Serangan %s" % [K.num(GS.max_hp()), K.num(GS.max_qi()), K.num(GS.atk())]
 	var g := K.label(gains, 26, K.JADE)
 	for l in [t, s, g]:
@@ -304,7 +341,7 @@ func _ascend() -> void:
 func _draw_ascend() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(K.INK, minf(_t * 1.6, 0.88)))
 	var c := size * 0.5 + Vector2(0, -170)
-	var r: int = clampi(int(arg), 0, 6)
+	var r: int = clampi(int(arg), 0, D.Ranah.R.size() - 1)
 	for i in 36:   # sinar tinta
 		var a := TAU * i / 36.0 + _t * 0.05
 		var l := (330.0 + 110.0 * sin(i * 2.7 + _t)) * clampf(_t - 0.3, 0.0, 1.0)
@@ -319,7 +356,7 @@ func _draw_ascend() -> void:
 		if prev: draw_colored_polygon(PackedVector2Array([prev[0], now[0], now[1], prev[1]]), K.CIN)
 		prev = now
 	var z := clampf((_t - 0.5) * 3.0, 0.0, 1.0)
-	if z > 0.0: K.text_mid(self, "segel", REALM_CH[r], c, int(lerpf(320, 200, z)), Color(K.PAPER, z))
+	if z > 0.0: K.text_mid(self, "segel", D.Ranah.R[r][1], c, int(lerpf(320, 200, z)), Color(K.PAPER, z))
 
 # ---------- judul bab ----------
 func _bab() -> void:
@@ -333,11 +370,16 @@ func _bab() -> void:
 	create_tween().tween_property(v, "modulate:a", 1.0, 0.8).set_delay(0.5)
 	Sfx.play("gong", Vector2.INF, -8.0)
 
+## 1..39 dalam aksara Han.
+static func _angka(n: int) -> String:
+	var s := "" if n % 10 == 0 else "一二三四五六七八九"[n % 10 - 1]
+	return s if n < 10 else ("" if n < 20 else "一二三"[n / 10 - 1]) + "十" + s
+
 ## Goresan kuas di bawah angka bab, seperti sampul gulungan.
 func _draw_bab() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), K.INK)
 	var c := size * 0.5 + Vector2(0, -90)
-	K.text_mid(self, "segel", "一二三四五六七八"[clampi(int(arg), 1, 8) - 1], c + Vector2(0, -60), 230, Color(K.PAPER, clampf(_t * 1.4, 0.0, 1.0)))
+	K.text_mid(self, "segel", _angka(int(arg)), c + Vector2(0, -60), 230 if int(arg) <= 10 else 180, Color(K.PAPER, clampf(_t * 1.4, 0.0, 1.0)))
 	var n := int(clampf(_t / 0.7, 0.0, 1.0) * 120.0)
 	for i in n:
 		var u := i / 119.0
@@ -345,6 +387,11 @@ func _draw_bab() -> void:
 		draw_rect(Rect2(c.x - 330 + u * 660, c.y + 112 - h * 0.5 - 10.0 * sin(PI * u), 6.0, h), K.CIN if (i * 7) % 11 or u < 0.6 else K.CIN_DK)
 
 func _input(e: InputEvent) -> void:
+	if _tunggu >= 0 and e is InputEventKey and e.pressed and not e.echo:
+		get_viewport().set_input_as_handled()
+		if e.keycode == KEY_ESCAPE: _batal_tunggu()
+		else: _ganti_tombol(e.physical_keycode if e.physical_keycode else e.keycode)
+		return
 	if kind != "bab" or not e.is_pressed() or e.is_echo() or not (e is InputEventKey or e is InputEventMouseButton): return
 	get_viewport().set_input_as_handled()
 	if _t > 0.5: _tutup_bab()
@@ -353,9 +400,11 @@ func _tutup_bab() -> void:
 	if ui.panel == self: ui.close()
 
 func _ending() -> void:
-	var v := _framed(Vector2(1100, 800), "Tamat", "終")
-	v.add_child(K.para("Langit yang robek sudah menutup, sembilan nadi hidup lagi, dan bangku di beranda masih saja basah.", 28))
-	v.add_child(K.para({"laras": "Hong Ling masih menghitung lentera setiap malam. Kalau hitungannya kebetulan benar, kalian berdua pura-pura tidak sadar.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk melatih kesabaran murid.",
+	var dua: bool = arg == "tamat2"
+	var v := _framed(Vector2(1100, 800), "Tamat" if dua else "Akhir babak pertama", "終")
+	v.add_child(K.para("Langit tidak lagi menagih siapa pun. Hujan turun pelan di Cloudrest, dan di bangku yang miring itu selalu ada yang mau bergeser." if dua else "Langit yang robek sudah menutup, sembilan nadi hidup lagi, dan bangku di beranda masih saja basah.", 28))
+	if dua: v.add_child(K.para("%s berdiri dengan %d murid, %d daerah, dan %d anak yang memanggilmu pulang untuk makan." % [Sekte.nama, Sekte.murid.jumlah(), Sekte.wilayah.milik("kita").size(), Sekte.keluarga.anak().size()] if not Sekte.keluarga.anak().is_empty() else "%s berdiri dengan %d murid dan %d daerah. Semua orang hafal di mana cangkirmu ditaruh." % [Sekte.nama, Sekte.murid.jumlah(), Sekte.wilayah.milik("kita").size()], 28, K.JADE))
+	else: v.add_child(K.para({"laras": "Hong Ling masih menghitung lentera setiap malam. Kalau hitungannya kebetulan benar, kalian berdua pura-pura tidak sadar.", "bayu": "Lin Feng menulis buku lelucon. Sekte tetangga memakainya untuk melatih kesabaran murid.",
 		"kirana": "Bai Xue selalu bangun sebelum matahari terbit karena takut ketinggalan pagi. Sampai sekarang belum pernah ketinggalan."}.get(GS.pasangan, "Rumahmu selalu ramai, dan semua orang di dalamnya hafal di mana cangkirmu ditaruh."), 28))
 	var g := GridContainer.new()
 	g.columns = 2
@@ -368,6 +417,6 @@ func _ending() -> void:
 			["Musuh dikalahkan", str(kills)], ["Pedang", "Tempaan +%d" % GS.sword], ["Jurus dikuasai", "%d dari 5" % GS.skills.size()], ["Kisah sampingan", "%d dari %d" % [GS.sampingan.values().count(-1), D.SIDE.size()]]]:
 		g.add_child(K.label(p[0], 25, K.GOLD)); g.add_child(K.label(p[1], 25))
 	v.add_child(K.gap())
-	first = K.button("Tetap di pulau", ui.close, true)
+	first = K.button("Lanjut bermain", ui.close, true)
 	v.add_child(first)
 	v.add_child(K.button("Simpan, lalu ke layar judul", ui.to_title))

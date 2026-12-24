@@ -2419,13 +2419,39 @@ ORANG |= {
 }
 
 
+# ============================================================ barang bawaan orang lalu-lalang (ramai.gd): 32x32 per kolom, kaki orangnya di (16, 32)
+def bawaan(c, f):
+    if f == 0:      # pikulan bambu, dua keranjang
+        c.tube([(3, 17.5), (16, 15.6), (29, 17.5)], .9, "bamboo", top=4)
+        for x in (4.5, 27.5):
+            c.seg((x, 18), (x, 21), "rami", 3)
+            c.ell(x, 23.5, 3.6, 3, "wood")
+            c.ell(x, 21.8, 2.8, 1.2, "forest" if x < 9 else "peach", line=0)
+    elif f == 1:      # karung di bahu
+        c.ell(23, 14, 4.6, 3.6, "sand", rot=-.25)
+        c.px([(18, 13), (18, 14)], "brown", 2)
+    elif f in (2, 3):      # payung kertas minyak
+        w = ("cloth_r", "teal")[f - 2]
+        c.seg((21, 4), (21, 19), "wood", 2)
+        c.poly([(16, -1), (7, 5), (5, 8), (27, 8), (25, 5)], w, idx=3)
+        for x in (10, 16, 22):
+            c.seg((16, 0), (x, 7), w, 4 if x < 16 else 2)
+        c.px([(16, 0)], "gold", 4)
+    else:      # lentera ronda
+        c.seg((21, 15), (25, 15), "wood", 2)
+        c.ell(25, 19, 2.2, 2.8, "fire", dim=0)
+        c.px([(25, 16), (25, 22)], "gold", 3)
+
+
 GAMBAR = {"wajah_" + f.__name__: (lambda f=f: potret(f)) for f in WAJAH}
 GAMBAR |= {"npc_" + f.__name__: (lambda n="n_" + f.__name__: lembar(24, 32, 2, globals()[n])) for f in WAJAH}
 GAMBAR |= ORANG
+GAMBAR["o_bawaan"] = lambda: lembar(32, 32, 5, bawaan)
 
 
 def periksa(n, im):
     """Ukuran, isi tiap bingkai, dan kain seragam yang benar-benar netral supaya bisa diwarnai."""
+    if n == "o_bawaan": return
     ukuran = (64, 320) if n.startswith("wajah_") else (32, 48) if n.startswith("npc_") else (72, 128) if n.startswith(("o_anak", "o_remaja")) else (96, 192)
     assert im.shape[:2] == ukuran, (n, im.shape)
     if n.startswith(("o_", "laku_")):

@@ -273,6 +273,11 @@ func uji_barang() -> void:
 	ok(not mu.beri_barang(a.no, "p_luka") and not mu.beri_barang(a.no, "kayu") and kas.g.p_luka == 1, "yang tidak berguna tidak terpakai")
 	mu.usir(a.no)
 	ok(kas.g.get("ped3", 0) == 1 and mu.jumlah() == 0, "alat sekte ditinggal saat pergi")
+	var tinggal := orang({"setia": 60})
+	var pamit := orang({})
+	st = tinggal.setia
+	ok(mu.pergi(pamit.no) and mu.jumlah() == 1 and tinggal.setia == st, "pergi sendiri tidak menyinggung yang tinggal")
+	mu.usir(tinggal.no)
 
 func uji_pangkat() -> void:
 	var a := orang({"tahap": 40})

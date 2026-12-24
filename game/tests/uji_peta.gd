@@ -26,7 +26,7 @@ func _jalan() -> void:
 	main.start("api", false)
 	GS.world_seed = benih
 	for id: String in D.PETA:
-		if hanya and not id in hanya: continue
+		if hanya and not id in hanya or not D.PETA_SKRIP.has(id): continue      # benua: uji_benua.gd
 		GS.bendera["kenal_kirana"] = true
 		var t := Time.get_ticks_msec()
 		main.pergi(id)

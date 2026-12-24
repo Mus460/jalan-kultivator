@@ -222,7 +222,7 @@ func angkat_anak() -> Dictionary:
 
 func _angkat(o: Dictionary) -> Dictionary:
 	var a := _tambah({"lahir": Sekte.hari - TAHUN * Sekte.rng.randi_range(4, 9), "asal": "angkat"}.merged(o, true))
-	Sekte.kabar("%s dari Little School sekarang jadi anakmu." % a.nama, "keluarga", true)
+	Sekte.kabar("%s sekarang jadi anakmu." % a.nama, "keluarga", true)
 	Bus.sekte_berubah.emit()
 	return a
 

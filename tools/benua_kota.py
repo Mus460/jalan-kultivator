@@ -32,6 +32,19 @@ def pakai(tema):
 pakai("")
 
 
+def lumut(ramp, banyak=.62, f=None):
+    """Bahan apa saja yang mulai ditumbuhi: bercak hijau, lebih rapat di kaki."""
+    f = f or balok(ramp, 10, 5)
+    def g(a, b, w, h):
+        c, m = f(a, b, w, h); q = acak(a // 4 + 17, b // 3 + 5) * .6 + acak(a // 2, b // 2 + 9) * .4 - np.asarray(b) / max(h, 1) * .12
+        return np.where((q > banyak)[..., None], R["k_pohon"][np.where(acak(a, b) > .5, 3, 2)], c), m
+    return g
+
+def retak(tinggi, mat):
+    """Dinding yang puncaknya patah menurut tinggi(a)."""
+    return lambda a, b, w, h: (mat(a, b, w, h)[0], b < tinggi(a))
+
+
 class Kota(Seni):
     def __init__(s, w, d, ky=.6, naik=4):
         super().__init__(w, d, 2, ky); s.tiang, s.batu, s.ujung, s.naik, s.zd = "k_tiang", "k_batu", "k_ujung", naik, 6
@@ -52,8 +65,19 @@ class Kota(Seni):
         t, u = np.meshgrid(np.linspace(0, TAU, int(r * 18)), np.linspace(-1.5, 1.5, int(r * 9))); nx, ny, nz = np.cos(t) * np.cos(u), np.sin(t) * np.cos(u), np.sin(u)
         s.add(cx + r * nx, cy + r * ny, cz + r * tinggi * nz, R[ramp][np.clip(np.round(2.8 + geser + 2.2 * (-.35 * nx + .45 * ny + .7 * nz)), 1, 5).astype(int)])
 
+    def acak2(s, x0, x1, y0, y1): return S.ACAK.uniform(x0, x1), S.ACAK.uniform(y0, y1)
+
     def gerigi(s, x0, x1, y0, y1, z, mat, t=5, lb=5, jeda=9):
         for a in np.arange(x0, x1 - lb + .1, jeda): s.kotak(a, a + lb, y0, y1, z, z + t, mat)
+
+    def balik(s, w, d):
+        """Bangunan yang sama menghadap timur: x dan y ditukar, sisi terang dan teduh ikut bertukar."""
+        depan = {i for i, q in enumerate(s.p) if len(q) and np.ptp(q[:, 1]) < .01}
+        for i, q in enumerate(s.p):
+            q = q.copy(); q[:, 0], q[:, 1] = s.p[i][:, 1] + d * 8, s.p[i][:, 0] - w * 8
+            q[:, 3:] = np.clip(q[:, 3:] * (TEDUH if i in depan else 1 / TEDUH if i in s.sisi else 1), 0, 255); s.p[i] = q
+        s.sisi = depan; s.paruh = []; s.l3 = [(y + d * 8, x - w * 8, z, r) for x, y, z, r in s.l3]; s.lebar = d * 16 + (24 if d < 2 else 8)
+        return s
 
     def perahu(s, cx, cy, L, z, ramp="bark", layar="k_kain", tinggi=40):
         a, b = np.meshgrid(np.arange(-L, L, .35), np.linspace(-1, 1, 60)); q = a / L; lb = L * .3 * np.sqrt(np.clip(1 - np.abs(q) ** 3, 0, 1)); top = 9 + 9 * np.abs(q) ** 2.6
@@ -271,6 +295,104 @@ def puing():
     for _ in range(9): x, y = r.uniform(-32, 8), r.uniform(-18, -5); s.kotak(x, x + 4, y - 3, y, 2.5, 3.8, polos("k_atap", 3), polos("k_atap", 4))      # genteng jatuh
     for x, y in ((-30, -24), (-6, -25), (26, -12), (-18, -4), (12, -5)): s.rumpun(x, y, 3, 8, "k_pohon", 9)
     s.daun(-36, -27, 26, 5, "k_pohon"); s.daun(-31, -26, 33, 4, "k_pohon")
+    return s
+
+# ---------- reruntuhan Cloudrest ----------
+def aula_runtuh():
+    """Balairung lama: atapnya sudah tidak ada, sebatang pinus duduk di tempat ketua, papan namanya jatuh di kaki tangga."""
+    s = Kota(10, 5); m = "k_batu"; z = 10; lantai = lambda a, b, w, h: (np.where((acak(a // 5 + 3, b // 4) > .74)[..., None], R["k_pohon"][np.where(acak(a, b) > .5, 3, 2)], ubin(m)(a, b, w, h)[0]), None)
+    s.kotak(-76, 76, -76, -14, 0, z, lumut(m), lantai)
+    for k in range(4): s.kotak(-17 + k, 17 - k * 2, -14 + k * 2, -12 + k * 2, 0, z * (3.6 - k) / 4, lumut(m, .5), lumut(m, .55, polos(m, 4)))      # tangga berlumut, sudutnya gompal
+    f = lambda a: 46 - np.abs(a - 14) * .55 + 6 * acak(a // 6, a * 0 + 3); g = lambda a: 13 + np.clip(a - 52, 0, 40) * .8 + 5 * acak(a // 5, a * 0 + 8)
+    for x0, x1, t in ((-72, -14, f), (0, 72, g)):
+        for y in (-70, -66): s.selatan(x0, x1, y, z, z + 52, retak(t, lumut("plaster", .74, balok("plaster", 14, 7)) if y == -66 else balok(m, 9, 5)))
+        a, b = np.meshgrid(np.arange(x0, x1, .4), np.arange(-70, -66, .4)); s.add(a, b, z + t(np.floor(a - x0)), R[m][5])
+    s.selatan(-60, -42, -65.6, z + 8, z + 30, lambda a, b, w, h: (R["black"][1], np.hypot(a - 9, b - 11) < 8.5))      # bekas jendela bulan
+    for x, y, h in ((-60, -22, 40), (-36, -22, 9), (36, -22, 24), (60, -22, 34), (-62, -50, 22), (62, -50, 7)):
+        s.kotak(x - 5, x + 5, y - 5, y + 5, z, z + 3, polos(m, 3), polos(m, 5)); s.tabung(x, y, 3.2, z + 3, z + h, "k_tiang"); s.cakram(x, y, z + h + .3, 3, "k_tiang", 1, f=lambda a, b, q: R["k_tiang"][np.where((a + b) > 0, 1, 2)])
+    s.garis((-34, -26, z + 3), (4, -38, z + 3), "k_tiang", 3, 6); s.garis((30, -40, z + 2), (56, -28, z + 2), "k_tiang", 2, 5)      # tiang rebah
+    X, Y = np.meshgrid(np.arange(-72, -46, .3), np.arange(-64, -30, .3)); u = (Y + 64) / 34; q = np.floor(X).astype(int)      # sudut atap terakhir, merosot
+    s.add(X, Y, z + 40 - 30 * u - (X + 72) * .3, R["k_atap"][np.where(q % 4 == 0, 1, np.where(np.floor(Y).astype(int) % 5 == 4, 2, 3 + (q % 4 == 2)))], acak(q // 4, np.floor(Y / 5)) + (X + 72) / 60 < 1.02)
+    s.pohon(14, -44, 40, 13, "k_pohon", z)      # pinus di tempat ketua duduk
+    a, b = np.meshgrid(np.arange(0, 36, .3), np.arange(0, 13, .3)); tepi = (a < 1.4) | (a > 34.6) | (b < 1.4) | (b > 11.6); huruf = (a % 11 > 3) & (a % 11 < 9) & (b > 3) & (b < 10) & ((np.floor(a) + np.floor(b * 1.3)) % 3 != 0)
+    s.add(21 + a, -7.5 - b * .35 + a * .05, 1 + b * .9 - a * .12 + 3, np.where(tepi[..., None], R["gold"][2], np.where(huruf[..., None], R["gold"][4], R["blue"][1])), ~((np.abs(a - 20 - b * .5) < .7) | (a > 29) & (b > 8)))      # papan nama, retak
+    for _ in range(26): x, y = s.acak2(-72, 72, -62, -18); s.karang(x, y, 1.4 + 2.4 * abs(np.sin(x)), z - 1, m)
+    for _ in range(14): x, y = s.acak2(-70, 10, -56, -18); s.kotak(x, x + 4, y - 3, y, z, z + 1.4, polos("k_atap", 3), polos("k_atap", 4))
+    for x, y in ((-70, -18), (-22, -17), (50, -16), (70, -34), (-8, -62), (34, -62), (-48, -60), (24, -10), (-28, -9), (72, -12)): s.rumpun(x, y, z if y < -14 else 0, 9, "k_pohon", 9)
+    s.daun(-74, -66, 48, 5, "k_pohon"); s.daun(-66, -65, 54, 4, "k_pohon"); s.daun(70, -66, 38, 5, "k_pohon")
+    return s
+
+def gapura_runtuh():
+    """Gerbang lama: satu tiang masih berdiri memikul separuh balok, pasangannya tinggal tunggul."""
+    s = Kota(6, 1); s.lebar = 112; m = "k_batu"
+    s.kotak(-47, -34, -16, 0, 0, 6, lumut(m)); s.kotak(-46, -35, -15, -1, 6, 48, lumut(m, .66)); s.kotak(-47, -34, -16, 0, 48, 51, polos(m, 4), polos(m, 5))
+    s.kotak(34, 47, -16, 0, 0, 6, lumut(m)); s.selatan(35, 46, -1, 6, 26, retak(lambda a: 17 - a * 1.1 + 3 * (a % 3 == 0), lumut(m, .6))); s.timur(46, -15, -1, 6, 11, balok(m, 9, 5)); s.kotak(35, 46, -14, -2, 5, 10, polos(m, 3), polos(m, 4))
+    s.garis((-46, -8, 53), (6, -8, 47), "k_tiang", 3, 6); s.garis((-40, -8, 60), (-12, -8, 57), "k_tiang", 2, 4); s.garis((5, -8, 48), (9, -7, 40), "k_tiang", 1, 3)
+    X, Y = np.meshgrid(np.arange(-50, -8, .3), np.arange(-20, 3, .3)); q = np.floor(X).astype(int); k = np.abs(Y + 8.5) / 11.5      # sisa atap di atas balok
+    s.add(X, Y, 72 - 10 * k - (X + 50) * .11, R["k_atap2"][np.where(q % 4 == 0, 1, np.where(Y > -8.5, 3 + (q % 4 == 2), 2))], acak(q // 4, np.floor(Y / 4)) + (X + 50) / 60 < 1.1)
+    s.garis((10, -3, 3), (44, -10, 5), "k_tiang", 3, 6); s.daun(-46, -6, 56, 5, "k_pohon"); s.daun(-40, -3, 50, 3.6, "k_pohon")
+    for _ in range(12): x, y = s.acak2(8, 46, -14, -1); s.karang(x, y, 1.6 + 2.2 * abs(np.sin(x)), 0, m)
+    for x, y in ((-48, -2), (-30, -4), (33, -3), (48, -2), (18, -2)): s.rumpun(x, y, 0, 9, "k_pohon", 8)
+    return s
+
+def tembok_runtuh():
+    s = Kota(4, 1); s.lebar = 72; m = "k_batu"; f = lambda a: 27 - 20 * np.exp(-((a - 41) / 11) ** 2) - (a > 54) * 9 - (a // 6 % 2) * 3; d = lumut(m, .66)
+    s.selatan(-32, 32, -2, 0, 30, retak(f, d)); s.timur(32, -14, -2, 0, 14, d); a, b = np.meshgrid(np.arange(-32, 32, .4), np.arange(-14, -2, .4)); s.add(a, b, f(np.floor(a + 32)), R[m][np.where(acak(a // 3, b // 3) > .5, 5, 4)])
+    for z in np.arange(0, 28, .5): s.add(a, b, z, R[m][np.where(acak(a // 3, z // 3) > .5, 3, 2)], (z < f(np.floor(a + 32)) - .4) & (z > f(np.floor(a + 32) + 2) - 1))      # sisi patahan, tanpa lubang
+    s.selatan(-32, 32, -14, 0, 30, retak(f, balok(m, 11, 5)))
+    for x, y, r in ((6, 0, 4), (13, 2, 3), (2, 3, 2.4), (18, -1, 3.4), (28, 1, 2)): s.karang(x, y - 1, r, 0, m)
+    for x in (-30, -14, 8, 24): s.rumpun(x, 0, 0, 8, "k_pohon", 7)
+    s.daun(-24, -3, 26, 4.5, "k_pohon"); s.daun(-19, -2, 20, 3.4, "k_pohon")
+    return s
+
+def tiang_runtuh():
+    """Tiang patah: tunggulnya tegak, badannya rebah di rumput."""
+    s = Kota(3, 1); m = "k_batu"; s.kotak(-22, -9, -14, -1, 0, 5, lumut(m, .55), polos(m, 4)); s.tabung(-15.5, -7.5, 4.2, 5, 25, "k_tiang"); s.cakram(-15.5, -7.5, 25.3, 4, "k_tiang", 1, f=lambda a, b, q: R["k_tiang"][np.where((a * .7 + b) > 0, 1, 2)])
+    s.garis((-4, -9, 3), (12, -6, 3), "k_tiang", 3, 6.4); s.garis((15, -6, 3), (22, -4, 3), "k_tiang", 3, 6.4); s.karang(-3, -2, 2.6, 0, m); s.karang(19, -11, 3, 0, m)
+    for x, y in ((-23, -2), (-7, -1), (13, -1), (4, -13)): s.rumpun(x, y, 0, 8, "k_pohon", 7)
+    return s
+
+def sapu():
+    """Bangku batu Old Gu, sapu yang bersandar, dan setumpuk daun yang baru saja dikumpulkan."""
+    s = Kota(3, 1); m = "k_batu"
+    for a in (-19, -3): s.kotak(a - 2.5, a + 2.5, -11, -4, 0, 6, balok(m, 5, 3))
+    s.kotak(-24, 2, -13, -3, 6, 9, lumut(m, .8, polos(m, 4)), polos(m, 5)); s.garis((3, -9, 1), (-3, -13, 25), "wood", 4, 1.4)
+    for a in np.linspace(-2.4, 2.4, 9): s.garis((3, -9, 9), (4 + a, -7 + a * .4, 0), "jerami", 3, .8)
+    for i in range(70): x, y = s.acak2(-1, 1, -1, 1); q = max(0, 1 - np.hypot(x, y)); s.add(np.array([15 + x * 8, 16 + x * 8]), -6 + y * 5, q * 6, R[("fire", "peach", "k_pohon")[i % 3]][2 + i % 3])
+    return s
+
+# ---------- penanda kota ----------
+def pohon_raya():
+    """Mistroot: pohon yang masih tumbuh di tengah kota, akarnya jadi tangga, dahannya jadi tiang lentera."""
+    s = Kota(5, 4); s.lebar = 120; cy = -32
+    for i, q in enumerate(np.arange(9) * TAU / 9 + .3):
+        u = np.linspace(0, 1, 26); l = 38 - 9 * (i % 2); x, y = 9 * np.cos(q + u * .5) + u * l * np.cos(q + u * .5), cy + (9 + u * l * .8) * np.sin(q + u * .5) * .8
+        for k in range(25): s.garis((x[k], y[k], 13 * (1 - u[k]) ** 2), (x[k + 1], y[k + 1], 13 * (1 - u[k + 1]) ** 2), "bark", 3, 6 * (1 - u[k]) + 1.6)
+    s.putar(0, cy, 0, [(0, 17), (10, 13), (30, 9.5), (58, 9), (70, 12)], "bark", lambda c, t, z, k: np.where(((np.floor(t * 9 + np.sin(z * .16) * 1.4) % 3) == 0)[..., None], R["bark"][1], c))
+    for a, b, h in ((-30, 4, 84), (30, 0, 88), (-14, 18, 78), (16, 20, 80), (0, -14, 98)): s.garis((0, cy, 60), (a, cy + b, h), "bark", 3, 5)
+    for a, b, h, r in ((-34, 2, 92, 17), (34, -2, 96, 18), (-14, 20, 88, 16), (18, 22, 90, 16), (0, -10, 114, 23), (-20, -16, 108, 17), (22, -18, 110, 17)): s.daun(a, cy + b, h, r, "k_pohon")
+    for a, b, h in ((-38, 10, 66), (36, 10, 68), (-16, 30, 60), (18, 32, 58), (2, 26, 50)): s.garis((a, cy + b, h), (a, cy + b, h + 14), "jerami", 3, .7); s.lentera(a, cy + b, h - 6)
+    s.selatan(-5, 5, cy + 12.6, 3, 17, lambda a, b, w, h: (R["black"][1], np.hypot(a - 5, np.maximum(b - 8, 0)) < 4.6)); s.cahaya(0, cy + 14, 9, 50)
+    return s
+
+def landasan():
+    """Hammerfall: landasan raksasa dan palu yang tidak ada orang sanggup mengangkat."""
+    s = Kota(4, 3); b = "besi"; cy = -22
+    s.kotak(-31, 31, -45, -3, 0, 5, balok("k_batu", 11, 5), ubin("k_batu")); s.kotak(-24, 24, -39, -8, 5, 10, balok("k_batu", 9, 5), ubin("k_batu"))
+    s.kotak(-15, 15, cy - 9, cy + 9, 10, 15, polos(b, 3), polos(b, 4)); s.kotak(-9, 9, cy - 6, cy + 6, 15, 24, polos(b, 2)); s.kotak(-17, 13, cy - 9, cy + 9, 24, 36, lambda a, h, w, t: (R[b][np.where(h >= t - 2, 5, np.where(h < 2, 1, 3))], None), polos(b, 4))
+    x, t = np.meshgrid(np.arange(13, 29, .3), np.linspace(0, TAU, 60)); r = 7 * (1 - (x - 13) / 16.5); s.add(x, cy + r * np.cos(t), 31 + r * .7 * np.sin(t), R[b][np.clip(np.round(3 + 1.6 * np.sin(t)), 1, 5).astype(int)])
+    s.garis((-6, cy, 40), (-6, cy, 86), "wood", 3, 4.6); s.kotak(-20, 8, cy - 8, cy + 8, 36, 52, lambda a, h, w, t: (R["k_ujung"][np.where((a < 3) | (a >= w - 3), 4, 2)], None), polos("k_ujung", 4)); s.kain(-9, -3, cy + 2.8, 58, 74, "k_kain")
+    for a in (-1, 1): s.kotak(a * 27 - 4, a * 27 + 4, -11, -3, 5, 11, balok(b, 5, 3)); s.busur_api(a * 27, -7, 11, 4.4, 14)
+    return s
+
+def obor_raya():
+    """Ashfall: menara api yang menyala siang malam supaya orang tidak tersesat dalam hujan abu."""
+    s = Kota(4, 3); cy = -24
+    s.kotak(-28, 28, -46, -3, 0, 6, balok("k_batu", 11, 5), ubin("k_batu")); s.kotak(-19, 19, cy - 15, cy + 15, 6, 12, balok("k_batu", 9, 5), ubin("k_batu"))
+    s.putar(0, cy, 12, [(0, 13), (6, 10), (34, 7), (44, 9), (47, 15), (56, 19), (58, 19), (58, 16)], "besi", lambda c, t, z, k: np.where((np.abs(z - 40) < 1.6)[..., None], R["gold"][4], c)); s.cakram(0, cy, 68, 16, "bara", 3)
+    s.busur_api(0, cy, 68, 15, 44); s.cahaya(0, cy, 84, 150)
+    for a in (-1, 1):
+        s.kain(a * 11 - 4, a * 11 + 4, cy + 15.4, 14, 30, "k_kain"); s.guci(a * 23, -8, 6, 3.6, 9, "volcano", None); s.busur_api(a * 23, -8, 14, 3, 9)
     return s
 
 def tambang():
@@ -541,13 +663,16 @@ R["ap"] = hx("0b0916 181424 2b2536 453c4c 6a6070 aa9eb0")
 KOTA = {      # nama: (pembuat, lebar, dalam)
     "gerbang": (gerbang, 6, 1), "tembok": (tembok, 4, 1), "rumah": (rumah, 5, 3), "rumah2": (rumah2, 4, 3), "toko": (toko, 5, 3), "kedai": (kedai, 5, 3), "lapak": (lapak1, 3, 1), "lapak2": (lapak2, 3, 1), "menara": (menara, 3, 2),
     "kuil": (kuil, 7, 4), "istana": (istana, 14, 6), "paviliun": (paviliun, 4, 3), "balai": (balai, 7, 4), "gudang": (gudang, 5, 3), "sumur": (sumur, 2, 1), "patung": (patung, 2, 1), "dermaga": (dermaga, 6, 3), "barak": (barak, 7, 3),
+    "gerbang_y": (lambda: gerbang().balik(6, 1), 1, 6), "tembok_y": (lambda: tembok().balik(4, 1), 1, 4), "rumah_y": (lambda: rumah().balik(5, 3), 3, 5), "rumah2_y": (lambda: rumah2().balik(4, 3), 3, 4), "toko_y": (lambda: toko().balik(5, 3), 3, 5),
+    "aula_runtuh": (aula_runtuh, 10, 5), "gapura_runtuh": (gapura_runtuh, 6, 1), "tembok_runtuh": (tembok_runtuh, 4, 1), "tembok_runtuh_y": (lambda: tembok_runtuh().balik(4, 1), 1, 4), "tiang_runtuh": (tiang_runtuh, 3, 1), "sapu": (sapu, 3, 1),
+    "pohon_raya": (pohon_raya, 5, 4), "landasan": (landasan, 4, 3), "obor_raya": (obor_raya, 4, 3),
     "panji": (panji, 1, 1), "puing": (puing, 5, 2), "tambang": (tambang, 5, 3), "gubuk": (gubuk, 4, 2), "tenda": (tenda, 5, 2),
 }
 MARKAS = {      # faksi: (pembuat, provinsi asal)
     "zhao": (m_zhao, "padang"), "azure": (m_azure, "bambu"), "crimson": (m_crimson, "api"), "iron": (m_iron, "gunung"), "ledger": (m_ledger, "padang"), "beast": (m_beast, "rimba"), "lotus": (m_lotus, "bambu"), "nether": (m_nether, "rimba"),
     "thunder": (m_thunder, "padang"), "star": (m_star, "bintang"), "frost": (m_frost, "salju"), "sand": (m_sand, "pasir"), "crow": (m_crow, "api"),
 }
-TETAP = {"istana": "padang", "panji": ""}      # hanya punya satu rupa
+TETAP = {"istana": "padang", "panji": "", "pohon_raya": "rimba", "landasan": "gunung", "obor_raya": "api", "aula_runtuh": "", "gapura_runtuh": "", "tembok_runtuh": "", "tembok_runtuh_y": "", "tiang_runtuh": "", "sapu": ""}      # hanya punya satu rupa
 
 def _buat(f, tema=""):
     def g():

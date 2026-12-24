@@ -41,6 +41,7 @@ const KEYS := {
 	"attack": [KEY_J], "dash": [KEY_SPACE], "skill1": [KEY_1], "skill2": [KEY_2], "skill3": [KEY_3],
 	"skill4": [KEY_4], "skill5": [KEY_5], "meditate": [KEY_Q], "breakthrough": [KEY_B], "interact": [KEY_E],
 	"fly": [KEY_F], "bag": [KEY_I], "map": [KEY_M], "heal": [KEY_H], "menu": [KEY_ESCAPE],
+	"agung1": [KEY_Z], "agung2": [KEY_X], "agung3": [KEY_C], "agung4": [KEY_V], "sekte": [KEY_G], "kabar": [KEY_N],      # agung1..4 bisa diganti di pengaturan (ui.gd)
 }
 
 func _enter_tree() -> void:

@@ -280,14 +280,14 @@ func _run() -> void:
 	ok(ui.kind == "ascend", "layar naik ranah")
 	await key(KEY_ENTER)
 	await wait()
-	gs.quest = gs.D.QUESTS.size() - 1; gs.stage = 24
-	bus.talk.emit(gs.D.QUESTS[-1].npc)
+	gs.quest = gs.D.awal_babak_dua() - 1; gs.stage = 24
+	bus.talk.emit(gs.D.QUESTS[gs.quest].npc)
 	await wait()
 	for i in 120:
 		if ui.kind != "talk": break
 		await key(KEY_E)
 	await shot("19_tamat", 0.5)
-	ok(ui.kind == "ending", "layar tamat setelah misi terakhir")
+	ok(ui.kind == "ending", "layar tamat setelah misi terakhir babak pertama")
 	await key(KEY_ENTER)
 	await wait()
 	ok(ui.kind == "" and not paused, "lanjut setelah tamat")

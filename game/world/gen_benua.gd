@@ -111,8 +111,7 @@ func generate(seed_value: int) -> void:
 static func selesai() -> void:
 	if World.peta != Wil.RUMAH: return
 	GS.get_node("/root/Sekte").bangunan.pasang()
-	for b: Dictionary in World.buildings:      # dermaga sekte jadi tempat naik Perahu Awan
-		if b.art.begins_with("b_s_dermaga"): World.gerbang = World.lapang(b.pos + Vector2(0, 14))
+	World.rapikan_rumah()
 
 func _noise(salt: int, freq: float, oct := 3) -> FastNoiseLite:
 	var n := super(salt, freq, oct)
@@ -165,7 +164,8 @@ func _rencana() -> void:
 			continue
 		var kecil: bool = f != "" and preload("res://logic/sekte/data/faksi.gd").F[f].besar == "kecil"
 		var u: Vector2i = UKURAN.get(jenis, Vector2i(20, 19) if kecil else Vector2i(29, 27))
-		var t := {"jenis": jenis, "faksi_situs": f, "faksi": f if f != "" else pemilik, "kecil": kecil, "hw": u.x, "hh": u.y, "bioma": tema, "tenda": id == "w13", "aula": 0}
+		if jenis == "kota": u = KOTA[id].ukuran
+		var t := {"jenis": jenis, "faksi_situs": f, "faksi": f if f != "" else pemilik, "kecil": kecil, "hw": u.x, "hh": u.y, "bioma": tema, "aula": 0}
 		if utama.is_empty():
 			t["c"] = Vector2i(128, 128) if jenis in ["rumah", "ibukota"] else Vector2i(128 + rng.randi_range(-9, 9), 130 + rng.randi_range(-8, 8))
 			if jenis == "pelabuhan": t.c.x = 172; laut_paksa = true
@@ -554,7 +554,8 @@ func _tanah(b: String, e: float, pt: float, wd: float) -> int:
 # ---------- situs ----------
 func _sect() -> void:
 	match utama.jenis:
-		"ibukota", "kota": _kota(utama)
+		"ibukota": _ibukota(utama)
+		"kota": _kota(utama)
 		"pelabuhan": _pelabuhan(utama)
 		"rumah": _rumah(utama)
 		_: call("_" + utama.jenis, utama)

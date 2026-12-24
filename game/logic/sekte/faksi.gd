@@ -70,7 +70,12 @@ func antar(a: String, b: String) -> int:
 	return s.antar.get(_kunci(a, b), _dasar(a, b)) if F.has(a) and F.has(b) else 0
 func _ubah_antar(a: String, b: String, n: int) -> void: s.antar[_kunci(a, b)] = clampi(antar(a, b) + n, -100, 100)
 
-func daya_prajurit(id: String) -> float: return (25.0 + 5.0 * mini(4, UKURAN[F[id].besar])) * pow(1.04, Wil.tingkat(Wil.markas(id)))
+func daya_prajurit(id: String) -> float: return (25.0 + 5.0 * mini(4, UKURAN[F[id].besar])) * _tajam(id)
+## Mutu prajurit dari tingkat markasnya; tidak pernah berubah, dan mencari markas berarti menyisir seluruh benua.
+static var _ingat_tajam := {}
+static func _tajam(id: String) -> float:
+	if not _ingat_tajam.has(id): _ingat_tajam[id] = pow(1.04, Wil.tingkat(Wil.markas(id)))
+	return _ingat_tajam[id]
 func daya(id: String) -> float:
 	if not _hidup(id): return 0.0
 	var f: Dictionary = s.f[id]
@@ -82,8 +87,10 @@ func _umur() -> int: return maxi(0, Sekte.hari - s.mulai)
 func batas(id: String) -> int: return 3 + 3 * (1 + UKURAN[F[id].besar] / 3 + mini(4, _umur() / 60))
 func _maks_prajurit(id: String, luas: int) -> int:
 	return int(F[id].prajurit * (0.5 + 0.5 * minf(3.0, float(luas) / _luas_awal(id))) * (1.0 + minf(1.0, _umur() / 300.0)))
+static var _ingat_luas := {}
 static func _luas_awal(id: String) -> int:
-	return maxi(1, Wil.W.values().filter(func(w: Array) -> bool: return w[3] == id).size())
+	if not _ingat_luas.has(id): _ingat_luas[id] = maxi(1, Wil.W.values().filter(func(w: Array) -> bool: return w[3] == id).size())
+	return _ingat_luas[id]
 
 ## Pasukan yang menjaga satu daerah: {prajurit, jago, dp}, dayanya sama dengan wilayah.daya_tahan(w). Tanpa undian, supaya ramalan di UI tidak berkedip.
 func jaga(w: String) -> Dictionary:
@@ -300,7 +307,7 @@ func harian(hari: int) -> void:
 func _ekonomi(id: String, tanah: Array) -> void:
 	var f: Dictionary = s.f[id]
 	var hasil: int = 100 if tanah.is_empty() else 0      # yang mengembara hidup dari upah mengawal
-	for w: String in tanah: hasil += Sekte.wilayah.hasil_harian(w).stone - Sekte.wilayah.ongkos(w)
+	for w: String in tanah: hasil += Sekte.wilayah.hasil_batu(w) - Sekte.wilayah.ongkos(w)
 	f.hasil = hasil
 	f.kas = maxi(0, f.kas + hasil - f.kas / 100)      # 1% kas habis untuk istana, pesta, dan perawatan
 	var upah: int = f.prajurit * Perang.UPAH + f.murid * (2 + f.tahap / 10)
@@ -308,6 +315,7 @@ func _ekonomi(id: String, tanah: Array) -> void:
 	else:
 		f.kas = 0
 		f.prajurit -= ceili(f.prajurit * 0.1)
+		f.murid -= f.murid / 20      # tanpa ini sekte yang tinggal sedaerah bangkrut selamanya: upah muridnya melebihi seluruh pendapatannya
 	var maks := _maks_prajurit(id, tanah.size())
 	var n := clampi(mini(maks - f.prajurit, f.kas / 2 / Perang.HARGA), 0, 1 + maks / 40)
 	f.prajurit += n
@@ -335,7 +343,7 @@ func _janji(id: String, hari: int) -> void:
 			var upeti := mini(f.kas, maxi(20 * u, f.hasil / 12))
 			f.kas -= upeti
 			if upeti > 0: Sekte.kas.masuk(upeti, "upeti")
-			if f.hub < 0 and hari % 3 == 0 and daya(id) > daya_kita() and Sekte.rng.randf() < 0.1:
+			if f.hub < 0 and hari % 3 == 0 and Sekte.rng.randf() < 0.1 and daya(id) > daya_kita():
 				_ubah_status(id, "netral")
 				Sekte.kabar("%s berhenti mengirim upeti. Mereka merasa sudah lebih kuat dari kita." % F[id].nama, "buruk", true)
 		"gencatan":
@@ -460,7 +468,7 @@ func _ke_kita(id: String, tanah: Array, kita: Array) -> void:
 		if w.geser > 0 and f.hub < 25: f.hub += 1
 		elif w.geser < 0 and dekat and f.hub > -60 and Sekte.rng.randf() < 0.6: f.hub -= 2
 		if f.hub <= -40 and dekat and w.perang > 0.0 and boleh_musuhi(id, kita.size()) and _perang_dengan(id) == 0 \
-				and Sekte.hari - f.sejak >= 10 and daya(id) > daya_kita() * 0.5 and _musuh_kita() < 1 + kita.size() / 5 and Sekte.rng.randf() < w.perang * 3.0:
+				and Sekte.hari - f.sejak >= 10 and _musuh_kita() < 1 + kita.size() / 5 and Sekte.rng.randf() < w.perang * 3.0 and daya(id) > daya_kita() * 0.5:      # daya_kita() terakhir: menjumlahkan ratusan murid itu mahal
 			_ubah_status(id, "perang")
 			Sekte.kabar("%s menyatakan perang pada kita!" % F[id].nama, "perang", true)
 			Sekte.bangunkan("%s menyatakan perang" % F[id].nama)
@@ -475,6 +483,7 @@ func hitung(apa: String) -> int:
 		"sekutu": return s.f.values().filter(func(f: Dictionary) -> bool: return f.status in ["sekutu", "bawahan", "lebur"]).size()
 		"bersatu": return bersatu()
 		"perang_aktif": return _musuh_kita()
+	if apa.begins_with("faksi_hidup:"): return int(_hidup(apa.get_slice(":", 1)))
 	return maxi(0, hubungan(apa.get_slice(":", 1))) if apa.begins_with("hubungan:") else -1
 
 func terap(k: String, v: Variant) -> bool:

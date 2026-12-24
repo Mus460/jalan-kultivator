@@ -19,18 +19,22 @@ var _milik := {}              # pemilik -> [id]; dibuang tiap pemilik berganti
 var _jaga := {}               # daerah -> [no murid]; satu sapuan untuk semua daerah, dibuang tiap sekte berubah
 
 var _pusat := {KITA: D.RUMAH} # faksi -> markas
-var _situs := {}              # daerah -> pengali pajak dari situsnya
+var _situs := {}              # daerah -> pajak ringan tanpa kemajuan, dari tingkat dan situsnya
+var _jauh := {}               # daerah -> jarak ke markas pemiliknya; dibuang bersama _milik
+var _bobot := {}              # daerah -> tebal penjagaan; lihat _bagian
 
 func _init() -> void:
 	Bus.sekte_berubah.connect(func() -> void: _jaga.clear())
 	for f: String in F.F: _pusat[f] = D.markas(f)
 	for id: String in D.W:
-		_situs[id] = SITUS_KALI.keys().filter(func(j: String) -> bool: return D.punya(id, j)).reduce(func(n: float, j: String) -> float: return maxf(n, SITUS_KALI[j]), 0.5)
+		_situs[id] = 60.0 * pow(1.5, D.tingkat(id) - 1) * SITUS_KALI.keys().filter(func(j: String) -> bool: return D.punya(id, j)).reduce(func(n: float, j: String) -> float: return maxf(n, SITUS_KALI[j]), 0.5)
+		_bobot[id] = 4.0 if D.punya(id, "markas") else 2.0 if D.punya(id, "benteng") or D.kota(id) else 1.0
 
 func baru() -> void:
 	s = {"w": {}, "sisa": {}}
 	for id: String in D.W: s.w[id] = _awal(id)
 	_milik.clear()
+	_jauh.clear()
 	_jaga.clear()
 
 func _awal(id: String) -> Dictionary:
@@ -48,6 +52,7 @@ func muat(d: Dictionary) -> void:
 		w.merge(s.w.get(id, {}), true)
 		s.w[id] = w
 	_milik.clear()
+	_jauh.clear()
 	_jaga.clear()
 
 # ---------- membaca ----------
@@ -96,9 +101,10 @@ func kepala(id: String) -> int:
 	return out
 
 ## Faksi lain menyebar kekuatannya ke semua daerahnya; markas dijaga paling tebal.
-func _bobot(id: String) -> float: return 4.0 if D.punya(id, "markas") else 2.0 if D.punya(id, "benteng") or D.kota(id) else 1.0
 func _bagian(id: String) -> float:
-	return _bobot(id) / milik(s.w[id].pemilik).reduce(func(n: float, a: String) -> float: return n + _bobot(a), 0.0)
+	var n := 0.0
+	for a: String in milik(s.w[id].pemilik): n += _bobot[a]
+	return _bobot[id] / n
 func _prajurit(id: String) -> int:
 	match pemilik(id):
 		"": return 0
@@ -114,8 +120,10 @@ func luar() -> int:
 func penuh() -> bool: return luar() >= batas()
 
 func jarak_pusat(id: String) -> int:
-	var pusat: String = _pusat.get(pemilik(id), "")
-	return D.jarak(id, pusat) if pusat != "" else 0
+	if not _jauh.has(id):
+		var pusat: String = _pusat.get(pemilik(id), "")
+		_jauh[id] = D.jarak(id, pusat) if pusat != "" else 0
+	return _jauh[id]
 
 func daya_prajurit() -> float: return 25.0 + 5.0 * Sekte.bangunan.lv("barak")
 ## Kekuatan yang harus dikalahkan penyerang, satuan sama dengan Ranah.daya(). faksi.jaga() menyusun orangnya dari angka ini, jadi jangan memanggilnya di sini.
@@ -137,17 +145,25 @@ func daya_tahan(id: String) -> float:
 func _lancar(id: String) -> float:
 	return (1.0 - 0.9 * s.w[id].resah / 100.0) * clampf(1.0 - 0.04 * (jarak_pusat(id) - 2), 0.5, 1.0)
 ## Spirit stone per hari pada pajak ringan tanpa resah.
-func dasar_pajak(id: String, maju: int) -> float: return 60.0 * pow(1.5, D.tingkat(id) - 1) * (1.0 + 0.35 * maju) * _situs[id]
+func dasar_pajak(id: String, maju: int) -> float: return _situs[id] * (1.0 + 0.35 * maju)
+
+## Bagian spirit stone dari hasil_harian; faksi lain hanya butuh ini, untuk puluhan daerah tiap hari.
+func hasil_batu(id: String) -> int:
+	if not s.w.has(id) or pemilik(id) == "": return 0
+	if id == D.RUMAH: return 60
+	var w: Dictionary = s.w[id]
+	var untung := 1.1 if w.pemilik == KITA and not murid_di(id).is_empty() else 1.0
+	return int(dasar_pajak(id, w.kemajuan) * PAJAK_KALI[w.pajak] * _lancar(id) * untung)
 
 func hasil_harian(id: String) -> Dictionary:
 	if not s.w.has(id) or pemilik(id) == "": return {"stone": 0, "barang": {}}
-	if id == D.RUMAH: return {"stone": 60, "barang": {"beras": 8.0, "herb": 3.0, "kayu": 4.0, "batu": 4.0, "embun_awan": 0.2}}      # selalu cukup untuk sekte kecil, jadi tidak ada jalan buntu
+	if id == D.RUMAH: return {"stone": hasil_batu(id), "barang": {"beras": 8.0, "herb": 3.0, "kayu": 4.0, "batu": 4.0, "embun_awan": 0.2}}      # selalu cukup untuk sekte kecil, jadi tidak ada jalan buntu
 	var w: Dictionary = s.w[id]
 	var lancar := _lancar(id)
 	var barang := {D.PROVINSI[D.provinsi(id)].khas: snappedf((0.2 + 0.03 * w.kemajuan) * lancar, 0.01)}
-	for b: String in D.hasil(id): barang[b] = snappedf(D.hasil(id)[b] * (0.6 + 0.2 * w.kemajuan) * lancar, 0.01)
-	var untung := 1.1 if not murid_di(id).is_empty() else 1.0
-	return {"stone": int(dasar_pajak(id, w.kemajuan) * PAJAK_KALI[w.pajak] * lancar * untung), "barang": barang}
+	var hasil := D.hasil(id)
+	for b: String in hasil: barang[b] = snappedf(hasil[b] * (0.6 + 0.2 * w.kemajuan) * lancar, 0.01)
+	return {"stone": hasil_batu(id), "barang": barang}
 
 ## Biaya mengurus daerah luar per hari; makin jauh makin mahal.
 func ongkos(id: String) -> int:
@@ -159,10 +175,11 @@ func ketertiban(id: String) -> float:
 	if pemilik(id) != KITA: return 12.0
 	return minf(25.0, 25.0 * _prajurit(id) / (6.0 * D.tingkat(id) + 6.0)) + (5.0 if not murid_di(id).is_empty() else 0.0)
 ## Resah bergerak ke angka ini. Daerah makmur makin tidak rela diperas; terlalu banyak daerah membuat semuanya terbengkalai.
-func tuju_resah(id: String) -> float:
+## lebih = kelebihan daerah kita; harian menghitungnya sekali untuk semua daerah.
+func tuju_resah(id: String, lebih := maxi(0, luar() - batas())) -> float:
 	var w: Dictionary = s.w[id]
 	var n: float = PAJAK_RESAH[w.pajak] + maxi(0, w.pajak - 1) * w.kemajuan * 2.0 + maxi(0, jarak_pusat(id) - 3) * 1.5 - ketertiban(id)
-	if pemilik(id) == KITA: n += maxi(0, luar() - batas()) * 25.0
+	if pemilik(id) == KITA: n += lebih * 25.0
 	return clampf(n, 0.0, 100.0)
 
 # ---------- mengurus daerah ----------
@@ -251,6 +268,7 @@ func ganti_pemilik(id: String, faksi: String, sebab: String) -> bool:
 		w.kemajuan = maxi(0, w.kemajuan - 1)
 		w.benteng = maxi(0, w.benteng - 1)
 	_milik.clear()
+	_jauh.clear()
 	_jaga.clear()
 	var n := D.nama(id)
 	if faksi == KITA: Sekte.kabar("%s sekarang berada di bawah panji %s." % [n, Sekte.nama], "perang", true)
@@ -272,10 +290,11 @@ func terap(kunci: String, nilai: Variant) -> bool:
 func harian(_hari: int) -> void:
 	_jaga.clear()
 	if Sekte.berdiri: _terima_hasil()
+	var lebih := maxi(0, luar() - batas())
 	for id: String in s.w:
 		if id == D.RUMAH or s.w[id].pemilik == "": continue
 		_kerja(id)
-		_suasana(id)
+		_suasana(id, lebih)
 
 func _terima_hasil() -> void:
 	var stone := 0
@@ -304,9 +323,9 @@ func _kerja(id: String) -> void:
 	if w.pemilik == KITA: Sekte.kabar("%s di %s naik ke tingkat %d." % ["Kemajuan" if jenis == "kemajuan" else "Benteng", D.nama(id), w[jenis]], "baik")
 
 ## Marah datang cepat, reda pelan: memeras sebentar lalu berhenti tetap merugi.
-func _suasana(id: String) -> void:
+func _suasana(id: String, lebih := maxi(0, luar() - batas())) -> void:
 	var w: Dictionary = s.w[id]
-	var tuju := tuju_resah(id)
+	var tuju := tuju_resah(id, lebih)
 	var dulu: float = w.resah
 	w.resah = clampf(lerpf(dulu, tuju, 0.2 if tuju > dulu else 0.08), 0.0, 100.0)
 	w.maju += [0.05, 0.015, 0.0, -0.05][w.pajak] if w.resah < 30.0 or w.pajak == 3 else -0.05 if w.resah > 60.0 else 0.0

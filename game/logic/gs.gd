@@ -183,15 +183,15 @@ func load_game() -> bool:
 	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == k else ""
 	tribulation = false
 	xp = clampf(d.xp, 0.0, xp_need() * 2.0)
-	hp = clampf(d.hp, 0.0, max_hp())
-	qi = clampf(d.qi, 0.0, max_qi())
 	play_time = _num(d, "play_time", 0.0)
 	World.tod = fposmod(_num(d, "tod", 0.35), 1.0)
 	World.day = maxi(1, int(_num(d, "day", 1.0)))
 	var a: Variant = d.get("pos")
 	pos = Vector2(a[0], a[1]) if a is Array and a.size() == 2 and a[0] is float and a[1] is float else Vector2.ZERO
-	if hp <= 0.0: pos = Vector2.ZERO
+	if d.hp <= 0.0: pos = Vector2.ZERO
 	Sekte.muat(_kamus(d, "babak2"))
+	hp = clampf(d.hp, 0.0, max_hp())      # sesudah Sekte.muat: anugerah kuil ikut menentukan batasnya
+	qi = clampf(d.qi, 0.0, max_qi())
 	_begin()
 	return true
 
@@ -206,9 +206,9 @@ func _ints(src: Dictionary, known: Dictionary, top: int) -> Dictionary:
 	return out
 
 # ---------- Angka ----------
-func max_hp() -> float: return 100.0 * pow(1.2, stage) * (1.0 + bonus_alat("jubah"))
-func max_qi() -> float: return (60.0 + 12.0 * stage) * (1.0 + bonus_alat("jimat"))
-func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword) * (1.0 + bonus_alat("senjata"))
+func max_hp() -> float: return 100.0 * pow(1.2, stage) * (1.0 + bonus_alat("jubah")) * (1.0 + Sekte.dewa.anugerah().darah)
+func max_qi() -> float: return (60.0 + 12.0 * stage) * (1.0 + bonus_alat("jimat")) * (1.0 + Sekte.dewa.anugerah().qi)
+func atk() -> float: return 10.0 * pow(1.2, stage) * (1.0 + 0.1 * sword) * (1.0 + bonus_alat("senjata")) * (1.0 + Sekte.dewa.anugerah().serang)
 ## Babak dua tumbuh 1,205: di antara meditasi (1,18) dan xp musuh setingkat (1,22), supaya tiap tahap tetap 6 sampai 12 menit (test_ranah.gd).
 func xp_need() -> float: return 80.0 * pow(1.33, mini(stage, 18)) * pow(1.15, clampi(stage - 18, 0, 6)) * pow(1.205, maxi(0, stage - 24))
 func realm() -> int: return Ranah.ranah(stage)
@@ -679,7 +679,7 @@ func _hidup_di_sini(kind: String) -> bool: return World.bos.has(kind) or D.spawn
 ## Tempat meracik terdekat: kuali Madam Su, Alchemy Pavilion di rumah, atau jalan ke sana.
 func _tempat_racik() -> Variant:
 	for n in World.npcs: if D.NPCS.get(n.id, {}).get("role", "") == "racik": return n.pos
-	for b in World.buildings: if b.art == "b_s_alkimia": return b.pos
+	for b in World.buildings: if b.art.begins_with("b_s_alkimia"): return b.pos
 	return _arah_ke(Wil.RUMAH) if Wil.ada(World.peta) and World.peta != Wil.RUMAH else _gerbang()
 
 func _buruan_di(kind: String) -> Variant:
@@ -724,7 +724,7 @@ func _habitat(kind: String) -> Variant:
 			if World.cliff[i] or World.solid[i] or (World.base_water[i] < 0.25 or World.base_water[i] > 1.0 if air else not World.ground0[i] in tanah or World.base_water[i] > 0.0): continue
 			var c := World.center(Vector2i(x, y))
 			if kind == "snake" and World.boss_naga != Vector2.ZERO and c.distance_to(World.boss_naga) < 45 * 16.0: continue      # jangan kirim pemula ke sarang naga
-			if c.distance_to(World.spawn) > far * 16.0 and c.distance_squared_to(from) < best:
+			if c.distance_to(World.spawn) > far * 16.0 and c.distance_squared_to(from) < best and not World.aman(c):
 				if k < 82 * 82 and not air and not _hamparan(i, tanah): continue
 				best = c.distance_squared_to(from)
 				at = c

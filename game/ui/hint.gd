@@ -1,6 +1,6 @@
 extends Control
 ## Petunjuk untuk pemain baru: satu baris tombol di atas jurus, muncul saat dibutuhkan dan hilang begitu dilakukan,
-## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST.
+## ditambah tanda emas di dunia menuju tujuan misi. Berhenti sesudah misi LAST; babak dua hanya punya empat petunjuk, sekali seumur simpanan.
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const LAST := 5
@@ -42,6 +42,7 @@ func _input(e: InputEvent) -> void:
 	if e.is_echo() or not e.is_pressed() or not hud.visible or hud.ui.kind != "": return
 	for id in ACTIONS:
 		for a in ACTIONS[id]: if e.is_action(a): done[id] = true
+	if e.is_action("agung1") and GS.agung_terbuka("aura"): GS.bendera["kenalan_agung"] = true
 
 func _process(dt: float) -> void:
 	var pl: Node2D = hud.player()
@@ -57,6 +58,7 @@ func _process(dt: float) -> void:
 
 ## Yang mendesak lebih dulu: luka, musuh, lalu langkah misi.
 func _pick(pl: Node2D) -> String:
+	if hud.ui.cfg.petunjuk and GS.quest > LAST: return _babak_dua()
 	if not hud.ui.cfg.petunjuk or GS.quest > LAST or GS.hp <= 0.0 or hud.ui.kind != "" or GS.tribulation: return ""
 	if GS.hp < GS.max_hp() * 0.5 and GS.item_count("p_heal") > 0 and not done.has("sembuh"): return "sembuh"
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -69,6 +71,14 @@ func _pick(pl: Node2D) -> String:
 	if GS.quest == 1 and pl.get("meditating"): return "berdiri"
 	if GS.quest == 2 and GS.item_count("herb") == 0: return "petik"
 	return ""
+
+func _babak_dua() -> String:
+	if not Sekte.aktif() or not D.Wil.ada(World.peta) or hud.ui.kind != "" or hud.bertarung(): return ""
+	var belum := func(k: String) -> bool: return not GS.bendera.has("kenalan_" + k)
+	if belum.call("peta_benua"): return "benua"
+	if Sekte.berdiri and belum.call("sekte"): return "sekte"
+	if D.Wil.kota(World.peta) and belum.call("pasar"): return "pasar"
+	return "agung" if belum.call("agung") and GS.agung_terbuka("aura") else ""
 
 func _show(id: String, pl: Node2D) -> void:
 	var keys := []
@@ -84,6 +94,10 @@ func _show(id: String, pl: Node2D) -> void:
 		"berdiri": keys = ["Q"]; text = "Berdiri, lalu temui Elder Ruan"
 		"terobos": keys = ["B"]; text = "Cultivation penuh. Terobos ke lapis berikutnya"
 		"petik": keys = ["E"]; text = "Petik Spirit Dew Grass di padang sekitar sekte"
+		"benua": keys = ["M"]; text = "Lihat peta benua. Jalan terus sampai tepi untuk masuk ke daerah sebelah"
+		"sekte": keys = ["G"]; text = "Buka halaman sektemu"
+		"pasar": keys = ["E"]; text = "Bicara dengan pedagang kota untuk jual beli atau menggelar lapak"
+		"agung": keys = [hud.agung[0].key]; text = "Aura Pressure, jurus agung pertamamu"
 	cur = id
 	var sig := "%s%s" % [keys, text]
 	if sig == _shown: return

@@ -9,6 +9,8 @@ const Ranah := preload("res://logic/sekte/data/ranah.gd")
 const BELI := 1.12
 const JUAL := 0.80
 const JUAL_MAKS := 0.90
+const ECERAN := 1.05               # harga tertinggi pembeli eceran dari harga umum; harus di bawah BELI dengan topeng termurah
+const JAUH := 1.3                  # bahan khas di provinsi lain
 const PULIH := 0.08
 const N_MAKS := 9999
 const KAS_TK: Array[int] = [0, 250, 350, 500, 700, 900, 1100, 1300, 1500, 1700]      # belanja kota sehari menurut tingkat daerah
@@ -81,8 +83,9 @@ func _ubah_stok(kota: String, id: String, n: int) -> void:
 	if baru_n == target(kota, id): s.stok[kota].erase(id)      # hanya yang bergeser yang disimpan
 	else: s.stok[kota][id] = baru_n
 
-func _dasar(kota: String, id: String) -> float:
+func _dasar(kota: String, id: String, pakai_berita := true) -> float:
 	var h := Barang.harga(id) * faktor(kota, id)
+	if not pakai_berita: return h
 	for b: Dictionary in s.berita:
 		var kena: Array = BERITA[b.jenis].kena
 		if b.kota == kota and (id in kena or D.ITEMS[id].kind in kena): h *= BERITA[b.jenis].persen / 100.0
@@ -99,6 +102,13 @@ static func _batas_jual(id: String) -> float:
 		for k: String in D.RECIPES[id].need: bahan += D.ITEMS[k].buy * D.RECIPES[id].need[k]
 		b = minf(b, bahan)
 	return 0.9 * b
+
+## Harga umum satu buah untuk eceran dan pesanan. Stok yang menipis tidak menaikkannya, supaya memborong lalu mengecer di kota yang sama tetap rugi.
+func umum(kota: String, id: String, pakai_berita := true) -> float:
+	var h := _dasar(kota, id, pakai_berita)
+	if _dijual(kota, id): return h * _kurva(maxi(stok(kota, id), target(kota, id)), target(kota, id))
+	return h / faktor(kota, id) * JAUH if D.ITEMS[id].kind == "khas" and Wil.PROVINSI[Wil.provinsi(kota)].khas != id else h
+func eceran(kota: String, id: String) -> float: return minf(ECERAN * umum(kota, id), _batas_jual(id))
 
 func _menyamar() -> bool: return not Sekte.samar.topeng().is_empty()
 
@@ -146,10 +156,10 @@ func serap(kota: String, id: String, n: int, dana := (1 << 60)) -> Vector2i:
 
 ## Kota makin ramai pembeli besar seiring nama ketua sekte naik.
 func _skala() -> float: return pow(1.05, maxi(0, GS.stage - 24))
-func kas_kota(kota: String) -> int:
+func kas_penuh(kota: String) -> int:
 	if not _kota_ada(kota): return 0
-	var n: float = KAS_TK[Wil.tingkat(kota)] * (2.5 if Wil.punya(kota, "ibukota") else 1.0) * (1.0 + 0.05 * Sekte.wilayah.info(kota).kemajuan) * _skala()
-	return maxi(0, int(n) - s.belanja.get(kota, 0))
+	return int(KAS_TK[Wil.tingkat(kota)] * (2.5 if Wil.punya(kota, "ibukota") else 1.0) * (1.0 + 0.05 * Sekte.wilayah.info(kota).kemajuan) * _skala())
+func kas_kota(kota: String) -> int: return maxi(0, kas_penuh(kota) - s.belanja.get(kota, 0))
 
 # ---------- Beli dan jual ----------
 ## Ke gudang = dibayar kas sekte; selain itu uang dan tas pemain.
@@ -166,8 +176,8 @@ func beli(kota: String, id: String, n: int, ke_gudang := false) -> bool:
 		if not GS.take_item("stone", h): return _tolak("Spirit stone tidak cukup")
 		GS.add_item(id, n)
 	_ubah_stok(kota, id, -n)
-	var m: Array = s.modal.get(id, [0, 0])
-	s.modal[id] = [m[0] + n, m[1] + h]
+	tambah_modal(id, n, h)
+	Sekte.lapak.catat(kota)
 	Sekte.kas.berubah()
 	return true
 
@@ -183,23 +193,35 @@ func jual(kota: String, id: String, n: int, dari_gudang := false) -> bool:
 	else:
 		if not GS.take_item(id, n): return _tolak("Barangnya tidak ada")
 		GS.add_item("stone", h)
-	_terjual(kota, id, n, h)
+	_terjual(kota, id, n, h, "pasar")
+	Sekte.lapak.catat(kota)
 	return true
 
-func _terjual(kota: String, id: String, n: int, h: int) -> void:
+func _terjual(kota: String, id: String, n: int, h: int, jalur: String) -> void:
 	_ubah_stok(kota, id, n)
 	s.belanja[kota] = s.belanja.get(kota, 0) + h
-	_hitung_laba(id, n, h)
+	catat_laba(id, n, h, kota, jalur)
 	Sekte.kas.berubah()
 
-## Laba dagang seumur hidup: hasil jual dikurangi harga beli rata-rata. Jual rugi tidak menguranginya supaya misi tidak mundur.
-func _hitung_laba(id: String, n: int, h: int) -> void:
+## Harga beli rata-rata n buah; barang hasil sendiri tidak punya modal.
+func modal(id: String, n: int) -> int:
 	var m: Array = s.modal.get(id, [0, 0])
-	var k := mini(n, m[0])
-	var pokok := ceili(float(m[1]) * k / m[0]) if k > 0 else 0
-	if k == m[0]: s.modal.erase(id)
-	else: s.modal[id] = [m[0] - k, m[1] - pokok]
-	s.laba += maxi(0, h - pokok)
+	return ceili(float(m[1]) * mini(n, m[0]) / m[0]) if m[0] > 0 else 0
+func tambah_modal(id: String, n: int, h: int) -> void:
+	var m: Array = s.modal.get(id, [0, 0])
+	s.modal[id] = [m[0] + n, m[1] + h]
+func lepas_modal(id: String, n: int) -> int:
+	var m: Array = s.modal.get(id, [0, 0])
+	var pokok := modal(id, n)
+	if n >= m[0]: s.modal.erase(id)
+	else: s.modal[id] = [m[0] - n, m[1] - pokok]
+	return pokok
+## Laba dagang seumur hidup: hasil jual dikurangi harga beli rata-rata. Jual rugi tidak menguranginya supaya misi tidak mundur. -> laba penjualan ini, boleh negatif
+func catat_laba(id: String, n: int, h: int, kota: String, jalur: String) -> int:
+	var laba := h - lepas_modal(id, n)
+	s.laba += maxi(0, laba)
+	Sekte.lapak.tulis_jual(kota, id, n, h, laba, jalur)
+	return laba
 
 # ---------- Berita ----------
 func berita(kota: String) -> Array:
@@ -257,21 +279,23 @@ func atur_kios(no: int, id: String, n: int, harga: int) -> bool:
 func _laku(id: String, harga: int, ramai: int) -> float:
 	return Sekte.bangunan.efek("pendatang") * BELANJA * _skala() / ramai * clampf(0.8 * (KIOS_MAKS - harga / wajar(id)), 0.0, 1.0) / harga
 func taksir_kios(no: int, id: String, harga: int) -> float:
-	return _laku(id, harga, 1 + kios().filter(func(k: Dictionary) -> bool: return k.no != no and k.buka and k.sisa > 0).size())
+	return Sekte.lapak.laku_jaga().get(no, 1.0) * _laku(id, harga, 1 + kios().filter(func(k: Dictionary) -> bool: return k.no != no and k.buka and k.sisa > 0).size())
 
 func _kios_harian() -> void:
 	var ramai := kios().filter(func(k: Dictionary) -> bool: return k.buka and k.sisa > 0)
 	for k: Dictionary in s.kios.values(): k.laku = 0
 	if ramai.is_empty(): return
+	var jaga: Dictionary = Sekte.lapak.laku_jaga()
+	var sisa: float = Sekte.lapak.sisa_rumah()      # yang sudah belanja langsung kepadamu tidak belanja dua kali
 	for r: Dictionary in ramai:
 		var k: Dictionary = s.kios[str(r.no)]
-		var laku := _laku(k.barang, k.harga, ramai.size())
+		var laku := _laku(k.barang, k.harga, ramai.size()) * sisa * float(jaga.get(r.no, 1.0))
 		var n := mini(k.sisa, int(laku) + int(Sekte.rng.randf() < laku - floorf(laku)))
 		k.laku = n
 		if n == 0: continue
 		k.sisa -= n
 		Sekte.kas.masuk(n * k.harga, "dagang")
-		_hitung_laba(k.barang, n, n * k.harga)
+		catat_laba(k.barang, n, n * k.harga, Wil.RUMAH, "kios")
 		if k.sisa == 0: Sekte.kabar("Kios %d: %s habis terjual." % [r.no, D.ITEMS[k.barang].name], "dagang")
 
 # ---------- Karavan ----------
@@ -333,7 +357,7 @@ func perkiraan(tujuan: String, muatan: Dictionary, regu := []) -> Dictionary:
 	else:
 		for id: Variant in muatan:
 			if not id is String or not muatan[id] is int or muatan[id] < 1 or muatan[id] > MUATAN: out.why = "Muatannya tidak masuk akal"
-			elif not _dijual(tujuan, id): out.why = "Kota itu tidak membeli barang ini"
+			elif not _dijual(tujuan, id) and not Sekte.lapak.dipesan(tujuan, id): out.why = "Kota itu tidak membeli barang ini"
 			else: jumlah += muatan[id]
 			if out.why != "": break
 		if out.why == "" and jumlah > MUATAN: out.why = "Satu karavan paling banyak membawa %d barang" % MUATAN
@@ -344,9 +368,14 @@ func perkiraan(tujuan: String, muatan: Dictionary, regu := []) -> Dictionary:
 	var nilai := 0.0
 	var terjual := 0.0
 	var dana := kas_kota(tujuan)
+	var sisa := muatan.duplicate()
+	out.hasil = Sekte.lapak.antar_muatan(tujuan, sisa, false)
 	for id: String in _urut(muatan):
 		nilai += wajar(id) * muatan[id]
-		var laku := serap(tujuan, id, muatan[id], dana)
+		var dipesan: int = muatan[id] - sisa.get(id, 0)
+		out.laku += dipesan
+		terjual += wajar(id) * dipesan
+		var laku := serap(tujuan, id, sisa.get(id, 0), dana)
 		dana -= laku.y
 		out.hasil += laku.y
 		out.laku += laku.x
@@ -412,10 +441,11 @@ func _tiba(k: Dictionary) -> void:
 	if tertutup_karavan(k.tujuan):
 		Sekte.kabar("%s menutup gerbang. Karavan pulang membawa muatannya lagi." % kota, "dagang")
 		return
+	k.uang += Sekte.lapak.antar_muatan(k.tujuan, k.muatan, true)
 	for id: String in _urut(k.muatan):
 		var laku := serap(k.tujuan, id, k.muatan[id], kas_kota(k.tujuan))
 		if laku.y < 1: continue
-		_terjual(k.tujuan, id, laku.x, laku.y)
+		_terjual(k.tujuan, id, laku.x, laku.y, "karavan")
 		k.uang += laku.y
 		k.muatan[id] -= laku.x
 		if k.muatan[id] == 0: k.muatan.erase(id)

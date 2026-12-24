@@ -1,8 +1,7 @@
 extends SceneTree
 ## ./run.sh headless -s res://tests/test_ekonomi.gd
-## Bot saja, lebih lama: tambahkan -- --bot=<tahap>:<hari>
+## Semuanya lebih dari satu menit; satu uji saja: -- --uji=<nama>, satu bot saja: -- --bot=<tahap>:<hari>[:semua]
 ## Menyerang kas, gudang, pasar kota, kios, dan karavan. Modul lain diganti tiruan supaya angkanya tetap.
-const D := preload("res://logic/data.gd")
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
 const Ranah := preload("res://logic/sekte/data/ranah.gd")
@@ -12,6 +11,7 @@ const BATAS := {27: 300, 39: 2000, 57: 12000, 81: 60000}
 class TBangunan extends "res://logic/sekte/modul.gd":
 	var e := {}
 	func efek(n: String) -> float: return e.get(n, 0.0)
+	func daftar() -> Array: return []
 class TWilayah extends "res://logic/sekte/modul.gd":
 	var milik := {}
 	var pajak := 0
@@ -39,6 +39,8 @@ class TMurid extends "res://logic/sekte/modul.gd":
 	func gugur(no: int, _sebab: String) -> void: m.erase(no)
 
 var Pasar: GDScript      # memakai autoload, jadi baru bisa dimuat sesudah satu bingkai
+var Lapak_: GDScript      # bot tawar-menawarnya dipakai bersama
+var D: GDScript      # memuat peta yang memakai autoload, jadi baru bisa sesudah satu bingkai
 var gs: Node
 var sek: Node
 var p: RefCounted
@@ -53,7 +55,7 @@ func ok(c: bool, what: String) -> void:
 	if fails <= 40: printerr("GAGAL: ", what)
 
 func sehat(apa: String) -> void:
-	for m: String in ["kas", "pasar"]: for x: String in sek.get(m).periksa(): ok(false, "%s: %s" % [apa, x])
+	for m: String in ["kas", "pasar", "lapak"]: for x: String in sek.get(m).periksa(): ok(false, "%s: %s" % [apa, x])
 
 func _initialize() -> void: run.call_deferred()
 
@@ -61,16 +63,21 @@ func run() -> void:
 	await process_frame
 	gs = root.get_node("/root/GS")
 	sek = root.get_node("/root/Sekte")
+	D = load("res://logic/data.gd")
 	gs.save_path = "user://save_test_ekonomi_%d.json" % OS.get_process_id()
 	Pasar = load("res://logic/sekte/pasar.gd")
-	for n: String in sek.URUTAN: sek.set(n, load("res://logic/sekte/%s.gd" % (n if n in ["kas", "pasar"] else "modul")).new())
+	Lapak_ = load("res://tests/test_lapak.gd")
+	for n: String in sek.URUTAN: sek.set(n, load("res://logic/sekte/%s.gd" % (n if n in ["kas", "pasar", "lapak", "dewa"] else "modul")).new())
 	for x: Array in [["bangunan", TBangunan], ["wilayah", TWilayah], ["faksi", TFaksi], ["samar", TSamar], ["murid", TMurid]]: sek.set(x[0], x[1].new())
+	var pilih := ""
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--uji="): pilih = a.trim_prefix("--uji=")
 		if a.begins_with("--bot="):
-			lapor_bot("bot", int(a.trim_prefix("--bot=").get_slice(":", 0)), int(a.get_slice(":", 1)))
+			lapor_bot("bot_semua" if a.ends_with(":semua") else "bot", int(a.trim_prefix("--bot=").get_slice(":", 0)), int(a.get_slice(":", 1)))
 			quit(1 if fails else 0)
 			return
-	for t: Callable in [uji_kas, uji_gudang, uji_harga, uji_masukan_buruk, uji_bolak_balik, uji_musuh, uji_berita, uji_kios, uji_karavan, uji_kekal, uji_simpan, uji_bot, uji_nyata]:
+	for t: Callable in [uji_kas, uji_gudang, uji_harga, uji_masukan_buruk, uji_bolak_balik, uji_musuh, uji_berita, uji_kios, uji_karavan, uji_kekal, uji_simpan, uji_bot, uji_gabungan, uji_nyata]:
+		if pilih != "" and t.get_method() != "uji_" + pilih: continue
 		var t0 := Time.get_ticks_msec()
 		awal()
 		t.call()
@@ -100,6 +107,7 @@ func esok() -> void:
 	sek.hari += 1
 	kas.harian(sek.hari)
 	p.harian(sek.hari)
+	sek.lapak.harian(sek.hari)
 
 # ---------- Kas dan gudang ----------
 func uji_kas() -> void:
@@ -429,11 +437,15 @@ func peluang(id: String) -> Array:      # [bagian untung, sumber, tujuan, n, rac
 				if h > c[0] and (k == "toko" or h <= p.kas_kota(k)) and 1.0 - float(c[0]) / h > terbaik[0]: terbaik = [1.0 - float(c[0]) / h, c[1], k, n, c[2]]
 	return terbaik
 
-func bot(tahap: int, daftar_kota: Array, hari: int) -> float:
+func bot(tahap: int, daftar_kota: Array, hari: int, semua := false) -> float:
 	awal(tahap)
 	gs.quest = D.QUESTS.size()
 	gs.stones = 1 << 40
 	_kota_bot = daftar_kota
+	if semua:
+		gs.bendera.benua = true
+		sek.bangunan.e = {"gudang": 9000.0, "kios": 3.0, "pendatang": 40.0}
+		for k: String in kota: sek.lapak.s.nama[k] = 600
 	for h in hari:
 		var tawaran := {}
 		for id: String in Barang.LAMA.keys() + Barang.B.keys(): if Barang.dagang(id): tawaran[id] = peluang(id)
@@ -453,10 +465,78 @@ func bot(tahap: int, daftar_kota: Array, hari: int) -> float:
 			else: ok(ambil(id, n, kini[1]), "bot membeli " + id)
 			ok(gs.sell(id, n) if kini[2] == "toko" else p.jual(kini[2], id, n), "bot menjual " + id)
 			tawaran[id] = peluang(id)
-		ok(gs.inv.is_empty(), "bot tidak menyimpan barang: %s" % gs.inv)
+		if semua: sampingan()
+		ok(semua or gs.inv.is_empty(), "bot tidak menyimpan barang: %s" % gs.inv)
 		esok()
 	sehat("bot")
-	return float(gs.stones - (1 << 40)) / hari
+	var sisa := 0.0      # yang belum laku dihitung seharga umum, jadi angkanya tetap batas atas
+	for id: String in gs.inv: sisa += Barang.harga(id) * gs.inv[id]
+	for id: String in kas.s.gudang: sisa += Barang.harga(id) * kas.s.gudang[id]
+	for x: Dictionary in p.kios(): if x.sisa > 0: sisa += Barang.harga(x.barang) * x.sisa
+	for x: Dictionary in sek.lapak.s.titip: sisa += Barang.harga(x.barang) * x.n
+	return (gs.stones + kas.isi() + sisa - (1 << 40)) / hari
+
+## Semua jalur dagang di luar pasar grosir, dimainkan sesempurna mungkin sesudah pasar grosir tidak menguntungkan lagi: pesanan, lelang, titipan, kios rumah, dan dua sesi lapak.
+func bot_semua(tahap: int, daftar_kota: Array, hari: int) -> float: return bot(tahap, daftar_kota, hari, true)
+func sampingan() -> void:
+	var l: RefCounted = sek.lapak
+	for k: String in _kota_bot:
+		gs.peta = k
+		for x: Dictionary in l.papan(k):
+			var m := modal_beli(x.barang, x.n)
+			if m[0] < x.bayar and l.sanggupi(x.no).ok:
+				ambil(x.barang, x.n, m[1])
+				ok(l.antar(x.no).ok, "antar pesanan")
+	var dagangan := []      # [bagian untung eceran, id]
+	for id: String in Barang.LAMA.keys() + Barang.B.keys(): if Barang.dagang(id):
+		var m: int = modal_beli(id, 5)[0]
+		if m < 1 << 50: dagangan.append([1.0 - m / 5.0 / Barang.harga(id), id])
+	dagangan.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var lel: Dictionary = l.lelang()
+	if lel and lel.kota in _kota_bot:
+		gs.peta = lel.kota
+		while l.lelang().i >= 0:
+			var v: Dictionary = l.lelang()
+			var x: Dictionary = v.lot[v.i]
+			var laku: int = _kota_bot.map(func(k: String) -> int: return p.harga_jual(k, x.barang, x.n)).max()
+			if x.titipan or v.berikut >= laku or not l.tawar_lelang(v.berikut).ok: l.diam_lelang()
+	for k: String in l.LELANG: if k in _kota_bot:
+		gs.peta = k
+		for x: Array in dagangan: if Barang.tk(x[1]) >= 3 and l.boleh_lelang(k).ok:
+			var m := modal_beli(x[1], 1)
+			if m[0] < 0.9 * p.umum(k, x[1]) and l.s.titip.size() < 2 and ambil(x[1], 1, m[1]): l.titip_lelang(k, x[1], 1, m[0])
+	for x: Dictionary in p.kios():
+		if x.sisa > 0: continue
+		for d: Array in dagangan:
+			var harga: int = mini(roundi(Pasar.wajar(d[1]) * 1.4), int(p._batas_jual(d[1])))
+			var m := modal_beli(d[1], 20)
+			if harga * 20 <= m[0] or not ambil(d[1], 20, m[1]): continue
+			gs.take_item(d[1], 20)
+			kas.simpan_barang(d[1], 20)
+			p.atur_kios(x.no, d[1], 20, harga)
+			break
+	var tujuan := _kota_bot.duplicate()
+	tujuan.sort_custom(func(a: String, b: String) -> bool: return l.jatah(a) > l.jatah(b))
+	for k: String in tujuan.slice(0, 2):
+		gs.peta = k
+		var isi := []
+		var dana: float = l.jatah(k) * 0.6
+		for d: Array in dagangan:
+			if isi.size() >= l.meja(): break
+			var u: float = p.eceran(k, d[1])
+			var n := clampi(int(dana / 3.0 / u), 1, 80)
+			var kurang: int = n - gs.item_count(d[1])
+			var m := modal_beli(d[1], maxi(1, kurang))
+			if kurang > 0 and m[0] < 0.7 * u * kurang: ambil(d[1], kurang, m[1])
+			if gs.item_count(d[1]) > 0: isi.append({"id": d[1], "n": gs.item_count(d[1]), "harga": maxi(1, roundi(1.2 * u))})
+		if not l.buka(k, isi).ok: continue
+		while not l.habis():
+			if l.antrean().is_empty(): l.maju(2.0)
+			else:
+				var no: int = l.antrean()[0]
+				l.layani(no)
+				Lapak_.layani_tahu(l, l.s.sesi.orang[no], false)
+		l.tutup()
 
 ## Penimbun: membeli saat murah, menyimpan berhari-hari, menjual saat mahal. Sisa dagangan dihitung seharga belinya.
 func bot_sabar(tahap: int, daftar_kota: Array, hari: int) -> float:
@@ -494,7 +574,8 @@ func lapor_bot(nama: String, tahap: int, hari: int) -> void:
 	var t0 := Time.get_ticks_msec()
 	var r: float = call(nama, tahap, jangkauan(tahap), hari)
 	print("  %s tahap %d, %d kota, %d hari: %.0f sehari (batas %d), %d ms" % [nama, tahap, jangkauan(tahap).size(), hari, r, BATAS[tahap], Time.get_ticks_msec() - t0])
-	ok(r <= BATAS[tahap], "%s tahap %d: %.0f sehari melebihi %d" % [nama, tahap, r, BATAS[tahap]])
+	var batas: int = BATAS[tahap] * (3 if nama == "bot_semua" else 1)
+	ok(r <= batas, "%s tahap %d: %.0f sehari melebihi %d" % [nama, tahap, r, batas])
 
 func uji_bot() -> void:
 	lapor_bot("bot", 27, 60)
@@ -503,6 +584,13 @@ func uji_bot() -> void:
 	lapor_bot("bot", 57, 4)
 	lapor_bot("bot", 81, 2)
 	for tahap: int in BATAS: lapor_bot("bot_sabar", tahap, 60 if tahap < 50 else 20)
+
+## Semua jalur dagang dipakai bersamaan tidak boleh saling memompa.
+func uji_gabungan() -> void:
+	lapor_bot("bot_semua", 27, 20)
+	lapor_bot("bot_semua", 39, 7)
+	lapor_bot("bot_semua", 57, 2)
+	lapor_bot("bot_semua", 81, 1)
 
 ## Bersama modul sungguhan: 60 hari aksi acak di atas sekte lengkap.
 func uji_nyata() -> void:

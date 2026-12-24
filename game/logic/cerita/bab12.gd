@@ -67,15 +67,11 @@ const QUESTS := [
 				{"w": "gutao", "t": "Panji hijau, gambar dedalu. Itu Liu Sanqian. Berarti dia memang tidak dapat uangnya."}, {"set": "obor_willow"}],
 			"lain": [
 				{"w": "gutao", "t": "Tidak ada panji dedalu. Itu bukan orang Willow Bridge. Golden Crow menyewa penagih lain, dan mereka mulai dari rumah yang kelihatannya paling baru."}]},
-			{"jika": "sekte:bertahan:1", "isi": [
-				{"w": "", "t": "Kalian pernah diserang sebelumnya, dan yang datang waktu itu tidak membawa kambing. Jadi malam itu kamu membuka gerbang lebar-lebar, berjalan turun sendirian, dan melepaskan auramu sedikit saja."},
-				{"w": "", "t": "Enam ratus obor padam bersamaan. Dalam gelap terdengar seratus empat orang menelan ludah. Lalu kambing-kambing itu lari duluan, dan semua orang ikut lari di belakang kambing."}],
-			"lain": [
-				{"w": "gutao", "t": "Mereka berkemah di bawah dan naik dua hari lagi. Bawa prajurit dan murid yang kuat pulang ke rumah. Kalau Ketua ada di sini waktu mereka tiba, kita semua lebih tenang. Aku juga, sedikit."},
-				{"jika": "obor_willow", "isi": [{"sekte": {"ancam": {"faksi": "willow", "wilayah": "w63", "hari": 2, "daya": 0.65}}}],
-					"lain": [{"sekte": {"ancam": {"faksi": "", "wilayah": "w63", "hari": 2, "daya": 0.65}}}]}]}]},
+			{"w": "gutao", "t": "Mereka berkemah di bawah dan naik dua hari lagi. Bawa prajurit dan murid yang kuat pulang ke rumah. Kalau Ketua ada di sini waktu mereka tiba, kita semua lebih tenang. Aku juga, sedikit."},
+			{"jika": "obor_willow", "isi": [{"sekte": {"ancam": {"faksi": "willow", "wilayah": "w63", "hari": 2, "daya": 0.65}}}],
+				"lain": [{"sekte": {"ancam": {"faksi": "", "wilayah": "w63", "hari": 2, "daya": 0.65}}}]}]},
 
-	{"id": "malam_obor", "title": "Malam Seribu Obor", "desc": "Pertahankan Cloudrest Peak dari rombongan pembawa obor. Mereka tiba dua hari lagi. Tunggu di rumah supaya kamu bisa ikut bertempur, dan panggil pulang murid yang sedang bertugas jauh. Kalau kalah, mereka datang lagi beberapa hari kemudian dengan kekuatan lebih kecil. Setelah menang, temui Old Gu.", "type": "sekte", "what": "bertahan", "goal": 1, "npc": "gutao",
+	{"id": "malam_obor", "title": "Malam Seribu Obor", "desc": "Pertahankan Cloudrest Peak dari rombongan pembawa obor. Mereka tiba dua hari lagi. Tunggu di rumah supaya kamu bisa ikut bertempur, dan panggil pulang murid yang sedang bertugas jauh. Kalau kalah, mereka datang lagi beberapa hari kemudian dengan kekuatan lebih kecil. Setelah menang, temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 1, "npc": "gutao",
 		"reward": {"stone": 1500, "p_heal": 6, "xp": 45000},
 		"say": {
 			"gutao": ["Hari serangannya ada di panel sekte, di bagian perang. Kalau malas menunggu, bersemedi saja di rumah, nanti kubangunkan. Outer Gate & Wall juga membantu, dan tembok tidak pernah minta gaji.", "Kalau malam pertama kita kalah, ya, kita sapu lagi. Mereka juga capek. Yang kedua biasanya lebih sedikit."],

@@ -99,4 +99,109 @@ const P := {
 			{"t": "Bayar saja, malas ribut.", "uang": -90, "barang": {"keramik": 1}, "isi": ["Kamu meminta satu guci dari bawah kios sebagai kembalian. Dia berhenti menangis di tengah sedu."]},
 			{"t": "Rekatkan gucinya dengan Qi, di tempat.", "nama": 4, "resah": 1, "isi": ["Pecahannya melayang, berputar, dan merapat tanpa bekas. Jalan jadi macet oleh penonton. Si penjual memandangi guci itu, lalu memandangmu, lalu menutup kiosnya untuk hari itu."]},
 			{"t": "Pecahkan yang kelima, biar lengkap.", "nama": -3, "uang": 30, "isi": ["Di dalam guci kelima ternyata disimpan uang hasil tipuannya. Orang-orang bersorak dan mengambil uang mereka. Kamu ikut dapat bagian, dan ikut dapat julukan 'Si Pemecah Guci'."]}]}]},
+
+	"timbangan_miring": {"judul": "Timbangan yang Condong ke Kiri", "jika": "sesudah:dewmarket", "di": "kota", "jeda": 70, "isi": [
+		"Seorang ibu bertengkar dengan tukang garam. Garam yang di sini sekati, di rumahnya cuma tiga perempat. Tukang garam bersumpah timbangannya sehat.",
+		"\"Nah, itu ada orang yang mukanya netral!\" Dua-duanya menunjuk kamu. Kamu melihat sebutir kerikil menempel di bawah piringan kiri.",
+		{"pilih": [
+			{"t": "Cabut kerikilnya, tunjukkan ke semua orang.", "nama": 3, "resah": 1, "isi": ["Pembeli lama tukang garam itu mulai menghitung mundur belanjaan mereka bertahun-tahun. Dia menutup kiosnya lebih cepat dari hujan."]},
+			{"t": "Bisikkan ke tukang garam: 'Kerikilmu jatuh, Paman.'", "nama": 1, "resah": -2, "isi": ["Dia pucat, membersihkan piringannya, lalu menimbang ulang dengan tangan gemetar. Ibu itu pulang membawa garam lebih. Besoknya ada papan baru: 'Timbangan sudah insaf'."]},
+			{"t": "Diam saja, asal garamku ditambah.", "barang": {"garam": 12}, "nama": -2, "isi": ["Tukang garam itu mengisi kantongmu sampai penuh tanpa menimbang. Si ibu memandangi kantongmu, lalu memandangi kamu. Dia tidak bodoh."]}]}]},
+
+	"sakit_gigi_ma": {"judul": "Honest Ma Sakit Gigi", "jika": "sesudah:kios_sendiri", "di": "kota", "jeda": 80, "isi": [
+		"Honest Ma, penjaja yang paling rajin menyindirmu, duduk di lapaknya dengan pipi sebesar mangga. Hari ini dia tidak menyindir siapa-siapa.",
+		"\"Tolohhng,\" katanya. \"Jahha lapakku. Hebentar. Mau ke tabib gigi. Aku tahu kita muhuh.\"",
+		{"pilih": [
+			{"t": "Pergilah. Lapakmu kujaga sampai kamu pulang.", "nama": 4, "isi": ["Kamu berteriak menjual barang orang sampai sore. Laku semua. Ma pulang tanpa gigi, menghitung uangnya, lalu menghitung lagi. \"Tidak ada yang kurang,\" katanya, bingung. Besoknya dia tetap menyindirmu, cuma lebih pelan."]},
+			{"t": "Kujaga, tapi upahnya sepersepuluh.", "uang": 60, "nama": 1, "isi": ["\"Hepuluh perhen?!\" Dia mau menawar, tapi giginya menang. Kalian berdua untung, dan dia kehilangan satu gigi beserta satu bahan sindiran."]},
+			{"t": "Hari ini aku yang pasang papan 'Honest' di lapakku.", "uang": 90, "nama": -3, "isi": ["Pembelinya pindah ke tempatmu semua. Dari kejauhan Ma melihatnya sambil memegang pipi. Orang-orang pasar melihat Ma, lalu melihatmu. Kamu untung, tapi tidak ada yang mengajakmu makan siang."]}]}]},
+
+	"arisan_pasar": {"judul": "Arisan Pedagang Pasar", "jika": "sesudah:kios_sendiri", "di": "rumah", "jeda": 90, "isi": [
+		"Enam pedagang dari Market Street naik ke aula sambil membawa kocokan bambu dan kue kukus. Mereka mengaku mau membicarakan hal yang sangat serius.",
+		"\"Arisan, Ketua. Semua setor, namanya dikocok, yang keluar bawa pulang semuanya. Bulan ini tukang ijuk mau menikahkan anak, jadi kami semua sudah berdoa supaya namanya yang keluar. Tapi tetap dikocok, biar sah.\"",
+		{"pilih": [
+			{"t": "Aku ikut. Setoranku samakan dengan yang lain.", "uang": -80, "nama": 1, "nanti": {"arisan_keluar": 10}, "isi": ["Namamu ditulis di bilah bambu. Hurufnya salah satu, tapi mereka bilang yang penting niatnya."]},
+			{"t": "Aku tidak ikut, tapi kuenya kubeli semua.", "uang": -25, "setia": 1, "isi": ["Kuenya dibagikan ke asrama. Ada murid yang makan delapan, lalu bertanya kapan arisan berikutnya."]},
+			{"t": "Silakan pakai aula. Aku jadi saksi kocokannya.", "nama": 1, "isi": ["Yang keluar nama tukang ijuk. Semua orang pura-pura kaget dengan sangat buruk. Kamu melihat semua bilah di dalam kocokan itu bertuliskan nama yang sama, dan memutuskan tidak melihatnya."]}]}]},
+	"arisan_keluar": {"judul": "Nama di Dalam Kocokan", "bobot": 0, "di": "rumah", "isi": [
+		"Para pedagang kembali, kali ini kocokannya jatuh di depanmu sebelum sempat dikocok. Bilahnya berhamburan. Semuanya bertuliskan namamu.",
+		"\"Wah,\" kata penjual mi tanpa berkedip. \"Kebetulan sekali. Rupanya Ketua yang beruntung.\"",
+		{"pilih": [
+			{"t": "Terima dengan muka kaget yang meyakinkan.", "uang": 200, "isi": ["Mereka bertepuk tangan. \"Bulan lalu Ketua yang memperbaiki atap pasar,\" bisik tukang ijuk. \"Kami tidak tahu cara bilang terima kasih yang tidak ditolak.\""]},
+			{"t": "Aku tahu siapa yang lebih butuh bulan ini.", "nama": 4, "isi": ["Kamu mengambil satu bilah dan membacakan nama yang tidak tertulis di situ: si penjual mi, yang istrinya baru melahirkan. Dia berkedip banyak sekali kali ini."]},
+			{"t": "Pakai untuk memasang atap di seluruh pasar.", "resah": -4, "setia": 2, "isi": ["Seminggu kemudian tidak ada lagi ember di Market Street. Pedagang mengeluh pembeli jadi terlalu betah berteduh, lalu mengeluh lagi waktu mereka pulang."]}]}]},
+
+	"batu_dijual_anak": {"judul": "Saingan Berumur Tujuh Tahun", "jika": "sesudah:kios_sendiri", "di": "rumah", "jeda": 80, "isi": [
+		"Tepat di depan kiosmu, seorang anak menggelar saputangan berisi kerikil. Papannya bertulisan arang: 'BATU. BAGUS. MURAH.' Antreannya lebih panjang dari antreanmu.",
+		"\"Yang ini batu biasa,\" jelasnya ke pembeli dengan serius. \"Yang ini juga batu biasa, tapi lebih baik hati.\"",
+		{"pilih": [
+			{"t": "Beli satu. Yang baik hati.", "uang": -5, "nama": 2, "isi": ["Dia membungkusnya dengan daun dan berpesan supaya tidak ditinggal sendirian kalau malam. Batu itu sekarang di mejamu. Entah kenapa, memang rasanya baik hati."]},
+			{"t": "Ajak kerja sama: batunya jadi bonus di kiosku.", "uang": 40, "isi": ["Dia menawar bagiannya sampai kamu berkeringat. Orang membeli barangmu demi batunya. Sorenya dia menghitung uang, lalu memberimu nasihat soal senyum."]},
+			{"t": "Tanya dia, kenapa berjualan?", "nama": 1, "setia": 1, "isi": ["Ternyata dia mau membeli kaus kaki untuk ibunya yang bekerja di sawah sekte. Malamnya ada tiga pasang kaus kaki di depan pintu rumah mereka. Tidak ada satu murid pun yang mengaku."]}]}]},
+
+	"kucing_kios": {"judul": "Pegawai Baru Berkumis", "jika": "sesudah:kios_sendiri", "di": "rumah", "sekali": true, "isi": [
+		"Seekor kucing belang tidur di atas dagangan di kios, dan tidak mau pindah. Sejak pagi penjualan naik dua kali lipat. Orang datang untuk mengelus, lalu sungkan pulang tanpa membeli.",
+		{"w": "gutao", "t": "Dia belum mengisi formulir pegawai. Tapi dia juga belum pernah terlambat. Aku bingung mencatatnya di kolom mana."},
+		{"pilih": [
+			{"t": "Angkat jadi pegawai. Gajinya ikan.", "barang": {"ikan": -10}, "uang": 110, "isi": ["Old Gu menulis: 'Kucing, satu. Jabatan: Kepala Bagian Penjualan.' Kucing itu menginjak tintanya, dan bekas kakinya dianggap tanda tangan."]},
+			{"t": "Biarkan dia di asrama, biar murid senang.", "setia": 3, "isi": ["Dia menolak semua kasur dan memilih tidur di muka seorang murid yang mendengkur. Dengkurannya berhenti. Seisi asrama menganggapnya penyelamat."]},
+			{"t": "Cari pemiliknya dulu. Pasti ada yang mencarinya.", "nama": 3, "isi": ["Pemiliknya seorang kakek di kaki gunung. \"Oh, dia,\" kata kakek itu. \"Dia yang memelihara aku.\" Besoknya kucing itu datang lagi sendiri, tepat waktu, membawa si kakek."]}]}]},
+
+	"batu_palsu": {"judul": "Spirit Stone yang Terapung", "jika": "sesudah:kios_sendiri", "di": "rumah", "jeda": 80, "orang": true, "isi": [
+		"{murid} datang dari kios dengan muka putih. Di tangannya ada segenggam spirit stone. Dia menjatuhkannya ke ember, dan semuanya mengapung.",
+		"\"Kayu dicat,\" katanya pelan. \"Hampir seharian aku menerimanya, Ketua. Orangnya ramah sekali. Dia memuji sepatuku.\"",
+		{"pilih": [
+			{"t": "Tidak apa-apa. Besok semua uang kita uji di ember.", "uang": -40, "orang": {"setia": 8}, "isi": ["Ember itu sekarang punya tempat tetap di kios. {murid} menjaganya seperti menjaga pusaka, dan curiga pada siapa pun yang memuji sepatunya."]},
+			{"t": "Ganti dari upahmu, sedikit demi sedikit.", "orang": {"setia": -8, "jasa": 5}, "isi": ["{murid} mengangguk. Sebulan penuh dia yang paling teliti di kios. Dia juga yang paling jarang tertawa."]},
+			{"t": "Pasang uang kayunya di dinding, beri tulisan.", "nama": 2, "isi": ["'Hadiah untuk yang bisa menukarnya dengan uang asli.' Tiga hari kemudian ada karung di depan kios, isinya uang asli dan secarik surat: 'Maaf. Sepatunya memang bagus, kok.' Uangnya pas, jadi kamu tidak rugi."]}]}]},
+
+	"satu_terpal": {"judul": "Empat Pedagang Satu Terpal", "jika": "sesudah:dewmarket", "di": "jalan", "jeda": 60, "isi": [
+		"Hujan turun mendadak. Di pinggir jalan ada satu terpal kecil, dan di bawahnya sudah berjejal empat pedagang yang biasanya saling menyindir: tukang panci, penjual obat, peramal, dan penjual payung yang payungnya habis terjual.",
+		"\"Masuk saja, masuk!\" teriak tukang panci. \"Sikuku memang ada di hidung peramal, tapi dia bilang sudah meramalkannya!\"",
+		{"pilih": [
+			{"t": "Ikut berteduh, lalu bagi bekalku.", "barang": {"beras": -4}, "nama": 3, "isi": ["Tukang panci memasak di panci dagangannya, penjual obat menyumbang jahe, peramal menyumbang komentar. Sampai hujan reda tidak ada yang berjualan apa pun. Mereka berpisah, dan sepuluh langkah kemudian sudah saling menyindir lagi."]},
+			{"t": "Tahan hujannya dengan Qi sampai jalan kering.", "nama": 2, "resah": -1, "isi": ["Air hujan berbelok di atas kepala kalian. Penjual payung menatap langit yang melengkung itu, lalu menatapmu. \"Tolong,\" katanya, \"jangan pernah buka usaha.\""]},
+			{"t": "Tawar panci dan jahe mereka. Mumpung tidak bisa lari.", "uang": 50, "nama": -1, "isi": ["Kamu membeli murah di bawah terpal dan menjualnya lagi begitu langit cerah. Mereka tertawa, tapi waktu gerimis turun lagi, terpalnya mendadak terasa sempit."]}]}]},
+
+	"kakek_kelebihan": {"judul": "Kakek yang Kelebihan Bayar", "jika": "sesudah:kios_sendiri", "di": "kota", "jeda": 80, "isi": [
+		"Seorang kakek membayar barang seharga dua belas dengan sekantong penuh, lalu berjalan pergi. Di dalam kantong itu ada {u:75} spirit stone dan selembar kertas: 'Untuk atap rumah.'",
+		"Dia sudah hampir hilang di keramaian. Jalannya pelan, tapi pasar sedang penuh.",
+		{"pilih": [
+			{"t": "Kejar. Kembalikan semuanya.", "nama": 4, "isi": ["Kamu menyusulnya di jembatan. Dia menghitung isi kantong itu, lalu memberimu satu buah kesemek dari saku. \"Istriku bilang orang kota jahat-jahat,\" katanya. \"Nanti kubilang ada satu yang salah alamat.\""]},
+			{"t": "Titipkan ke pos penjaga kota.", "nama": 1, "resah": -1, "isi": ["Penjaga mencatatnya dengan lidah menjulur. Dua hari kemudian kakek itu mengambilnya. Kabarnya dia sudah tidur dua malam di kantor pos penjaga supaya tidak keduluan orang."]},
+			{"t": "Rezeki. Simpan saja.", "uang": 75, "nama": -4, "isi": ["Seminggu kemudian hujan turun deras, dan entah kenapa kamu teringat sebuah atap yang belum pernah kamu lihat."]}]}]},
+
+	"fugui_beli_nama": {"judul": "Harga Sebuah Nama", "jika": "sesudah:jual_pil & !misi:surat_istana & sekte:tetangga:ledger:1", "di": "rumah", "siapa": "fugui", "sekali": true, "isi": [
+		{"w": "", "t": "Jin Fugui berdiri di depan kiosmu sejak pagi, ikut antre seperti orang lain. Waktu gilirannya tiba, dia membeli satu bakpao dan menghitung kembaliannya dua kali."},
+		"Kembaliannya benar. Dan penjaga kiosmu tersenyum padahal aku cuma beli satu. Aku punya empat ratus kios, dan tidak ada yang tersenyum untuk satu bakpao. Jadi aku mau membeli papan nama kiosmu.",
+		{"pilih": [
+			{"t": "Papannya saja? Ambil. Senyumnya tidak ikut.", "uang": 260, "nama": -2, "isi": ["Aku tahu senyumnya tidak ikut. Tapi aku harus mencoba dulu supaya bisa kutulis di kolom 'gagal'.", {"w": "", "t": "Papan baru kiosmu dibuat dari peti bekas. Pembelinya tetap sama. Papan yang lama kabarnya dipasang di Ledger City, dan orang-orang bertanya di mana bakpaonya."}]},
+			{"t": "Tidak dijual. Tapi bakpaonya boleh nambah.", "nama": 3, "hubungan": {"ledger": 3}, "isi": ["Ditolak, tapi ditawari makan. Itu belum ada kolomnya. ...Yang isi kacang, kalau begitu."]},
+			{"t": "Kuajari caranya. Mulai dari menyapa penjaga kiosmu.", "setia": 2, "hubungan": {"ledger": 6}, "isi": ["Menyapa. Gratis? Setiap hari? Kalau dikali empat ratus kios, itu banyak sekali 'selamat pagi'.", {"w": "", "t": "Dia mencatatnya. Sebulan kemudian Clerk Pei mengirim surat singkat: 'Ketua Jin menyapaku. Aku kira aku dipecat.'"}]}]}]},
+
+	"fugui_segenggam": {"judul": "Kursus Menjual Segenggam", "jika": "sesudah:emas_dan_beras & sekte:tetangga:ledger:1", "di": "rumah", "siapa": "fugui", "sekali": true, "isi": [
+		{"w": "", "t": "Jin Fugui datang tanpa pengawal, tanpa sempoa, dan dengan celemek. Celemeknya masih ada label harganya."},
+		"Waktu kita berperang harga, nenek-nenek itu mengalahkanku dengan beras segenggam. Aku pulang dan mencoba menjual segenggam. Tidak ada yang mau. Kata mereka tanganku kelihatan menghitung. Ajari aku.",
+		{"w": "xiaoman", "t": "Master, ini mimpi, ya? Kalau mimpi jangan dibangunin dulu, aku mau lihat dia dimarahin nenek-nenek.", "r": "senyum", "jika": "sekte:tokoh:xiaoman:1"},
+		{"pilih": [
+			{"t": "Jaga kiosku sehari. Aku duduk di sebelahmu.", "nama": 2, "hubungan": {"ledger": 8}, "isi": [{"w": "", "t": "Sampai siang tidak ada yang mendekat. Lalu seorang anak menangis karena uangnya kurang sekeping, dan Jin Fugui, sesudah berkeringat cukup lama, bilang, 'Bawa saja.'"}, "Aku rugi sekeping. Rasanya seperti menurunkan karung. Ini penyakit apa?"]},
+			{"t": "Kursusnya bayar. Kamu pasti mengerti.", "uang": 240, "hubungan": {"ledger": 2}, "isi": ["Akhirnya ada yang masuk akal hari ini. Ini uangnya.", {"w": "", "t": "Pelajaran pertama: berhenti menatap tangan pembeli dan mulai menatap mukanya. Dia gagal sebelas kali, dan membayar sebelas kali tanpa mengeluh."}]},
+			{"t": "Belajarnya jangan sama aku. Sama nenek-nenek itu.", "nama": 3, "resah": -2, "isi": ["Mereka menakutkan. ...Baik.", {"w": "", "t": "Besoknya di Dewmarket orang melihat ketua Heavenly Ledger Pavilion disuruh memilah kacang sambil diceramahi soal umur menikah. Dia pulang membawa sekantong kacang. Katanya itu keuntungan pertamanya yang tidak bisa dihitung."}]}]}]},
+
+	"kiriman_tertukar": {"judul": "Gerobak yang Tertukar", "jika": "sesudah:kafilah", "di": "rumah", "jeda": 80, "isi": [
+		"Kafilahmu pulang membawa gerobak orang lain. Isinya empat puluh topi pengantin, seekor angsa, dan surat cinta yang belum disegel. Entah siapa yang sekarang memegang barangmu.",
+		{"w": "gutao", "t": "Topi, empat puluh. Angsa, satu. Angsanya menggigitku waktu dihitung. Kutulis di kolom kerugian."},
+		{"pilih": [
+			{"t": "Kirim balik secepatnya, ada yang mau menikah.", "uang": -45, "nama": 4, "isi": ["Gerobaknya tiba satu jam sebelum upacara. Mempelainya sudah siap menikah pakai topi pinjaman. Barangmu dikembalikan bersama undangan dan sepotong kue yang sudah penyok di jalan."]},
+			{"t": "Tunggu saja. Pemiliknya pasti datang.", "nama": -1, "setia": 2, "isi": ["Dia datang tiga hari kemudian, menangis, dengan barangmu lengkap. Selama tiga hari itu seisi asrama makan malam memakai topi pengantin. Angsanya tidak mau pulang."]},
+			{"t": "Jual topinya. Barang kita juga entah di mana.", "uang": 130, "nama": -4, "isi": ["Topinya laku. Barangmu ternyata dikembalikan sore itu juga, utuh, oleh seorang pemuda berambut berantakan. Dia bertanya soal topi. Kamu mendadak harus ke gudang."]}]}]},
+
+	"pasar_malam": {"judul": "Usul Pasar Malam", "jika": "sesudah:tetangga_baru", "di": "rumah", "jeda": 100, "isi": [
+		"Pedagang Market Street mengusulkan pasar malam. Rancangannya digambar di balik kertas bungkus: dua ratus lentera, delapan panggung, dan satu kotak bertulisan 'naga??'.",
+		{"w": "gutao", "t": "Lentera boleh. Panggung boleh. Tanda tanya di belakang naga itu yang membuatku tidak tenang."},
+		{"pilih": [
+			{"t": "Pakai lentera dan panggungnya. Naganya jangan.", "uang": -120, "nama": 5, "resah": -4, "isi": ["Orang datang dari tiga lembah. Tidak ada yang tidur, dan tidak ada yang mau pulang.", {"jika": "sekte:tokoh:heshi:1", "w": "", "t": "He Shi menang lomba makan tanpa tahu dia sedang ikut lomba."}]},
+			{"t": "Kecil saja. Yang mau datang bawa lentera sendiri.", "nama": 2, "setia": 1, "isi": ["Lenteranya tidak ada yang sama. Ada yang bentuknya labu, ada yang bentuknya sandal. Dari puncak, jalan pasar itu kelihatan seperti langit yang sedang coba-coba."]},
+			{"t": "Setiap lapak bayar sewa tempat.", "uang": 170, "resah": 2, "isi": ["Pasarnya jadi, sewanya masuk, dan semua harga naik sekeping. Anak-anak menghitung uang jajannya di pinggir, lalu memutuskan naik turun tangga saja."]},
+			{"t": "Aku mau lihat naganya.", "setia": 4, "resah": 3, "isi": ["Naganya terbuat dari kain, enam orang, dan satu petasan yang terlalu besar. Tidak ada yang terluka. Kepalanya ditemukan besok pagi di atap aula, masih tersenyum."]}]}]},
 }

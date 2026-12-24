@@ -61,7 +61,10 @@ func _petugas() -> Dictionary:
 	if not _ingat.has("petugas"):
 		var out := {}
 		for m: Dictionary in Sekte.murid.semua():
-			if m.tugas.begins_with("b:") and m.luka <= 0: out[m.tugas.substr(2)] = out.get(m.tugas.substr(2), 0) + 1
+			var t: String = m.tugas
+			if m.luka > 0 or not t.begins_with("b:"): continue
+			t = t.substr(2)
+			out[t] = out.get(t, 0) + 1
 		_ingat.petugas = out
 	return _ingat.petugas
 
@@ -177,7 +180,7 @@ func pasang() -> void:
 	for b: Dictionary in s.b:
 		var r := _tapak(b.id, Vector2i(b.x, b.y))
 		var jadi: bool = b.lv > 0 and not b.pindah
-		World.buildings.append({"art": D.B[b.id][9] if jadi else "b_s_lahan", "pos": Vector2((r.position.x + r.size.x / 2.0) * World.T, r.end.y * World.T), "no": b.no, "tapak": r})
+		World.buildings.append({"art": D.B[b.id][9] + ("_3" if b.lv >= 7 else "_2" if b.lv >= 4 else "") if jadi else "b_s_lahan", "pos": Vector2((r.position.x + r.size.x / 2.0) * World.T, r.end.y * World.T), "no": b.no, "tapak": r})
 		_isi(solid, r, 1, b.id == "tembok")
 		var h := r.grow(1)
 		for y in range(h.position.y, h.end.y):
@@ -285,7 +288,7 @@ func harian(_hari: int) -> void:
 	if s.b.is_empty(): return
 	_tukang_bekerja()
 	_rawat()
-	_lupa()
+	_ingat.erase("efek")      # kerusakan berubah, petugasnya tidak
 	_panen()
 	for j: String in JALUR: _bengkel(j)
 
@@ -307,7 +310,11 @@ func perawatan() -> int:
 	var n := 0.0
 	for b: Dictionary in s.b: if b.lv > 0: n += _batu(b) * 0.01
 	return ceili(n)
-func _batu(b: Dictionary) -> int: return D.biaya(b.id, b.lv).stone
+static var _ingat_batu := {}
+static func _batu(b: Dictionary) -> int:
+	var k := [b.id, b.lv]
+	if not _ingat_batu.has(k): _ingat_batu[k] = D.biaya(b.id, b.lv).stone
+	return _ingat_batu[k]
 
 func _rawat() -> void:
 	var perlu := perawatan()

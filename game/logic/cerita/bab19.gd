@@ -148,7 +148,7 @@ const QUESTS := [
 			{"w": "gutao", "t": "Surat sita, satu. Tiga hari. ...Panggil semua orang pulang, Ketua. Kali ini kita tidak masuk kolong meja."},
 			{"sekte": {"kabar": "Heavenly Court mengirim pasukan ke Cloudrest Peak.", "ancam": [{"faksi": "langit", "wilayah": "w63", "hari": 3, "daya": 0.8}, {"faksi": "langit", "wilayah": "w63", "hari": 6, "daya": 0.95}]}}]},
 
-	{"id": "hujan_hukuman", "title": "Hujan yang Menagih", "desc": "Menangkan 6 pertempuran bertahan. Yang dulu dan yang melawan perampok ikut dihitung. Heavenly Court menyerang Cloudrest Peak tiga hari lagi, lalu sekali lagi sesudahnya. Panggil pulang murid yang kuat, tambah prajurit, dan tunggu di rumah supaya bisa ikut bertempur. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan", "goal": 6, "npc": "gutao",
+	{"id": "hujan_hukuman", "title": "Hujan yang Menagih", "desc": "Tahan 2 serangan Heavenly Court. Mereka menyerang Cloudrest Peak tiga hari lagi, lalu sekali lagi sesudahnya. Panggil pulang murid yang kuat, tambah prajurit, dan tunggu di rumah supaya bisa ikut bertempur. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 2, "musuh": "langit", "npc": "gutao",
 		"reward": {"stone": 42000, "core5": 1, "jub4": 2, "xp": 80000000},
 		"say": {
 			"gutao": ["Hari serangannya ada di bagian perang di panel sekte, Ketua. Formation Core dan tembok akan sangat membantu. Kalau kalah, kita perbaiki, lalu coba lagi. Mereka datang lagi, kita juga masih di sini.", "Barang pecah belah sudah kupindahkan. Orang tua dan anak-anak sudah di gua belakang. Mereka bawa bekal, dan sudah mulai bertengkar soal kartu. Berarti mereka baik-baik saja."],

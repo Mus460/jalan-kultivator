@@ -305,6 +305,9 @@ func _regrow() -> void:
 		_emit(i)
 	var pl := get_tree().get_first_node_in_group("player") as Node2D
 	for i: int in _obj_at.keys():
+		if World.solid[i]:      # sudah jadi bangunan sekte
+			_obj_at.erase(i)
+			continue
 		if _clock < _obj_at[i][0] or World.burn[i] > 0.0 or World.wall[i] > 0.0 or _ground_at.has(i): continue
 		if pl and World.center(Vector2i(i % N, i / N)).distance_to(pl.position) < 24.0: continue
 		World.obj[i] = _obj_at[i][1]

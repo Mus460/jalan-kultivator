@@ -1,6 +1,7 @@
 extends Node2D
 ## Siang-malam, cahaya titik ber-dither, vignette. Kilat layar (uniform flash) diatur render/vfx. Satu shader layar penuh di 480x270.
 ## Modul lain: grup "lighting" -> add_light(pos, radius, warna, energi, detik).
+const Benda := preload("res://render/objects.gd")
 const MAXL := 64
 const LAVA_CELL := 6
 const WARM := Color(1.0, 0.68, 0.34)
@@ -45,6 +46,7 @@ func _ready() -> void:
 		Color(0.31, 0.37, 0.64), Color(0.32, 0.38, 0.65), Color(0.58, 0.47, 0.66), Color(0.96, 0.74, 0.66), Color(1.0, 0.95, 0.86), Color(1.02, 1.01, 0.99),
 		Color(1.02, 0.95, 0.84), Color(1.04, 0.74, 0.50), Color(0.84, 0.50, 0.50), Color(0.48, 0.38, 0.62), Color(0.33, 0.38, 0.65), Color(0.31, 0.37, 0.64)])
 	Bus.explosion.connect(func(p: Vector2, r: float, e: String): add_light(p, r * 2.2 + 40.0, ELEMENT.get(e, Color.WHITE), 0.6 if e == "phys" else 1.2, 0.45))
+	Bus.bangunan_berubah.connect(_collect)
 	if World.ready_data(): _collect()
 
 func add_light(p: Vector2, radius: float, col: Color, energy := 1.0, sec := 0.3) -> void:
@@ -72,9 +74,10 @@ func _collect() -> void:
 	for c in World.crystals: # urat roh: cahaya lebih luas dari kristalnya
 		_statics.append([c, 110.0, Color(0.3, 0.8, 1.0), 0.35, S.CRYSTAL, randf() * TAU])
 	for b in World.buildings:
-		var iso: Array = preload("res://render/objects.gd")._iso(b.art) if World.miring else []
+		var art: String = b.art
+		var iso: Array = Benda._iso(art) if World.miring else []
 		var forge: bool = b.art == "b_forge" or b.art == "b_cauldron"
-		for w in iso[3] if not iso.is_empty() else WINDOWS.get(b.art, GS.D.PETA[World.peta].get("cahaya", {}).get(b.art, [])):
+		for w in iso[3] if not iso.is_empty() else WINDOWS.get(art, GS.D.PETA[World.peta].get("cahaya", {}).get(art, Benda.Iso.DEPAN.get(art, [0, []])[1])):
 			_statics.append([b.pos + World.naik(Vector2(w[0], w[1])), float(w[2]), FIRE if forge else WARM, 1.1 if forge else 0.95, S.FORGE if forge else S.WINDOW, randf() * TAU])
 
 func _static(i: int, off: Vector2, r: float, c: Color, e: float, kind: int) -> void:

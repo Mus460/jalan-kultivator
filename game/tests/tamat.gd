@@ -9,7 +9,7 @@ class Watch extends Logger:
 		for b in bt: s += " <- " + b.format().replace("\n", " ").left(260)
 		if (kind != ERROR_TYPE_WARNING or not why.contains("leaked")) and not s in found: found.append(s)
 
-const D := preload("res://logic/data.gd")
+var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 var log_ := Watch.new()
 var W: Node
 var GS: Node
@@ -136,6 +136,7 @@ func penuhi(q: Dictionary) -> void:
 func kisah() -> void:
 	for id: String in D.SIDE:
 		var k: Dictionary = D.SIDE[id]
+		if not D.PETA_SKRIP.has(k.peta): continue      # kisah benua diuji uji_kisah.gd
 		GS.new_game("api", 7)
 		for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu", "teman_kirana"]: GS.bendera[b] = true
 		for b in k.buka.replace("|", "&").split("&"):      # bendera yang dituntut syaratnya
@@ -146,10 +147,10 @@ func kisah() -> void:
 			if b.begins_with("sampingan:"): GS.sampingan[b.get_slice(":", 1)] = -1
 		for l: String in D.SIDE: if l != id: GS.sampingan[l] = -1
 		var asal := ""
-		for q in D.QUESTS.size() + 1:
+		for q in D.awal_babak_dua() + 1:
 			GS.quest = q
 			if q > D.misi("serbuan"): GS.bendera["ranu_gugur"] = true
-			if q == D.QUESTS.size(): GS.bendera["tamat"] = true
+			if q == D.awal_babak_dua(): GS.bendera["tamat"] = true
 			if GS.sampingan_status(id) != "tawar": continue
 			for p: String in D.PETA:
 				W.peta = p
@@ -176,6 +177,7 @@ func kisah() -> void:
 
 func _run() -> void:
 	await process_frame
+	D = load("res://logic/data.gd")
 	W = root.get_node("World"); GS = root.get_node("GS")
 	pilih = int(arg("pilih", "0"))
 	kejar = arg("kejar")
@@ -198,7 +200,7 @@ func _run() -> void:
 		main.pergi("embun" if q0.type == "go" else q0.peta)
 		mgr().auto = false
 	if "--kisah" in OS.get_cmdline_user_args(): await kisah()
-	var habis := D.misi(arg("sampai")) if arg("sampai") != "" else D.QUESTS.size() - 1
+	var habis: int = D.misi(arg("sampai")) if arg("sampai") != "" else D.awal_babak_dua() - 1
 	while GS.quest <= habis and not "--kisah" in OS.get_cmdline_user_args():
 		var i: int = GS.quest
 		var q: Dictionary = D.QUESTS[i]
@@ -219,7 +221,7 @@ func _run() -> void:
 		if not ok(GS.quest == i + 1, "misi %s tidak selesai (jenis %s, %d/%d, di %s)" % [q.id, q.type, GS.quest_progress(), q.goal, W.peta]): break
 		ok(GS.tunda == "" and not paused, "%s: permainan tertahan sesudah adegan (%s, jeda %s, panel %s)" % [q.id, GS.tunda, paused, ui.kind])
 		print("%2d %-10s %-8s lv %.0f-%.0f  tingkat %d  hati %s" % [i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, str(GS.hati) if str(GS.hati) != hati0 else ""])
-	if habis == D.QUESTS.size() - 1 and not "--kisah" in OS.get_cmdline_user_args():
+	if habis == D.awal_babak_dua() - 1 and not "--kisah" in OS.get_cmdline_user_args():
 		ok(ui.kind == "ending", "layar tamat tidak muncul (%s)" % ui.kind)
 		ui.close()
 		await until(func() -> bool: return not paused, 2.0)

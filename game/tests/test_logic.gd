@@ -1,6 +1,6 @@
 extends SceneTree
 ## ./run.sh headless -s res://tests/test_logic.gd
-const D := preload("res://logic/data.gd")
+var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 var FOES: Dictionary # angka tempur & jatuhan yang sungguh dipakai
 var gs: Node
 var bus: Node
@@ -17,6 +17,7 @@ func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
 	await process_frame
+	D = load("res://logic/data.gd")
 	var dasar: GDScript = load("res://actors/enemy_base.gd")
 	for k in D.ENEMIES: FOES[k] = dasar.stat(k)
 	gs = root.get_node("/root/GS")

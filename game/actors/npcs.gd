@@ -13,10 +13,11 @@ class Npc extends Node2D:
 	func _draw() -> void:
 		var t := Time.get_ticks_msec() * 0.001 + ph
 		if not World.miring: draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-11, -4, 22, 9), false, Color(1, 1, 1, 0.85))
-		var f := 1 if fposmod(t, 1.8) > 0.9 else 0
+		var uk := Vector2(16, 24) if tex.get_height() == 72 else Vector2(24, 32)      # lembar o_*: anak lebih kecil
+		var f := 1 if tex.get_height() < 72 and fposmod(t, 1.8) > 0.9 else 0      # bingkai kedua lembar o_* itu langkah kaki
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-		bayang = [tex, Rect2(f * 24, 0, 24, 32), flip, 0.0]
-		draw_texture_rect_region(tex, Rect2(-12, -32, 24, 32), Rect2(f * 24, 0, 24, 32))
+		bayang = [tex, Rect2(Vector2(f * uk.x, 0), uk), flip, 0.0]
+		draw_texture_rect_region(tex, Rect2(Vector2(-uk.x * 0.5, -uk.y), uk), Rect2(Vector2(f * uk.x, 0), uk))
 		draw_set_transform(Vector2.ZERO)
 		if mark == "" or near: return         # saat dekat, petunjuk HUD menempati ruang yang sama
 		var y := roundf(-44.0 + sin(t * 3.0) * 1.5)
@@ -44,7 +45,7 @@ func _isi() -> void:
 		a.add_to_group("bayang")
 		a.id = n.id
 		a.transform = World.tegak(n.pos)
-		a.tex = Art.tex("npc_" + str(n.id), Vector2i(48, 32))
+		a.tex = Art.tex(D.NPCS.get(n.id, {}).get("art", "npc_" + str(n.id)), Vector2i(48, 32))
 		add_child(a)
 		_list.append(a)
 

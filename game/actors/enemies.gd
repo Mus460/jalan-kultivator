@@ -243,9 +243,10 @@ func _spawner(dt: float, pp: Vector2) -> void:
 	var cari := GS.buruan().filter(func(b: String) -> bool: return list.filter(func(e: Base) -> bool: return e.kind == b and not e.dead).size() < 3)
 	if alive() >= CAP + 4 or free <= 0 and cari.is_empty(): return
 	if list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.state >= Base.S.CHASE and e.state != Base.S.RETURN): return   # duel bos tidak diganggu
+	var serbu: bool = GS.quest < D.QUESTS.size() and D.QUESTS[GS.quest].get("serbu", false)      # misi serbuan memang terjadi di dalam kota
 	for tries in 6 if cari.is_empty() else 30:
 		var p := pp + Vector2.from_angle(randf() * TAU) * randf_range(310.0, 430.0)    # di luar layar 480x270
-		if not World.inside(World.tile(p)) or p.distance_to(World.spawn) < SAFE or World.blocked(p): continue
+		if not World.inside(World.tile(p)) or p.distance_to(World.spawn) < SAFE or World.blocked(p) or World.aman(p) and not serbu: continue
 		if World.burn[World.idx(p)] > 0.0: continue
 		var k := pick_kind(p, cari)
 		if k == "" or not cari.is_empty() and not k in cari and (tries < 24 or free <= 0): continue
@@ -257,7 +258,7 @@ func _spawner(dt: float, pp: Vector2) -> void:
 		if p.distance_to(World.spawn) < 28 * 16.0: n = mini(n, 2)
 		for j in mini(n, maxi(free, 1)):
 			var q := p + Vector2(randf_range(-26, 26), randf_range(-26, 26)) * float(j > 0)
-			if World.blocked(q) or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
+			if World.blocked(q) or World.aman(q) and not serbu or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
 			spawn(k, q, level_at(q) + int(night))
 		return
 

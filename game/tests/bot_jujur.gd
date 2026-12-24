@@ -5,7 +5,7 @@ extends SceneTree
 ## Sesi berjendela: WAKTU=400 ./run.sh win -s res://tests/bot_jujur.gd -- --pantau --menit=5   (gambar hidup; fps dan memori dicetak tiap 15 detik)
 ## Mulai di tengah cerita: --dari=<id misi> [--sampai=<id misi>] memberi ranah, pedang, dan jurus yang wajar untuk titik itu.
 ## Kemampuannya sengaja sedang: bidikan digoyang, ada waktu reaksi, sebagian serangan tidak dihindari (--elak=0.6).
-const D := preload("res://logic/data.gd")
+var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 const HABITAT := {"wolf": [1, 2], "boar": [1, 2], "snake": [], "rogue": [2, 4, 11, 5], "icewolf": [3], "firespirit": [5], "golem": [4, 3]}
 const DEEP_HUNT := 260.0
 var W: Node
@@ -47,6 +47,7 @@ func _initialize() -> void: _run()
 
 func _run() -> void:
 	await process_frame
+	D = load("res://logic/data.gd")
 	W = root.get_node("World"); GS = root.get_node("GS")
 	var bus: Node = root.get_node("Bus")
 	var id: String = arg("lanjut", str(OS.get_process_id()))
@@ -82,7 +83,7 @@ func _run() -> void:
 		if me: hits[el] = hits.get(el, 0) + n; last_hit = "%s %d" % [el, n])
 	bus.enemy_killed.connect(func(k: String, _l: int, _p: Vector2) -> void: kills[k] = kills.get(k, 0) + 1)
 	if not resume: print("benih %d akar %s elak %.1f" % [GS.world_seed, GS.root_element, dodge])
-	var akhir := D.misi(arg("sampai", "")) if arg("sampai", "") != "" else D.QUESTS.size() - 1
+	var akhir: int = D.misi(arg("sampai", "")) if arg("sampai", "") != "" else D.awal_babak_dua() - 1
 	while not over and GS.quest <= akhir:
 		var q: int = GS.quest
 		stat = {"t": clock, "d": deaths, "p": pills, "s": GS.stage, "talk": talk_sec}

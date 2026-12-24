@@ -14,6 +14,10 @@ const MUTED := Color("bcc0d2")
 const QI := Color("5cb4e0")
 const ICONS := ["herb", "lotus", "flame", "ore", "core", "scale", "p_heal", "p_qi", "p_fondasi", "p_inti", "p_jiwa", "p_dewa",
 	"stone", "sword", "api", "es", "petir", "angin", "tanah"]
+const AGUNG_IKON := {"aura": "jim3", "pedang": "ped5", "dharma": "core5", "domain": "formasi"}
+## jenis kabar -> [nama, warna, ikon]
+const KABAR := {"baik": ["Kabar baik", JADE, "token"], "buruk": ["Kabar buruk", Color("ff8a70"), "p_luka"], "perang": ["Perang", Color("ff6a4a"), "panji"], "dagang": ["Dagang", GOLD, "stone"],
+	"keluarga": ["Keluarga", Color("ff9fc4"), "cincin"], "dunia": ["Benua", MUTED, "kertas"]}
 const EL_COLOR := {"api": Color("f0733a"), "es": Color("8fdcf2"), "petir": Color("c9a6ff"), "angin": Color("8fe0b0"), "tanah": Color("d9a860"), "phys": Color("f1e8d3")}
 
 static var _fonts := {}
@@ -113,6 +117,8 @@ static func icon(id: String) -> Texture2D:
 	a.region = Rect2(maxi(0, ICONS.find(id)) * 24, 0, 24, 24)
 	_icons[id] = a
 	return a
+
+static func hari(n: int) -> String: return "hari ini" if n <= 0 else "besok" if n == 1 else "%d hari lagi" % n
 
 static func label(text: String, size := 24, color := PAPER, kind := "isi") -> Label:
 	var l := Label.new()
@@ -228,11 +234,13 @@ static func hati(n: int, dari: int, px := 4.0) -> Control:
 static func wajah(id: String) -> Texture2D:
 	var t := AtlasTexture.new()
 	var ada: bool = Art.has("wajah_" + id)
-	t.atlas = Art.tex("wajah_" + id if ada else "npc_" + id if Art.has("npc_" + id) else "npc_kitab")
+	var badan: String = "npc_" + id if Art.has("npc_" + id) else GS.D.NPCS.get(id, {}).get("art", "npc_kitab")
+	t.atlas = Art.tex("wajah_" + id if ada else badan if Art.has(badan) else "npc_kitab")
 	t.region = Rect2(0, 0, 64, 64) if ada else Rect2(0, 0, 24, 24)
 	return t
 
+## 9.500, 12,3 rb, 4,5 jt, 6,7 M (miliar), 8,9 T (triliun).
 static func num(v: float) -> String:
-	if v >= 1000000.0: return ("%.1f jt" % (v / 1000000.0)).replace(".", ",")
-	if v >= 10000.0: return ("%.1f rb" % (v / 1000.0)).replace(".", ",")
+	for p: Array in [[1e12, " T"], [1e9, " M"], [1e6, " jt"]]: if absf(v) >= p[0] * 0.99995: return ("%.1f" % (v / p[0])).replace(".", ",") + p[1]
+	if absf(v) >= 10000.0: return ("%.1f rb" % (v / 1000.0)).replace(".", ",")
 	return str(int(v))

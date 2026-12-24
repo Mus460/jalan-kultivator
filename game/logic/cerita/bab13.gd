@@ -144,7 +144,7 @@ const QUESTS := [
 				{"pilih": [
 					{"t": "Catatanmu kubawa. Di rumah kami ada orang yang suka sekali membaca angka.", "isi": [{"w": "lian", "t": "Yang mencatat jumlah suapan itu? Aku sudah mendengar tentangnya. Kurasa kami akan cocok, dan kurasa itu mengkhawatirkan.", "r": "senyum"}]},
 					{"t": "Kalau suatu hari kamu butuh tempat bersembunyi yang bukan karung, datanglah.", "isi": [{"w": "lian", "t": "Apakah di sana ada upacara?"}, {"w": "kau", "t": "Ada. Namanya sarapan. Lamanya sepuluh menit."}, {"w": "lian", "t": "...Aku akan mengingatnya.", "r": "senyum"}]}]}]},
-			{"set": "catatan_lian"}, {"gambar": ""},
+			{"set": "catatan_lian"}, {"set": "teman_lian"}, {"gambar": ""},
 			{"w": "", "t": "Kamu pulang dengan buku kecil terselip di balik jubah. Di halaman terakhirnya ada satu baris yang ditulis lebih pelan dari yang lain: 'Lumbung bisa kosong. Yang berbahaya, kalau semua orang bilang penuh.'"}]},
 
 	{"id": "sekutu_pertama", "title": "Bangku Kedua", "desc": "Dapatkan 1 sekutu. Di panel sekte, bagian faksi, pilih sekte yang ramah seperti Nine Crane atau Mud Lotus. Kirim hadiah sampai hubungannya paling sedikit 50, lalu ajak bersekutu. Biayanya dari kas sekte. Setelah berhasil, temui Old Gu.", "type": "sekte", "what": "sekutu", "goal": 1, "npc": "gutao",
@@ -189,5 +189,6 @@ const QUESTS := [
 			{"jika": "pasangan:lian", "isi": [{"w": "lian", "t": "Cap istana. Berarti yang menandatangani laporanku memang orang rumahku sendiri. Aku sudah menduganya, tapi aku masih berharap salah hitung.", "r": "sedih"}]},
 			{"w": "", "t": "Kamu teringat pasir di bawah beras, dan peti yang dibuka di lorong. Pangeran yang mau satu tangan, dan matahari yang takut terbenam. Rupanya mereka sudah lama makan di meja yang sama."},
 			"Beritanya buruk semua. Tapi karena musuh belum bergerak malam ini, dan karena supnya memang enak, sebaiknya kita makan dulu. Khawatir sambil lapar itu dobel ruginya.",
-			{"w": "", "t": "Malam itu dua bangku penuh, dan yang tidak kebagian duduk di tangga. Kamu makan sambil memandangi mereka semua. Lalu terpikir olehmu bahwa selama ini kamu tidur di ruang kerja, di atas tumpukan laporan. Kamu punya sekte, tapi belum punya rumah."}]},
+			{"w": "", "t": "Malam itu dua bangku penuh, dan yang tidak kebagian duduk di tangga. Kamu makan sambil memandangi mereka semua. Lalu terpikir olehmu bahwa selama ini kamu tidur di ruang kerja, di atas tumpukan laporan. Kamu punya sekte, tapi belum punya rumah."},
+			{"set": "teman_shuo"}]},
 ]

@@ -1163,6 +1163,18 @@ def lahan(_=1):
     return s
 
 
+def perancah(_=1):
+    """Tanda bangunan sedang dinaikkan: perancah bambu setinggi dinding, kerekan, dan tumpukan bahan di depannya."""
+    s = Seni(3, 1, 1, .45); s.lebar = 64
+    for a in (-20, 0, 20): s.tabung(a, -10, 1.1, 0, 44, "bamboo")
+    for z in (16, 32): s.garis((-23, -10, z), (23, -10, z), "bamboo", 4, 1.4); s.kotak(-21, 21, -13, -7, z, z + 1.4, papan("wood"), papan("wood"))
+    s.garis((-20, -9, 2), (0, -9, 16), "bamboo", 3, 1.2); s.garis((0, -9, 17), (20, -9, 32), "bamboo", 3, 1.2)
+    s.garis((20, -10, 44), (20, -10, 52), "wood", 3, 1.6); s.garis((20, -10, 52), (9, -6, 50), "wood", 4, 1.4); s.garis((10, -6, 50), (10, -6, 28), "jerami", 4, .6); s.kotak(6, 14, -9, -3, 23, 28, papan("bark"))
+    for j in range(3): s.peti(-14 + j * 1.5, -1, j * 3, 14 - j * 3, 6, 3, "bata")
+    s.tong(16, -3, 0, 2.6, 6, "water"); s.kain(-18, -11, -6.6, 34, 42, "cloth_r", 1)
+    return s
+
+
 BANGUNAN = {      # gambar: (pembuat, lebar, dalam) sama dengan game/logic/sekte/data/bangunan.gd
     "aula": (aula, 9, 4), "asrama": (asrama, 6, 3), "gudang": (gudang, 5, 3), "harta": (harta, 4, 3), "sawah": (sawah, 6, 5), "kebun": (kebun, 5, 4), "teh": (kebun_teh, 6, 4), "kolam": (kolam, 5, 4), "dapur": (dapur, 5, 3),
     "tambang": (tambang, 5, 4), "gergaji": (gergaji, 5, 3), "alkimia": (alkimia, 5, 4), "tempa": (tempa, 5, 4), "tenun": (tenun, 5, 3), "meditasi": (meditasi, 4, 4), "arena": (arena, 8, 6), "pustaka": (pustaka, 5, 4), "urat": (urat, 4, 4), "petir": (petir, 5, 5),
@@ -1177,6 +1189,7 @@ def _buat(f, t):
     return g
 ISO = {f"b_s_{n}{a}": (_buat(f, t), w, d) for n, (f, w, d) in BANGUNAN.items() for t, a in ((1, ""), (2, "_2"), (3, "_3"))}
 ISO["b_s_lahan"] = (_buat(lahan, 1), 6, 3)
+ISO["b_s_perancah"] = (_buat(perancah, 1), 3, 1)
 
 
 def lembar(ke, awal, W=1500, skala=2):

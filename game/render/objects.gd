@@ -1,4 +1,6 @@
 extends Node2D
+const Iso := preload("res://logic/iso.gd")
+const Wil := preload("res://logic/sekte/data/wilayah.gd")
 ## Semua benda diam: pohon, batu, tanaman, tebing, dinding bumi, bangunan, rumput. Hanya petak yang terlihat
 ## yang punya canvas item (RenderingServer, dipakai ulang); y-sort menyatu dengan entitas lewat induk.
 ## Tiap benda punya bayangan (viewport siluet, dibaca shader tanah & air) dan, bila dekat air, pantulan.
@@ -37,8 +39,14 @@ class Cell:
 	var base_y := 0.0
 	var potong := []             # irisan bangunan gaya miring
 
+const KAIN := ["b_k_panji", "b_k_gerbang", "b_k_gerbang_y", "b_k_tembok", "b_k_tembok_y", "b_k_menara", "b_k_balai", "b_k_barak", "b_m_kecil"]      # berkain abu muda: diwarnai menurut pemilik daerah
+const NETRAL := [Vector3(0x44, 0x46, 0x5a), Vector3(0x72, 0x75, 0x8a), Vector3(0x9f, 0xa2, 0xb2), Vector3(0xc6, 0xc8, 0xd2), Vector3(0xe2, 0xe4, 0xea), Vector3(0xff, 0xff, 0xff)]      # R["netral"] di tools/benua_kota.py
+const KITA := Color("4fc3b0")
 var _atlas: ImageTexture
 var _im: Image
+var _pena := Vector3i(4, 4, 0)   # x, y, tinggi baris: tempat gambar berikutnya di atlas
+var _abu := {}                   # warna kain abu di gambar -> [terang 0..1, redup]
+var _gugur_ek := false           # kolom kanan tree_oak = ek jingga
 var _src := {}                   # nama -> Array[Array[Rect2]] [baris][kolom]
 var _cells := {}                 # idx -> Cell
 var _rect := Rect2i()
@@ -66,11 +74,9 @@ func _ready() -> void:
 	y_sort_enabled = true
 	process_priority = 1002
 	SIZE.merge(GS.D.PETA[World.peta].get("gambar", {}))
-	if World.miring:      # bangunan bersisi dua menggantikan yang tampak depan
-		for n: String in ["rel_x", "rel_y"] + World.buildings.map(func(b: Dictionary) -> String: return b.art):
-			var d: Array = _iso(n)
-			if not d.is_empty(): SIZE.erase(n); SIZE["iso_" + n] = d[0]
-	_build_atlas()
+	_im = Image.create(1024, 1024, false, Image.FORMAT_RGBA8)
+	_atlas = ImageTexture.create_from_image(_im)
+	_muat(SIZE.keys().filter(func(n: String) -> bool: return not n.begins_with("b_")) + (["rel_x", "rel_y"] if World.miring else []) + World.buildings.map(func(b: Dictionary) -> String: return b.art) + (["b_s_perancah"] if World.peta == Wil.RUMAH else []))
 	_mat.shader = preload("res://render/object.gdshader")
 	_mat_s.shader = preload("res://render/object_shadow.gdshader")
 	_mat_m.shader = preload("res://render/object_reflect.gdshader")
@@ -82,6 +88,11 @@ func _ready() -> void:
 	_ter.put("shadow_tex", _vp_s.get_texture())
 	_ter.put("refl_tex", _vp_m.get_texture())
 	for b in World.buildings: _add_building(b)
+	Bus.bangunan_berubah.connect(_pasang_ulang)
+	Bus.wilayah_berubah.connect(func(id: String) -> void:
+		if id != World.peta: return
+		for n: String in _src: if n.trim_prefix("iso_") in KAIN: _lukis(n)
+		_atlas.update(_im))
 	Bus.tile_changed.connect(func(t: Vector2i) -> void: _dirty.append(t))
 	Bus.explosion.connect(func(p: Vector2, r: float, _e: String) -> void:
 		if _blasts.size() < 6: _blasts.append(Vector4(p.x, p.y, r * 1.8 + 16.0, 1.0)))
@@ -101,40 +112,46 @@ func _exit_tree() -> void:
 	for r in _all: RenderingServer.free_rid(r)
 	_all.clear()
 
-## Satu atlas untuk semua benda supaya ratusan benda jadi segelintir draw call. Jarak 4 px mencegah bocor.
-func _build_atlas() -> void:
-	var W := 1024
-	var H := 2048 if World.miring else 1024
-	var im := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	var names := SIZE.keys()
-	names.sort_custom(func(a: String, b: String) -> bool: return SIZE[a].y > SIZE[b].y)
-	var x := 4
-	var y := 4
-	var row_h := 0
-	for n: String in names:
+## Bangunan rumah berganti: gambar yang belum ada menyusul ke atlas, lalu semuanya dipasang ulang.
+func _pasang_ulang() -> void:
+	for b in _bld:
+		var c: Cell = b.cell
+		for r in c.items:
+			if _fade.erase(r): RenderingServer.canvas_item_set_modulate(r, Color.WHITE)
+			_give(_pool, r)
+		for r in c.shades: _give(_pool_s, r)
+		for r in c.mirrors: _give(_pool_m, r)
+	_bld.clear()
+	_muat(World.buildings.map(func(b: Dictionary) -> String: return b.art))
+	for b in World.buildings: _add_building(b)
+
+## Satu atlas untuk semua benda supaya ratusan benda jadi segelintir draw call. Jarak 4 px mencegah bocor. Tingginya mengikuti isi.
+func _muat(nama: Array) -> void:
+	var baru: Array[String] = []
+	for n: String in nama:
+		var d: Array = _iso(n) if World.miring else []      # bangunan bersisi dua menggantikan yang tampak depan
+		var kunci := n if d.is_empty() else "iso_" + n
+		if _src.has(kunci) or kunci in baru: continue
+		if not d.is_empty(): SIZE[kunci] = d[0]
+		elif not SIZE.has(n): SIZE[n] = Iso.DEPAN[n][0] if Iso.DEPAN.has(n) else Vector2i(Art.tex(n, Vector2i(80, 72)).get_size())
+		baru.append(kunci)
+	if baru.is_empty(): return
+	baru.sort_custom(func(a: String, b: String) -> bool: return SIZE[a].y > SIZE[b].y)
+	for n in baru:
 		var s: Vector2i = SIZE[n]
-		var src := Art.tex(n, s).get_image()
+		var src := _gambar(n)
 		var rows := []
-		if src == null: src = Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)   # headless
-		if src.is_compressed(): src.decompress()
-		src.convert(Image.FORMAT_RGBA8)
-		if World.miring and n == "tree_oak": src = _gugur(src)
-		for r in maxi(1, src.get_height() / s.y):
+		for r in maxi(1, src.y / s.y):
 			var cols := []
-			for c in maxi(1, src.get_width() / s.x):
-				if x + s.x + 4 > W:
-					x = 4
-					y += row_h + 4
-					row_h = 0
-				im.blit_rect(src, Rect2i(c * s.x, r * s.y, s.x, s.y), Vector2i(x, y))
-				cols.append(Rect2(x, y, s.x, s.y))
-				x += s.x + 4
-				row_h = maxi(row_h, s.y)
+			for c in maxi(1, src.x / s.x):
+				if _pena.x + s.x + 4 > _im.get_width(): _pena = Vector3i(4, _pena.y + _pena.z + 4, 0)
+				cols.append(Rect2(_pena.x, _pena.y, s.x, s.y))
+				_pena = Vector3i(_pena.x + s.x + 4, _pena.y, maxi(_pena.z, s.y))
 			rows.append(cols)
 		_src[n] = rows
-	assert(y + row_h < H)
-	_im = im
-	_atlas = ImageTexture.create_from_image(im)
+		if _pena.y + s.y + 4 > _im.get_height(): _im.crop(_im.get_width(), ceili((_pena.y + s.y + 4) / 512.0) * 512)
+		_lukis(n)
+	_atlas.set_image(_im)
 
 ## Pohon ek berdaun jingga: kolom tambahan di kanan gambar aslinya, dipakai berkelompok (lihat _build).
 func _gugur(a: Image) -> Image:
@@ -146,6 +163,48 @@ func _gugur(a: Image) -> Image:
 			var c := a.get_pixel(x, y)
 			if c.g > c.r and c.g > c.b: c = Color.from_hsv(lerpf(0.0, 0.13, clampf(c.v * 1.25, 0.0, 1.0)), minf(c.s * 1.35, 0.86), minf(c.v * 1.3, 1.0), c.a)
 			b.set_pixel(w + x, y, c)
+	return b
+
+var _asli := {}                  # nama -> gambar sumber, sekali baca
+## Ukuran gambar sumber; gambarnya disimpan untuk _lukis.
+func _gambar(n: String) -> Vector2i:
+	var im := Art.tex(n, SIZE[n]).get_image()
+	if im == null: im = Image.create(SIZE[n].x, SIZE[n].y, false, Image.FORMAT_RGBA8)   # headless
+	if im.is_compressed(): im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	if n == "tree_oak" and World.miring and World.situs.is_empty():      # pohon benua sudah punya warna provinsinya
+		im = _gugur(im)
+		_gugur_ek = true
+	_asli[n] = im
+	return im.get_size()
+
+## Salin gambar ke tempatnya di atlas. Kain abu muda diberi warna pemilik daerah.
+func _lukis(n: String) -> void:
+	var im: Image = _asli[n]
+	if n.trim_prefix("iso_") in KAIN: im = _warnai(im, n.ends_with("panji"))
+	var s: Vector2i = SIZE[n]
+	for r in _src[n].size():
+		for c in _src[n][r].size(): _im.blit_rect(im, Rect2i(Vector2i(c, r) * s, s), Vector2i(_src[n][r][c].position))
+
+func _warnai(a: Image, putih: bool) -> Image:
+	var f: String = Sekte.wilayah.pemilik(World.peta) if Wil.ada(World.peta) else ""
+	if f == "": return a
+	var w := KITA if f == "kita" else Color(Sekte.faksi.F[f].warna if Sekte.faksi.F.has(f) else "c6c8d2")
+	if _abu.is_empty():      # pembuat gambar mengalikan warna dasar dengan teduh sisi, bayangan, dan garis tepi
+		for k in 6:
+			for q in 8:
+				var v: Vector3 = NETRAL[k] * (Vector3(0.64, 0.66, 0.82) if q & 1 else Vector3.ONE) * (Vector3(0.70, 0.68, 0.84) if q & 2 else Vector3.ONE) * (Vector3(0.60, 0.60, 0.72) if q & 4 else Vector3.ONE)
+				_abu[Vector3i(v)] = [k, (0.70 if q & 1 else 1.0) * (0.72 if q & 2 else 1.0) * (0.62 if q & 4 else 1.0)]
+	var b: Image = a.duplicate()
+	for y in b.get_height():
+		for x in b.get_width():
+			var c := b.get_pixel(x, y)
+			if c.a < 0.5: continue
+			var d: Array = _abu.get(Vector3i(c.r8, c.g8, c.b8), [])
+			if d.is_empty() or d[0] == 5 and not putih: continue
+			var t: float = [0.34, 0.52, 0.74, 0.92, 1.0, 1.0][d[0]]
+			var e := Color(w.r * t, w.g * t, w.b * t).lerp(Color.WHITE, [0.0, 0.0, 0.0, 0.0, 0.16, 0.34][d[0]])
+			b.set_pixel(x, y, Color(e.r * d[1], e.g * d[1], e.b * d[1]))
 	return b
 
 func _take(pool: Array[RID], parent: RID, mat: ShaderMaterial, pos: Vector2) -> RID:
@@ -220,7 +279,7 @@ func _build(i: int) -> void:
 		var tree: bool = o in World.TREES
 		if tree: pos.x += _h(i, 1) % 5 - 2
 		var ragam := _h(i, 2)
-		if World.miring and o == World.O.OAK:
+		if _gugur_ek and o == World.O.OAK:
 			var n: int = _src.tree_oak[0].size() / 2
 			ragam = ragam % n + (n if sin(tx * 0.13 + World.seed_value % 97) + sin(ty * 0.17 + tx * 0.05) + (_h(i, 6) % 10) * 0.04 > 0.95 else 0)
 		var r := _put(c, sp[0], ragam, pos, sp[1], sp[2], _tone(i), o != World.O.LOTUS, _near_water(i) and o != World.O.LOTUS)
@@ -311,8 +370,7 @@ func _refresh(i: int) -> void:
 
 ## [ukuran, titik tapak di gambar, tapak px, lampu] gaya miring; kosong bila benda ini cukup memakai gambar tegaknya.
 static func _iso(n: String) -> Array:
-	var B: Dictionary = preload("res://logic/iso.gd").B
-	return B.get(n + "_" + Art.tema, B.get(n, []))
+	return Iso.B.get(n + "_" + Art.tema, Iso.B.get(n, []))
 
 const IRIS := 8
 ## Bangunan panjang tidak bisa diurutkan dengan satu titik. Ia dipotong per kolom layar, tiap potong berpijak di tepi depannya sendiri.
@@ -338,10 +396,9 @@ func _iris(art: String) -> Array:
 	_irisan[art] = out
 	return out
 
-func _add_miring(b: Dictionary) -> void:
-	var p: Vector2 = b.pos.floor()
+func _add_miring(art: String, p: Vector2) -> void:
 	var c := Cell.new()
-	c.potong = _iris(b.art)
+	c.potong = _iris(art)
 	for q: Array in c.potong:
 		var at := p + World.naik(q[2])
 		c.items.append(_take(_pool, get_canvas_item(), _mat, at))
@@ -350,21 +407,28 @@ func _add_miring(b: Dictionary) -> void:
 		for r: RID in [c.items[-1], c.mirrors[-1]]:
 			RenderingServer.canvas_item_add_texture_rect_region(r, q[0], _atlas.get_rid(), q[1], Color(0, RIGID, 0))
 		# bayangan dilebarkan ke tetangganya: potongan yang direbahkan dari pijakan berbeda meninggalkan celah
-		var luas: Rect2 = q[1].grow_individual(8, 0, 8, 0).intersection(_src["iso_" + b.art][0][0])
+		var luas: Rect2 = q[1].grow_individual(8, 0, 8, 0).intersection(_src["iso_" + art][0][0])
 		RenderingServer.canvas_item_add_texture_rect_region(c.shades[-1], Rect2(q[0].position + luas.position - q[1].position, luas.size), _atlas.get_rid(), luas, Color(0, RIGID, 0))
 	_bld.append({"cell": c, "pos": World.layar(p), "box": Rect2(p, Vector2.ZERO).grow(300.0), "on": true})
 
 func _add_building(b: Dictionary) -> void:
-	if World.miring and not _iso(b.art).is_empty():
-		_add_miring(b)
-		return
-	if not _src.has(b.art):
-		push_warning("bangunan tak dikenal: " + str(b.art))
-		return
-	var s: Vector2i = SIZE[b.art]
 	var p: Vector2 = b.pos.floor()
+	if b.art != "b_s_lahan":
+		_gambar_di(b.art, p)
+		if b.has("no"):
+			var k: Dictionary = Sekte.bangunan.satu(b.no)
+			if k.get("sisa", 0) > 0: _gambar_di("b_s_perancah", p + Vector2(20.0 - b.tapak.size.x * 8.0, 9.0))      # sedang dinaikkan: tetap berdiri, tukangnya di depan
+		return
+	var n := Vector2i(maxi(1, b.tapak.size.x / 6), maxi(1, b.tapak.size.y / 3))      # perancah 6x3 petak, diulang di tapak besar
+	for y in n.y: for x in n.x: _gambar_di(b.art, p + Vector2((x + 0.5 - n.x * 0.5) * b.tapak.size.x * 16.0 / n.x, -y * b.tapak.size.y * 16.0 / n.y))
+
+func _gambar_di(art: String, p: Vector2) -> void:
+	if World.miring and not _iso(art).is_empty():
+		_add_miring(art, p)
+		return
+	var s: Vector2i = SIZE[art]
 	var c := Cell.new()
-	c.tree = _put(c, b.art, 0, p, 0.0, RIGID, 0, true, true)
+	c.tree = _put(c, art, 0, p, 0.0, RIGID, 0, true, true)
 	var q := World.layar(p)
 	c.base_y = q.y
 	c.cover = Rect2(q.x - s.x * 0.5 + 6, q.y - s.y + 6, s.x - 12, s.y - 16)

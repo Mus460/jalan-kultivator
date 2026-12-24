@@ -7,9 +7,29 @@ const Panels := preload("res://ui/panels.gd")
 const Screens := preload("res://ui/screens.gd")
 const MapView := preload("res://ui/map_view.gd")
 const Adegan := preload("res://ui/adegan.gd")
-const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah"]
+const PANEL_KINDS := ["bag", "map", "craft", "shop", "learn", "talk", "layar", "jurnal", "hadiah", "bangunan", "semedi"]
 const SCREEN_KINDS := ["title", "roots", "settings", "menu", "loading", "dead", "ascend", "ending", "bab"]
 var cfg_path := "user://settings.cfg"
+## Gedung sekte -> layar. Lebih dari satu kegunaan: [[tulisan, layar], ...] ditawarkan lewat panel "bangunan". Yang tidak disebut membuka "bangun".
+const GEDUNG := {
+	"aula": "sekte", "gudang": "gudang", "perbendaharaan": "gudang", "tenun": "bengkel", "dermaga": "layar", "leluhur": "leluhur", "sekolah": "keluarga", "aula_misi": "misi", "paviliun_tamu": "faksi",
+	"kuil_dewa": "dewa", "barak": "perang", "tembok": "perang", "menara": "perang", "formasi": "perang", "asrama": "murid", "arena": "murid", "klinik": "murid", "pustaka": "learn", "kedai_teh": "kabar",
+	"pasar": [["Pasar, kios, dan karavan", "pasar"], ["Gelar lapak sendiri", "lapak"]], "alkimia": [["Pesanan untuk murid", "bengkel"], ["Racik sendiri", "craft"]],
+	"tempa": [["Pesanan untuk murid", "bengkel"], ["Tempa pedangmu", "shop"]], "meditasi": [["Semedi panjang", "semedi"]], "urat_roh": [["Semedi panjang", "semedi"]],
+	"rumah_ketua": [["Keluarga", "keluarga"], ["Semedi panjang", "semedi"]],
+}
+## Pengenalan bertahap: satu kalimat saat layar ini pertama kali dibuka.
+const KENALAN := {
+	"sekte": "Ini halaman sektemu. Ikuti \"Langkah berikutnya\" di kiri kalau bingung mulai dari mana.", "bangun": "Pilih bangunan, lalu taruh di tanah kosong. Main Hall dulu, yang lain menyusul.",
+	"bengkel": "Murid membuat barang di sini. Bahannya diambil dari gudang sekte.", "gudang": "Uang dan barang sekte terpisah dari tasmu. Setor ke sini supaya bisa dipakai membangun.",
+	"murid": "Terima calon murid, lalu beri tugas. Murid tanpa tugas tetap makan.", "misi": "Kirim beberapa murid sekaligus. Makin kuat regunya, makin besar peluang pulang selamat.",
+	"pasar": "Beli barang yang sedang murah di sini, jual di kota yang kekurangan.", "lapak": "Gelar tikar, pasang harga, lalu hadapi pembelimu sendiri. Perhatikan raut wajahnya.",
+	"buku": "Harga yang pernah kamu lihat tercatat di sini, lengkap dengan harinya.", "lelang": "Jangan terbawa panas. Tentukan batas tawaranmu sebelum mulai.", "pesanan": "Pesanan dibayar di atas harga umum, asal barangnya datang tepat waktu.",
+	"benua": "Daerah milikmu diurus dari sini: pajak, benteng, dan penjaganya.", "faksi": "Sekte lain bisa jadi kawan, lawan, atau pembeli. Lihat wataknya sebelum menawar.",
+	"perang": "Lihat dulu perkiraan menangnya sebelum berangkat. Yang gugur tidak kembali.", "leluhur": "Nama mereka yang sudah pergi ada di sini.", "keluarga": "Luangkan waktu untuk orang rumah. Sebentar saja cukup.",
+	"samar": "Topeng membuatmu diremehkan. Kadang itu justru untung.", "dewa": "Iman datang dari orang yang kamu lindungi, dan habis dipakai untuk mukjizat.", "kabar": "Semua kejadian di sekte dan benua tercatat di sini.",
+	"semedi": "Satu kali duduk bisa melompati banyak hari. Pastikan gudang dan kas cukup.",
+}
 const UI_KEYS := {"ui_up": KEY_W, "ui_down": KEY_S, "ui_left": KEY_A, "ui_right": KEY_D, "ui_accept": KEY_E}
 
 var root: Control
@@ -18,8 +38,10 @@ var panel: Control
 var kind := ""          # panel yang sedang terbuka, "" = tidak ada
 var back := ""          # panel tujuan saat Esc, "" = tutup
 var playing := false
-var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true}
+var cfg := {"master": 0.8, "music": 0.7, "sfx": 0.9, "full": false, "quality": 1, "gaya": 1, "kurangi": false, "petunjuk": true, "agung": [KEY_Z, KEY_X, KEY_C, KEY_V]}
 var pembuka := true     # layar judul bab; uji otomatis lain tidak boleh terjeda olehnya
+var _bebas := 0.0       # detik berturut-turut pemain tidak sedang apa-apa
+var _tip: Control
 var _spanduk := false   # nama peta belum disebut sejak tiba
 var _resume := 0        # nomor permintaan lanjut, supaya jeda ulang membatalkannya
 
@@ -80,7 +102,37 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 	hud.for_panel(k)
 	if _sekte(k): Sfx.play("panel_sekte")
 	elif k in PANEL_KINDS and k != "talk": Sfx.play("page")
+	if cfg.petunjuk and KENALAN.get(k, "") != "" and not GS.bendera.has("kenalan_" + k):
+		GS.bendera["kenalan_" + k] = true
+		_kenalkan(KENALAN[k])
 
+func _kenalkan(t: String) -> void:
+	_tip = PanelContainer.new()
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.add_theme_stylebox_override("panel", K.box(Color(K.INK, 0.96), K.GOLD, 2, Vector2(18, 4)))
+	_tip.add_child(K.label(t, 22, K.GOLD))
+	root.add_child(_tip)
+	_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_tip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_tip.offset_top = 6
+
+func buka_gedung(b: Dictionary) -> void:
+	var g: Variant = GEDUNG.get(b.id, "bangun") if b.lv > 0 else "bangun"
+	if g is Array: open("bangunan", b.no)
+	else: open(g, b.no if g == "bangun" else b.id if g == "bengkel" else null)
+
+## Kejadian harian sekte diputar saat pemain benar-benar senggang; Sekte.peristiwa sendiri yang membatasi satu sehari.
+func _process(dt: float) -> void:
+	_bebas = _bebas + dt if _senggang() else 0.0
+	if _bebas < 4.0 or not pembuka: return
+	_bebas = 0.0
+	if Sekte.perang.jalan().any(func(p: Dictionary) -> bool: return p.tempur > 0): return
+	var e: Dictionary = Sekte.peristiwa.ambil()
+	if not e.is_empty(): Bus.adegan.emit("", e.isi)
+
+func _senggang() -> bool:
+	if not playing or kind != "" or get_tree().paused or not Sekte.berdiri or GS.tribulation or GS.tunda != "" or GS.hp <= 0.0: return false
+	return not hud.bertarung() and not hud.ada_spanduk()
 func close() -> void:
 	if back != "": open(back); return
 	if kind == "roots": open("title"); return
@@ -88,10 +140,11 @@ func close() -> void:
 	var was := kind
 	if was != "dead": Sfx.play("ui_close")
 	_drop()
-	if was == "talk" and GS.bendera.has("tamat") and not GS.bendera.has("tamat_dilihat"):
-		GS.bendera["tamat_dilihat"] = true
+	for t: String in ["tamat", "tamat2"]:
+		if was != "talk" or not GS.bendera.has(t) or GS.bendera.has(t + "_dilihat"): continue
+		GS.bendera[t + "_dilihat"] = true
 		GS.save_game()
-		open("ending")
+		open("ending", t)
 		Sfx.stinger("ending")
 		return
 	if _sambut(): return
@@ -117,6 +170,7 @@ func _sambut() -> bool:
 
 func _drop() -> void:
 	if panel: panel.queue_free(); root.remove_child(panel)
+	if _tip: _tip.queue_free(); _tip = null
 	panel = null
 	kind = ""
 	back = ""
@@ -144,6 +198,13 @@ func _input(e: InputEvent) -> void:
 	elif kind in ["", "jurnal"] and e is InputEventKey and e.physical_keycode == KEY_L:
 		if kind == "": open("jurnal")
 		else: close()
+	elif e.is_action("sekte") and (kind in ["", "sekte"]) and Sekte.berdiri:
+		if kind == "": open("sekte")
+		else: close()
+	elif e.is_action("kabar") and kind in ["", "kabar"] and Sekte.aktif():
+		if kind == "": open("kabar")
+		else: close()
+	elif kind == "" and e.is_action("interact") and not hud.gedung.is_empty(): buka_gedung(hud.gedung)
 	elif kind == "" and e is InputEventKey and e.physical_keycode == KEY_R: quick_pill("p_qi")
 	else: done = false
 	if done: get_viewport().set_input_as_handled()
@@ -230,7 +291,7 @@ func _load_cfg() -> void:
 	if f.load(cfg_path) == OK:
 		for k in cfg:
 			var v: Variant = f.get_value("ui", k, cfg[k])
-			if typeof(v) == typeof(cfg[k]): cfg[k] = v
+			if typeof(v) == typeof(cfg[k]) and (not v is Array or v.size() == 4 and v.all(func(x: Variant) -> bool: return x is int)): cfg[k] = v
 	for k in cfg: _apply(k)
 
 func _apply(k: String) -> void:
@@ -247,6 +308,12 @@ func _apply(k: String) -> void:
 				if now == DisplayServer.WINDOW_MODE_MAXIMIZED: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)      # supaya kembalinya ke jendela biasa
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			elif now == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		"agung":
+			for i in 4:
+				InputMap.action_erase_events("agung%d" % (i + 1))
+				var ev := InputEventKey.new()
+				ev.physical_keycode = cfg.agung[i]
+				InputMap.action_add_event("agung%d" % (i + 1), ev)
 		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
 		"quality":

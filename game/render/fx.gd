@@ -17,10 +17,10 @@ const POPUP := {
 	"phys": Color(1, 1, 1), "api": Color(1, 0.68, 0.25), "es": Color(0.55, 0.9, 1), "petir": Color(0.85, 0.78, 1),
 	"angin": Color(0.6, 1, 0.75), "tanah": Color(0.95, 0.78, 0.5), "water": Color(0.5, 0.8, 1), "air": Color(0.5, 0.8, 1),
 }
-const GLYPHS := "0123456789+-K"
+const GLYPHS := "0123456789+-,rbjtMT"
 const FONT := [ # 3x5, tiap baris 3 bit
 	[7,5,5,5,7], [2,6,2,2,7], [7,1,7,4,7], [7,1,3,1,7], [5,5,7,1,1], [7,4,7,1,7], [7,4,7,5,7], [7,1,1,2,2], [7,5,7,5,7], [7,5,7,1,7],
-	[0,2,7,2,0], [0,0,7,0,0], [5,6,4,6,5]]
+	[0,2,7,2,0], [0,0,7,0,0], [0,0,0,2,4], [0,5,6,4,4], [4,4,7,5,7], [1,0,1,5,7], [2,7,2,2,3], [5,7,7,5,5], [7,2,2,2,2]]
 
 class P:
 	var k: int
@@ -128,7 +128,7 @@ func _on_splash(p: Vector2, strength: float) -> void:
 
 func _on_popup(p: Vector2, amount: int, el: String, on_player: bool) -> void:
 	var n := absi(amount)
-	var txt := str(n) if n < 10000 else "%dK" % (n / 1000)
+	var txt: String = preload("res://ui/kit.gd").num(n).replace(" ", "")      # huruf yang dipakainya ada di GLYPHS
 	var col: Color = POPUP.get(el, Color.WHITE)
 	if amount < 0: txt = "+" + txt; col = Color(0.5, 1, 0.55)
 	elif on_player: txt = "-" + txt; col = Color(1, 0.36, 0.33)

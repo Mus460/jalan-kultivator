@@ -5,7 +5,7 @@ const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Faksi := preload("res://logic/sekte/data/faksi.gd")
 const Bangunan := preload("res://logic/sekte/data/bangunan.gd")
 const MISI := ["papan_nama", "seberang", "bibi_sun", "puncak_awan", "penyapu", "atap_pertama", "ranjang", "tiga_orang", "dapur_kosong", "dewmarket", "topeng", "lapak", "lelang", "kios_sendiri", "jual_pil",
-	"tujuh", "nama_yang_lupa", "misi_pertama", "hilang_di_kabut", "bajak_lonceng", "papan_absen", "tagihan", "tangan_kosong", "malam_obor", "jembatan", "papan_leluhur", "tetangga_baru", "undangan", "ke_zhaojing",
+	"tujuh", "nama_yang_lupa", "misi_pertama", "hilang_di_kabut", "bajak_lonceng", "papan_absen", "tagihan", "tangan_kosong", "malam_obor", "jembatan_willow", "papan_leluhur", "tetangga_baru", "undangan", "ke_zhaojing",
 	"babak_awal", "final", "putri_gandum", "sekutu_pertama", "naik_kelas", "beranda", "bertanya_pada_hati", "rumah_tangga", "benih", "malam_demam", "lonceng_pagi", "lebih_kuat", "surat_istana", "rapat_tidur",
 	"kafilah", "perang_harga", "lumbung_timur", "wasiat", "emas_dan_beras", "absen_kurang", "jejak_teratai", "kuil_tenggelam", "pengkhianat", "wuming", "bangku_ketujuh", "gelap_terang", "tiga_panji",
 	"bertahan_dulu", "heshi_di_gerbang", "balik_menyerang", "matahari_terbenam", "papan_baru", "sesudah_perang", "utusan_bersih", "lingxiao"]
@@ -19,12 +19,12 @@ const HARGA := preload("res://logic/sekte/data/barang.gd")
 ## Modul tiruan: hanya yang dipakai peristiwa.
 const TIRUAN := {
 	"kas": "var n := 100000000\nvar g := {}\nfunc isi() -> int: return n\nfunc masuk(x, _s) -> void: n += x\nfunc bayar(x, _s) -> bool:\n\tif x > n: return false\n\tn -= x\n\treturn true\nfunc gudang(i) -> int: return g.get(i, 0)\nfunc terap(k, v) -> bool:\n\tif k != \"gudang\": return false\n\tfor i in v: g[i] = gudang(i) + v[i]\n\treturn true\nfunc bayar_bahan(b, _s) -> bool:\n\tfor i in b:\n\t\tif gudang(i) < b[i]: return false\n\tfor i in b: g[i] = gudang(i) - b[i]\n\treturn true\nfunc hitung(a: String) -> int: return mini(n, 1 << 60) if a == \"kas\" else -1",
-	"murid": "var l := []\nvar efek := {}\nfunc semua() -> Array: return l\nfunc satu(no) -> Dictionary:\n\tfor m in l: if m.no == no: return m\n\treturn {}\nfunc usir(no) -> void: l = l.filter(func(m): return m.no != no)\nfunc hitung(a: String) -> int: return 99 if a in [\"murid\", \"gugur\"] else -1\nfunc tambah_jasa(no, n) -> void: satu(no).jasa += n\nfunc tulis(no, t) -> void: satu(no).riwayat.append(t)\nfunc lukai(no, n) -> void: satu(no).luka = maxi(satu(no).luka, n)\nfunc terap(k, v) -> bool:\n\tif not k in [\"setia\", \"calon\"]: return false\n\tefek[k] = v\n\treturn true",
+	"murid": "var l := []\nvar efek := {}\nfunc semua() -> Array: return l\nfunc satu(no) -> Dictionary:\n\tfor m in l: if m.no == no: return m\n\treturn {}\nfunc pergi(no) -> void: l = l.filter(func(m): return m.no != no)\nfunc hitung(a: String) -> int: return 99 if a in [\"murid\", \"gugur\"] else -1\nfunc tambah_jasa(no, n) -> void: satu(no).jasa += n\nfunc tulis(no, t) -> void: satu(no).riwayat.append(t)\nfunc lukai(no, n) -> void: satu(no).luka = maxi(satu(no).luka, n)\nfunc terap(k, v) -> bool:\n\tif not k in [\"setia\", \"calon\"]: return false\n\tefek[k] = v\n\treturn true",
 	"keluarga": "var l := []\nvar nikah := 1\nfunc anak() -> Array: return l\nfunc hitung(a: String) -> int: return nikah if a == \"menikah\" else -1",
 	"faksi": "const F := preload(\"res://logic/sekte/data/faksi.gd\")\nfunc daftar() -> Array: return F.F.keys()\nfunc info(i) -> Dictionary: return F.F[i]\nfunc status(_i) -> String: return \"netral\"\nfunc terap(k, _v) -> bool: return k == \"hubungan\"",
 	"perang": "func hitung(a: String) -> int: return 999 if a in [\"prajurit\", \"menang\", \"bertahan\"] else -1\nfunc terap(k, _v) -> bool: return k in [\"prajurit\", \"ancam\"]",
 	"samar": "func topeng() -> Dictionary: return {\"id\": \"petani\"}\nfunc terap(k, _v) -> bool: return k == \"nama\"",
-	"dewa": "func hitung(a: String) -> int: return 999 if a == \"iman\" else -1\nfunc terap(k, _v) -> bool: return k == \"iman\"",
+	"dewa": "func anugerah() -> Dictionary: return {\"serang\": 0.0, \"darah\": 0.0, \"qi\": 0.0}\nfunc hitung(a: String) -> int: return 999 if a == \"iman\" else -1\nfunc terap(k, _v) -> bool: return k == \"iman\"",
 	"wilayah": "func hitung(a: String) -> int: return 9 if a == \"wilayah\" else -1\nfunc terap(k, _v) -> bool: return k == \"resah\"",
 	"bangunan": "func hitung(a: String) -> int: return 9 if a.begins_with(\"bangunan:\") else -1",
 }
@@ -67,7 +67,7 @@ func _jalan() -> void:
 	_olahan()
 	_mesin()
 	_simulasi("tiruan", 600)
-	var perlu := {"kas": ["isi", "masuk", "bayar", "gudang", "terap", "bayar_bahan"], "murid": ["semua", "satu", "usir", "terap", "lukai", "tulis", "tambah_jasa", "buat", "masukkan"], "keluarga": ["anak"],
+	var perlu := {"kas": ["isi", "masuk", "bayar", "gudang", "terap", "bayar_bahan"], "murid": ["semua", "satu", "pergi", "terap", "lukai", "tulis", "tambah_jasa", "buat", "masukkan"], "keluarga": ["anak"],
 		"faksi": ["daftar", "info", "status", "terap"], "samar": ["topeng", "terap"], "wilayah": ["terap"], "perang": ["terap"], "dewa": ["terap"], "bangunan": ["efek"]}
 	for n: String in perlu:
 		var kurang: Array = perlu[n].filter(func(f: String) -> bool: return not asli[n].has_method(f))

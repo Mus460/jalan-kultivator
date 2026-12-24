@@ -3,7 +3,7 @@ extends Node
 const N := 256
 const T := 16
 enum G { SAND, GRASS, FOREST, SNOW, STONE, ASH, PATH, SEABED, BURNT, BRIDGE, LAVA, BAMBOO }
-enum O { NONE, OAK, PINE, BAMBOO, SNOWPINE, DEADTREE, ROCK, HERB, LOTUS, FLAMEFLOWER, ORE, LANTERN, CRYSTAL, PEACH }
+enum O { NONE, OAK, PINE, BAMBOO, SNOWPINE, DEADTREE, ROCK, HERB, LOTUS, FLAMEFLOWER, ORE, LANTERN, CRYSTAL, PEACH, PUING }
 const TREES := [O.OAK, O.PINE, O.BAMBOO, O.SNOWPINE, O.DEADTREE, O.PEACH]
 const HARVEST := { O.HERB: "herb", O.LOTUS: "lotus", O.FLAMEFLOWER: "flame", O.ORE: "ore" }
 const SHALLOW := 0.10   # di atas ini terlihat sebagai air
@@ -23,7 +23,7 @@ var solid := PackedByteArray()          # 1 = tapak bangunan
 var burn := PackedFloat32Array()        # sisa detik api, 0 = tidak terbakar
 var ice := PackedFloat32Array()         # sisa detik es
 var wall := PackedFloat32Array()        # sisa detik dinding bumi
-var buildings: Array[Dictionary] = []   # {art:String, pos:Vector2 (tengah bawah, px)}
+var buildings: Array[Dictionary] = []   # {art:String, pos:Vector2 (tengah bawah, px)}; bangunan sekte: + no, tapak; puing di lahan sekte: + puing: Rect2i petaknya
 var npcs: Array[Dictionary] = []        # {id:String, pos:Vector2, ikut?:bool}; hanya yang sedang ada (GS.segarkan_warga)
 var warga: Array[Dictionary] = []       # semua tempat NPC di peta ini, termasuk yang belum atau tidak lagi ada
 var crystals: Array[Vector2] = []       # urat roh, px
@@ -77,6 +77,23 @@ func naik(v: Vector2) -> Vector2: return MIRING.affine_inverse() * v if miring e
 
 ## Ukuran kotak dunia yang melingkupi satu layar.
 func luas(r: Rect2) -> Vector2: return (MIRING.affine_inverse() * r).size if miring else r.size
+
+func _ready() -> void: Bus.bangunan_berubah.connect(rapikan_rumah)
+
+## Lahan sekte sesudah susunan bangunannya berubah. Puing hanya mengisi petaknya dengan O.PUING, jadi boleh ditimpa bangunan;
+## begitu satu petaknya terpakai, sisa puing itu ikut diangkut. Dermaga sekte jadi tempat naik Perahu Awan.
+func rapikan_rumah() -> void:
+	if peta != "w63": return
+	gerbang = Vector2.ZERO
+	for k in range(buildings.size() - 1, -1, -1):
+		var b := buildings[k]
+		if b.art.begins_with("b_s_dermaga"): gerbang = lapang(b.pos + Vector2(0, 14))
+		if not b.has("puing"): continue
+		var isi: Array[int] = []
+		for y in range(b.puing.position.y, b.puing.end.y): for x in range(b.puing.position.x, b.puing.end.x): if obj[y * N + x] == O.PUING: isi.append(y * N + x)
+		if isi.size() == b.puing.get_area(): continue
+		for i in isi: obj[i] = O.NONE
+		buildings.remove_at(k)
 
 func reset() -> void:
 	for a in ["height", "water", "base_water", "flow_x", "flow_y", "burn", "ice", "wall"]:
@@ -143,6 +160,7 @@ func blocked(p: Vector2, flying := false) -> bool:
 	if cliff[i] or wall[i] > 0.0: return true
 	var o := obj[i]
 	if o == O.NONE or o == O.HERB or o == O.LOTUS or o == O.FLAMEFLOWER: return false
+	if o == O.PUING: return true
 	return p.distance_squared_to(center(t)) < 30.0
 
 ## Gerak kotak kecil dengan geser di dinding. Kembalikan posisi baru.

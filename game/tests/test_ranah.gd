@@ -1,9 +1,9 @@
 extends SceneTree
 ## 27 ranah, resep benua, perlengkapan, jurus agung, penunjuk arah benua, dan simpanan lama. ./run.sh headless -s res://tests/test_ranah.gd
-const D := preload("res://logic/data.gd")
-const Ranah := D.Ranah
-const Wil := D.Wil
-const Barang := D.Barang
+var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
+const Ranah := preload("res://logic/sekte/data/ranah.gd")
+const Wil := preload("res://logic/sekte/data/wilayah.gd")
+const Barang := preload("res://logic/sekte/data/barang.gd")
 var gs: Node
 var world: Node
 var sekte: Node
@@ -25,6 +25,7 @@ func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
 	await process_frame
+	D = load("res://logic/data.gd")
 	gs = root.get_node("/root/GS")
 	world = root.get_node("/root/World")
 	sekte = root.get_node("/root/Sekte")

@@ -153,7 +153,7 @@ func _ready() -> void:
 	Bus.game_started.connect(_dunia_baru)
 	Bus.sekte_berubah.connect(func() -> void: _lihat = true)
 	Bus.murid_gugur.connect(func(_no: int) -> void: _antrekan("papan_leluhur"))
-	Bus.kabar.connect(func(t: String, _j: String) -> void: if t in Sekte.dewa.DOA: _antrekan("doa"))
+	Bus.kabar.connect(func(t: String, _j: String) -> void: if t in preload("res://logic/sekte/dewa.gd").DOA: _antrekan("doa"))
 	Bus.topeng_berubah.connect(_on_topeng)
 	Bus.pertempuran.connect(func(i: Dictionary) -> void:
 		if i.is_empty(): return

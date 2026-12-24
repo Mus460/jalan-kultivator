@@ -378,7 +378,7 @@ func _pave(x0: int, y0: int, x1: int, y1: int) -> void:
 			ground[y * N + x] = W.G.PATH
 			keep[y * N + x] = 1
 
-## cx = tengah (tile, boleh setengah), bottom = baris tapak terbawah, w x d = tapak dalam tile
+## cx = tengah (tile, boleh setengah), bottom = baris tapak terbawah, w x d = tapak dalam tile; gate = hanya kedua ujungnya yang padat
 func _building(art: String, cx: float, bottom: int, w: int, d: int, gate := false) -> void:
 	W.buildings.append({ "art": art, "pos": Vector2(cx * 16.0, (bottom + 1) * 16.0) })
 	var x0 := roundi(cx - w / 2.0)
@@ -388,7 +388,7 @@ func _building(art: String, cx: float, bottom: int, w: int, d: int, gate := fals
 			keep[i] = 1
 			cliff[i] = 0
 			if y > bottom - d and y <= bottom and x >= x0 and x < x0 + w:
-				if not gate or x == x0 or x == x0 + w - 1: solid[i] = 1
+				if not gate or (x == x0 or x == x0 + w - 1 if w > 1 else y == bottom or y == bottom - d + 1): solid[i] = 1
 
 func _sect() -> void:
 	var rough := _noise(10, 0.15, 1)

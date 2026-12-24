@@ -14,12 +14,14 @@ class MuridTiruan extends "res://logic/sekte/modul.gd":
 	func jumlah() -> int: return m.size()
 	func tempat() -> int: return 99
 	func daya(_no: int) -> float: return 100.0
+	func calon() -> Array: return []
 	func beri_tugas(no: int, tugas: String) -> Dictionary:
 		if satu(no).is_empty(): return {"ok": false, "why": "tidak ada"}
 		satu(no).tugas = tugas
 		return {"ok": true, "why": ""}
 class PerangTiruan extends "res://logic/sekte/modul.gd":
 	var n := 0
+	func baru() -> void: s = {"p": [], "menang": 0, "kalah": 0, "bertahan": 0}
 	func prajurit() -> int: return n
 	func daya_jaga(_w: String) -> float: return 25.0 * (n + 1)
 	func terap(k: String, v: Variant) -> bool:
@@ -47,7 +49,7 @@ func _jalan() -> void:
 	await process_frame
 	GS = root.get_node("GS"); Sekte = root.get_node("Sekte"); World = root.get_node("World")
 	GS.save_path = "user://save_uji_wilayah.json"
-	for n: String in Sekte.URUTAN: Sekte.set(n, load("res://logic/sekte/%s.gd" % (n if n in ["kas", "bangunan", "wilayah"] else "modul")).new())      # modul lain diuji di berkasnya sendiri
+	for n: String in Sekte.URUTAN: Sekte.set(n, load("res://logic/sekte/%s.gd" % (n if n in ["kas", "bangunan", "wilayah", "dewa", "keluarga", "samar"] else "modul")).new())      # modul lain diuji di berkasnya sendiri
 	_letak()
 	_medan_sungguhan()
 	_antrean()

@@ -252,6 +252,7 @@ func test_cerita() -> void:
 	hari(20)
 	ok(fk.status("zhao") == "sekutu", "sekutu dari cerita tidak batal sendiri")
 	sk.terap({"wilayah": {"w64": "kita", "w53": "crow"}})
+	for w: String in sk.wilayah.milik("willow"): sk.wilayah.ganti_pemilik(w, "crow", "uji")      # dalam 20 hari mereka bisa sudah meluas
 	hari()
 	ok(sk.wilayah.pemilik("w53") == "crow" and not "willow" in fk.daftar(), "sekte yang kehilangan semua daerah runtuh")
 	sk.terap({"hubungan": {"azure": -30}, "prajurit": 40})
@@ -284,6 +285,26 @@ func test_cerita() -> void:
 	ok(pr.hitung("bertahan") > 0, "misi bertahan bisa selesai tanpa persiapan asal ketua di rumah (%d hari)" % lama)
 	pr = asli
 	sk.perang = asli
+	# Misi bertahan: hanya serangan cerita selama misinya berjalan yang dihitung, dan tidak pernah buntu.
+	mulai(62, 40, 6)
+	pr.tambah(400)
+	pr.s.menang = 5
+	pr.s.bertahan = 5
+	gs.quest = gs.D.misi("bertahan_dulu")
+	ok(pr.hitung("bertahan_misi") == 0, "kemenangan lama tidak melompati misi")
+	pr._kirim(Wil.RUMAH, "", 1.0, 1)
+	hari()
+	ok(pr.hitung("bertahan") == 6 and pr.hitung("bertahan_misi") == 0 and pr.ancaman().size() == 1 and pr.ancaman()[0].faksi == "crow", "perampok tidak dihitung, penyerang cerita dikirim ulang")
+	lama = 0
+	while not gs.quest_progress() >= 3 and lama < 60:
+		hari()
+		if pr.prajurit() < 300: pr.tambah(200)
+		lama += 1
+	ok(pr.hitung("bertahan_misi") == 3, "tiga serangan cerita tertahan (%d hari)" % lama)
+	gs.quest = gs.D.misi("hujan_hukuman")
+	ok(pr.hitung("bertahan_misi") == 0, "misi berikutnya mulai dari nol")
+	gs.quest = 0
+	ok(sk.hitung("faksi_hidup:crow") == 1 and sk.hitung("faksi_hidup:kita") == 0, "faksi_hidup")
 
 func test_bertahap() -> void:
 	# Bab awal: tidak ada yang menyerang sekte yang baru berdiri selain cerita.

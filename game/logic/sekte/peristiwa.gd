@@ -285,7 +285,7 @@ func _ubah_orang(v: Dictionary) -> void:
 	if v.has("jasa"): Sekte.murid.tambah_jasa(no, v.jasa)
 	if v.has("luka"): Sekte.murid.lukai(no, v.luka)
 	if v.has("riwayat"): Sekte.murid.tulis(no, v.riwayat)
-	if v.get("pergi", false): Sekte.murid.usir(no)
+	if v.get("pergi", false): Sekte.murid.pergi(no)
 
 func _punya(i: String) -> int: return Sekte.kas.gudang(i) + GS.item_count(i)
 

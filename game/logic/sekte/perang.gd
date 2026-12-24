@@ -10,9 +10,9 @@ const BEKAL := 4            # per prajurit yang berangkat menyerang
 const BEKAL_MURID := 20
 const DASAR_MUAT := 10      # tempat prajurit tanpa barak
 const PEMAIN := 2.0         # ketua yang hadir sendiri bernilai dua orang seranahnya
-const NAMA_LAIN := {"langit": "Heavenly Court", "": "Perampok"}      # penyerang yang bukan faksi benua
+const NAMA_LAIN := {"langit": "Heavenly Court", "kun": "Pasukan Pangeran Kun", "": "Perampok"}      # penyerang yang bukan faksi benua
 
-func baru() -> void: s = {"prajurit": 0, "no": 0, "p": [], "menang": 0, "bertahan": 0, "kalah": 0, "gagal": 0, "tenang": 0, "rampok": 0, "mulai": 0, "usai": []}
+func baru() -> void: s = {"prajurit": 0, "no": 0, "p": [], "menang": 0, "bertahan": 0, "kalah": 0, "gagal": 0, "tenang": 0, "rampok": 0, "mulai": 0, "usai": [], "misi": "", "bertahan_misi": 0}
 
 func siap() -> void:
 	if not Bus.pertempuran_usai.is_connected(_usai): Bus.pertempuran_usai.connect(_usai)
@@ -217,12 +217,10 @@ func _pasukan(faksi: String, w: String, daya: float) -> Dictionary:
 	if ada and Sekte.faksi.s.f[faksi].prajurit > 0: n = mini(n, Sekte.faksi.s.f[faksi].prajurit)
 	return {"prajurit": n, "jago": Sekte.faksi.jago(faksi, w + str(s.no), maxf(daya * 0.2, daya - n * dp)), "dp": dp}
 
-## Perampok lewat sesekali tidak peduli diplomasi, jadi misi "menang bertahan" tidak pernah buntu walau semua orang sudah jadi kawan.
+## Perampok lewat sesekali tidak peduli diplomasi.
 func _perampok(hari: int) -> void:
 	if not _boleh_datang(): return
-	var ditunggu := _misi_bertahan()
 	if s.rampok == 0: s.rampok = hari + 10
-	if ditunggu: s.rampok = mini(s.rampok, hari + 3)
 	if hari < s.rampok: return
 	s.rampok = hari + Sekte.rng.randi_range(14, 22)
 	var kita: Array = Sekte.wilayah.milik("kita")
@@ -232,7 +230,19 @@ func _perampok(hari: int) -> void:
 func _misi_bertahan() -> bool:
 	if GS.quest >= GS.D.QUESTS.size(): return false
 	var q: Dictionary = GS.D.QUESTS[GS.quest]
-	return q.type == "sekte" and q.what == "bertahan" and s.bertahan < q.goal
+	return q.type == "sekte" and q.what == "bertahan_misi" and hitung("bertahan_misi") < q.goal
+
+## Hanya serangan cerita selama misinya berjalan yang dihitung, supaya kemenangan lama atau perampok lewat tidak melompati pertempurannya.
+func _catat_misi() -> void:
+	if not _misi_bertahan(): return
+	if s.misi != GS.D.QUESTS[GS.quest].id: s.bertahan_misi = 0
+	s.misi = GS.D.QUESTS[GS.quest].id
+	s.bertahan_misi += 1
+
+## Misi bertahan tidak boleh buntu: kalau tidak ada lagi serangan cerita di jalan, penyerangnya dikirim ulang.
+func _tagih_misi() -> void:
+	if _misi_bertahan() and not s.p.any(func(p: Dictionary) -> bool: return p.cerita and not p.menyerang):
+		_ancam({"faksi": GS.D.QUESTS[GS.quest].get("musuh", ""), "hari": 3, "daya": 0.6})
 
 # ---------- Pertempuran ----------
 func _bertempur() -> bool: return s.p.any(func(p: Dictionary) -> bool: return p.tempur > 0)
@@ -336,6 +346,7 @@ func _usai_bertahan(p: Dictionary, out: Dictionary) -> void:
 	if out.menang:
 		s.menang += 1
 		s.bertahan += 1
+		if p.cerita: _catat_misi()
 		s.gagal = 0
 		s.tenang = maxi(s.tenang, Sekte.hari + 4)
 		Sekte.samar.ubah_nama(10, "menang bertahan")
@@ -376,6 +387,7 @@ func harian(hari: int) -> void:
 			if not p.menyerang and p.tiba == hari + 1 and p.berangkat < hari: Sekte.bangunkan("%s tiba di %s besok" % [nama_faksi(p.faksi), Wil.nama(p.wilayah)])
 		elif _bertempur(): p.tiba = hari + 1
 		else: _mulai(p)
+	_tagih_misi()
 	_perampok(hari)
 
 func _upah() -> void:
@@ -409,6 +421,7 @@ func _batal(p: Dictionary) -> bool:
 
 # ---------- Syarat, efek, pemeriksaan ----------
 func hitung(apa: String) -> int:
+	if apa == "bertahan_misi": return s.bertahan_misi if GS.quest < GS.D.QUESTS.size() and s.misi == GS.D.QUESTS[GS.quest].id else 0
 	return s[apa] if apa in ["prajurit", "menang", "bertahan", "kalah"] else -1
 
 func terap(k: String, v: Variant) -> bool:
@@ -426,7 +439,7 @@ func _ancam(a: Dictionary) -> void:
 
 func periksa() -> Array[String]:
 	var out: Array[String] = []
-	for k: String in ["prajurit", "menang", "bertahan", "kalah", "no"]: if not s[k] is int or s[k] < 0: out.append("%s = %s" % [k, s[k]])
+	for k: String in ["prajurit", "menang", "bertahan", "bertahan_misi", "kalah", "no"]: if not s[k] is int or s[k] < 0: out.append("%s = %s" % [k, s[k]])
 	if s.bertahan > s.menang: out.append("menang bertahan lebih banyak dari menang")
 	var ada := {}
 	for p: Dictionary in s.p:

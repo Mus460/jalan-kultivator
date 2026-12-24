@@ -24,7 +24,7 @@ const QUESTS := [
 				{"t": "Kalau ada yang menagih, tagihnya ke aku.", "isi": [{"w": "", "t": "Xiaoman menatapmu seolah kamu baru saja bicara bahasa lain."}, {"w": "xiaoman", "t": "Master jangan ngomong gitu ke orang Dewmarket. Mereka itu mencatat, lho."}]}]},
 			{"w": "xiaoman", "t": "Ya udah, aku ikut! Tapi aku jalan di belakang Master. Kalau Master tiba-tiba nggak lihat aku, berarti aku lagi baik-baik saja."}]},
 
-	{"id": "dewmarket", "title": "Kota yang Tidak Tidur", "desc": "Pergi ke Dewmarket City, satu daerah di sebelah timur Cloudrest Peak.", "type": "go", "what": "w73", "npc": "",
+	{"id": "dewmarket", "title": "Kota yang Tidak Tidur", "desc": "Pergi ke Dewmarket City, satu daerah di sebelah timur Cloudrest Peak.", "type": "go", "what": "w73", "npc": "", "peta": "w73",
 		"reward": {"stone": 400, "teh": 5, "xp": 9000},
 		"say": {
 			"gutao": ["Dewmarket City ada di timur, satu daerah dari sini. Jalan terus ke tepi peta. Jangan beli apa pun yang penjualnya bilang 'khusus untuk Ketua'."],

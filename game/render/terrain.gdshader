@@ -58,7 +58,10 @@ vec3 cliffs(vec2 p, vec3 c, inout float shade) {
 			r *= turn < -0.10 ? 0.70 : (turn > 0.10 ? 1.14 : 1.0);
 			r *= k > foot - 4.0 ? 0.62 : (k > foot - 9.0 ? 0.84 : 1.0);
 			float hang = 1.0 + floor(hash(vec2(floor(p.x / 2.0), 3.0)) * 4.0 + 1.5 * sin(p.x * 0.35));
-			if ((kind == GRASS || kind == FOREST || kind == BAMBOO) && k <= hang) r = k > hang - 1.0 ? vec3(0.10, 0.24, 0.20) : (k < 2.0 ? vec3(0.45, 0.66, 0.30) : vec3(0.22, 0.45, 0.24));
+			if ((kind == GRASS || kind == FOREST || kind == BAMBOO) && k <= hang) {      // warnanya dari rumput di atas bibir: tiap provinsi beda
+				vec3 rumput = ground_color(up - vec2(0.0, 5.0), -99.0);
+				r = k > hang - 1.0 ? rumput * vec3(0.42, 0.44, 0.58) : (k < 2.0 ? min(rumput * 1.24, vec3(1.0)) : rumput * vec3(0.68, 0.72, 0.76));
+			}
 			else if (kind == SNOW && k <= hang + 1.0) r = k > hang ? vec3(0.45, 0.56, 0.78) : vec3(0.93, 0.97, 1.0);
 			else if (k < 2.0) r *= 1.35;
 			else if (k < 4.0) r *= 0.72;

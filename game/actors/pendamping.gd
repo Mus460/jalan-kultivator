@@ -2,13 +2,16 @@ extends Node2D
 ## Orang yang sedang ikut berjalan (GS.teman): mengikuti pemain, membantu bertarung, sesekali nyeletuk. Tidak bisa mati.
 ## Celetukan (`ucap`) digambar ui/hud.gd supaya hurufnya tajam.
 const Gerak := preload("res://actors/gerak.gd")
+const Aura := preload("res://render/aura.gd")
+const WARNA := {"laras": Color("ff9a5a"), "bayu": Color("b8ffd2"), "kirana": Color("9be8ff"), "lian": Color("e8b46c"), "shuo": Color("ff7a45")}      # aura
 const DEKAT := 34.0              # jarak santai; di luar jangkauan sapaan 20 px, supaya E tetap untuk memetik
 const JAUH := 250.0              # tertinggal sejauh ini: muncul di dekat pemain
 const LAWAN := 130.0             # musuh dibantu bila sedekat ini dari pemain
 const KUAT := 0.25               # bagian dari GS.atk() per pukulan
 const HAMPA := Vector2.INF
 ## jarak = jangkauan serang, jeda = detik antar serangan
-const GAYA := {"laras": {"jarak": 62.0, "jeda": 1.5}, "bayu": {"jarak": 24.0, "jeda": 0.62}, "kirana": {"jarak": 135.0, "jeda": 1.8}}
+const GAYA := {"laras": {"jarak": 62.0, "jeda": 1.5}, "bayu": {"jarak": 24.0, "jeda": 0.62}, "kirana": {"jarak": 135.0, "jeda": 1.8},
+	"lian": {"jarak": 110.0, "jeda": 1.9}, "shuo": {"jarak": 26.0, "jeda": 0.8}}
 ## [syarat GS, suasana, ucapan]. Suasana: "" kapan saja, jenis cuaca, "malam", atau kejadian: temu, bos, petir, luka.
 const KATA := {
 	"laras": [
@@ -87,6 +90,46 @@ const KATA := {
 		["pasangan:kirana", "", "Daftar kesukaanku hari ini: nomor satu kamu, nomor dua sup. Bedanya tipis."],
 		["pasangan:kirana", "salju", "Tanganku dingin. Aku tidak mengeluh, aku minta digandeng."],
 	],
+	"lian": [
+		["", "temu", "Ayo berangkat, sebelum ada yang sempat menyusun upacara pelepasan."],
+		["", "temu", "Aku ikut. Buku catatanku kubawa, jadi kalau boros di jalan, kucatat."],
+		["", "bos", "Badannya besar, makannya pasti banyak. Pantas lumbung daerah ini kosong."],
+		["", "petir", "Aku mundur dulu. Langit tidak bisa diajak berunding, dan aku sudah pernah coba."],
+		["", "luka", "Kamu berdarah. Minum pilnya sekarang, tolong. Itu bukan saran."],
+		["", "hujan", "Hujan bagus buat padi. Buat sepatuku tidak, tapi padi lebih penting."],
+		["", "badai", "Kalau di istana, badai begini rapatnya tetap jalan. Sekarang aku malah bisa menonton."],
+		["", "kabut", "Jarak pandangnya sepuluh langkah. Mirip laporan pajak daerah."],
+		["", "salju", "Salju setebal ini berarti panen gandumnya bagus. Kamu boleh ikut senang."],
+		["", "debu", "Pasir masuk ke bukuku. Halaman pengeluaran sekarang bunyinya kresek-kresek."],
+		["", "malam", "Jam segini biasanya aku memanjat keluar lewat jendela dapur. Lewat pintu ternyata lebih enak."],
+		["", "malam", "Tehnya masih ada setengah kantong. Kalau kamu mau berhenti sebentar, aku tidak keberatan."],
+		["peta:embun", "", "Pulau ini tidak punya juru upacara satu pun. Aku mulai mengerti kenapa kamu betah."],
+		["peta:w33", "", "Pelan sedikit jalannya. Kalau penjaga itu mengenaliku, kita harus berhenti untuk dihormati."],
+		["peta:w63", "", "Old Gu menghitung daun yang jatuh. Aku menghitung ulang. Hasilnya sama. Kami berdua puas."],
+		["peta:w73", "", "Harga beras di papan itu naik dua keping dari kemarin. Siapa yang sedang menimbun, ya?"],
+		["pasangan:lian", "", "Tidak ada yang mengumumkan namaku, tidak ada yang berlutut. Cuma jalan berdua. Aku suka sekali."],
+		["pasangan:lian", "malam", "Jangan cepat-cepat sampai. Aku belum selesai menikmati tidak punya jadwal."],
+	],
+	"shuo": [
+		["", "temu", "Ha! Akhirnya diajak juga! Wajan kecilnya sudah kubawa dari tadi."],
+		["", "temu", "Jalan kaki bikin lapar. Bagus! Berarti makan malamnya makin enak."],
+		["", "bos", "Wah, besar sekali! Kamu kiri, aku kanan! Yang kalah cepat cuci piring!"],
+		["", "petir", "Itu pertarunganmu! Aku di sini saja, siap-siap masak yang banyak!"],
+		["", "luka", "Hei, hei, darahmu itu! Minum pil dulu! Mati sebelum makan itu rugi besar!"],
+		["", "hujan", "Hujan begini enaknya sup jahe. Atau sup apa saja, asal panas."],
+		["", "badai", "Ha! Petirnya lebih berisik dari aku! Akhirnya ada lawan!"],
+		["", "kabut", "Aku tidak lihat apa-apa, tapi aku mencium bawang goreng. Berarti ada desa di sebelah sana."],
+		["", "salju", "Kalau dingin, dekat-dekat sini saja. Apiku gratis!"],
+		["", "debu", "Puh! Pasirnya asin! Kalau dijemur, bisa buat masak tidak, ya?"],
+		["", "malam", "Kalau dengar bunyi gemuruh, itu bukan harimau. Itu perutku."],
+		["", "malam", "Waktu kecil aku latihan pedang sampai jam segini. Sekarang aku jalan-jalan. Jauh lebih enak!"],
+		["peta:embun", "", "Madam Su menyuruhku mencicipi supnya. Kubilang kurang garam. Aku dipukul pakai sendok, ha!"],
+		["peta:w33", "", "Di arena itu kamu bikin rusukku retak dua! Kalau lewat sini aku selalu kangen."],
+		["peta:w63", "", "Dapur sekte ini besar, dan isinya orang lapar semua. Buatku ini surga."],
+		["peta:w73", "", "Cium itu! Bakpao, sate, ikan bakar! Sebentar saja, ya? Sebentar!"],
+		["pasangan:shuo", "", "Hari ini aku mau masak kesukaanmu. Jadi kasih tahu dulu, jangan bilang terserah!"],
+		["pasangan:shuo", "malam", "Kalau capek bilang, ya. Aku kuat gendong kamu. Wajannya kamu yang pegang."],
+	],
 }
 static var _sudah := {}          # ucapan yang sudah terdengar, supaya habis dulu sebelum berulang
 
@@ -117,6 +160,8 @@ func _ready() -> void:
 	add_to_group("pendamping")
 	Bus.warga_berubah.connect(_sinkron)
 	Bus.quest_changed.connect(_sinkron)
+	Bus.topeng_berubah.connect(_sinkron)
+	Bus.stage_up.connect(func(_s: int, _m: bool) -> void: _sinkron())
 	Bus.player_respawned.connect(func() -> void: if id != "": _muncul())
 	Bus.tribulation_started.connect(func(_x: int) -> void: _celetuk("petir"))
 	_sinkron()
@@ -142,6 +187,8 @@ func _sinkron() -> void:
 			_n = {"id": id, "pos": position, "ikut": true}
 			_kata_t = randf_range(25.0, 50.0)
 			_celetuk("temu")
+	# selangkah di belakang pemain, dan ikut padam waktu pemain menyamar
+	Aura.pasang(self, maxi(0, GS.Ranah.undak_aura(Sekte.samar.tahap_tampak()) - 1) if id != "" else 0, WARNA.get(id, Color.WHITE))
 	if id != "" and not World.npcs.any(func(x: Dictionary) -> bool: return x.id == id):
 		World.npcs.append(_n)
 
@@ -204,7 +251,7 @@ func _arah(jarak: float, terbang: bool) -> Vector2:
 	if GS.tribulation:      # petir memburu pemain: beri ruang, jangan menghalangi
 		return position + _pl.position.direction_to(position) * 40.0 if jarak < 105.0 else HAMPA
 	if _musuh and _musuh.hit_dist(position) > GAYA[id].jarak * 0.8 and (terbang or _lurus(position, _musuh.position + _musuh.position.direction_to(position) * 14.0)): return _musuh.position
-	if _musuh and id != "bayu" and _musuh.hit_dist(position) < 26.0: return position + _musuh.position.direction_to(position) * 30.0
+	if _musuh and GAYA[id].jarak > 40.0 and _musuh.hit_dist(position) < 26.0: return position + _musuh.position.direction_to(position) * 30.0
 	if jarak < (DEKAT if _musuh == null else 90.0):
 		_jejak.clear()
 		return position + _pl.position.direction_to(position) * 16.0 if jarak < 28.0 and _musuh == null and _pl.vel.length() < 5.0 else HAMPA      # beri jarak supaya E tetap bebas
@@ -264,6 +311,24 @@ func _serang() -> void:
 		"kirana":
 			cb.shoot("ice", position + arah * 8.0, arah, dmg, "player")
 			_lepaskan(cb, arah)
+		"shuo":
+			Sfx.play("swing_2", position, -6.0)
+			cb.melee(position + World.naik(Vector2(0, -z)), arah, dmg * 0.8, 36.0, false, randf() < 0.5)
+			Bus.explosion.emit(position + arah * 22.0, 10.0, "api")
+			for e in get_tree().get_nodes_in_group("enemies"):
+				if e.hp > 0.0 and e.hit_dist(position + arah * 22.0) <= 16.0: e.hurt(dmg * 0.4, "api", arah * 40.0)
+		"lian":      # tiga pasak batu merambat di tanah
+			Sfx.play("quake", position, -9.0)
+			var kena := {}
+			for k in 3:
+				cb.later(k * 0.09, func() -> void:
+					var p := position + arah * (34.0 + k * 34.0)
+					if World.blocked(p): return
+					Bus.jurus.emit("tombak", p, arah)
+					for e in get_tree().get_nodes_in_group("enemies"):
+						if kena.has(e) or e.hp <= 0.0 or e.hit_dist(p) > 18.0: continue
+						kena[e] = true
+						e.hurt(dmg * 1.3, "tanah", arah * 70.0))
 		"laras":      # kipas api tidak lewat peluru: bola api membakar hutan di sekitar pemain
 			Sfx.play("fire", position, -5.0)
 			var kena := {}

@@ -56,18 +56,19 @@ class Slot extends Control:
 	var total := 1.0
 	var flash := 0.0
 	var _sig := ""
+	var _alas := Art.tex("slot", Vector2i(32, 32))      # dipegang sendiri: Art membuang simpanannya saat tema daerah berganti
 	func upd() -> void:
 		var s := "%s%d%d%s%s%.2f%.2f" % [id, count, level, locked, starved, left, flash]
 		if s != _sig: _sig = s; queue_redraw()
 	func _draw() -> void:
 		var el: Color = K.EL_COLOR.get(id, K.JADE)
 		var edge := el if not locked and left <= 0.0 else K.LINE
-		draw_texture_rect(Art.tex("slot", Vector2i(32, 32)), Rect2(Vector2.ZERO, size), false)
+		draw_texture_rect(_alas, Rect2(Vector2.ZERO, size), false)
 		var pad := size.x * 0.125
 		var tint := Color.WHITE
 		if locked: tint = Color(0.42, 0.42, 0.5)
 		elif count == 0 or starved: tint = Color(0.5, 0.55, 0.65)
-		draw_texture_rect(K.icon(id), Rect2(pad, pad, size.x - pad * 2, size.y - pad * 2), false, tint)
+		draw_texture_rect(K.icon(K.AGUNG_IKON.get(id, id)), Rect2(pad, pad, size.x - pad * 2, size.y - pad * 2), false, tint)
 		if left > 0.0 and not locked:
 			var c := size * 0.5
 			var frac := clampf(left / maxf(total, 0.01), 0.0, 1.0)
@@ -88,7 +89,7 @@ class Slot extends Control:
 		draw_rect(Rect2(-4, -4, 30, 30), K.INK)
 		draw_rect(Rect2(-4, -4, 30, 30), edge, false, 2.0)
 		K.text_mid(self, "isi", key, Vector2(11, 11), 20, K.PAPER)
-		for i in level: draw_rect(Rect2(size.x - 10, size.y - 12 - i * 9, 5, 6), K.GOLD)
+		if level > 0: K.text_at(self, "isi", str(level), Vector2(size.x - 7 - K.font().get_string_size(str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, size.y - 8), 20, K.GOLD, 8)
 		if count >= 0:
 			var t := str(count)
 			var w := K.font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
@@ -103,6 +104,16 @@ var stones: Label
 var brk: Button
 var brk_note: Label
 var slots: Array[Slot] = []
+var agung: Array[Slot] = []      # Z X C V, muncul sesudah sekte berdiri
+var gedung := {}                 # bangunan sekte di dekat pemain; E dibaca ui.gd
+var g_btn: Button
+var kalender: Label
+var langit: Control              # bilah jam
+var samar_btn: Button
+var ancam_btn: Button
+var kabar_btn: Button
+var _kabar: Array = []           # [teks, jenis] yang belum tampil
+var _kabar_t := 0.0
 var bottom: Array[Control] = []
 var heal: Button
 var qipill: Button
@@ -154,6 +165,8 @@ func _ready() -> void:
 	hint.hud = self
 	add_child(hint)
 	Bus.toast.connect(add_toast)
+	Bus.kabar.connect(func(t: String, j: String) -> void: _kabar.append([t, j]))
+	Bus.game_started.connect(func() -> void: _kabar.clear(); _kabar_t = 0.0; kabar_btn.hide())
 	Bus.item_gained.connect(func(id: String, n: int): add_toast("+%d %s" % [n, D.ITEMS.get(id, {}).get("name", id)], id))
 	Bus.tribulation_started.connect(func(n: int): banner("Heavenly Tribulation", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
 	Bus.quest_changed.connect(func():
@@ -207,6 +220,30 @@ func _build_vitals() -> void:
 	state_lbl.add_theme_stylebox_override("normal", K.box(Color(K.INK, 0.72), Color.TRANSPARENT, 0, Vector2(12, 3)))
 	_place(state_lbl, back, PRESET_TOP_LEFT, Vector2(-8, 222), Vector2.ZERO)
 
+	var kiri := K.vbox(8)
+	_place(kiri, self, PRESET_TOP_LEFT, Vector2(20, 286), Vector2(430, 0))
+	samar_btn = _pesan(kiri, "samar", Color("c9a6ff"))
+	ancam_btn = _pesan(kiri, "perang", K.CIN)
+	kabar_btn = _pesan(kiri, "kabar", K.JADE)
+
+## Pesan di kiri layar, di bawah bilah darah; diklik membuka layarnya.
+func _pesan(wadah: Control, layar: String, warna: Color) -> Button:
+	var b := _hud_button("", func() -> void: ui.open(layar))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(430, 0)
+	b.add_theme_font_size_override("font_size", 20)
+	_warnai(b, warna)
+	b.hide()
+	wadah.add_child(b)
+	return b
+
+func _warnai(b: Button, warna: Color) -> void:
+	for x: Array in [["normal", 0.78], ["hover", 0.95], ["pressed", 1.0]]:
+		var s := K.box(Color(K.INK, x[1]), warna, 0, Vector2(14, 8))
+		s.border_width_left = 5
+		b.add_theme_stylebox_override(x[0], s)
+
 func _build_right() -> void:
 	minimap = MapView.new()
 	_place(minimap, self, PRESET_TOP_RIGHT, Vector2(-268, 38), Vector2(236, 236))
@@ -220,6 +257,10 @@ func _build_right() -> void:
 	sky = K.label("", 20, K.MUTED)
 	sky.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(sky, bar, PRESET_TOP_LEFT, Vector2(0, 32), Vector2(280, 30))
+	langit = bar
+	kalender = K.label("", 18, K.GOLD)
+	kalender.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place(kalender, bar, PRESET_TOP_LEFT, Vector2(0, 60), Vector2(280, 28))
 	quest_box = PanelContainer.new()
 	quest_box.mouse_filter = MOUSE_FILTER_IGNORE
 	var st := K.box(Color(K.INK, 0.8), K.CIN, 0, Vector2(18, 12), 0)
@@ -253,7 +294,7 @@ func _build_right() -> void:
 
 func _build_bottom() -> void:
 	var row := K.hbox(14)
-	_place(row, self, PRESET_CENTER_BOTTOM, Vector2(-318, -118), Vector2(636, 88))
+	_place(row, self, PRESET_CENTER_BOTTOM, Vector2(-350, -118), Vector2(694, 88))
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in SKILL_ORDER.size():
 		var s := Slot.new()
@@ -269,15 +310,32 @@ func _build_bottom() -> void:
 	heal = _pill("p_heal", "H", row)
 	qipill = _pill("p_qi", "R", row)
 	var menu := K.hbox(8)
-	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-560, -86), Vector2(540, 56))
+	_place(menu, self, PRESET_BOTTOM_RIGHT, Vector2(-586, -86), Vector2(566, 56))
 	menu.alignment = BoxContainer.ALIGNMENT_END
+	var besar := K.hbox(6)
+	besar.alignment = BoxContainer.ALIGNMENT_END
+	_place(besar, self, PRESET_CENTER_BOTTOM, Vector2(-624, -90), Vector2(258, 60))
+	for i in 4:
+		var s := Slot.new()
+		s.id = D.AGUNG.keys()[i]
+		s.custom_minimum_size = Vector2(60, 60)
+		s.mouse_filter = MOUSE_FILTER_IGNORE
+		agung.append(s)
+		besar.add_child(s)
 	teman_box = Control.new()
 	teman_box.mouse_filter = MOUSE_FILTER_IGNORE
 	_place(teman_box, self, PRESET_BOTTOM_LEFT, Vector2(28, -112), Vector2(296, 84))
 	teman_box.draw.connect(_draw_teman)
-	bottom.assign([row, menu, teman_box])
-	for m in [["I  Tas", "bag"], ["M  Peta", "map"], ["L  Jurnal", "jurnal"], ["Esc  Jeda", "menu"]]:
+	bottom.assign([row, menu, teman_box, besar])
+	for m in [["G  Sekte", "sekte"], ["I  Tas", "bag"], ["M  Peta", "map"], ["L  Jurnal", "jurnal"], ["Esc  Jeda", "menu"]]:
 		menu.add_child(_hud_button(m[0], func(): ui.open(m[1])))
+	for b: Button in menu.get_children():      # lima tombol harus muat di kanan pil
+		b.add_theme_font_size_override("font_size", 21)
+		for k: String in ["normal", "hover", "pressed"]:
+			var st: StyleBox = K.theme().get_stylebox(k, "Button").duplicate()
+			st.content_margin_left = 13; st.content_margin_right = 13
+			b.add_theme_stylebox_override(k, st)
+	g_btn = menu.get_child(0)
 
 func _pill(id: String, key: String, row: Control) -> Button:
 	var b := _hud_button("", func(): ui.quick_pill(id), "%s: %s" % [D.ITEMS.get(id, {}).get("name", id), D.ITEMS.get(id, {}).get("desc", "")])
@@ -341,6 +399,9 @@ func _draw_vign() -> void:
 
 func add_toast(text: String, icon_id := "") -> void:
 	if text == "": return
+	if not _kabar.is_empty() and _kabar[-1][0] == text:      # kabar yang sama sudah antre di kiri layar; saat panel terbuka cukup pesan ini
+		if ui.kind == "": return
+		_kabar.pop_back()
 	for old in toasts.get_children():   # pesan sama: segarkan, jangan menumpuk
 		if old.get_meta("text", "") == text:
 			old.set_meta("n", old.get_meta("n") + 1)
@@ -403,7 +464,7 @@ func _process(dt: float) -> void:
 	hp.set_v(GS.hp, GS.max_hp(), "Darah  %s / %s" % [K.num(ceilf(GS.hp)), K.num(ceilf(GS.max_hp()))])
 	qi.set_v(GS.qi, GS.max_qi(), "Qi  %s / %s" % [K.num(GS.qi), K.num(GS.max_qi())])
 	var cds: Dictionary = pl.get("cooldowns") if pl and pl.get("cooldowns") is Dictionary else {}
-	for s in slots:
+	for s: Slot in slots + agung:
 		var l: float = cds.get(s.id, 0.0)
 		if l > s.left + 0.05: s.total = l
 		if s.left > 0.0 and l <= 0.0: s.flash = 1.0
@@ -429,9 +490,19 @@ func _slow(pl: Node2D) -> void:
 	brk_note.visible = not _ready_brk and (full or GS.tribulation)
 	brk_note.text = "Bertahanlah dari heavenly tribulation!" if GS.tribulation else str(c.get("why", ""))
 	for s in slots:
-		s.level = mini(int(GS.skills.get(s.id, 0)), 8)
+		s.level = mini(int(GS.skills.get(s.id, 0)), D.SKILL_MAX)
 		s.locked = not GS.skills.has(s.id)
 		s.starved = GS.qi < float(D.SKILLS.get(s.id, {}).get("qi", 0))
+	g_btn.visible = Sekte.berdiri
+	var terkunci := false
+	for i in 4:      # yang sudah terbuka dan satu sasaran berikutnya
+		var s := agung[i]
+		s.locked = not GS.agung_terbuka(s.id)
+		s.visible = Sekte.berdiri and not (s.locked and terkunci)
+		terkunci = terkunci or s.locked
+		s.starved = GS.qi < GS.agung_qi(s.id)
+		s.key = OS.get_keycode_string(ui.cfg.agung[i]).left(2)
+	_pesan_sekte(pl)
 	for b in [heal, qipill]:
 		var s: Slot = b.get_child(0)
 		s.count = GS.item_count(s.id)
@@ -442,6 +513,12 @@ func _slow(pl: Node2D) -> void:
 	var w := get_tree().get_first_node_in_group("weather")
 	var kind: String = str(w.get("kind")) if w else "cerah"
 	sky.text = "Jam %s, %s" % [HOURS[int(fmod(hour + 1.0, 24.0) / 2.0)], WEATHER.get(kind, kind).to_lower()]
+	var tahun: bool = Sekte.aktif()
+	kalender.visible = tahun
+	if langit.size.y != (92.0 if tahun else 68.0):
+		langit.size.y = 92.0 if tahun else 68.0
+		langit.queue_redraw()
+	if tahun: kalender.text = "Tahun %d, musim %s" % [World.day / 24 + 1, ["semi", "panas", "gugur", "dingin"][World.day / 6 % 4]]
 	_quest = GS.quest_info()
 	quest_box.visible = str(_quest.get("title", "")) != "" and ui.kind != "talk"      # pilihan dialog butuh sisi kanan
 	quest_title.text = str(_quest.get("title", ""))
@@ -459,7 +536,7 @@ func _slow(pl: Node2D) -> void:
 		quest_dist.text = "%d langkah" % int(to.length() / World.T) if to.length() > 40 else "Sudah dekat"
 		quest_arrow.queue_redraw()
 	quest_box.reset_size()
-	quest_box.position.x = size.x - 400
+	quest_box.position = Vector2(size.x - 400, langit.position.y + langit.size.y + 16)
 	quest_box.size.x = 380
 	_update_kisah()
 	var sig := "%s%s%s" % [GS.teman, GS.pasangan, GS.hati]
@@ -476,6 +553,34 @@ func _slow(pl: Node2D) -> void:
 	state_lbl.text = st
 	state_lbl.visible = st != ""
 	_find_boss(pl)
+
+## Musuh dekat, baru terluka, atau petir: jangan disela kabar maupun kejadian.
+func bertarung() -> bool:
+	var pl := player()
+	if pl == null or GS.tribulation or pl.get("_calm") < 4.0: return true
+	return get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return float(e.get("hp")) > 0.0 and e.position.distance_to(pl.position) < 150.0)
+
+func ada_spanduk() -> bool: return is_instance_valid(_banner)
+
+func _pesan_sekte(pl: Node2D) -> void:
+	var t: Dictionary = Sekte.samar.topeng()
+	samar_btn.visible = not t.is_empty()
+	if t: samar_btn.text = "Menyamar jadi %s%s" % [t.nama, "\nMereka meremehkanmu. Klik untuk membuka topeng" if t.kisah != "" else ""]
+	var a: Array = Sekte.perang.ancaman()
+	ancam_btn.visible = not a.is_empty()
+	if a:
+		a.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.tiba < y.tiba)
+		ancam_btn.text = "%s menuju %s, tiba %s%s" % [Sekte.perang.nama_faksi(a[0].faksi), D.Wil.nama(a[0].id), K.hari(a[0].tiba - Sekte.hari), "\ndan %d pasukan lain" % (a.size() - 1) if a.size() > 1 else ""]
+	_kabar_t -= 0.12
+	if _kabar_t > 0.0: return
+	kabar_btn.hide()
+	if _kabar.is_empty() or pl == null or bertarung(): return
+	var k: Array = ["%d kabar baru dari sekte dan benua" % _kabar.size(), "dagang"] if _kabar.size() > 3 else _kabar.pop_front()
+	if _kabar.size() > 3: _kabar.clear()      # menumpuk selama bertarung atau semedi: cukup diringkas
+	kabar_btn.text = k[0] + "\nN  baca semua kabar"
+	_warnai(kabar_btn, K.KABAR.get(k[1], K.KABAR.dunia)[1])
+	kabar_btn.show()
+	_kabar_t = 4.5 + minf(4.0, k[0].length() * 0.04)
 
 ## Kisah sampingan yang berjalan: satu baris tiap kisah, sebanyak yang muat.
 func _update_kisah() -> void:
@@ -576,8 +681,8 @@ const HARVEST_LABEL := {"herb": "Petik", "lotus": "Petik", "flame": "Petik", "or
 func _update_prompt(pl: Node2D) -> void:
 	var txt := ""
 	var at := Vector2.ZERO
+	var bd := 34.0
 	if pl and ui.kind == "" and not get_tree().paused:
-		var bd := 34.0
 		for n in World.npcs:
 			var d: float = pl.position.distance_to(n.pos) + (14.0 if n.get("ikut", false) else 0.0)
 			if d < bd: bd = d; txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
@@ -598,6 +703,18 @@ func _update_prompt(pl: Node2D) -> void:
 						bd = d; at = c + Vector2(0, -16)
 						var id: String = World.HARVEST[o]
 						txt = "%s %s" % [HARVEST_LABEL[id], D.ITEMS.get(id, {}).get("name", id)]
+	gedung = {}
+	if txt == "" and pl and ui.kind == "" and World.peta == D.Wil.RUMAH and not get_tree().paused:
+		bd = 20.0
+		for b: Dictionary in World.buildings:
+			if not b.has("no"): continue
+			var r := Rect2(b.tapak.position * World.T, b.tapak.size * World.T)
+			var d := pl.position.distance_to(pl.position.clamp(r.position, r.end))
+			if d >= bd: continue
+			bd = d
+			gedung = Sekte.bangunan.satu(b.no)
+			at = pl.position + Vector2(0, -44)
+		if not gedung.is_empty(): txt = ("Buka " if gedung.lv > 0 else "Lihat pembangunan ") + Sekte.bangunan.nama(gedung)
 	prompt.visible = txt != ""
 	if txt == "": return
 	prompt.position = (world_to_ui(at) + Vector2(0, sin(Time.get_ticks_msec() * 0.005) * 3.0)).round()

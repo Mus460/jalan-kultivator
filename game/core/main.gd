@@ -67,10 +67,11 @@ func start(element: String, resume: bool) -> void:
 	if not resume and _arg(OS.get_cmdline_user_args(), "peta") != "": GS.peta = _arg(OS.get_cmdline_user_args(), "peta")
 	_bangun()
 
-## Perahu Awan dari pulau lama hanya bisa bersandar di Nine Veins Port, atau di dermaga sekte sendiri.
-func _berlayar(id: String) -> void:
-	if Wil.ada(id) and not Wil.ada(World.peta) and not (id == Wil.RUMAH and Sekte.bangunan.lv("dermaga") > 0): id = Wil.PELABUHAN
-	pergi(id)
+## Perahu Awan bersandar di pulau lama yang sudah terbuka dan Nine Veins Port; di daerah sekte sendiri hanya sesudah Cloud Dock berdiri.
+func boleh_berlabuh(id: String) -> bool:
+	if not Wil.ada(id) or id == Wil.PELABUHAN: return GS.peta_terbuka(id)
+	return Sekte.bangunan.lv("dermaga") > 0 and (id == Wil.RUMAH or Sekte.wilayah.pemilik(id) == "kita")
+func _berlayar(id: String) -> void: pergi(Wil.PELABUHAN if Wil.ada(id) and not boleh_berlabuh(id) else id)
 
 func _process(_dt: float) -> void:
 	if root == null or get_tree().paused or not Wil.ada(World.peta): return
@@ -227,11 +228,14 @@ func _miringkan(ents: Node2D) -> void:
 ## Gambar tak kasatmata dari tiap jenis bentuk dan bahan yang baru muncul saat bertarung, supaya pipeline GPU
 ## disusun di balik layar muat. Tanpa ini pukulan pertama tersendat sampai 99 ms di Intel UHD.
 func _hangatkan() -> void:
-	for path: String in ["", "Fx:_glow:material", "Vfx:_smat"]:
+	for path: String in ["", "Fx:_glow:material", "Vfx:_smat", "aura"]:
 		var n := Node2D.new()
 		RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, Rect2(0, 0, World.N * World.T, World.N * World.T))   # tidak tersaring di mana pun kamera
 		n.process_mode = Node.PROCESS_MODE_ALWAYS
-		if path != "":
+		if path == "aura":      # menyala pertama kali saat pemain naik ke Foundation
+			n.material = ShaderMaterial.new()
+			n.material.shader = load("res://render/aura.gdshader")
+		elif path != "":
 			var at := root.get_node_or_null(path.get_slice(":", 0))
 			if at: n.material = at.get_indexed(path.substr(path.find(":") + 1))
 		root.add_child(n)

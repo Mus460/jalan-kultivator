@@ -46,7 +46,7 @@ const QUESTS := [
 			{"sekte": {"status": {"crow": "perang"}, "wilayah": {"w73": "crow"}, "kabar": "Dewmarket City jatuh ke tangan Golden Crow. Penduduknya mengungsi ke Cloudrest.",
 				"ancam": [{"faksi": "crow", "wilayah": "w63", "hari": 2, "daya": 0.7}, {"faksi": "kun", "wilayah": "w63", "hari": 4, "daya": 0.65}, {"faksi": "", "wilayah": "w63", "hari": 6, "daya": 0.6}]}}]},
 
-	{"id": "bertahan_dulu", "title": "Bertahan Dulu", "desc": "Menangkan 4 pertempuran bertahan. Yang dulu ikut dihitung. Tunggu di rumah supaya kamu ikut bertempur, tambah prajurit, dan panggil pulang murid. Naikkan juga Healing Hall ke tingkat 4 (Main Hall minimal 4), karena luka terparah belum datang. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan", "goal": 4, "npc": "gutao",
+	{"id": "bertahan_dulu", "title": "Bertahan Dulu", "desc": "Tahan 3 serangan dari tiga panji ke Cloudrest Peak. Tunggu di rumah supaya kamu ikut bertempur, tambah prajurit, dan panggil pulang murid. Naikkan juga Healing Hall ke tingkat 4 (Main Hall minimal 4), karena luka terparah belum datang. Setelah itu temui Old Gu.", "type": "sekte", "what": "bertahan_misi", "goal": 3, "musuh": "crow", "npc": "gutao",
 		"reward": {"stone": 16000, "formasi": 4, "panji": 3, "xp": 4000000},
 		"say": {
 			"gutao": ["Healing Hall, Ketua. Aku sudah menghitung ranjangnya. Kalau belum tingkat empat, ada luka yang tidak bisa ditolong di sini. Aku tidak suka menulis kalimat itu, jadi tolong buat kalimat itu salah.", "Prajurit direkrut di bagian perang. Formation Hall dan Protective Wall membuat tiap orang kita terhitung lebih. Kalau kita kalah, mereka datang lagi, tapi capek. Kita juga capek. Bedanya kita punya sup."],
@@ -57,10 +57,10 @@ const QUESTS := [
 			"shuo": ["Supku encer hari ini, maaf, ya, dibagi enam ratus orang. Tapi garamnya pas. Perang boleh kalah, garam jangan."]},
 		"done": [
 			{"jam": 0.7},
-			"Empat kali diserang, empat kali gerbangnya masih di tempatnya. Kutulis begitu. Kedengarannya lebih gagah daripada keadaannya.",
+			"Tiga kali diserang, tiga kali gerbangnya masih di tempatnya. Kutulis begitu. Kedengarannya lebih gagah daripada keadaannya.",
 			{"w": "", "t": "Kamu melihat berkeliling. Tidak ada yang tidak diperban. Yuze tidur sambil berdiri, dahinya bersandar di tombak. Shuo mengaduk panci dengan tangan kiri karena yang kanan digendong. Di sekolah, anak-anak menyanyikan perkalian keras-keras supaya tidak mendengar yang di luar."},
 			{"w": "", "t": "Qi An berjalan di antara yang terluka sambil membawa buku. Dia menanyakan nama tiap orang, dan makanan kesukaannya. Yang sudah tidak bisa menjawab, dia tanyakan ke teman di sebelahnya."},
-			{"w": "xiaoman", "t": "Master, aku baru dari bawah. Aku ngitung tenda mereka. Terus aku berhenti ngitung. Yang empat kali kemarin itu bukan serangan. Itu mereka lagi ngetes pintu.", "r": "sedih"},
+			{"w": "xiaoman", "t": "Master, aku baru dari bawah. Aku ngitung tenda mereka. Terus aku berhenti ngitung. Yang tiga kali kemarin itu bukan serangan. Itu mereka lagi ngetes pintu.", "r": "sedih"},
 			{"w": "", "t": "Dari pelataran kamu bisa melihatnya. Tiga warna panji memenuhi lembah: emas, hitam, dan cokelat pasir. Di tengahnya ada sesuatu yang besar, ditutup kain, ditarik enam puluh ekor kerbau."},
 			{"w": "shuo", "t": "Itu Pendobrak Fajar. Kepalanya kepala gagak, dari emas. Aku pernah lihat dipakai. Sekali. Gerbang kotanya tidak roboh, Master. Gerbangnya meleleh."},
 			"Rencananya, Ketua?",

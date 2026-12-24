@@ -298,6 +298,8 @@ func uji_dewa() -> void:
 	sk.bangunan.l["kuil_dewa"] = 9
 	d.s.pengikut = 10000000
 	ok(d.anugerah().serang == d.ANUGERAH_MAKS, "anugerah berbatas")
+	var g0: Node = root.get_node("GS")
+	ok(is_equal_approx(g0.atk(), 10.0 * pow(1.2, g0.stage) * (1.0 + 0.1 * g0.sword) * (1.0 + g0.bonus_alat("senjata")) * (1.0 + d.ANUGERAH_MAKS)), "anugerah terasa di tempur")
 	d.s.pengikut = 100
 	sk.bangunan.l["kuil_dewa"] = 0
 	for i in 60: sehari()

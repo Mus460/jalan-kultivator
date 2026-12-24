@@ -6,6 +6,7 @@ const N := 256
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 var W: Node
 var gagal := 0
+var kota := {}      # id -> petak jalan di sekitar alun-alunnya
 var tepi := {}      # id -> {sisi: [tinggi, air, tanah, jalan, terjangkau]}
 func _init() -> void: _jalan.call_deferred()
 func cek(ok: bool, s: String) -> void:
@@ -59,6 +60,12 @@ func _jalan() -> void:
 			cek(beda < 0.1 + 1.5 * maxf(lereng_x, lereng_y), "%s-%s: tinggi melompat %.2f m, lereng biasa %.2f dan %.2f" % [id, b, beda, lereng_x, lereng_y])
 			cek(air <= 6, "%s-%s: air berbeda di %d petak" % [id, b, air])
 			cek(jalan <= 1 and x[2].count(W.G.PATH) >= 3, "%s-%s: jalan tidak sambung (%d)" % [id, b, jalan])
+	for a: String in kota: for b: String in kota:      # tidak ada dua kota yang sejalan
+		if a >= b: continue
+		var sama := 0
+		for p: Vector2i in kota[a]: sama += int(kota[b].has(p))
+		var mirip: float = float(sama) / (kota[a].size() + kota[b].size() - sama)
+		cek(mirip < 0.55, "%s-%s: tata kotanya kembar (%.0f%%)" % [a, b, mirip * 100.0])
 	print("terlama %d ms, lompatan batas terbesar %.2f x lereng biasa" % [lama, patah])
 	print("GAGAL %d" % gagal if gagal else "LULUS")
 	quit(mini(gagal, 1))
@@ -126,7 +133,36 @@ func _periksa(id: String, ms: int) -> void:
 			var i := (128 + y) * N + 128 + x
 			if x * x + y * y < 85 * 85: rusak += int(W.cliff[i] > 0 or W.base_water[i] > 0.0)
 		cek(rusak == 0, "lahan sekte tidak rata di %d petak" % rusak)
+		_puing()
+	for t: Dictionary in W.situs: if t.jenis in ["kota", "ibukota"]:
+		var j := {}
+		var c: Vector2i = W.tile(t.pusat)
+		for y in range(-24, 25): for x in range(-32, 33): if W.ground[(c.y + y) * N + c.x + x] == W.G.PATH: j[Vector2i(x, y)] = true
+		kota[id] = j
 	if "--rinci" in OS.get_cmdline_user_args(): print("%s %s: %d ms, bangunan %d, darat %d (%.1f%%), tanah %s, situs %s" % [id, Wil.nama(id), ms, W.buildings.size(), darat, 100.0 * sampai / darat, hit, jenis.keys()])
+
+## Reruntuhan awal ada, menghalangi langkah, tidak menghalangi pembangunan, dan hilang begitu ditimpa.
+func _puing() -> void:
+	var S: Node = root.get_node("Sekte")
+	var B: Object = S.bangunan
+	var puing: Array = W.buildings.filter(func(b: Dictionary) -> bool: return b.has("puing"))
+	cek(puing.size() >= 12, "puing di lahan hanya %d" % puing.size())
+	var aula: Dictionary = {}
+	for b: Dictionary in puing:
+		cek(W.blocked(W.center(b.puing.get_center())), "puing %s tembus dilewati" % b.art)
+		if b.art == "b_k_aula_runtuh": aula = b
+	if aula.is_empty(): cek(false, "balairung runtuh tidak ada"); return
+	var sp: Vector2i = W.tile(W.spawn)
+	S.berdiri = true
+	B.s.b.clear(); B.s.spawn = [sp.x, sp.y]
+	var p: Vector2i = aula.puing.position
+	cek(B.boleh_tempat("aula", p).ok, "Main Hall tidak boleh di atas balairung runtuh: %s" % str(B.boleh_tempat("aula", p)))
+	B.s.b.append({"no": 1, "id": "aula", "x": p.x, "y": p.y, "lv": 1, "sisa": 0, "rusak": 0.0, "pindah": false})
+	B.call("_ubah")
+	cek(W.buildings.filter(func(b: Dictionary) -> bool: return b.has("puing")).size() == puing.size() - 1 and not W.buildings.has(aula), "hanya puing yang ditimpa yang hilang")
+	var sisa := 0
+	for y in range(aula.puing.position.y, aula.puing.end.y): for x in range(aula.puing.position.x, aula.puing.end.x): sisa += int(W.obj[y * N + x] == W.O.PUING)
+	cek(sisa == 0, "sisa puing tak terlihat di %d petak" % sisa)
 
 func _dekat(r: PackedByteArray, t: Vector2i, n: int) -> Vector2i:
 	for y in range(-n, n + 1): for x in range(-n, n + 1): if r[(t.y + y) * N + t.x + x]: return t + Vector2i(x, y)

@@ -2,13 +2,14 @@ extends Node
 ## Babak dua: sekte pemain dan benua Nine Provinces. Autoload `Sekte`. Tiap sistem = satu modul di logic/sekte/<nama>.gd (modul.gd).
 ## Kontrak lengkap: RANCANGAN.md. Hari berganti = harian() semua modul menurut URUTAN.
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
-const URUTAN := ["kas", "bangunan", "murid", "pasar", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa"]
+const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa"]
 const KABAR_MAKS := 200
 
 var kas: RefCounted
 var bangunan: RefCounted
 var murid: RefCounted
 var pasar: RefCounted
+var lapak: RefCounted
 var wilayah: RefCounted
 var faksi: RefCounted
 var perang: RefCounted
