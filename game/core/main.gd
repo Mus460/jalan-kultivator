@@ -3,6 +3,7 @@ extends Control
 const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Terrain", "res://render/terrain.gd", "world"],
 	["WaterView", "res://render/water_view.gd", "world"],
+	["Tiga", "res://render/tiga/tiga.gd", "world"],
 	["Objects", "res://render/objects.gd", "entities"],
 	["Player", "res://actors/player.gd", "entities"],
 	["Npcs", "res://actors/npcs.gd", "entities"],
@@ -24,6 +25,7 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Benua := preload("res://world/gen_benua.gd")
 const Terrain := preload("res://render/terrain.gd")
+const Tiga := preload("res://render/tiga/tiga.gd")
 const Iso := preload("res://logic/iso.gd")
 const SISI := {"barat": Vector2i.LEFT, "timur": Vector2i.RIGHT, "utara": Vector2i.UP, "selatan": Vector2i.DOWN}
 const TEPI := 56.0            # px dari tepi peta: di sini pemain menyeberang ke daerah sebelah
@@ -44,7 +46,7 @@ func _ready() -> void:
 	container = SubViewportContainer.new()
 	container.set_anchors_preset(PRESET_FULL_RECT)
 	container.stretch = true
-	container.stretch_shrink = 4   # dunia dirender 480x270, UI tetap 1920x1080
+	container.stretch_shrink = World.LAYAR   # dunia dirender 480x270, UI tetap 1920x1080
 	container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	container.mouse_filter = MOUSE_FILTER_PASS
 	add_child(container)
@@ -58,7 +60,10 @@ func _ready() -> void:
 	Bus.continue_game.connect(func(): start("", true))
 	Bus.pergi.connect(_berlayar)
 	var args := OS.get_cmdline_user_args()
-	if "--miring" in args or "--klasik" in args: World.miring = "--miring" in args
+	if "--miring" in args or "--klasik" in args or "--tiga" in args:
+		World.mau_tiga = "--tiga" in args
+		World.miring = not "--klasik" in args
+	container.resized.connect(_ketajaman)
 	if "--auto" in args:
 		Bus.game_started.connect(_debug.bind(args), CONNECT_ONE_SHOT)
 		start.call_deferred(_arg(args, "root", "api"), false)
@@ -202,6 +207,8 @@ func _bangun(datang := Vector2.INF, kering := true) -> void:
 	get_tree().paused = false
 	World.reset()
 	World.peta = GS.peta
+	World.tiga = World.mau_tiga and GS.peta in Tiga.CONTOH
+	_ketajaman()
 	Art.tema = GS.D.PETA[GS.peta].get("tema", GS.peta)
 	var info: Dictionary = GS.D.PETA[GS.peta]
 	var gen: String = info.gen if ResourceLoader.exists(info.gen) else "res://world/world_gen.gd"
@@ -230,6 +237,7 @@ func _bangun(datang := Vector2.INF, kering := true) -> void:
 	ents.y_sort_enabled = true
 	view.add_child(root)
 	for l in LAYERS:
+		if l[0] == "Tiga" and not World.tiga: continue
 		if l[2] == "entities" and not ents.is_inside_tree(): root.add_child(ents)
 		_mod(l[0], l[1], ents if l[2] == "entities" else root)
 	# medan tetap digambar ulang saat dijeda: jendela bisa berubah ukuran di layar pengaturan
@@ -237,6 +245,13 @@ func _bangun(datang := Vector2.INF, kering := true) -> void:
 	if World.miring: _miringkan(ents)
 	_hangatkan()
 	Bus.game_started.emit()
+
+## Gaya 3D digambar setajam layar; koordinat dunianya tetap 480x270.
+func _ketajaman() -> void:
+	container.stretch_shrink = 1 if World.tiga else World.LAYAR
+	view.snap_2d_transforms_to_pixel = not World.tiga
+	view.size_2d_override = Vector2i(container.size / World.LAYAR) if World.tiga else Vector2i.ZERO
+	view.size_2d_override_stretch = World.tiga
 
 ## Ukuran gambar dan titik lampu bangunan yang dipakai daerah ini saja, supaya atlasnya muat.
 func _ukuran(info: Dictionary) -> void:

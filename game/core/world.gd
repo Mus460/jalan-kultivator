@@ -62,6 +62,12 @@ var day := 1
 ## Sudut pandang. Aturan main selalu memakai px dunia yang sama; hanya proyeksinya yang berganti.
 const MIRING := Transform2D(Vector2(1.0, 0.5), Vector2(-1.0, 0.5), Vector2.ZERO)      # petak 16x16 jadi belah ketupat 32x16
 var miring := false
+const LAYAR := 4                  # px antarmuka per px dunia
+var mau_tiga := false             # dipilih di Pengaturan
+var tiga := false                 # dunia yang sedang tampil digambar render/tiga/tiga.gd; selalu bersama miring
+
+## Kamera gaya piksel melangkah per piksel; dunia 3D digambar halus.
+func bulat(p: Vector2) -> Vector2: return p if tiga else p.round()
 
 ## Transform untuk gambar yang harus berdiri tegak di layar dengan kaki di p.
 func tegak(p: Vector2) -> Transform2D:

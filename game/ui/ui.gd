@@ -427,7 +427,9 @@ func _apply(k: String) -> void:
 		"tombol":
 			cfg.tombol = Bus.pasang(cfg.tombol)
 			hud.segar_tombol()
-		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
+		"gaya":      # dibaca saat dunia dibangun
+			World.miring = cfg.gaya >= 1
+			World.mau_tiga = cfg.gaya == 2
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
 		"quality":
 			Engine.max_fps = [30, 60, maxi(60, ceili(DisplayServer.screen_get_refresh_rate()))][clampi(cfg.quality, 0, 2)]

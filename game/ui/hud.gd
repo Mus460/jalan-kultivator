@@ -862,4 +862,4 @@ func _titik_buka(k: String) -> bool:
 func world_to_ui(p: Vector2) -> Vector2:
 	var vp := player().get_viewport()
 	var c := vp.get_parent() as SubViewportContainer
-	return vp.get_canvas_transform() * p * (float(c.stretch_shrink) if c else 1.0) - global_position
+	return vp.get_canvas_transform() * p * (World.LAYAR if c else 1) - global_position

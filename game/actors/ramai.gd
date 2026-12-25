@@ -1106,7 +1106,7 @@ func _perbarui_tulisan(dt: float) -> void:
 	if is_instance_valid(_tulis) and _tulis.is_inside_tree(): _tulis.queue_redraw()
 
 func _di_layar(p: Vector2, naik: float) -> Vector2:
-	return (get_canvas_transform() * p - Vector2(0, naik)) * float((get_viewport().get_parent() as SubViewportContainer).stretch_shrink)
+	return (get_canvas_transform() * p - Vector2(0, naik)) * World.LAYAR
 
 func _gambar_tulisan() -> void:
 	if not is_inside_tree() or get_viewport() == null: return

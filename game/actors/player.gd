@@ -752,7 +752,7 @@ func _camera(dt: float) -> void:
 	if World.miring:
 		var v := get_viewport()
 		var t := World.MIRING
-		t.origin = (v.get_visible_rect().size * 0.5 - World.MIRING * position - _lead - cam.offset).round()
+		t.origin = World.bulat(v.get_visible_rect().size * 0.5 - World.MIRING * position - _lead - cam.offset)
 		v.canvas_transform = t
 
 func _anchor(k: int) -> Vector2:

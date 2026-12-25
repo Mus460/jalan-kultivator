@@ -2,9 +2,11 @@
 
 RPG aksi kultivator (xianxia) pixel art untuk Windows dan Android, dibuat dengan Godot 4.8. Cerita berbahasa Indonesia, nama dan istilah bergaya manhua.
 
+![Cloudrest Peak, gaya 3D](shots/tiga_senja.jpg)
+
 ![Morning Dew Sect, gaya 2,5D](shots/gaya_25d.png)
 
-Ada dua gaya gambar, dipilih di Pengaturan: **2,5D** (sudut pandang miring, bangunan bersisi dua, bayangan, cahaya per benda) dan **Klasik** (lebih ringan):
+Ada tiga gaya gambar, dipilih di Pengaturan: **3D** (contoh, baru di Cloudrest Peak: dunia 3D, tokoh tetap pixel), **2,5D** (sudut pandang miring, bangunan bersisi dua, bayangan, cahaya per benda) dan **Klasik** (lebih ringan):
 
 ![Morning Dew Sect, gaya Klasik](shots/sekte_siang.png)
 

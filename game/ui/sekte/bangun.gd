@@ -400,7 +400,7 @@ func _input(e: InputEvent) -> void:
 
 ## Jari: geser = melihat sekeliling, ketuk = memindahkan bayangan. Menaruh hanya lewat tombolnya.
 func _sentuh(e: InputEvent) -> void:
-	var skala: float = tata.get_viewport().get_parent().stretch_shrink / scale.x
+	var skala: float = World.LAYAR / scale.x
 	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		if not _seret and _dari.distance_to(e.position) < 24.0: return
 		_seret = true
@@ -413,7 +413,7 @@ func _sentuh(e: InputEvent) -> void:
 func _gui_input(e: InputEvent) -> void:
 	if tata == null: return
 	if Bus.sentuh: return _sentuh(e)
-	var skala: float = tata.get_viewport().get_parent().stretch_shrink      # dunia digambar sekian kali lebih kecil dari antarmuka
+	var skala: float = World.LAYAR      # dunia digambar sekian kali lebih kecil dari antarmuka
 	if e is InputEventMouseMotion:
 		if _seret: tata.gulir(-e.relative / skala, true)
 		tata.arahkan(e.position / skala)
