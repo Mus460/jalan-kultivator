@@ -4,12 +4,16 @@ extends SceneTree
 const Data := preload("res://logic/sekte/data/nama_murid.gd")
 const Ranah := preload("res://logic/sekte/data/ranah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
+const DB := preload("res://logic/sekte/data/bangunan.gd")
 class Bgn extends "res://logic/sekte/modul.gd":
 	var ef := {}
 	var b := []
 	func efek(n: String) -> float: return ef.get(n, 0.0)
 	func daftar() -> Array: return b
 	func satu(no: int) -> Dictionary: return b.filter(func(x: Dictionary) -> bool: return x.get("no") == no).pop_back() if b.any(func(x: Dictionary) -> bool: return x.get("no") == no) else {}
+	func butuh_petugas(no: int) -> int:
+		var x := satu(no)
+		return 0 if x.is_empty() else DB.B[x.id][8] * x.lv
 	func lv(id: String) -> int:
 		for x: Dictionary in b: if x.id == id: return x.lv
 		return 0

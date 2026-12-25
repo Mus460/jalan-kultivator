@@ -284,7 +284,7 @@ func _bulan() -> void:
 		S.hari += 1
 		var titip: int = S.kas.gudang("giok")
 		S._satu_hari()
-		ok("yang disimpan utuh", S.kas.gudang("giok") >= titip)
+		ok("yang disimpan utuh", S.kas.gudang("giok") >= titip or P.laporan(S.hari).any(func(x: Dictionary) -> bool: return x.b == "pembangun"), P.laporan(S.hari))      # bangunan boleh memakainya, menjualnya tidak
 		var x: Array = S.periksa()
 		ok("periksa hari %d" % i, x.is_empty(), x)
 		if i % 7 == 3:

@@ -17,6 +17,7 @@ const SETEL := [
 ]
 const ISTIMEWA := 80
 const SUKA := 10
+const CUKUP := 12
 const AKAR := {"api": "Fire", "es": "Ice", "petir": "Thunder", "angin": "Wind", "tanah": "Earth"}
 
 func sasaran() -> Array:
@@ -75,8 +76,11 @@ func kerja() -> void:
 func _ajukan(aksi: Dictionary, teks: String, besar := false) -> bool:
 	return P().laksana(id, aksi, teks, 0, besar) or P().usulan().any(func(u: Dictionary) -> bool: return u.b == id and u.aksi == aksi)
 
-## Kas yang terus berkurang tidak ditambah beban gaji baru.
-func _merosot() -> bool: return P().bidang("bendahara").perkiraan().hari < P().RUGI
+## Kas yang terus berkurang tidak ditambah beban gaji baru. Sekte yang orangnya belum selusin cuma dihitung dari biaya rutinnya, bukan belanja
+## bahan bangunannya: pasar dan dermaga tanpa petugas tidak menghasilkan apa-apa.
+func _merosot() -> bool:
+	if Sekte.murid.jumlah() < CUKUP: return Sekte.kas.isi() < P()._rugi * 24
+	return P().bidang("bendahara").perkiraan().hari < 120
 func _kurang_petugas() -> int:
 	var n := 0
 	for butuh: int in Sekte.murid._slot().values(): n += butuh

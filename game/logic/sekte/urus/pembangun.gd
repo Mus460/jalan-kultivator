@@ -5,7 +5,7 @@ const KET := "Membangun dan menaikkan bangunan dengan bahan di gudang. Tidak per
 const KHUSUS := {"n": "Perlakuan", "b": "biasa", "p": [["biasa", "Biasa"], ["dulukan", "Dulukan"], ["jangan", "Jangan disentuh"]]}
 const SETEL := [
 	{"id": "dulu", "n": "Yang didahulukan", "t": "Bangunan kelompok ini dikerjakan lebih awal, kira-kira empat tingkat di depan yang lain.", "j": "pilih", "b": "seimbang", "p": [["seimbang", "Seimbang"], ["produksi", "Pangan dan produksi"], ["murid", "Murid"], ["pertahanan", "Pertahanan"], ["dagang", "Dagang"]]},
-	{"id": "aula", "n": "Main Hall dulu", "t": "Main Hall naik begitu bahannya ada, kecuali asrama sekte kecil sudah penuh atau pasar dan dermaga belum ada. Kalau dimatikan, ia menunggu bangunan lain mentok dulu.", "j": "ya", "b": true},
+	{"id": "aula", "n": "Main Hall dulu", "t": "Main Hall naik begitu bahannya ada. Asrama yang penuh, pasar, dan dermaga tetap lebih dulu, dan selama sekte rugi ia ditunda. Kalau dimatikan, ia menunggu bangunan lain mentok dulu.", "j": "ya", "b": true},
 	{"id": "sisakan", "n": "Sisakan bahan Main Hall", "t": "Bahan dan uang untuk Main Hall berikutnya tidak dipakai bangunan lain, kecuali Storehouse atau penghasil bahan itu saat memang dibutuhkan.", "j": "ya", "b": true},
 	{"id": "baru", "n": "Bangunan baru", "t": "Boleh mendirikan bangunan baru, atau cukup menaikkan yang sudah ada.", "j": "pilih", "b": 2, "p": [[0, "Tidak boleh"], [1, "Satu tiap jenis"], [2, "Sebanyak perlu"]]},
 	{"id": "maks", "n": "Tingkat maksimum", "t": "Tidak ada bangunan yang dinaikkan melewati tingkat ini, termasuk Main Hall.", "j": "angka", "b": 10, "min": 1, "maks": 10, "l": 1},
@@ -18,6 +18,7 @@ const Barang := preload("res://logic/sekte/data/barang.gd")
 ## Kelompok atau jenis yang dimaksud tiap pilihan "dulu".
 const DULU := {"seimbang": [], "produksi": ["pangan", "produksi", "gudang"], "murid": ["latihan", "kehidupan", "asrama"], "pertahanan": ["pertahanan"], "dagang": ["dagang", "perbendaharaan"]}
 const DASAR := ["asrama", "pasar", "dermaga"]      # sekte kecil butuh orang dan pemasukan sebelum Main Hall yang lebih tinggi
+const HASIL := ["dagang", "pangan", "produksi"]      # selama rugi cuma kelompok ini yang ditambah
 const RAMAI := 20
 const RUSAK_MAKS := 0.3        # di atas ini boleh_naik menolak
 
@@ -125,19 +126,27 @@ func kerja() -> void:
 	var incar: Dictionary = {} if kejar.is_empty() else HARGA[kejar.id][kejar.lv][1]
 	if menunggu.any(func(a: Dictionary) -> bool: return _dikejar([0, 0, a.id, a.get("no", -1)], kejar)): incar = {}      # sudah dihitung lewat usulannya
 	var buka: bool = not kejar.is_empty() and kejar.id != "aula" and (D.B[kejar.id][4] if kejar.lv == 1 else kejar.lv) > aula      # yang dikejar menunggu Main Hall
+	# Main Hall mahal, tidak menghasilkan uang, dan mengundang musuh: baru didahulukan kalau sekte sudah untung atau kasnya sangat tebal
+	var rugi: int = P()._rugi
+	var seret: bool = kas.isi() < rugi * 192
+	var kuat: bool = aula < 2 or aula >= D.B.aula[3] or kas.isi() - HARGA["aula"][aula + 1][1].stone > rugi * 192
 	var simpan := {}
-	if atur("sisakan") and rendah.has("aula") and aula < maks and pilihan.get("aula") != "jangan" and not menunggu.any(func(a: Dictionary) -> bool: return a.id == "aula"): simpan = HARGA["aula"][aula + 1][1]
+	if atur("sisakan") and kuat and rendah.has("aula") and aula < maks and pilihan.get("aula") != "jangan" and not menunggu.any(func(a: Dictionary) -> bool: return a.id == "aula"): simpan = HARGA["aula"][aula + 1][1]
 
+	var pasar_: Dictionary = {} if jumlah.has("pasar") or aula < D.B.pasar[4] or baru == 0 or pilihan.get("pasar") == "jangan" else HARGA["pasar"][1][1]      # sekte tanpa pasar rugi tiap hari: modalnya disisihkan
 	# saringan murah saja; yang memutuskan tetap boleh() milik modul bangunan
 	var perlu := _mendesak(incar, simpan, jumlah, proses)
-	var aula_dulu: bool = atur("aula") or buka or pilihan.get("aula") == "dulukan"
+	var aula_dulu: bool = atur("aula") and kuat or buka or pilihan.get("aula") == "dulukan"
 	var ada_dulu: bool = "dulukan" in pilihan.values()      # pilihan pemain menang atas DASAR
 	var depan := []                # yang jelas belum terbayar hari ini cukup diwakili satu yang terdepan
 	var celengan := 0              # uang yang sedang ditabung; bangunan lain cuma boleh memakai separuh jatah barunya
+	if perlu.get("gudang", false) and rendah.has("gudang") and rendah.gudang.lv < aula and kas.ruang() * 10 < kas.muat_gudang():      # gudang penuh menghentikan karavan, jadi jatahnya digenapkan
+		P()._dana[id] = maxi(P()._dana.get(id, 0), mini(HARGA["gudang"][rendah.gudang.lv + 1][1].stone, kas.isi() - P().aman()))
 	var dana: int = P()._dana.get(id, 0)      # saringan saja; dana() menghitung ulang perawatan semua bangunan, dan laksana() tetap memeriksanya
 	ada.stone = dana
 	var gudang: Dictionary = kas.s.gudang
 	var orang_kurang := false
+	var tertahan := false
 	var petak := _petak(aula)
 	var bisa_naik := false
 	var baru_: String = kejar.id if kejar and kejar.lv == 1 else ""
@@ -153,21 +162,22 @@ func kerja() -> void:
 		# satu calon tiap jenis: menaikkan yang paling rendah, atau yang kembar kalau saudaranya sudah cukup tinggi
 		mulai = mulai and (baru == 2 or baru == 1 and n == 0) and (lv >= maks or 2 * n < lv)
 		if not mulai and lv >= maks or pilihan.get(t) == "jangan": continue
-		if tunggu and d[8] > 0 and d[8] > orang: orang_kurang = true; continue
+		if seret and t != "aula" and not (d[1] in HASIL or t in DASAR or perlu.has(t) or pilihan.get(t) == "dulukan"): tertahan = true; continue
+		if tunggu and d[8] > 0 and d[8] > orang and not (t == "pasar" and pasar_): orang_kurang = true; continue
 		var ke: int = n + 1 if mulai else lv + 1
 		var c: Array = HARGA[t][1 if mulai else ke]
 		var skor: int = 1 + 2 * n if mulai else ke
 		if t == "aula": skor = -250 if buka else -200 if aula_dulu else 100
 		else:
 			if not mulai: bisa_naik = true
-			if perlu.has(t): skor = -201 if t in DASAR and perlu[t] and not ada_dulu else skor - 3
+			if perlu.has(t): skor = -202 if t == "gudang" and (n == 0 or perlu[t] and seret) and not ada_dulu else -201 if t in DASAR and perlu[t] and not ada_dulu else skor - 3
 			if dulu and (t in dulu or d[1] in dulu): skor -= 4
 			if pilihan.get(t) == "dulukan": skor -= 100
 			if c[1].stone > dana or not _ada(c[1], gudang):
 				if depan.is_empty() or skor < depan[0] or skor == depan[0] and c[0] < depan[1]: depan = [skor, c[0], t, -1 if mulai else rendah[t].no, ke, c[1]]
 				continue
 		calon.append([skor, c[0], t, -1 if mulai else rendah[t].no, ke, c[1]])
-	if not aula_dulu and bisa_naik: calon = calon.filter(func(x: Array) -> bool: return x[0] != 100)      # Main Hall menunggu yang lain
+	if not aula_dulu and (bisa_naik or not kuat): calon = calon.filter(func(x: Array) -> bool: return x[0] != 100)      # Main Hall menunggu yang lain
 	if depan: calon.append(depan)
 	calon.sort()
 
@@ -187,7 +197,8 @@ func kerja() -> void:
 		if not ini:
 			if not (x[2] == "aula" and buka): jaga.append(incar)
 			if x[2] != "aula" and not perlu.get(x[2], false): jaga.append(simpan)
-			if tunggu and D.B[x[2]][8] > 0 and D.B[x[2]][8] > orang: continue
+			if not x[2] in ["pasar", "gudang"]: jaga.append(pasar_)
+			if tunggu and D.B[x[2]][8] > 0 and D.B[x[2]][8] > orang and not (x[2] == "pasar" and pasar_): continue
 		var kurang := _kurang(c, jaga, ada)
 		if kurang or slot <= 0 or P().sisa(id) <= 0:
 			if kurang and sebab == "": sebab = _alasan(x, kurang)
@@ -213,12 +224,14 @@ func kerja() -> void:
 		orang -= D.B[x[2]][8]
 		if ini: incar = {}
 		if x[2] == "aula": simpan = {}
+		if x[2] == "pasar": pasar_ = {}
 
 	var total := {}
-	for c: Dictionary in tahan + [incar, simpan] + ([] if berikut in tahan else [berikut]): for k: String in c: if k != "stone": total[k] = total.get(k, 0) + c[k]
+	for c: Dictionary in tahan + [incar, simpan, pasar_] + ([] if berikut in tahan else [berikut]): for k: String in c: if k != "stone": total[k] = total.get(k, 0) + c[k]
 	for k: String in total: P().minta(id, k, total[k])
 	if maju or penuh: return
 	if sebab != "": P().macet(id, sebab)
+	elif tertahan: P().macet(id, "Sekte masih rugi, jadi hanya bangunan penghasil yang dikerjakan: yang lain menambah biaya perawatan. Tambah pemasukan, atau pilih Dulukan di bangunannya.")
 	elif orang_kurang: P().macet(id, "Murid petugasnya kurang. Terima murid baru, atau matikan Tunggu petugas.")
 	elif calon.is_empty(): P().macet(id, "Semua bangunan sudah setinggi yang kamu bolehkan. Longgarkan pengaturan Kepala Tukang kalau mau lanjut.")
 

@@ -236,7 +236,7 @@ func _antar_pesanan() -> void:
 			var regu := _regu()
 			var muatan := {p.barang: p.n}
 			var k: Dictionary = Sekte.pasar.perkiraan(kota, muatan, regu)
-			if k.why == "" and Sekte.hari + k.hari / 2 <= p.sampai and k.hasil > k.biaya and k.risiko * 100.0 <= atur("risiko") and k.biaya <= P().dana(id):
+			if k.why == "" and Sekte.hari + k.hari / 2 <= p.sampai and k.hasil > k.biaya and k.risiko * 100.0 <= atur("risiko") and k.biaya <= P().jalan():
 				if _berangkat(kota, muatan, regu, k): continue
 			else: P().macet(id, "Pesanan %d %s untuk %s tertahan. Jalannya berbahaya, ongkosnya di atas anggaran, atau tenggatnya tidak terkejar. Longgarkan pengaturannya atau antar sendiri." % [p.n, _nama(p.barang), Wil.nama(kota)])
 		if p.sampai <= Sekte.hari: continue
@@ -263,7 +263,7 @@ func _karavan() -> void:
 		var k: Dictionary = Sekte.pasar.perkiraan(x[1], muatan, regu)
 		if not _untung(k, muatan): continue
 		if k.risiko * 100.0 > atur("risiko"): sebab = "Jalan ke %s menguntungkan, tapi peluang dirampoknya %d persen. Tambah Murid pengawal atau naikkan Risiko tertinggi." % [Wil.nama(x[1]), ceili(k.risiko * 100.0)]
-		elif k.biaya > P().dana(id):
+		elif k.biaya > P().jalan():
 			P().tabung(id, k.biaya)
 			sebab = "Ongkos karavan ke %s %d, lebih besar dari anggaran Pedagang. Setor uang atau besarkan bagian anggarannya." % [Wil.nama(x[1]), k.biaya]
 		else:

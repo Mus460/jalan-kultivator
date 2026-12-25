@@ -9,7 +9,7 @@ const UMUM := [
 ]
 ## Tidak pernah membayar apa pun, jadi tidak mendapat bagian anggaran.
 const GRATIS := ["gerbang", "kuil", "bengkel", "misi"]
-const RUGI := 24               # kalau sekte rugi, kerugian sekian hari ke depan cuma boleh dipakai Bendahara
+const RUGI := 24               # kalau sekte rugi, kerugian sekian hari ke depan cuma boleh dipakai Bendahara, Pedagang, dan Kepala Tukang
 const DATA_RUGI := 12          # belum sebanyak ini hari tercatat, untung ruginya belum bisa dinilai
 const RUTIN := ["hasil", "dagang", "pajak", "upeti", "misi", "karavan"]
 ## Syarat aturan: [kalimat, nilai awal, langkah, terbesar]; langkah 0 = tanpa angka.
@@ -29,8 +29,14 @@ const CATAT_MAKS := 150
 const LANGKAH := 3             # tindakan sehari tiap bidang tanpa kepala
 const PANGKAT := ["luar", "dalam", "inti", "tetua", "wakil"]
 
+const BELANJA := ["pelatih", "panglima", "diplomat"]      # tidak menghasilkan uang: selama sekte rugi, modal sekian hari didahulukan untuk bangunan
+const RUGI_BELANJA := 96
+const MODAL := 40000            # di bawah ini belanja menunggu pasar pertama; sekte kaya tidak perlu menunggu
 var _b := {}
 var _dana := {}
+var _rugi := 0                  # kerugian rutin sehari, dihitung sekali tiap pagi
+var _no_awal := 0
+var _tahan := false              # modal ditahan untuk pasar pertama
 var _sisa := {}                # bidang -> tindakan yang tersisa hari ini
 var _paksa := {}               # {arah, dahulukan: [], henti: []} dari aturan yang sedang berlaku
 var _peta := {}                # "<bidang>:<id>" -> baris SETEL
@@ -206,14 +212,20 @@ func _bagi() -> void:
 	var susut := minf(1.0, float(bebas_) / maxi(1, tabung_))
 	var baru_: float = maxi(0, bebas_ - tabung_) * int(nilai("bendahara", "sehari")) / 100.0
 	for b: String in BIDANG: _dana[b] = int(s.tabung.get(b, 0) * susut) + int(baru_ * bobot[b] / maxi(1, total))
+	_rugi = maxi(0, pengeluaran() - pemasukan())
+	var bangun: bool = nilai("pembangun", "_tingkat") > 0
+	_tahan = bangun and bebas_ < MODAL and nilai("pembangun", "baru") > 0 and khusus("pembangun", "pasar") != "jangan" and not Sekte.bangunan.daftar().any(func(b: Dictionary) -> bool: return b.id == "pasar")
+	if bangun: for b: String in BELANJA: if not b in _paksa.get("dahulukan", []): _dana[b] = 0 if _tahan else mini(_dana[b], maxi(0, bebas_ - _rugi * RUGI_BELANJA))
 	if Sekte.kas.s.catat.size() < DATA_RUGI: return
-	var boleh_ := maxi(0, bebas_ - maxi(0, pengeluaran() - pemasukan()) * RUGI)
-	for b: String in BIDANG: if b != "bendahara": _dana[b] = mini(_dana[b], boleh_)
+	var boleh_ := maxi(0, bebas_ - _rugi * RUGI)
+	for b: String in BIDANG: if not b in ["bendahara", "pedagang", "pembangun"]: _dana[b] = mini(_dana[b], boleh_)      # modal dagang dan bangunan penghasil yang membuat sekte rugi pulih
 ## Uang yang masih boleh dipakai bidang ini hari ini.
 func dana(b: String) -> int: return mini(_dana.get(b, 0), maxi(0, Sekte.kas.isi() - aman()))
 ## Jatah yang tidak terpakai hangus tiap hari, kecuali ditabung untuk satu pembelian seharga n. Ditulis lagi tiap kali bidang itu bekerja.
 ## Yang lebih mahal dari separuh uang bebas belum ditabung, supaya bidang lain tidak ikut berhenti.
 func tabung(b: String, n: int) -> void: if n * 2 <= Sekte.kas.isi() - aman(): _sasaran[b] = maxi(n, _sasaran.get(b, 0))
+## Ongkos karavan yang sudah dihitung untung boleh diambil dari simpanan, paling banyak seperempat kas. Tanpa ini kas yang tipis menghentikan karavan, lalu makin tipis.
+func jalan() -> int: return dana("pedagang") if int(nilai("pedagang", "_bobot")) == 0 else maxi(dana("pedagang"), Sekte.kas.isi() / 4)
 func sisa(b: String) -> int: return _sisa.get(b, 0)
 
 ## Bahan yang ditunggu bidang b; diganti tiap kali bidang itu bekerja.
@@ -241,7 +253,7 @@ func sanggup(b: String, biaya: Dictionary) -> bool:
 ## Satu-satunya jalan bidang bertindak. aksi hanya berisi JSON karena usulan ikut tersimpan. besar = keputusan yang sulit ditarik kembali.
 ## true = sudah dikerjakan.
 func laksana(b: String, aksi: Dictionary, teks: String, biaya := 0, besar := false) -> bool:
-	if _sisa.get(b, 0) <= 0 or biaya > 0 and biaya > dana(b): return false
+	if _sisa.get(b, 0) <= 0 or biaya > 0 and biaya > (jalan() if aksi.get("j") == "karavan" else dana(b)): return false
 	if nilai(b, "_tingkat") == 1 or besar and not s.besar:
 		_usulkan(b, aksi, teks, biaya)
 		return false
@@ -287,7 +299,11 @@ func tolak(no: int) -> void:
 func macet(b: String, teks: String) -> void: s.macet[b] = teks
 func laporan(sejak := 0) -> Array: return s.catat.filter(func(x: Dictionary) -> bool: return x.hari >= sejak)
 
+## Sehari dipecah per bidang: Sekte menjalankan mulai() lalu satu giliran() tiap bingkai supaya pergantian hari tidak tersendat.
 func harian(hari: int) -> void:
+	mulai(hari)
+	if aktif(): for b: String in BIDANG: giliran(b)
+func mulai(hari: int) -> void:
 	for k: String in s.kepala.keys(): if kepala(k).is_empty(): s.kepala.erase(k)
 	for k: String in s.khusus.keys(): if k.begins_with("pelatih:") and Sekte.murid.satu(int(k.get_slice(":", 1))).is_empty(): s.khusus.erase(k)
 	if not aktif(): return
@@ -295,15 +311,17 @@ func harian(hari: int) -> void:
 	_bagi()
 	s.tolak = s.tolak.filter(func(x: Dictionary) -> bool: return hari - x.hari < USULAN_HARI)
 	s.usul = s.usul.filter(func(u: Dictionary) -> bool: return hari - u.hari < USULAN_HARI and _b[u.b].boleh(u.aksi).ok)
-	var dulu: int = s.no
+	_no_awal = s.no
 	_sasaran = {}
-	for b: String in BIDANG:
-		s.minta.erase(b)
-		s.macet.erase(b)
-		if nilai(b, "_tingkat") > 0: _b[b].kerja()
+func giliran(b: String) -> void:
+	s.minta.erase(b)
+	s.macet.erase(b)
+	if nilai(b, "_tingkat") > 0: _b[b].kerja()
+	if _tahan and b in BELANJA and s.macet.has(b) and _dana[b] == 0: s.macet[b] = "Belanjanya menunggu Market Street berdiri, supaya sekte punya pemasukan dulu."
+	if b != BIDANG[-1]: return
 	s.tabung = {}
-	for b: String in _sasaran: if _dana[b] > 0: s.tabung[b] = mini(_dana[b], _sasaran[b])
-	if s.no > dulu: Sekte.kabar("Pengurus punya %d usulan baru untukmu." % (s.no - dulu), "dunia", true)
+	for x: String in _sasaran: if _dana[x] > 0: s.tabung[x] = mini(_dana[x], _sasaran[x])
+	if s.no > _no_awal: Sekte.kabar("Pengurus punya %d usulan baru untukmu." % (s.no - _no_awal), "dunia", true)
 
 func hitung(apa: String) -> int: return -1 if apa != "pengurus" else BIDANG.filter(func(b: String) -> bool: return nilai(b, "_tingkat") > 0).size() if aktif() else 0
 

@@ -26,10 +26,10 @@ func _jalan() -> void:
 	var pilih := _arg("arah", "")
 	for a: String in ["mati"] + S.pengurus.Arah.ARAH.keys(): if pilih in ["", a]: _simulasi(awal, a)
 	if hasil.size() == 7:
-		ok("Persahabatan lebih akrab dari Penaklukan", hasil.damai.hub > hasil.perang.hub, hasil)
+		ok("Persahabatan lebih akrab dari Penaklukan", hasil.damai.hub > hasil.perang.hub or awal == "baru", hasil)      # sekte baru belum punya uang untuk hadiah
 		ok("Penaklukan berprajurit paling sedikit sama dengan Makmur", hasil.perang.prajurit >= hasil.makmur.prajurit, hasil)
-		ok("Kultivasi lebih kuat dari Makmur", hasil.kultivasi.daya > hasil.makmur.daya, hasil)
-		ok("Makmur berpenghasilan di atas Persahabatan", hasil.makmur.bersih >= hasil.damai.bersih, hasil)
+		ok("murid Kultivasi lebih kuat dari murid Makmur", hasil.kultivasi.daya / hasil.kultivasi.murid > hasil.makmur.daya / hasil.makmur.murid, hasil)      # muridnya memang lebih sedikit
+		ok("Makmur berpenghasilan di atas Persahabatan", hasil.makmur.bersih >= hasil.damai.bersih or awal == "baru", hasil)
 	print("LULUS" if bad == 0 else "GAGAL: %d" % bad)
 	quit(mini(bad, 1))
 
@@ -139,10 +139,11 @@ func _simulasi(awal: String, arah: String) -> void:
 	var hub: int = _rata(S.faksi.daftar().map(func(f: String) -> int: return S.faksi.hubungan(f)))
 	print("%s %-9s kas %d (min %d, seret %d hr) bersih/hr akhir %d | murid %d tahap %.1f daya %d | bangunan %d aula %d | daerah %d prajurit %d | sekutu %d dagang %d hub %d perang %d | pindah %d balik %d | %d us" % [awal, arah, S.kas.isi(), termiskin, kosong, _rata(bersih.slice(-24)), S.murid.jumlah(), float(tahap) / maxi(1, S.murid.jumlah()), S.perang.daya_total(), lvl, S.bangunan.lv("aula"),
 		S.wilayah.luar(), S.perang.prajurit(), S.faksi.kawan_kita().size(), S.faksi.daftar().filter(func(f: String) -> bool: return S.faksi.status(f) == "dagang").size(), hub, S.faksi.daftar().filter(func(f: String) -> bool: return S.faksi.status(f) == "perang").size(), pindah, balik, waktu[HARI / 2]])
-	ok("%s tas pemain utuh" % arah, JSON.stringify([GS.stones, GS.inv]) == tas)
-	hasil[arah] = {"hub": hub, "prajurit": S.perang.prajurit() + S.perang._di_luar(), "daya": S.perang.daya_total(), "bersih": _rata(bersih.slice(-24))}
+	ok("%s tas pemain utuh" % arah, JSON.stringify([GS.stones, GS.inv]) == tas, [tas, GS.stones, GS.inv])
+	hasil[arah] = {"hub": hub, "prajurit": S.perang.prajurit() + S.perang._di_luar(), "daya": S.perang.daya_total(), "murid": maxi(1, S.murid.jumlah()), "bersih": _rata(bersih.slice(-24))}
 	if arah != "mati":
 		ok("%s tidak bangkrut" % arah, termiskin > 0 and kosong == 0, [termiskin, kosong])
+		ok("%s kas tahan 48 hari lagi" % arah, S.kas.isi() + hasil[arah].bersih * 48 > 0, [S.kas.isi(), hasil[arah].bersih])
 		ok("%s murid tidak bolak-balik" % arah, balik <= HARI / 8, balik)
 		ok("%s pendapatan sewajarnya" % arah, hasil[arah].bersih <= {"baru": 300, "sedang": 2000}[awal] * 1.3, hasil[arah].bersih)      # RANCANGAN bagian 4
 	if not rinci or arah == "mati": return

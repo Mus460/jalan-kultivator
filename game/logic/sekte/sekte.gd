@@ -100,7 +100,11 @@ func _satu_modul() -> void:
 	var n: String = _antre.pop_front()
 	_sibuk = true
 	kocok(n)
-	get(n).harian(hari)
+	if n == "pengurus":
+		pengurus.mulai(hari)
+		if pengurus.aktif(): _antre = pengurus.BIDANG.map(func(b: String) -> String: return "pengurus:" + b)
+	elif ":" in n: pengurus.giliran(n.get_slice(":", 1))
+	else: get(n).harian(hari)
 	_sibuk = false
 	if _antre.is_empty(): Bus.hari_baru.emit(hari)
 ## Hari yang baru separuh dihitung diselesaikan dulu sebelum disimpan atau dilompati.

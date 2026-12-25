@@ -129,7 +129,7 @@ func _jaga() -> void:
 	_ubah("aula", false); _ubah("sibuk", 1)
 	ok("Main Hall membuka yang dikejar", _hari() == ["Menaikkan Main Hall ke tingkat 2"], _teks())
 	# gudang penuh batu: kayunya tidak akan pernah genap untuk Main Hall, jadi Storehouse boleh memakai simpanannya
-	_baru({"aula": 3, "gudang": 1}, {"kayu": 90, "batu": 510})
+	_baru({"aula": 3, "gudang": 1, "pasar": 1, "dermaga": 1}, {"kayu": 90, "batu": 510})
 	ok("gudang penuh tidak buntu", _hari().any(func(t: String) -> bool: return t.contains("Storehouse")), P.s.macet)
 	# titipan bidang lain, anggaran, dan tas
 	_baru({"aula": 4, "sawah": 1}, {"kayu": 20})

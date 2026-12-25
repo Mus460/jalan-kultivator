@@ -184,6 +184,7 @@ Setor uang dan bahan ke gudang sekte dulu, karena pengurus tidak bisa belanja de
 - **Kepala bidang**: tunjuk satu murid untuk memimpin. Makin tinggi pangkatnya, makin banyak yang selesai sehari.
 - **Satu per satu**: sikap ke tiap sekte (rangkul, dagang, jauhi, tundukkan, musuhi), tugas tiap murid, peran tiap daerah, perlakuan tiap jenis bangunan dan barang. Murid yang kamu tandai "Jangan dipindah" tidak dipindah tugas oleh Pelatih.
 - **Racikan**: simpan sampai tiga susunan pengaturan, misalnya satu untuk damai dan satu untuk perang. Simpan dulu sebelum ganti arah, karena ganti arah menghapus pengaturanmu sendiri.
+- **Sekte yang masih rugi**: pasar, dermaga, gudang, dan bangunan penghasil didahulukan. Bangunan lain, Main Hall yang lebih tinggi, hadiah, dan prajurit menunggu sampai kasnya sehat. Mau tetap membangunnya? Pilih Dulukan di bangunan itu.
 - **Laporan**: catatan kerja tiap bidang beserta biayanya, dan daftar bahan yang masih kurang. Bidang yang buntu menulis kendalanya dengan warna merah.
 
 **Aturan** mengubah semuanya untuk sementara selama syaratnya terpenuhi, paling banyak delapan. Yang pertama dan kedua sudah ada sejak awal:

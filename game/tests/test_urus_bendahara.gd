@@ -150,6 +150,7 @@ func _seret() -> void:
 	S.kas.simpan_barang("beras", 500)
 	_rugi(3000, 24000)
 	for k: String in ["sikap", "isi"]: P.atur("panglima", k, 0)      # mendapat anggaran, tapi tidak melakukan apa pun
+	P.atur("pembangun", "_tingkat", 0)      # selama rugi jatah Panglima dialihkan ke bangunan
 	P.atur("panglima", "_tingkat", 2)
 	P._timbang(); P._bagi()
 	var penuh: int = P.dana("panglima")
