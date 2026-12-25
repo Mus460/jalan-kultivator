@@ -197,7 +197,7 @@ func _kurangi(n: float) -> void:
 	_bar = 3.0
 	if hp <= 0.0: die()
 
-func die(_loot := true) -> void:
+func die(_loot := true, _hitung := true) -> void:
 	if dead: return
 	dead = true
 	hp = 0.0

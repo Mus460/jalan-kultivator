@@ -199,12 +199,12 @@ func _sekte() -> void:
 	ok(_luar("murid").is_empty() and R._orang.filter(func(o: Object) -> bool: return o.jenis != "calon").is_empty(), "sekte kosong: tidak ada orang karangan")
 	_isi_murid(300)
 	await _ke("w63")
-	ok(R._milik.size() == 300, "300 murid dikenal: %d" % R._milik.size())
+	ok(R._milik.size() + S.murid.penjaga().size() == 300, "300 murid dikenal, penjaga digambar sendiri: %d" % R._milik.size())
 	ok(_luar("murid").size() > 220, "siang: %d murid di luar" % _luar("murid").size())
 	ok(_luar("keluarga").size() == 3 and _luar("calon").size() == 3 and _luar("prajurit").size() == 5 and _luar("anak").size() > 3, "anak, calon, prajurit, dan anak sekolah hadir")
 	var tepat := 0; var tugas := 0
 	for m: Dictionary in S.murid.semua():
-		if not m.tugas.begins_with("b:") or not R._milik[m.no].ada: continue
+		if not m.tugas.begins_with("b:") or not R._milik.has(m.no) or not R._milik[m.no].ada: continue
 		tugas += 1
 		var b: Dictionary = W.buildings.filter(func(x: Dictionary) -> bool: return x.get("no", -1) == int(m.tugas.substr(2)))[0]
 		var pas: bool = b.tapak.grow(3).has_point(W.tile(R._milik[m.no].pos))

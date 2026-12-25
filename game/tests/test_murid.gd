@@ -9,6 +9,7 @@ class Bgn extends "res://logic/sekte/modul.gd":
 	var b := []
 	func efek(n: String) -> float: return ef.get(n, 0.0)
 	func daftar() -> Array: return b
+	func satu(no: int) -> Dictionary: return b.filter(func(x: Dictionary) -> bool: return x.get("no") == no).pop_back() if b.any(func(x: Dictionary) -> bool: return x.get("no") == no) else {}
 	func lv(id: String) -> int:
 		for x: Dictionary in b: if x.id == id: return x.lv
 		return 0
@@ -24,6 +25,7 @@ class Kas extends "res://logic/sekte/modul.gd":
 		sebab[k] = sebab.get(k, 0) - n
 		return true
 	func gudang(id: String) -> int: return g.get(id, 0)
+	func ruang() -> int: return 999
 	func simpan_barang(id: String, n: int) -> int: g[id] = gudang(id) + n; return n
 	func terap(k: String, v: Variant) -> bool:
 		if k == "gudang": for id: String in v: simpan_barang(id, v[id])

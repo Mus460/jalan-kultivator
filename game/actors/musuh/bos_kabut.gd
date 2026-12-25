@@ -22,7 +22,7 @@ func _status(dt: float) -> void:
 	super(dt)
 	if state == S.RETURN and hp >= max_hp: phase = 1
 
-func die(loot := true) -> void:
+func die(loot := true, hitung := true) -> void:
 	if _kalah < 0.0:
 		_kalah = MENYERAH
 		hp = 1.0
@@ -30,7 +30,7 @@ func die(loot := true) -> void:
 		vel = Vector2.ZERO
 		_to(S.RETREAT, 9.0)
 		_menyerah()
-	elif _kalah == 0.0: super(loot)
+	elif _kalah == 0.0: super(loot, hitung)
 
 func step(dt: float) -> void:
 	if _kalah <= 0.0 or dead: return super(dt)

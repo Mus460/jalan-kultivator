@@ -9,6 +9,7 @@ const LAYERS := [ # nama node, skrip, induk ("world" | "entities")
 	["Pendamping", "res://actors/pendamping.gd", "entities"],
 	["Regu", "res://actors/regu.gd", "entities"],
 	["Enemies", "res://actors/enemies.gd", "entities"],
+	["Penjaga", "res://actors/penjaga.gd", "entities"],
 	["Ramai", "res://actors/ramai.gd", "entities"],
 	["Medan", "res://actors/medan_perang.gd", "entities"],
 	["Combat", "res://actors/combat.gd", "world"],

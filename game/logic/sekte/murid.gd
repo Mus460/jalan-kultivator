@@ -66,6 +66,22 @@ func nama_asal(m: Dictionary) -> String: return Data.ASAL[m.asal][0] if Data.ASA
 ## Bakat yang terlihat pemain. Bakat terpendam baru tampak saat menyamar atau sesudah terobosan besar pertamanya.
 func bakat_tampak(m: Dictionary) -> int: return mini(100, m.bakat + (int(m.pendam) if Sekte.samar.efek("bakat") > 0 else 0))
 static func jenis_tugas(t: String) -> String: return "" if t == "" else t.get_slice(":", 0)
+const PENJAGA := 3
+const STOK_JAGA := 15
+## Yang menjaga pinggiran Cloudrest: petugas bangunan pertahanan dulu, lalu yang menganggur.
+func penjaga() -> Array:
+	var kuat: Array = s.murid.filter(func(m: Dictionary) -> bool: return m.tokoh == "" and boleh_tempur(m))
+	var out: Array = kuat.filter(func(m: Dictionary) -> bool: return m.tugas.begins_with("b:") and Bgn.B.get(Sekte.bangunan.satu(int(m.tugas.trim_prefix("b:"))).get("id", ""), ["", ""])[1] == "pertahanan")
+	return (out + kuat.filter(func(m: Dictionary) -> bool: return m.tugas == "")).slice(0, PENJAGA)
+## Hasil buruan semalam masuk gudang sekte: sedikit dan tetap, berapa pun monster yang terlihat diusir.
+func _hasil_jaga() -> void:
+	if Sekte.kas.gudang("kulit") >= STOK_JAGA: return      # jangan sampai gudang penuh oleh kulit
+	var n := penjaga().size()
+	if n == 0 or Sekte.kas.ruang() < 3 * n: return
+	Sekte.kas.simpan_barang("daging", 2 * n)
+	Sekte.kas.simpan_barang("kulit", n)
+	Sekte.kabar("%d murid mengusir siluman di pinggiran sekte. %d Beast Meat dan %d Beast Hide masuk gudang." % [n, 2 * n, n], "baik")
+
 func boleh_tempur(m: Dictionary) -> bool: return umur(m) >= UMUR_TEMPUR and m.luka <= 0 and not jenis_tugas(m.tugas) in JAUH
 
 # ---------- Membuat orang ----------
@@ -737,6 +753,7 @@ func harian(hari: int) -> void:
 	if not pulang.is_empty(): s.jalan = s.jalan.filter(func(j: Dictionary) -> bool: return j.pulang > hari)
 	_kejadian_kecil()
 	if Sekte.berdiri:
+		_hasil_jaga()
 		_gerbang(hari)
 		s.papan = s.papan.filter(func(p: Dictionary) -> bool: return p.sampai > hari)
 		_isi_papan()

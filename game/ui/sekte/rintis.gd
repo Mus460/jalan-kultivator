@@ -25,6 +25,13 @@ func _rintis() -> void:
 			K.focus(tabs.get_node("topeng")))
 		b.name = "topeng"
 		tabs.add_child(b)
+	var tolak: String = ui.hud.tolak_tidur()
+	var tidur := K.button("Tidur sampai pagi", func() -> void:
+		if tolak != "": Bus.toast.emit(tolak); return
+		ui.close()
+		ui.tidur())
+	tidur.name = "tidur"
+	tabs.add_child(tidur)
 	body.add_child(tabs)
 	_split()
 	_segar()
@@ -51,6 +58,9 @@ func _detail_rintis(id: String) -> void:
 		_di = bagian + id
 		_isi = {"n": 10, "pilih": 0}
 	call("_urus_" + bagian, id)
+	var baris := list.get_child(sel) as Button
+	var t := _tombol_rincian()
+	baris.focus_neighbor_right = baris.get_path_to(t[0]) if t else NodePath()      # panah kanan masuk ke rincian, bukan ke tombol Tidur
 
 ## Jalankan aksi: gagal = alasannya, berhasil = bunyi. Mengembalikan hasilnya.
 func _jalan(c: Dictionary, bunyi := "pickup") -> Dictionary:
@@ -109,9 +119,17 @@ func _urus_murid(id: String) -> void:
 		_act("Terima hasil", R.boleh_ambil(id).ok, "Pulang %s." % K.hari(m.sisa), func() -> void: _jalan(R.ambil(id)))
 		return
 	detail.add_child(K.label("Beri tugas", 22, K.GOLD))
+	var dua := GridContainer.new()      # dua kolom: empat tugas ke bawah tidak muat di tablet
+	dua.columns = 2
+	dua.add_theme_constant_override("h_separation", 16)
+	dua.add_theme_constant_override("v_separation", 16)
+	detail.add_child(dua)
 	for t: String in R.TUGAS:
-		detail.add_child(K.button("%s, %d hari" % R.TUGAS[t].slice(0, 2), func() -> void: _jalan(R.suruh(id, t), "page")))
-		detail.add_child(K.para("Membawa pulang %s." % _isi_hasil(R.hasil(t)), 21, K.MUTED))
+		var v := K.vbox(6)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(K.button("%s, %d hari" % R.TUGAS[t].slice(0, 2), func() -> void: _jalan(R.suruh(id, t), "page")))
+		v.add_child(K.para("Membawa pulang %s." % _isi_hasil(R.hasil(t)), 21, K.MUTED))
+		dua.add_child(v)
 
 # ---------- karavan ----------
 func _baris_karavan() -> Array:

@@ -424,8 +424,9 @@ func _selaras() -> void:
 	if not Sekte.berdiri or World.situs.is_empty(): return
 	var rumah: bool = World.peta == Wil.RUMAH
 	var hidup := {}
+	var jaga: Array = Sekte.murid.penjaga().map(func(m: Dictionary) -> int: return m.no) if rumah else []      # digambar actors/penjaga.gd
 	for m: Dictionary in Sekte.murid.semua():
-		if not _di_sini(m, rumah): continue
+		if not _di_sini(m, rumah) or m.no in jaga: continue
 		var o: Orang = _milik.get(m.no)
 		if o == null:
 			o = _tambah("murid", "murid")

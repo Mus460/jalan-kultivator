@@ -24,7 +24,8 @@ const MURID := {
 	"qiaoqiao": {"nama": "Qiao Qiao", "jk": "p", "umur": 20, "akar": "tanah", "bakat": 56, "watak": ["pendiam", "jujur"], "tahap": 4, "setia": 75, "riwayat": "Pemahat bambu dari Misty Valley. Bonekanya ikut menyeberang, dan katanya boneka itu mabuk laut."},
 }
 ## nama, lama (hari), hasil sebelum mutu bale
-const TUGAS := {"kebun": ["Merawat kebun", 1, {"herb": 6, "lotus": 2}], "ronda": ["Ronda pulau", 1, {"ore": 4, "core": 1}], "antar": ["Mengantar titipan", 2, {"stone": 50}]}
+const TUGAS := {"kebun": ["Merawat kebun", 1, {"herb": 6, "lotus": 2}], "ronda": ["Ronda pulau", 1, {"ore": 4, "core": 1}], "antar": ["Mengantar titipan", 2, {"stone": 50}],
+	"jaga": ["Menjaga pinggiran", 1, {"core": 1, "herb": 3, "stone": 12}]}
 const RUTE := {"lentera": 1, "kabut": 1, "pasir": 2}      # kota tujuan: hari di jalan
 const MUATAN := 30
 const PERAHU := 2                # karavan sekaligus
@@ -110,8 +111,12 @@ func suruh(id: String, tugas: String) -> Dictionary:
 	if not c.ok: return c
 	var berangkat: int = s.jumlah.get("tugas", 0) + s.murid.values().filter(func(m: Dictionary) -> bool: return m.tugas != "" and not m.jadi).size()
 	_murid(id).merge({"tugas": tugas, "sampai": _menit() + (PERTAMA if berangkat < 2 else TUGAS[tugas][1] * 1440), "jadi": false}, true)
+	GS.segarkan_warga()
 	Bus.sekte_berubah.emit()
 	return c
+## Sedang berdiri di pinggiran Morning Dew. Yang dicari misi tetap di tempatnya supaya mudah ditemui.
+func berjaga(id: String) -> bool:
+	return World.peta == "embun" and s.murid.has(id) and s.murid[id].tugas == "jaga" and not s.murid[id].jadi and terbuka("murid") and GS._q().get("npc", "") != id
 func boleh_ambil(id: String) -> Dictionary: return _ya() if terbuka("murid") and MURID.has(id) and _murid(id).jadi else _tidak("Belum ada hasil yang bisa diambil")
 func ambil(id: String) -> Dictionary:
 	var c := boleh_ambil(id)
@@ -240,7 +245,9 @@ func tiba() -> void:
 			s.masuk = true
 			_tambah("menyamar")
 			ada = true
-	if ada: Bus.sekte_berubah.emit()
+	if ada:
+		GS.segarkan_warga()
+		Bus.sekte_berubah.emit()
 
 func harian(hari: int) -> void:
 	tiba()

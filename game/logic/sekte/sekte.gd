@@ -121,6 +121,23 @@ func tunggu(n: int) -> Dictionary:
 	if n == 0: World.tod = FAJAR
 	return _lewati(clampi(n, 1, 3), false) if lewat else {"hari": 0, "sebab": ""}
 
+## Kenapa belum bisa tidur di titik ini; "" = bisa. Harus sudah lewat tengah hari, supaya hari tidak bisa dilompati terus-menerus.
+func tolak_tidur(p: Vector2) -> String:
+	if GS.tribulation or perang.bertempur() or GS.hp <= 0.0: return "Tidak bisa tidur sekarang"
+	if World.peta == "langit": return "Di sini matahari tidak pernah terbenam"
+	if not World.tenang(p): return "Cari tempat aman dulu, di sekte atau di kota"
+	return "Belum mengantuk. Bisa tidur sesudah tengah hari" if World.tod >= FAJAR and World.tod < 0.5 else ""
+## Tidur sampai fajar: darah dan Qi penuh, tanpa Cultivation. -> {hari, sebab}
+func tidur(p: Vector2) -> Dictionary:
+	if tolak_tidur(p) != "": return {"hari": 0, "sebab": tolak_tidur(p)}
+	var lewat := World.tod >= FAJAR
+	World.tod = FAJAR
+	GS.hp = GS.max_hp()
+	GS.qi = GS.max_qi()
+	if lewat: return _lewati(1, false)
+	GS.save_game()
+	return {"hari": 0, "sebab": ""}
+
 func _lewati(n: int, latihan: bool) -> Dictionary:
 	if hari == 0: hari = World.day
 	_tuntas()

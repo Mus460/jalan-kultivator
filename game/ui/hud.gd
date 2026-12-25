@@ -648,6 +648,7 @@ func _slow(pl: Node2D) -> void:
 		if pl.get("meditating"):
 			var sec := full_in(pl)
 			st = "Bermeditasi, Qi ×%s%s" % [("%.1f" % World.qi_density(pl.position)).replace(".", ","), "" if sec <= 0 else ", penuh ±%d.%02d" % [sec / 60, sec % 60]]
+			if World.tenang(pl.position) and World.tod >= Sekte.FAJAR and World.tod < 0.5 and World.peta != "langit": st += ". Bisa tidur sesudah tengah hari"
 		elif pl.get("flying"): st = "Terbang di atas pedang"
 		elif World.depth_at(pl.position) > World.DEEP: st = "Berenang"
 		elif berjalan: st = "Berjalan sendiri. Gerak untuk berhenti"
@@ -660,6 +661,11 @@ func bertarung() -> bool:
 	var pl := player()
 	if pl == null or GS.tribulation or pl.get("_calm") < 4.0: return true
 	return get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return float(e.get("hp")) > 0.0 and e.position.distance_to(pl.position) < 150.0)
+
+## Kenapa pemain belum bisa tidur sekarang; "" = bisa.
+func tolak_tidur() -> String:
+	var pl := player()
+	return "Masih ada musuh di dekatmu" if pl == null or pl.dead or bertarung() else Sekte.tolak_tidur(pl.position)
 
 func ada_spanduk() -> bool: return is_instance_valid(_banner)
 
@@ -799,7 +805,11 @@ func _update_prompt(pl: Node2D) -> void:
 	var txt := ""
 	var at := Vector2.ZERO
 	var bd := 34.0
-	if pl and ui.kind == "" and not get_tree().paused:
+	var kantuk: bool = pl and ui.kind == "" and not get_tree().paused and pl.meditating and tolak_tidur() == ""
+	if kantuk:
+		txt = "Tidur sampai pagi"
+		at = pl.position + Vector2(0, -44)
+	elif pl and ui.kind == "" and not get_tree().paused:
 		var n: Dictionary = GS.npc_dekat(pl.position)
 		if n: txt = "Bicara dengan " + str(D.NPCS.get(n.id, {}).get("name", n.id)); at = n.pos + Vector2(0, -40)
 		if txt == "" and World.gerbang != Vector2.ZERO and pl.position.distance_to(World.gerbang) < 44.0:
@@ -831,7 +841,7 @@ func _update_prompt(pl: Node2D) -> void:
 			gedung = Sekte.bangunan.satu(b.no)
 			at = pl.position + Vector2(0, -44)
 		if not gedung.is_empty(): txt = ("Buka " if gedung.lv > 0 else "Lihat pembangunan ") + Sekte.bangunan.nama(gedung)
-	titik = []
+	titik = ["tidur"] if kantuk else []
 	if txt == "" and pl and ui.kind == "" and not get_tree().paused:
 		bd = 44.0
 		for k: String in World.tempat:

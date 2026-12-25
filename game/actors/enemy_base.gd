@@ -318,6 +318,18 @@ func _damage(real: float, element: String) -> void:
 	Bus.damage_popup.emit(global_position + World.naik(Vector2(0, -float(d.tex.y) * 0.8 - z)), roundi(real), element, false)
 	if hp <= 0.0: die()
 
+## Dipukul penjaga sekte. Yang sudah dilukai pemain tetap memberi pemain hasilnya; selain itu tidak ada jarahan, Cultivation, atau hitungan misi.
+func diusir(luka: float, dorong: Vector2) -> void:
+	if dead: return
+	var milik_pemain := hp < max_hp - _dijaga - 0.5
+	_dijaga += luka
+	vel += dorong / float(d.mass)
+	hp -= luka
+	_bar = 4.0
+	_flash = 0.12
+	Sfx.play("hit", global_position, -6.0)
+	if hp <= 0.0: die(milik_pemain, milik_pemain)
+
 func provoke() -> void:
 	if state == S.WANDER or state == S.SUSPECT or (state == S.RETURN and (is_boss or _may_return_fight())):
 		if is_boss and state == S.WANDER and laku == "naga": Sfx.play("roar", global_position)
@@ -331,7 +343,8 @@ func provoke() -> void:
 func _may_return_fight() -> bool:
 	return mgr.player_ok() and position.distance_to(home) < leash * 0.8 and not mgr.in_sanctuary(position)
 
-func die(loot := true) -> void:
+var _dijaga := 0.0      # luka dari penjaga sekte
+func die(loot := true, hitung := true) -> void:
 	if dead: return
 	dead = true
 	hp = 0.0
@@ -342,7 +355,7 @@ func die(loot := true) -> void:
 	_dying = 0.45
 	_flash = 0.1
 	remove_from_group("enemies")
-	Bus.enemy_killed.emit(kind, level, global_position)
+	if hitung: Bus.enemy_killed.emit(kind, level, global_position)
 	if loot: mgr.drop_loot(self)
 	_on_death()
 	var ak := _dao()

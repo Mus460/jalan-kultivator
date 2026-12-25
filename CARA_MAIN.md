@@ -16,6 +16,7 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | Spasi | Cloud Step: melesat dan kebal sesaat |
 | F11 / Alt + Enter | Layar penuh atau jendela |
 | Q | Duduk bermeditasi, tekan lagi untuk berdiri |
+| Q lalu E | Tidur sampai pagi, di sekte atau di kota, sesudah tengah hari. Darah dan Qi penuh lagi |
 | B | Terobos ke lapis berikutnya saat Cultivation penuh |
 | E | Bicara, petik, tambang |
 | H / R | Telan Healing Pill (jeda 5 detik) / Qi Pill |
@@ -100,7 +101,7 @@ Tekan G. Satu urusan terbuka tiap beberapa misi, dan selalu ada yang mengajarimu
 
 - **Bangunan** (bab 1): Rain Kitchen mempercepat pulih saat bermeditasi, Dew Garden memberi bahan tiap hari, Disciple Hall menambah hasil tugas murid, Dew Gate menguatkan pertahanan. Masing-masing sampai tingkat 3.
 - **Berjualan** (bab 2): pasar, lapak, dan papan pesanan di Lantern Harbor, lalu juga di Misty Valley dan Dragonbone Desert. Cara tawar-menawarnya sama sampai akhir permainan.
-- **Murid** (bab 3): beri tugas, tunggu satu sampai dua hari, terima hasilnya.
+- **Murid** (bab 3): beri tugas, tunggu satu sampai dua hari, terima hasilnya. Yang disuruh **Menjaga pinggiran** berdiri di pagar sekte dan mengusir monster yang mendekat.
 - **Serbuan** (bab 4): bertahan bersama orang-orang sektemu. Kalah cuma menghilangkan panen kebun sehari, dan boleh diulang.
 - **Topeng dan karavan** (bab 5), lalu **sahabat antar pulau** (bab 6): kirim hadiah sekali sehari, dan pulau yang bersahabat ikut membantumu bertahan.
 

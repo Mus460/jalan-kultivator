@@ -206,7 +206,7 @@ func _attack_end() -> void:
 	_to(S.RETREAT, 0.5)
 
 # ---------------------------------------------------------------- mati
-func die(loot := true) -> void: super(loot and not _anak)
+func die(loot := true, hitung := true) -> void: super(loot and not _anak, hitung)
 
 func _on_death() -> void:
 	super()

@@ -123,9 +123,18 @@ func terima(d: Node) -> void:
 
 ## Di dalam permukiman: tidak ada siluman yang lahir di sini.
 const AMAN := ["ibukota", "kota", "pelabuhan", "desa", "benteng", "markas", "rumah"]
-func aman(p: Vector2) -> bool:
-	for t in situs: if t.jenis in AMAN and t.kotak.has_point(p): return true
+func aman(p: Vector2, tepi := 0.0) -> bool:
+	for t in situs: if (t.jenis == "sekte" or t.jenis in AMAN) and t.kotak.grow(tepi).has_point(p): return true
 	return false
+const TENANG := 13 * 16.0
+## Pengejar berbalik di sini, dan pemain boleh tidur: permukiman, atau sekitar pusat daerah.
+func tenang(p: Vector2) -> bool: return p.distance_to(spawn) < TENANG or aman(p)
+## Titik di garis luar permukiman utama; f 0..1 sekali keliling.
+func pinggir(f: float) -> Vector2:
+	if situs.is_empty(): return spawn + Vector2.from_angle(f * TAU) * TENANG
+	var r: Rect2 = situs[0].kotak.grow(24.0)
+	var d := Vector2.from_angle(f * TAU)
+	return r.get_center() + d * minf(r.size.x * 0.5 / maxf(absf(d.x), 0.001), r.size.y * 0.5 / maxf(absf(d.y), 0.001))
 
 ## Titik terdekat ke p yang lapang untuk berdiri; p sendiri bila tidak ketemu.
 func lapang(p: Vector2, kering := true) -> Vector2:

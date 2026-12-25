@@ -183,6 +183,30 @@ func _kenalkan(t: String) -> void:
 ## Halaman sekte yang berlaku: Cloudrest sesudah berdiri, sebelumnya Morning Dew di pulau; "" = belum ada.
 func layar_sekte() -> String: return "sekte" if Sekte.berdiri else "rintis" if Sekte.rintis.terbuka("bangun") else ""
 
+## Layar menggelap, hari berganti, lalu terang lagi.
+func tidur() -> void:
+	var why: String = hud.tolak_tidur()
+	if why != "": Bus.toast.emit(why); return
+	_resume += 1
+	var id := _resume
+	get_tree().paused = true
+	hud.player()._stop_meditation()
+	var tirai := ColorRect.new()
+	tirai.color = Color(K.INK, 0.0)
+	tirai.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(tirai)
+	var t := create_tween()
+	t.tween_property(tirai, "color:a", 1.0, 0.6)
+	await t.finished
+	var h: Dictionary = Sekte.tidur(hud.player().position)
+	Bus.toast.emit("Kamu terbangun: %s" % h.sebab if h.sebab != "" else "Hari %d. Badanmu segar lagi" % World.day)
+	t = create_tween()
+	t.tween_interval(0.3)
+	t.tween_property(tirai, "color:a", 0.0, 0.7)
+	await t.finished
+	tirai.queue_free()
+	if id == _resume: get_tree().paused = false
+
 func buka_gedung(b: Dictionary) -> void:
 	var g: Variant = GEDUNG.get(b.id, "bangun") if b.lv > 0 else "bangun"
 	if g is Array: open("bangunan", b.no)
@@ -280,6 +304,7 @@ func _input(e: InputEvent) -> void:
 		if kind == "": open("kabar")
 		else: close()
 	elif kind == "" and e.is_action("interact") and not hud.gedung.is_empty(): buka_gedung(hud.gedung)
+	elif kind == "" and e.is_action("interact") and hud.titik == ["tidur"]: tidur()
 	elif kind == "" and e.is_action("interact") and not hud.titik.is_empty(): open(hud.titik[0], hud.titik[1])
 	elif kind == "" and e.is_action("qi"): quick_pill("p_qi")
 	else: done = false

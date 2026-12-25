@@ -718,7 +718,11 @@ func npc_ada(id: String) -> bool:
 
 func segarkan_warga() -> void:
 	var baru: Array[Dictionary] = []
-	for n in World.warga: if npc_ada(n.id): baru.append(n)
+	for n in World.warga:
+		if not npc_ada(n.id): continue
+		if not Sekte.rintis.berjaga(n.id): baru.append(n); continue
+		var i := World.npcs.find_custom(func(x: Dictionary) -> bool: return x.id == n.id and x.has("jaga"))
+		baru.append(World.npcs[i] if i >= 0 else {"id": n.id, "pos": n.pos, "ikut": true, "jaga": true})      # titiknya milik actors/penjaga.gd
 	for n in World.npcs: if n.get("ikut", false) and n.id == teman: baru.append(n)      # titik milik actors/pendamping.gd
 	if baru == World.npcs: return
 	World.npcs = baru

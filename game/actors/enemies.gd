@@ -6,7 +6,7 @@ const WolfKing := preload("res://actors/enemy_wolfking.gd")
 const Naga := preload("res://actors/enemy_naga.gd")
 const CAP := 24
 const SAFE := 17 * 16.0          # tak ada musuh lahir sedekat ini ke sekte
-const SANCT := 13 * 16.0         # pengejar berbalik di sini
+const TEPI := 5 * 16.0           # juga tidak sedekat ini ke pagar permukiman
 const FAR := 660.0
 const BOSS_WAKE := 720.0
 const INTI: Array[int] = [0, 2, 2, 2, 2, 3, 3, 4, 4, 5]      # tingkat Beast Core menurut tingkat daerah
@@ -87,7 +87,8 @@ func player_vel() -> Vector2:
 	return v if v is Vector2 else Vector2.ZERO
 ## Di dalam sekte pemain aman: pemburu berbalik dan penembak dari luar berhenti membidik.
 func player_ok() -> bool: return is_instance_valid(player) and not _down and not in_sanctuary(player_pos())
-func in_sanctuary(p: Vector2) -> bool: return not tamu and p.distance_to(World.spawn) < SANCT
+func in_sanctuary(p: Vector2) -> bool: return not tamu and (p.distance_to(World.spawn) < World.TENANG or World.aman(p) and not _serbu())
+func _serbu() -> bool: return GS.quest < D.QUESTS.size() and D.QUESTS[GS.quest].get("serbu", false)      # misi serbuan memang terjadi di dalam kota
 
 static func level_at(p: Vector2) -> int:
 	return maxi(0, roundi(World.level_di(p)) + randi_range(-1, 1))
@@ -101,7 +102,7 @@ func _physics_process(dt: float) -> void:
 	var pp := player_pos()
 	for i in range(list.size() - 1, -1, -1):
 		if not is_instance_valid(list[i]) or list[i].is_queued_for_deletion(): list.remove_at(i)
-	tamu = list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.home.distance_to(World.spawn) < SANCT)
+	tamu = list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and World.tenang(e.home) and e.home.distance_to(pp) < BOSS_WAKE)
 	for e: Base in list:
 		var dist := e.position.distance_to(pp)
 		if e.is_boss and dist > BOSS_WAKE and (e.state == Base.S.WANDER) and not e.dead:
@@ -249,14 +250,16 @@ func _spawner(dt: float, pp: Vector2) -> void:
 	_spawn_t = randf_range(0.8, 1.6) if night else randf_range(1.6, 3.2)
 	var far := clampf(pp.distance_to(World.spawn) / 1500.0, 0.0, 1.0)
 	var goal := mini(CAP, int(lerpf(7.0, 14.0, far) * (1.6 if night else 1.0) * float(D.PETA[World.peta].get("padat", 1.0))))
+	if World.aman(pp, 24 * 16.0): goal = ceili(goal * 0.5)      # pinggiran sekte dan kota
 	var free := goal - alive()
 	var cari := GS.buruan().filter(func(b: String) -> bool: return list.filter(func(e: Base) -> bool: return e.kind == b and not e.dead).size() < 3)
 	if alive() >= CAP + 4 or free <= 0 and cari.is_empty(): return
 	if list.any(func(e: Base) -> bool: return e.is_boss and not e.dead and e.state >= Base.S.CHASE and e.state != Base.S.RETURN): return   # duel bos tidak diganggu
-	var serbu: bool = GS.quest < D.QUESTS.size() and D.QUESTS[GS.quest].get("serbu", false)      # misi serbuan memang terjadi di dalam kota
+	var serbu := _serbu()
+	if player and player.get("meditating") and World.aman(pp, 24 * 16.0) and not serbu: return      # semedi di dekat rumah tidak didatangi yang baru
 	for tries in 6 if cari.is_empty() else 30:
 		var p := pp + Vector2.from_angle(randf() * TAU) * randf_range(310.0, 430.0)    # di luar layar 480x270
-		if not World.inside(World.tile(p)) or p.distance_to(World.spawn) < SAFE or World.blocked(p) or World.aman(p) and not serbu: continue
+		if not World.inside(World.tile(p)) or p.distance_to(World.spawn) < SAFE or World.blocked(p) or World.aman(p, TEPI) and not serbu: continue
 		if World.burn[World.idx(p)] > 0.0: continue
 		var k := pick_kind(p, cari)
 		if k == "" or not cari.is_empty() and not k in cari and (tries < 24 or free <= 0): continue
@@ -265,10 +268,10 @@ func _spawner(dt: float, pp: Vector2) -> void:
 		if D.TEMPUR.get(k, {}).has("kawan"): n = randi_range(1, D.TEMPUR[k].kawan)
 		elif laku == "wolf" or laku == "icewolf": n = randi_range(2, 5 if night else 4)
 		elif laku == "firespirit" or laku == "snake": n = randi_range(1, 2)
-		if p.distance_to(World.spawn) < 28 * 16.0: n = mini(n, 2)
+		if p.distance_to(World.spawn) < 28 * 16.0 or World.aman(p, 12 * 16.0): n = mini(n, 2)
 		for j in mini(n, maxi(free, 1)):
 			var q := p + Vector2(randf_range(-26, 26), randf_range(-26, 26)) * float(j > 0)
-			if World.blocked(q) or World.aman(q) and not serbu or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
+			if World.blocked(q) or World.aman(q, TEPI) and not serbu or (World.depth_at(q) > 0.25) != (World.depth_at(p) > 0.25): continue
 			spawn(k, q, level_at(q) + int(night))
 		return
 
