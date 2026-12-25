@@ -500,6 +500,10 @@ func _buka_jalan(start: int, sites: Array[Vector2i], altar: bool) -> void:
 	var from := PackedInt32Array(); from.resize(NN); from.fill(-1)
 	var ring: Array[PackedInt32Array] = []
 	for k in 256: ring.append(PackedInt32Array())
+	var mepet := PackedByteArray(); mepet.resize(NN)      # dua petak di sekitar bangunan; hanya benua, supaya pulau yang sudah dimainkan tidak bergeser
+	if not altar:
+		for i in range(2 * N + 2, NN - 2 * N - 2):
+			if solid[i]: for y in range(-2, 3): for x in range(-2, 3): mepet[i + y * N + x] = 1
 	dist[start] = 0
 	ring[0].append(start)
 	var c := 0
@@ -524,7 +528,8 @@ func _buka_jalan(start: int, sites: Array[Vector2i], altar: bool) -> void:
 				elif ground[j] == W.G.PATH: cost = 4
 				else: cost += int(wob.get_noise_2d(j & 255, j >> 8) * 14.0 + minf(absf(h[j] - h[i]), 2.0) * 25.0) + (60 if cliff[j] else 0)
 				if not river[j] and river[j + 1] + river[j - 1] + river[j + N] + river[j - N] > 0: cost += 14
-				cost = maxi(cost, 4) * (7 if diag else 5) / 5   # harus positif dan < 256 untuk antrean cincin
+				if mepet[j] and ground[j] != W.G.PATH: cost += 40
+				cost = clampi(cost, 4, 180) * (7 if diag else 5) / 5   # harus positif dan < 256 untuk antrean cincin
 				if dist[i] + cost < dist[j]:
 					dist[j] = dist[i] + cost
 					from[j] = i

@@ -342,6 +342,7 @@ func _tata_oase(c: Vector2i, _k: Rect2i, t: Dictionary) -> Dictionary:
 	_ruas(c, [Vector2i(-16, -12), Vector2i(-24, -20), Vector2i(-24, -t.hh - 2)], 3.0, 0.6)
 	_bundar(c, 6.6)
 	for z in 14:      # pasar melengkung di tepi selatan danau
+		if z in [5, 6]: continue      # mulut jalan ke selatan
 		var q := c + Vector2i((Vector2.from_angle(PI * (0.06 + 0.88 * z / 13.0)) * Vector2(17.0, 12.0)).round())
 		if _pasang(["b_k_lapak", "b_k_lapak2"][z % 2], q.x - 1, q.y, true): _titik("pasar", q + Vector2i(0, 1))
 	for z in 16:      # pohon kurma di bibir air

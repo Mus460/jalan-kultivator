@@ -274,7 +274,7 @@ func _tata_halaman(solid: PackedByteArray, obj: PackedByteArray, ground: PackedB
 	var luas := float(jari()) if lv("aula") > 0 else 0.0
 	var ubin := func(t: Vector2i, ada: bool) -> void:
 		var i := t.y * World.N + t.x
-		if ada and not solid[i] and obj[i] != World.O.PUING:
+		if ada and not solid[i] and (obj[i] != World.O.PUING or Denah.jauh(t) > 8.6):      # puing di jalan diangkut (World.rapikan_rumah); sapu Old Gu di alun-alun dibiarkan
 			ground[i] = World.G.PATH
 			if obj[i] != World.O.CRYSTAL: obj[i] = World.O.NONE
 		elif ground[i] == World.G.PATH: ground[i] = World.ground0[i]

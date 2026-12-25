@@ -205,7 +205,7 @@ func _teras(c: Vector2i, rx: float, ry: float, tinggi: float) -> void:
 ## Kampung nelayan: rumah di atas air, disambung geladak.
 func _kampung() -> void:
 	var c := Vector2i(201, 57)
-	for q: Array in [["b_lentera_rumah", 188, 53], ["b_k_gubuk", 196, 51], ["b_lentera_rumah", 206, 53], ["b_k_gubuk", 186, 64], ["b_lentera_rumah", 192, 65], ["b_k_gubuk", 206, 65], ["b_k_lapak2", 212, 60]]:
+	for q: Array in [["b_lentera_rumah", 188, 53], ["b_k_gubuk", 196, 51], ["b_lentera_rumah", 206, 53], ["b_k_gubuk", 186, 64], ["b_lentera_rumah", 192, 65], ["b_k_gubuk", 206, 65], ["b_k_lapak2", 215, 60]]:
 		_pasang(q[0], q[1], q[2])
 	_dek(186, 54, 215, 55)
 	_dek(186, 66, 214, 67)

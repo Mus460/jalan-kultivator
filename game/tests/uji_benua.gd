@@ -4,6 +4,7 @@ extends SceneTree
 ## ./run.sh headless -s res://tests/uji_benua.gd [-- --only=w33,w63 | --baris=0-1] [--benih=7] [--out=C:/folder] [--rinci]
 const N := 256
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
+const Denah := preload("res://logic/sekte/data/denah.gd")
 var W: Node
 var gagal := 0
 var kota := {}      # id -> petak jalan di sekitar alun-alunnya
@@ -159,7 +160,8 @@ func _puing() -> void:
 	cek(B.boleh_tempat("aula", p).ok, "Main Hall tidak boleh di atas balairung runtuh: %s" % str(B.boleh_tempat("aula", p)))
 	B.s.b.append({"no": 1, "id": "aula", "x": p.x, "y": p.y, "lv": 1, "sisa": 0, "rusak": 0.0, "pindah": false})
 	B.call("_ubah")
-	cek(W.buildings.filter(func(b: Dictionary) -> bool: return b.has("puing")).size() == puing.size() - 1 and not W.buildings.has(aula), "hanya puing yang ditimpa yang hilang")
+	cek(W.buildings.filter(func(b: Dictionary) -> bool: return b.has("puing")).size() in range(8, puing.size()) and not W.buildings.has(aula), "puing yang tertimpa hilang, sebagian besar yang lain tetap ada")
+	for t: Vector2i in Denah.susun().jalan: if Denah.jauh(t) > 8.6 and Denah.jauh(t) <= B.jari(): cek(W.obj[t.y * N + t.x] != W.O.PUING, "puing menutup jalan sekte di %s" % t)
 	var sisa := 0
 	for y in range(aula.puing.position.y, aula.puing.end.y): for x in range(aula.puing.position.x, aula.puing.end.x): sisa += int(W.obj[y * N + x] == W.O.PUING)
 	cek(sisa == 0, "sisa puing tak terlihat di %d petak" % sisa)
