@@ -189,8 +189,8 @@ Setor uang dan bahan ke gudang sekte dulu, karena pengurus tidak bisa belanja de
 **Aturan** mengubah semuanya untuk sementara selama syaratnya terpenuhi, paling banyak delapan. Yang pertama dan kedua sudah ada sejak awal:
 
 - Kalau ada pasukan musuh datang, maka dahulukan Panglima.
-- Kalau kas cukup kurang dari 3 hari, maka hentikan Kepala Tukang.
-- Kalau makanan cukup kurang dari 3 hari, maka dahulukan Bendahara.
+- Kalau uang kas habis dalam 3 hari, maka hentikan Kepala Tukang.
+- Kalau makanan habis dalam 3 hari, maka dahulukan Bendahara.
 - Kalau gudang terisi lebih dari 90%, maka dahulukan Pedagang.
 - Kalau sedang berperang dengan sekte lain, maka pindah ke arah Bertahan.
 
