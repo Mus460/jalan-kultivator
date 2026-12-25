@@ -2,7 +2,7 @@ extends Node
 ## Babak dua: sekte pemain dan benua Nine Provinces. Autoload `Sekte`. Tiap sistem = satu modul di logic/sekte/<nama>.gd (modul.gd).
 ## Kontrak lengkap: RANCANGAN.md. Hari berganti = harian() semua modul menurut URUTAN.
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
-const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa", "rintis"]
+const URUTAN := ["kas", "bangunan", "murid", "pasar", "lapak", "wilayah", "faksi", "perang", "keluarga", "samar", "dewa", "peristiwa", "rintis", "pengurus"]
 const URUTAN_PULAU := ["pasar", "lapak", "rintis"]      # sebelum benua terbuka
 const KABAR_MAKS := 200
 const FAJAR := 0.25            # World.tod
@@ -20,6 +20,7 @@ var samar: RefCounted
 var dewa: RefCounted
 var peristiwa: RefCounted
 var rintis: RefCounted
+var pengurus: RefCounted
 
 var berdiri := false          # sekte sudah didirikan (misi "papan_nama")
 var nama := "Cloudrest Sect"

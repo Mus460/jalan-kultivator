@@ -171,3 +171,12 @@ Teks boleh ditambah bebas; angka `WATAK` dan `kaya` menentukan ekonomi, jadi jal
 | 81 | 6899 | 4085 | 2689 | 3668 | - |
 
 Pagar: `ECERAN` 1,05 kali harga umum selalu di bawah harga beli kota (1,12, topeng termurah 1,07); pesanan 1,06 bila kotanya juga menjual barang itu; satu sesi paling banyak 60% jatah sehari; uang yang diambil sendiri di kios rumah mengurangi belanja kios otomatis.
+
+## 11. Pengurus: sekte yang jalan sendiri (permintaan pemilik game)
+"Semua ekosistem jalan mandiri, ada yang menjalankan, menggandakan, menyeleksi; pengaturannya banyak dan dalam, tapi hidup tetap mudah. Aku suka mengatur sekte dan diplomasi."
+Inti: `logic/sekte/pengurus.gd` (modul terakhir di URUTAN). Tiap bidang: `logic/sekte/urus/<id>.gd`, `extends urus/bidang.gd`. Sekali sehari `kerja()` dipanggil menurut urutan BIDANG.
+- Bertindak HANYA lewat `P().laksana(id, aksi, teks, biaya, besar)`; aksi = JSON yang dimengerti `boleh(aksi) -> {ok, why}` dan `lakukan(aksi) -> {ok, why}` milik bidang itu. Tingkat "usul dulu" dan keputusan besar otomatis jadi kartu usulan. `lakukan` memanggil fungsi modul yang sama dengan pemain: biaya, syarat, dan jeda sama persis.
+- Uang: jangan melewati `P().dana(id)`. Bahan: hanya `P().bebas(id, barang)` dari gudang, periksa dengan `P().sanggup(id, biaya)`. Tas dan uang pribadi pemain (GS.stones, GS.inv) TIDAK PERNAH dipakai pengurus. Barang terkunci (`GS.kunci`) dan `Sekte.kas.disisakan()` tidak dijual.
+- Rantai: bidang yang kekurangan bahan memanggil `P().minta(id, barang, n)`; bengkel, misi, dan pedagang membaca `P().dicari()` lalu memenuhinya. Yang buntu memanggil `P().macet(id, kalimat)`.
+- Keputusan pemain tidak pernah ditimpa: murid yang tugasnya ditandai tetap, status yang dibuat cerita, bangunan yang dikejar.
+- Bawaan mati, juga untuk simpanan lama. Bidang harus murah: nilai tengah < 0,3 ms sehari dengan 300 murid.
