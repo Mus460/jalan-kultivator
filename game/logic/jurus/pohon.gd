@@ -422,10 +422,17 @@ func saran() -> Array:
 	for id: String in _punya: isi[_data[id].cabang] = isi.get(_data[id].cabang, 0) + _punya[id]
 	var terbaik := {}
 	var senjata_ := senjata()
+	# Belum punya jurus: jalan ke jurus terdekat di cabang akar didahulukan, supaya Dao Point pertama cepat terasa.
+	var rintis: Array = []
+	if jurus_terbuka().is_empty():
+		for id: String in _data:
+			if _data[id].cabang == GS.root_element and _data[id].j == "jurus":
+				var j := _jalan(id)
+				if rintis.is_empty() or j.size() < rintis.size(): rintis = j
 	for id: String in _data:
 		if _halangan(id, 1 << 20) != "": continue
 		var c: String = _data[id].cabang
-		var nilai: float = NILAI[_data[id].j] + minf(isi.get(c, 0), 8) + (4.0 if c == GS.root_element else 3.0 if c == senjata_ else 0.0)
+		var nilai: float = NILAI[_data[id].j] + minf(isi.get(c, 0), 8) + (4.0 if c == GS.root_element else 3.0 if c == senjata_ else 0.0) + (9.0 if id in rintis else 0.0)
 		if not terbaik.has(c) or nilai > terbaik[c][0]: terbaik[c] = [nilai, id]
 	var urut := terbaik.values()
 	urut.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])

@@ -12,7 +12,7 @@ Tujuan: pulau lama dan benua Nine Provinces terasa satu dunia sejak menit pertam
 ## 2. Benang merah
 Di timur laut selalu tampak **Storm Wall**, dinding badai yang menutup jalan ke benua selama empat ratus tahun. Semua orang tahu di baliknya pernah ada daratan bernama Nine Provinces; tidak ada yang tahu apakah masih ada. Badai itu diberi makan nadi yang sakit. Tiap nadi yang dipulihkan membuatnya menipis satu tingkat, dan makin banyak yang lolos: peti, burung surat, kapal, lalu orang. Bab 9 menjadi jawaban yang ditunggu, bukan kejutan.
 **Rahasia yang TETAP disimpan** (jangan dibocorkan, boleh diisyaratkan samar): hujan sebagai hukuman langit, Yun Cang, Heavenly Court, Qi An, nasib He Shi, asal Morning Dew dari Cloudrest (baru terang di `papan_nama`; sebelumnya cuma cap gerbang tak dikenal yang terus muncul).
-**Tidak berubah**: keenam wilayah dan id-nya; watak dan nasib Ruan, Su Moli, Mo Chen, naga Xiaohu; tiga tokoh romansa (laras, bayu, kirana) dan syarat hatinya; tiga pilihan akhir bab 8; semua bendera yang sekarang dibaca berkas lain; ranah akhir tiap bab (bab 1 = 9, bab 8 = 24).
+**Tidak berubah**: keenam wilayah dan id-nya; watak dan nasib Ruan, Su Moli, Mo Chen, naga Xiaohu; tiga tokoh romansa (laras, bayu, kirana) dan syarat hatinya; tiga pilihan akhir bab 8; semua bendera yang sekarang dibaca berkas lain; ranah akhir tiap bab (bab 1 = 9, bab 8 = 24 sampai 26).
 
 ## 3. Misi (urutan tetap; **tebal** = baru; id lama TIDAK BOLEH dihapus atau diganti, isinya boleh ditulis ulang)
 - **1 embun**: pagi, napas, sumur, **atap_bocor** (sekte `rintis:dapur` 1), serigala, tempa, jurus, pasang, **peti_timur** (tempat `pantai_timur`: peti dari badai bercap gerbang asing, isinya bibit kering dan daftar nama), fondasi, jubah, raja, teratai, perahu
