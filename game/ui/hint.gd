@@ -8,7 +8,7 @@ const NEAR := 150.0          # px dunia: musuh cukup dekat untuk mengajari berta
 const ACTIONS := {"serang": ["attack"], "jurus": ["skill1", "skill2", "skill3", "skill4", "skill5"], "hindar": ["dash"], "sembuh": ["heal"]}
 
 ## Fitur pulau (Sekte.rintis.terbuka) -> kalimatnya. Hilang begitu layarnya dibuka.
-const PULAU := {"bangun": "Perbaiki dapur dan bangunan Morning Dew dari sini", "murid": "Beri tugas Fang Yu dan Qiao Qiao di tab Murid", "menyamar": "Pasang topeng dari halaman Morning Dew",
+const PULAU := {"bangun": "Perbaiki dapur dan bangunan Morning Dew dari sini", "murid": "Beri tugas Fang Yu dan Qiao Qiao di tab Murid", "buru": "Kirim murid terkuatmu melawan bos lewat tab Perburuan", "menyamar": "Pasang topeng dari halaman Morning Dew",
 	"karavan": "Kirim barang ke pulau lain lewat tab Karavan", "sekutu": "Akrabkan diri dengan pulau lain lewat tab Sekutu"}
 
 var hud: Control

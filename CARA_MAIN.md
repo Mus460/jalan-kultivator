@@ -101,7 +101,8 @@ Tekan G. Satu urusan terbuka tiap beberapa misi, dan selalu ada yang mengajarimu
 
 - **Bangunan** (bab 1): Rain Kitchen mempercepat pulih saat bermeditasi, Dew Garden memberi bahan tiap hari, Disciple Hall menambah hasil tugas murid, Dew Gate menguatkan pertahanan. Masing-masing sampai tingkat 3.
 - **Berjualan** (bab 2): pasar, lapak, dan papan pesanan di Lantern Harbor, lalu juga di Misty Valley dan Dragonbone Desert. Cara tawar-menawarnya sama sampai akhir permainan.
-- **Murid** (bab 3): beri tugas, tunggu satu sampai dua hari, terima hasilnya. Yang disuruh **Menjaga pinggiran** berdiri di pagar sekte dan mengusir monster yang mendekat.
+- **Murid** (bab 3): beri tugas, tunggu satu sampai dua hari, terima hasilnya. Yang disuruh **Menjaga pinggiran** berdiri di pagar sekte dan mengusir monster yang mendekat. Mereka punya tingkat kultivasi sendiri: semua tugas melatih sedikit, **Berlatih** melatih jauh lebih cepat, dan tidak ada yang bisa melampaui gurunya. Tingkatnya terbawa sampai ke benua.
+- **Perburuan** (bab 3): kirim murid melawan bos tanpa kamu. Peluang menangnya tertulis di tombolnya. Kalau kalah, ia pulang terluka dan butuh dua hari untuk sembuh. Di benua, bos untuk murid ada di Misi Luar, namanya Raja Siluman.
 - **Serbuan** (bab 4): bertahan bersama orang-orang sektemu. Kalah cuma menghilangkan panen kebun sehari, dan boleh diulang.
 - **Topeng dan karavan** (bab 5), lalu **sahabat antar pulau** (bab 6): kirim hadiah sekali sehari, dan pulau yang bersahabat ikut membantumu bertahan.
 

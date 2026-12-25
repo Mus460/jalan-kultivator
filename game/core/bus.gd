@@ -36,6 +36,7 @@ signal pertempuran(info: Dictionary)         # minta pertempuran nyata di peta i
 signal pertempuran_usai(info: Dictionary)
 signal serbuan_pulau(tingkat: int)            # pertempuran bertahan di pulau (1 kecil, 2 besar), sebelum benua terbuka
 signal topeng_berubah                        # pemain mulai atau berhenti menyamar
+signal bos_diburu(kind: String)              # murid mengalahkan bos tanpa pemain; actors/enemies.gd menyingkirkannya dari dunia
 signal dao_berubah                           # simpul pohon jurus dibuka, dilepas, atau diatur ulang
 
 const KEYS := {      # tombol pertama bisa diganti pemain (pasang), sisanya tetap; daftar di Pengaturan dibuat dari sini

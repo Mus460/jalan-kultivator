@@ -47,8 +47,16 @@ func _ready() -> void:
 	var penghuni: Array = World.bos.keys()
 	for g: Dictionary in D.spawn_di(World.peta).values(): penghuni.append_array(g.keys())
 	for k: String in penghuni: if D.TEMPUR.get(k, {}).has("skrip"): _siap_skrip(D.TEMPUR[k].skrip)
+	Bus.bos_diburu.connect(_diburu)
 	Bus.player_died.connect(func() -> void: _down = true)
 	Bus.player_respawned.connect(func() -> void: _down = false)
+
+## Yang sedang bertarung dengan pemain dibiarkan.
+func _diburu(kind: String) -> void:
+	if list.any(func(e: Base) -> bool: return e.kind == kind and not e.dead and e.state != Base.S.WANDER): return
+	for e: Base in list: if e.kind == kind: e.queue_free()
+	GS.counts["mati_" + kind] = maxi(1, int(GS.play_time))
+	if _boss.has(kind): _boss[kind] = BOSS_RESPAWN
 
 ## Tanah lapang terdekat di luar sekte yang bisa dicapai jalan kaki.
 func _sarang() -> Vector2:

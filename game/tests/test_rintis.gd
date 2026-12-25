@@ -31,7 +31,7 @@ func run() -> void:
 	sek.set_process(false)
 	gs.save_path = "user://uji_fondasi.json"
 	r = sek.rintis
-	for t: Callable in [uji_pintu, uji_bangunan, uji_murid, uji_pasar, uji_karavan, uji_sahabat, uji_menyamar, uji_penanda, uji_lama, uji_warisan, uji_sambung]:
+	for t: Callable in [uji_pintu, uji_bangunan, uji_murid, uji_latih, uji_buru, uji_pasar, uji_karavan, uji_sahabat, uji_menyamar, uji_penanda, uji_lama, uji_warisan, uji_sambung]:
 		awal()
 		t.call()
 		for x: String in sek.periksa(): ok(false, "%s: %s" % [t.get_method(), x])
@@ -106,6 +106,53 @@ func uji_murid() -> void:
 	ok(r.murid()[0].sisa == 2, "tugas berikutnya sepanjang aslinya: %d" % r.murid()[0].sisa)
 	esok(2)
 	ok(r.hitung("rintis:tugas") == 3 and r.murid()[0].sisa == 0, "pulang sesudah dua hari")
+
+func uji_latih() -> void:
+	awal("makam")
+	gs.stage = 12
+	s_murid_lama()
+	ok(r.murid()[0].tahap == r.TAHAP_AWAL, "simpanan lama: murid mulai di tahap awal")
+	r.suruh("fangyu", "latih"); r.suruh("qiaoqiao", "kebun")
+	esok()
+	var m: Array = r.murid()
+	ok(m[0].tugas == "" and m[0].tahap > r.TAHAP_AWAL, "berlatih langsung selesai dan naik tahap: %d" % m[0].tahap)
+	ok(m[1].tahap * 10 + m[1].maju < m[0].tahap * 10 + m[0].maju, "tugas lain melatih lebih pelan")
+	for i in 40:
+		r.suruh("fangyu", "latih"); esok()
+	ok(r.murid()[0].tahap == sek.murid.batas_tahap(), "tidak melampaui gurunya: %d" % r.murid()[0].tahap)
+	ok(r.periksa().is_empty(), "periksa %s" % [r.periksa()])
+
+func s_murid_lama() -> void: r.s.murid = {"fangyu": {"tugas": "", "sampai": 0, "jadi": false, "akrab": 20}}; r.s.erase("bos"); r.muat(r.s.duplicate(true))
+
+func uji_buru() -> void:
+	awal("makam")
+	gs.stage = 12
+	ok(r.buruan().size() == 2 and not r.boleh_buru("laba").ok, "bos dibuka mengikuti cerita")
+	r._murid("fangyu").tahap = 8
+	ok(r.peluang("qiaoqiao", "wolfking") < 0.3 and absf(r.peluang("fangyu", "wolfking") - 0.74) < 0.02, "peluang mengikuti tahap")
+	var menang := 0
+	var core: int = gs.item_count("core")
+	for i in 40:
+		ok(r.suruh("fangyu", "bos:wolfking").ok and not r.suruh("qiaoqiao", "bos:wolfking").ok, "satu murid untuk satu bos")
+		esok(2)
+		if r.murid()[0].tugas == "pulih":
+			ok(not r.ambil("fangyu").ok and not r.suruh("fangyu", "kebun").ok, "yang terluka tidak membawa apa-apa dan tidak bisa disuruh")
+			esok(2)
+			ok(r.murid()[0].tugas == "", "sembuh")
+		else:
+			menang += 1
+			ok(r.ambil("fangyu").ok, "hadiah diambil")
+			ok(not r.boleh_buru("wolfking").ok, "belum muncul lagi")
+		ok(r.periksa().is_empty(), "periksa %s" % [r.periksa()])
+		r._murid("fangyu").tahap = 8
+		esok(3)
+	ok(menang > 20 and menang < 38 and gs.item_count("core") == core + 4 * menang, "menang %d dari 40, hadiahnya pas" % menang)
+	r.suruh("fangyu", "bos:kepiting"); r._murid("fangyu").menang = false
+	core = gs.item_count("core")
+	r._murid("qiaoqiao").tahap = 11
+	r.terap("warisan", true)
+	ok(gs.item_count("core") == core and sek.murid.tokoh("fangyu").tahap >= 8 and sek.murid.tokoh("qiaoqiao").tahap == 11, "tahapnya terbawa ke benua, yang kalah tidak dibayar")
+	ok(r.murid().is_empty() and r.buruan().is_empty(), "halaman pulau tertutup sesudah menyeberang")
 
 func uji_pasar() -> void:
 	gs.quest = D.misi("juru_hitung")

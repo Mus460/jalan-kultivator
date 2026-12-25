@@ -90,7 +90,7 @@ func _run() -> void:
 	for id: String in gs.D.ITEMS: if id != "stone": gs.inv[id] = 40
 	gs.stones = 5000
 	ui.open("rintis")
-	ok(tab_ada() == ["bangun", "murid", "karavan", "sekutu"], "empat tab sesudah semua fitur terbuka")
+	ok(tab_ada() == ["bangun", "murid", "buru", "karavan", "sekutu"], "lima tab sesudah semua fitur terbuka")
 	await check("33_bangunan", 0.2)
 	tab("Murid"); await check("34_murid", 0.2)
 	await awal()
@@ -102,6 +102,17 @@ func _run() -> void:
 	await awal()
 	ui.panel.action.pressed.emit()
 	ok(S.rintis.murid()[0].tugas == "" and S.rintis.hitung("rintis:tugas") >= 1, "hasil diterima")
+	S.rintis._murid("fangyu").tahap = 12
+	tab("Perburuan"); await check("35b_perburuan", 0.2)
+	await awal()
+	ui.panel.detail.find_children("*", "Button", true, false)[0].pressed.emit()
+	ok(S.rintis.murid()[0].tugas == "bos:wolfking", "Fang Yu berangkat melawan bos")
+	await check("35c_sedang_dilawan", 0.2)
+	S.rintis.s.murid.fangyu.merge({"sampai": 0, "menang": false}, true)
+	S.rintis.tiba()
+	tab("Murid"); await check("35d_terluka", 0.2)
+	S.rintis.s.murid.fangyu.sampai = 0
+	S.rintis.tiba()
 	tab("Karavan"); await check("36_karavan", 0.2)
 	await awal()
 	var punya: int = gs.stones

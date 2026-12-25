@@ -20,7 +20,7 @@ const BARU := {
 	"topeng_pasir": ["sekte", "rintis:menyamar", 1, "pasir"], "jalur_garam": ["sekte", "rintis:karavan", 2, ""], "surat_tiga_ketua": ["sekte", "rintis:sekutu", 2, ""],
 	"kapal_dari_timur": ["talk", "wei", 1, "embun"], "titik_api": ["tempat", "tepi_timur", 1, "langit"], "muat_perahu": ["talk", "pedagang", 1, "embun"],
 }
-const BUKA := {"bangun": "atap_bocor", "dagang": "juru_hitung", "murid": "dua_pelamar", "menyamar": "topeng_pasir", "karavan": "jalur_garam", "sekutu": "surat_tiga_ketua"}
+const BUKA := {"bangun": "atap_bocor", "dagang": "juru_hitung", "murid": "dua_pelamar", "buru": "makam", "menyamar": "topeng_pasir", "karavan": "jalur_garam", "sekutu": "surat_tiga_ketua"}
 const NADI := ["karam", "ambar", "naga", "cacing", "permaisuri", "arga"]
 const TOKOH := {"baoshan": ["lentera", "w43"], "fangyu": ["lentera", "embun"], "qiaoqiao": ["kabut", "embun"], "wei": ["embun", "w83"]}
 const TEMPAT := {"embun": ["pantai_timur", "rintis_dapur", "rintis_kebun", "rintis_bale", "rintis_gerbang", "dermaga_timur"], "langit": ["tepi_timur"], "pasir": ["kemah_void", "pasar", "papan"], "lentera": ["pasar", "papan"], "kabut": ["pasar", "papan"]}

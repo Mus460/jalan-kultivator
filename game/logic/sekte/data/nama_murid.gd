@@ -119,6 +119,7 @@ const MISI := {
 	"utusan": ["Kawal Utusan", "Seorang utusan harus sampai di {w} dalam keadaan hidup. Banyak yang tidak setuju.", 4, 8, "mewah", 0.9, 3, 5, 1],
 	"formasi_tua": ["Formasi yang Bocor", "Formasi peninggalan lama di {w} bocor dan hewan di sekitarnya mulai aneh. Tambal sebelum meluas.", 4, 9, "khas", 0.8, 2, 4, 1],
 	"siluman_besar": ["Penguasa Bukit", "Siluman besar menguasai bukit di {w} dan minta upeti kerbau. Tolak dengan tegas.", 5, 9, "inti", 1.2, 3, 5, 1],
+	"raja_siluman": ["Raja Siluman", "Seekor raja siluman turun gunung di {w}. Kirim muridmu yang paling kuat, sendirian kalau berani.", 3, 9, "inti", 1.2, 1, 5, 1],
 	"perang_arwah": ["Medan yang Belum Selesai", "Arwah dua pasukan masih bertempur di {w}. Seseorang harus memberi tahu bahwa perangnya sudah usai.", 6, 9, "khas", 1.1, 3, 5, 2],
 	"naga_tidur": ["Napas dari Dalam Gua", "Ada yang bernapas di gua dekat {w}, satu tarikan sehari. Pastikan ia tetap tidur.", 7, 9, "inti", 1.2, 3, 5, 2],
 }

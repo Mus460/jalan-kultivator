@@ -84,13 +84,20 @@ func _initialize() -> void:
 	await tunggu(0.3)
 	ok(ui.panel.find_child("tidur", true, false) != null, "tombol tidur di halaman Morning Dew")
 	var bawah: float = ui.panel.detail.get_global_rect().end.y
-	ok(bawah <= ui.panel.get_viewport_rect().size.y - 20.0, "empat tugas muat di layar (%.0f)" % bawah)
+	ok(bawah <= ui.panel.frame.get_global_rect().end.y - 20.0, "semua tugas muat di layar (%.0f)" % bawah)
 	await foto("halaman_murid")
 	ui.close()
 	await tunggu()
 	# murid penjaga
 	GS.quest = GS.D.misi("tugas_pertama") + 1
 	GS.tunda = ""
+	S.rintis._murid("fangyu").tahap = 9
+	ui.open("rintis", "buru")
+	await tunggu(0.3)
+	ok(ui.panel.detail.get_global_rect().end.y <= ui.panel.get_viewport_rect().size.y - 20.0, "perburuan muat di layar")
+	await foto("perburuan")
+	ui.close()
+	await tunggu()
 	GS.segarkan_warga()
 	S.rintis.suruh("fangyu", "jaga")
 	await tunggu(0.5)

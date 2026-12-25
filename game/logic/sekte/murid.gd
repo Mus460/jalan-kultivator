@@ -564,15 +564,17 @@ func _isi_papan() -> void:
 	var pantas := 1
 	var kuat: float = Ranah.daya(hitung("murid_terkuat")) * (1.0 + _konteks().tempur)
 	while pantas < maks and kuat >= Ranah.daya(TAHAP_MISI[pantas + 1]) * 0.8: pantas += 1
+	if maks >= 3 and s.papan.size() < 4 + lv and not s.papan.any(func(p: Dictionary) -> bool: return p.id == "raja_siluman"): s.papan.append(_misi_baru(maxi(3, pantas), false, "raja_siluman"))      # selalu ada satu bos untuk murid terkuat
 	while s.papan.size() < 4 + lv:
 		# Selalu ada satu yang ringan dan bisa dikerjakan sendirian, supaya papan tidak pernah buntu.
 		var ringan: bool = not s.papan.any(func(p: Dictionary) -> bool: return p.tingkat <= maxi(1, pantas - 1) and p.min == 1)
 		s.papan.append(_misi_baru(maxi(1, pantas - 1) if ringan else clampi(Sekte.rng.randi_range(pantas - 2, pantas + 1), 1, maks), ringan))
 
-func _misi_baru(t: int, ringan: bool) -> Dictionary:
+func _misi_baru(t: int, ringan: bool, tentu := "") -> Dictionary:
 	var g: RandomNumberGenerator = Sekte.rng
 	var pilih := []
-	for id: String in Data.MISI:
+	for id: String in Data.MISI if tentu == "" else [tentu]:
+		if id == "raja_siluman" and tentu == "": continue
 		var c: Array = Data.MISI[id]
 		if t >= c[2] and t <= c[3] and (not ringan or c[6] == 1): pilih.append(id)
 	if pilih.is_empty(): return _misi_baru(t - 1, true)      # tingkat 8 ke atas tidak punya misi sendirian

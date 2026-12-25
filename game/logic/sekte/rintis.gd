@@ -1,10 +1,10 @@
 extends "res://logic/sekte/modul.gd"
 ## Morning Dew sebelum benua terbuka: empat bangunan, dua murid, karavan pulau, sahabat pulau, dan bertahan. Kontrak: REMAKE.md bagian 5.
 ## Hubungan dan pintu fitur dihitung dari kemajuan cerita, jadi simpanan lama langsung wajar; yang disimpan hanya tambahan dari pemain.
-## s: lv {bangunan: tingkat} | murid {id: {tugas, sampai (menit dunia), jadi, akrab}} | karavan [{rute, barang, n, sampai}] | hub {pulau: tambahan} | hadiah {pulau: hari} | samar, masuk | injak (hari kebun terinjak) | warisan | jumlah {hitungan}
+## s: lv {bangunan: tingkat} | murid {id: {tugas, sampai (menit dunia), jadi, akrab, tahap, xp, menang}} | bos {id: menit ia muncul lagi} | karavan [{rute, barang, n, sampai}] | hub {pulau: tambahan} | hadiah {pulau: hari} | samar, masuk | injak (hari kebun terinjak) | warisan | jumlah {hitungan}
 const D := preload("res://logic/data.gd")
 const Wil := D.Wil
-const BUKA := {"bangun": "atap_bocor", "dagang": "juru_hitung", "murid": "dua_pelamar", "menyamar": "topeng_pasir", "karavan": "jalur_garam", "sekutu": "surat_tiga_ketua"}
+const BUKA := {"bangun": "atap_bocor", "dagang": "juru_hitung", "murid": "dua_pelamar", "buru": "makam", "menyamar": "topeng_pasir", "karavan": "jalur_garam", "sekutu": "surat_tiga_ketua"}
 const NADI := ["karam", "ambar", "naga", "cacing", "permaisuri", "arga"]
 const LV_MAKS := 3
 ## nama, ongkos tingkat 1..3, manfaat tingkat 0..3
@@ -25,7 +25,20 @@ const MURID := {
 }
 ## nama, lama (hari), hasil sebelum mutu bale
 const TUGAS := {"kebun": ["Merawat kebun", 1, {"herb": 6, "lotus": 2}], "ronda": ["Ronda pulau", 1, {"ore": 4, "core": 1}], "antar": ["Mengantar titipan", 2, {"stone": 50}],
-	"jaga": ["Menjaga pinggiran", 1, {"core": 1, "herb": 3, "stone": 12}]}
+	"jaga": ["Menjaga pinggiran", 1, {"core": 1, "herb": 3, "stone": 12}],
+	"latih": ["Berlatih", 1, {}]}
+const TAHAP_AWAL := 2             # Layer 3: baru diterima
+const LATIH_SAMBIL := 0.4         # tugas lain juga melatih, tapi pelan
+## nama, peta, syarat, tahap yang seimbang, hasil, keterangan. Hanya Wolf King yang juga berdiri di dunia; bos cerita tidak bisa diserahkan ke murid.
+const BOS := {
+	"wolfking": ["Pale Moon Wolf King", "embun", "sesudah:raja", 8, {"core": 4, "scale": 1, "stone": 30}, "Kamu pernah mengalahkannya, dan sekarang ia berani turun dari Moon Hill lagi."],
+	"kepiting": ["Reef Crab King", "lentera", "misi:makam", 12, {"core": 6, "ore": 10, "stone": 60}, "Cangkangnya selebar perahu. Nelayan Lantern Harbor sudah kehilangan tiga jaring gara-gara dia."],
+	"laba": ["Bamboo Spider Queen", "kabut", "sesudah:ambar", 16, {"core": 8, "lotus": 10, "stone": 100}, "Sarangnya menutup satu jalan setapak penuh di Misty Valley. Warga terpaksa memutar."],
+	"kalajengking": ["Glass Scorpion King", "pasir", "sesudah:cacing", 20, {"core": 10, "scale": 4, "stone": 160}, "Badannya tembus pandang. Yang terlihat cuma bayangannya di pasir, dan biasanya sudah terlambat."],
+}
+const LAMA_BOS := 2               # hari
+const PULIH_BOS := 2              # hari terbaring kalau kalah
+const JEDA_BOS := 3               # hari sampai bos yang sama bisa diburu lagi
 const RUTE := {"lentera": 1, "kabut": 1, "pasir": 2}      # kota tujuan: hari di jalan
 const MUATAN := 30
 const PERAHU := 2                # karavan sekaligus
@@ -35,7 +48,7 @@ const SUKA := {"lentera": "lotus", "kabut": "herb", "pasir": "p_heal", "puncak":
 const SAHABAT := 50
 
 func baru() -> void:
-	s = {"lv": {}, "murid": {}, "karavan": [], "hub": {}, "hadiah": {}, "samar": false, "masuk": false, "injak": 0, "warisan": false, "jumlah": {}}
+	s = {"lv": {}, "murid": {}, "bos": {}, "karavan": [], "hub": {}, "hadiah": {}, "samar": false, "masuk": false, "injak": 0, "warisan": false, "jumlah": {}}
 
 ## Misi yang sudah lewat berarti sasarannya pernah tercapai, juga di simpanan yang dibuat sebelum misi itu ada.
 func siap() -> void:
@@ -50,10 +63,10 @@ func siap() -> void:
 
 static func _tidak(why: String) -> Dictionary: return {"ok": false, "why": why}
 static func _ya() -> Dictionary: return {"ok": true, "why": ""}
-static func _menit() -> int: return int((World.day + World.tod) * 1440.0)
+static func _menit() -> int: return roundi((World.day + World.tod) * 1440.0)
 func _tambah(apa: String, n := 1) -> void: s.jumlah[apa] = s.jumlah.get(apa, 0) + n
 
-func terbuka(f: String) -> bool: return BUKA.has(f) and GS.syarat("misi:" + BUKA[f]) and not (f == "murid" and s.warisan)
+func terbuka(f: String) -> bool: return BUKA.has(f) and GS.syarat("misi:" + BUKA[f]) and not (f in ["murid", "buru"] and s.warisan)
 func nadi() -> int: return NADI.filter(func(m: String) -> bool: return GS.syarat("sesudah:" + m)).size()
 ## Tebal Storm Wall, 1 sampai 0.
 func badai() -> float: return 1.0 - nadi() / 6.0
@@ -91,29 +104,65 @@ func qi() -> float: return 0.2 * maxi(0, lv("dapur") - 1) if GS.peta == "embun" 
 # ---------- Murid ----------
 func _murid(id: String) -> Dictionary:
 	if not s.murid.has(id): s.murid[id] = {"tugas": "", "sampai": 0, "jadi": false, "akrab": 20}
+	s.murid[id].merge({"tahap": TAHAP_AWAL, "xp": 0.0, "menang": true})      # simpanan sebelum 4.2 belum punya
 	return s.murid[id]
 ## sisa = hari sampai pulang, 0 bila hasilnya bisa diambil atau sedang bebas.
 func murid() -> Array:
 	return MURID.keys().map(func(id: String) -> Dictionary:
 		var m := _murid(id)
-		return {"id": id, "nama": MURID[id].nama, "tugas": m.tugas, "sisa": 0 if m.jadi or m.tugas == "" else maxi(1, ceili((m.sampai - _menit()) / 1440.0)), "akrab": m.akrab}) if terbuka("murid") else []
+		return {"id": id, "nama": MURID[id].nama, "tugas": m.tugas, "sisa": 0 if m.jadi or m.tugas == "" else maxi(1, ceili((m.sampai - _menit()) / 1440.0)), "akrab": m.akrab, "tahap": m.tahap, "maju": clampf(m.xp / Sekte.murid.butuh_xp(m.tahap), 0.0, 1.0)}) if terbuka("murid") else []
+func nama_tugas(t: String) -> String: return "Memulihkan diri" if t == "pulih" else "Melawan " + BOS[t.trim_prefix("bos:")][0] if t.begins_with("bos:") else TUGAS[t][0]
+## Kemajuan sehari penuh berlatih.
+func _laju(id: String) -> float: return (0.5 + 0.015 * MURID[id].bakat) * (1.0 + 0.25 * lv("bale"))
+## -> true bila naik tahap. Murid tidak bisa melampaui gurunya.
+func _latih(id: String, hari: float) -> bool:
+	var m := _murid(id)
+	var dulu: int = m.tahap
+	var batas: int = Sekte.murid.batas_tahap()
+	m.xp += hari * _laju(id)
+	while m.tahap < batas and m.xp >= Sekte.murid.butuh_xp(m.tahap):
+		m.xp -= Sekte.murid.butuh_xp(m.tahap)
+		m.tahap += 1
+	m.xp = minf(m.xp, Sekte.murid.butuh_xp(m.tahap))
+	return m.tahap > dulu
 func hasil(tugas: String) -> Dictionary:
+	if tugas.begins_with("bos:"): return BOS[tugas.trim_prefix("bos:")][4].duplicate()
 	var out := {}
 	for b: String in TUGAS[tugas][2]: out[b] = int(TUGAS[tugas][2][b] * (1.0 + 0.5 * lv("bale")))
 	return out
 func boleh_suruh(id: String, tugas: String) -> Dictionary:
 	if not MURID.has(id) or not terbuka("murid"): return _tidak("Muridnya belum ada")
-	if not TUGAS.has(tugas): return _tidak("Tugas itu tidak ada")
+	if tugas.begins_with("bos:"):
+		var b := boleh_buru(tugas.trim_prefix("bos:"))
+		if not b.ok: return b
+	elif not TUGAS.has(tugas): return _tidak("Tugas itu tidak ada")
 	if _murid(id).jadi: return _tidak("%s sudah pulang. Terima dulu hasilnya" % MURID[id].nama)
 	return _tidak("%s masih mengerjakan tugasnya" % MURID[id].nama) if _murid(id).tugas != "" else _ya()
 func suruh(id: String, tugas: String) -> Dictionary:
 	var c := boleh_suruh(id, tugas)
 	if not c.ok: return c
 	var berangkat: int = s.jumlah.get("tugas", 0) + s.murid.values().filter(func(m: Dictionary) -> bool: return m.tugas != "" and not m.jadi).size()
-	_murid(id).merge({"tugas": tugas, "sampai": _menit() + (PERTAMA if berangkat < 2 else TUGAS[tugas][1] * 1440), "jadi": false}, true)
+	var bos := tugas.begins_with("bos:")
+	var lama: int = LAMA_BOS * 1440 if bos else PERTAMA if berangkat < 2 else TUGAS[tugas][1] * 1440
+	var menang: bool = not bos or Sekte.rng.randf() < peluang(id, tugas.trim_prefix("bos:"))
+	_murid(id).merge({"tugas": tugas, "sampai": _menit() + lama, "jadi": false, "menang": menang}, true)
 	GS.segarkan_warga()
 	Bus.sekte_berubah.emit()
 	return c
+## -> [{id, nama, peta, tahap, hasil, ket, sisa (hari sampai muncul lagi), oleh (id murid yang sedang ke sana)}]
+func buruan() -> Array:
+	return BOS.keys().filter(func(b: String) -> bool: return terbuka("buru") and GS.syarat(BOS[b][2])).map(func(b: String) -> Dictionary:
+		var oleh: Array = s.murid.keys().filter(func(id: String) -> bool: return s.murid[id].tugas == "bos:" + b)
+		return {"id": b, "nama": BOS[b][0], "peta": BOS[b][1], "tahap": BOS[b][3], "hasil": BOS[b][4], "ket": BOS[b][5], "sisa": maxi(0, ceili((s.bos.get(b, 0) - _menit()) / 1440.0)), "oleh": oleh[0] if oleh else ""})
+func boleh_buru(bos: String) -> Dictionary:
+	var ada := buruan().filter(func(b: Dictionary) -> bool: return b.id == bos)
+	if ada.is_empty(): return _tidak("Belum ada kabar tentang bos itu")
+	if ada[0].oleh != "": return _tidak("%s sedang di sana" % MURID[ada[0].oleh].nama)
+	return _tidak("Baru muncul lagi %d hari lagi" % ada[0].sisa) if ada[0].sisa > 0 else _ya()
+## Setingkat dengan bosnya kira-kira 3 dari 4; empat tahap di bawahnya sudah di bawah separuh.
+func peluang(id: String, bos: String) -> float:
+	var r := pow(Sekte.murid.Ranah.daya(_murid(id).tahap) / Sekte.murid.Ranah.daya(BOS[bos][3]), 3.0)
+	return clampf(r / (r + 0.35), 0.03, 0.95)
 ## Sedang berdiri di pinggiran Morning Dew. Yang dicari misi tetap di tempatnya supaya mudah ditemui.
 func berjaga(id: String) -> bool:
 	return World.peta == "embun" and s.murid.has(id) and s.murid[id].tugas == "jaga" and not s.murid[id].jadi and terbuka("murid") and GS._q().get("npc", "") != id
@@ -193,7 +242,7 @@ func hadiah(id: String, barang: String) -> Dictionary:
 	return c
 
 # ---------- Bertahan ----------
-func kekuatan() -> int: return 10 + 15 * lv("gerbang") + 12 * _sekutu_n() + murid().reduce(func(n: int, m: Dictionary) -> int: return n + 8 + m.akrab / 10, 0)
+func kekuatan() -> int: return 10 + 15 * lv("gerbang") + 12 * _sekutu_n() + murid().reduce(func(n: int, m: Dictionary) -> int: return n + 8 + m.akrab / 10 + m.tahap / 2, 0)
 ## Kalah hanya menginjak kebun: panen besok hilang, dan serbuannya boleh diulang.
 func catat_bertahan(menang: bool) -> void:
 	if menang:
@@ -226,15 +275,36 @@ func tiba() -> void:
 	for id: String in s.murid:
 		var m: Dictionary = s.murid[id]
 		if m.tugas == "" or m.jadi or kini < m.sampai: continue
-		m.jadi = true
+		ada = true
+		if m.tugas == "pulih":
+			m.tugas = ""
+			Sekte.kabar("%s sudah sembuh dan menunggu tugas." % MURID[id].nama, "baik", true)
+			continue
 		_tambah("tugas")
 		_akrabkan(id)
+		var bos: String = m.tugas.trim_prefix("bos:") if m.tugas.begins_with("bos:") else ""
+		var naik := _latih(id, LAMA_BOS if bos != "" else 1.0 if m.tugas == "latih" else LATIH_SAMBIL * TUGAS[m.tugas][1])
+		var kini_tahap: String = Sekte.murid.Ranah.nama_tahap(m.tahap)
+		if m.tugas == "latih":
+			m.tugas = ""
+			Sekte.kabar("%s selesai berlatih%s." % [MURID[id].nama, " dan naik ke " + kini_tahap if naik else ", tapi belum naik tahap"], "baik", true)
+			continue
+		if naik: Sekte.kabar("%s naik ke %s." % [MURID[id].nama, kini_tahap], "baik")
+		if bos != "":
+			s.bos[bos] = kini + JEDA_BOS * 1440
+			if not m.menang:
+				m.tugas = "pulih"
+				m.sampai = kini + PULIH_BOS * 1440
+				Sekte.kabar("%s kalah melawan %s dan pulang terluka. Butuh %d hari untuk sembuh." % [MURID[id].nama, BOS[bos][0], PULIH_BOS], "buruk", true)
+				continue
+			Bus.bos_diburu.emit(bos)
+			Sekte.kabar("%s mengalahkan %s!" % [MURID[id].nama, BOS[bos][0]], "baik", true)
+		m.jadi = true
 		if m.tugas == "antar":
 			var jauh: Array = SUKA.keys()
 			jauh.sort_custom(func(a: String, b: String) -> bool: return hubungan(a) < hubungan(b))
 			s.hub[jauh[0]] = s.hub.get(jauh[0], 0) + 2
 		Sekte.kabar("%s sudah pulang. Terima hasilnya di halaman Morning Dew." % MURID[id].nama, "baik", true)
-		ada = true
 	for k: Dictionary in s.karavan.filter(func(x: Dictionary) -> bool: return kini >= x.sampai):
 		s.karavan.erase(k)
 		_sampai(k)
@@ -289,10 +359,10 @@ func terap(kunci: String, nilai: Variant) -> bool:
 	if s.warisan: return true
 	Sekte.kocok("warisan")
 	for id: String in MURID if terbuka("murid") else []:
-		_murid(id).jadi = _murid(id).tugas != ""      # tugas yang belum selesai ikut dibayar, sesudah ini halamannya tertutup
+		_murid(id).jadi = _murid(id).tugas != "" and _murid(id).menang      # tugas yang belum selesai ikut dibayar, sesudah ini halamannya tertutup
 		if _murid(id).jadi: ambil(id)
 		var t: Dictionary = MURID[id].duplicate(true)
-		t.merge({"tokoh": id, "asal": "cerita", "lahir": Sekte.hari - int(t.umur * Sekte.murid.HARI_TAHUN), "riwayat": [t.riwayat], "pendam": 0, "setia": 71 + _murid(id).akrab / 5}, true)      # yang sering disuruh di pulau lebih setia
+		t.merge({"tokoh": id, "asal": "cerita", "lahir": Sekte.hari - int(t.umur * Sekte.murid.HARI_TAHUN), "riwayat": [t.riwayat], "pendam": 0, "setia": 71 + _murid(id).akrab / 5, "tahap": maxi(t.tahap, _murid(id).tahap)}, true)      # yang sering disuruh di pulau lebih setia
 		Sekte.murid.masukkan(t)
 	s.warisan = true
 	s.murid = {}
@@ -306,7 +376,7 @@ func terap(kunci: String, nilai: Variant) -> bool:
 func periksa() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in s.lv: if not BANGUNAN.has(id) or not s.lv[id] is int or s.lv[id] < 0 or s.lv[id] > LV_MAKS: out.append("bangunan %s tingkat %s" % [id, s.lv[id]])
-	for id: String in s.murid: if not MURID.has(id) or s.murid[id].tugas != "" and not TUGAS.has(s.murid[id].tugas) or s.murid[id].akrab < 0 or s.murid[id].akrab > 100: out.append("murid %s: %s" % [id, s.murid[id]])
+	for id: String in s.murid: if not MURID.has(id) or not (s.murid[id].tugas in ["", "pulih"] or TUGAS.has(s.murid[id].tugas) or BOS.has(s.murid[id].tugas.trim_prefix("bos:"))) or s.murid[id].akrab < 0 or s.murid[id].akrab > 100: out.append("murid %s: %s" % [id, s.murid[id]])
 	for k: Dictionary in s.karavan: if not RUTE.has(k.rute) or k.n < 1 or k.n > MUATAN: out.append("karavan %s" % k)
 	if s.karavan.size() > PERAHU: out.append("%d karavan sekaligus" % s.karavan.size())
 	for d: Dictionary in [s.jumlah, s.hub]: for k: String in d: if not d[k] is int or d[k] < 0: out.append("hitungan %s: %s" % [k, d[k]])

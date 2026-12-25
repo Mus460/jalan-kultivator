@@ -1,6 +1,6 @@
 extends "res://ui/sekte/pasar.gd"
 ## Morning Dew sebelum dan sesudah benua terbuka: bangunan pulau, dua murid, karavan pulau, sahabat pulau. Aturannya di Sekte.rintis. arg = nama tab atau id bangunan.
-const TAB := [["bangun", "Bangunan"], ["murid", "Murid"], ["karavan", "Karavan"], ["sekutu", "Sekutu"]]
+const TAB := [["bangun", "Bangunan"], ["murid", "Murid"], ["buru", "Perburuan"], ["karavan", "Karavan"], ["sekutu", "Sekutu"]]
 
 func _rintis() -> void:
 	var R: RefCounted = Sekte.rintis
@@ -104,17 +104,20 @@ func _urus_bangun(id: String) -> void:
 func _baris_murid() -> Array:
 	return Sekte.rintis.murid().map(func(m: Dictionary) -> Dictionary:
 		var pulang: bool = m.tugas != "" and m.sisa == 0
-		return {"id": m.id, "icon": K.wajah(m.id), "name": m.nama, "sub": "Menunggu tugas" if m.tugas == "" else Sekte.rintis.TUGAS[m.tugas][0], "right": "Sudah pulang" if pulang else "" if m.tugas == "" else "%d hari" % m.sisa, "right_col": K.JADE if pulang else K.GOLD})
+		return {"id": m.id, "icon": K.wajah(m.id), "name": m.nama, "sub": "Menunggu tugas" if m.tugas == "" else Sekte.rintis.nama_tugas(m.tugas), "right": "Sudah pulang" if pulang else D.Ranah.nama_tahap(m.tahap).trim_prefix("Qi Condensation ") if m.tugas == "" else "%d hari" % m.sisa, "right_col": K.JADE if pulang else K.GOLD})
 
 func _isi_hasil(h: Dictionary) -> String: return ", ".join(h.keys().map(func(b: String) -> String: return "%d %s" % [h[b], _nama(b)]))
 
 func _urus_murid(id: String) -> void:
 	var R: RefCounted = Sekte.rintis
 	var m: Dictionary = R.murid().filter(func(x: Dictionary) -> bool: return x.id == id)[0]
-	_judul(K.wajah(id), Vector2(128, 128), m.nama, "Murid Morning Dew")
-	_batang("Kedekatan", m.akrab / 100.0, "%d dari 100" % m.akrab, Color("ff9fc4"))
+	_judul(K.wajah(id), Vector2(100, 100), m.nama, "%s. Kedekatan %d dari 100" % [D.Ranah.nama_tahap(m.tahap), m.akrab])
+	_batang("Kultivasi", m.maju, "Setara gurunya" if m.tahap >= Sekte.murid.batas_tahap() else "%d%%" % int(m.maju * 100), K.QI)
 	if m.tugas != "":
-		_stat("Tugas", R.TUGAS[m.tugas][0])
+		_stat("Tugas", R.nama_tugas(m.tugas))
+		if m.tugas in ["pulih", "latih"]:
+			_stat("Selesai", K.hari(m.sisa))
+			return
 		_stat("Hasil", _isi_hasil(R.hasil(m.tugas)))
 		_act("Terima hasil", R.boleh_ambil(id).ok, "Pulang %s." % K.hari(m.sisa), func() -> void: _jalan(R.ambil(id)))
 		return
@@ -122,14 +125,41 @@ func _urus_murid(id: String) -> void:
 	var dua := GridContainer.new()      # dua kolom: empat tugas ke bawah tidak muat di tablet
 	dua.columns = 2
 	dua.add_theme_constant_override("h_separation", 16)
-	dua.add_theme_constant_override("v_separation", 16)
+	dua.add_theme_constant_override("v_separation", 10)
 	detail.add_child(dua)
 	for t: String in R.TUGAS:
 		var v := K.vbox(6)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(K.button("%s, %d hari" % R.TUGAS[t].slice(0, 2), func() -> void: _jalan(R.suruh(id, t), "page")))
-		v.add_child(K.para("Membawa pulang %s." % _isi_hasil(R.hasil(t)), 21, K.MUTED))
+		v.add_child(K.para("Membawa pulang %s." % _isi_hasil(R.hasil(t)) if R.hasil(t) else "Naik tahap jauh lebih cepat.", 21, K.MUTED))
 		dua.add_child(v)
+
+# ---------- perburuan ----------
+func _baris_buru() -> Array:
+	return Sekte.rintis.buruan().map(func(b: Dictionary) -> Dictionary:
+		return {"id": b.id, "icon": "core", "name": b.nama, "sub": _tempat(b.peta), "right": "Sedang dilawan" if b.oleh != "" else "%d hari lagi" % b.sisa if b.sisa > 0 else "Ada", "right_col": K.GOLD if b.oleh != "" or b.sisa > 0 else K.JADE})
+
+func _urus_buru(id: String) -> void:
+	var R: RefCounted = Sekte.rintis
+	var b: Dictionary = R.buruan().filter(func(x: Dictionary) -> bool: return x.id == id)[0]
+	detail.add_child(K.label(b.nama, 36, K.PAPER, "judul"))
+	detail.add_child(K.para(b.ket, 24))
+	_stat("Seimbang untuk", D.Ranah.nama_tahap(b.tahap))
+	_stat("Lama", "%d hari" % R.LAMA_BOS)
+	detail.add_child(K.para("Hadiah: %s." % _isi_hasil(b.hasil), 23, K.GOLD))
+	detail.add_child(K.para("Kalau kalah, muridmu pulang terluka dan butuh %d hari untuk sembuh." % R.PULIH_BOS, 22, K.MUTED))
+	var c: Dictionary = R.boleh_buru(id)
+	if not c.ok:
+		detail.add_child(K.para(c.why + ".", 24, K.GOLD))
+		return
+	detail.add_child(K.label("Siapa yang berangkat?", 22, K.GOLD))
+	for m: Dictionary in R.murid():
+		var boleh: Dictionary = R.boleh_suruh(m.id, "bos:" + id)
+		var t := K.button("%s, peluang menang %d%%" % [m.nama, roundi(R.peluang(m.id, id) * 100)], func() -> void: _jalan(R.suruh(m.id, "bos:" + id), "page"))
+		t.disabled = not boleh.ok
+		if t.disabled: t.focus_mode = FOCUS_NONE
+		detail.add_child(t)
+		detail.add_child(K.para(D.Ranah.nama_tahap(m.tahap) + "." if boleh.ok else boleh.why + ".", 21, K.MUTED))
 
 # ---------- karavan ----------
 func _baris_karavan() -> Array:
