@@ -406,6 +406,7 @@ func _load_cfg() -> void:
 		for k in cfg:
 			var v: Variant = f.get_value("ui", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]): cfg[k] = v
+		if cfg.gaya == 2: cfg.gaya = 1      # v4.3 pernah punya gaya 3D
 		var agung: Variant = f.get_value("ui", "agung", [])      # sampai v3.0 hanya jurus agung yang bisa diganti
 		if agung is Array and agung.size() == 4 and not f.has_section_key("ui", "tombol"): for i in 4: cfg.tombol["agung%d" % (i + 1)] = agung[i]
 	for k in cfg: _apply(k)
@@ -427,9 +428,7 @@ func _apply(k: String) -> void:
 		"tombol":
 			cfg.tombol = Bus.pasang(cfg.tombol)
 			hud.segar_tombol()
-		"gaya":      # dibaca saat dunia dibangun
-			World.miring = cfg.gaya >= 1
-			World.mau_tiga = cfg.gaya == 2
+		"gaya": World.miring = cfg.gaya == 1      # dibaca saat dunia dibangun
 		"kurangi": Engine.set_meta("kurangi_efek", cfg.kurangi)   # dibaca render/vfx/vfx.gd
 		"quality":
 			Engine.max_fps = [30, 60, maxi(60, ceili(DisplayServer.screen_get_refresh_rate()))][clampi(cfg.quality, 0, 2)]
