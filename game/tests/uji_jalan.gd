@@ -349,6 +349,7 @@ func _misi() -> void:
 		sepi()
 		await bingkai(1)
 		t += 1.0 / 60.0
+	await bingkai(20)      # penemuan dicek tiap seperempat detik
 	cek(W.peta == "w53" and GS.sampingan_status("kisah_tengah") == "siap", "menyeberang daerah sampai ke tempat kisahnya, %d detik %s" % [t, pesan.slice(-3)])
 	cek(GS.quest == asal, "misi utama tidak tersentuh")
 	J.saklar()

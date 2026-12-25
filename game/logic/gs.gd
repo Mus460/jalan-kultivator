@@ -755,7 +755,7 @@ func _hitung(q: Dictionary, base: int) -> int:
 		"go": return int(peta == q.what and World.peta == q.what)
 		"tempat":
 			var p := get_tree().get_first_node_in_group("player") as Node2D
-			return int(p != null and World.peta == q.peta and World.tempat.has(q.what) and p.position.distance_to(World.tempat[q.what]) < 60.0)
+			return int(p != null and World.peta == q.peta and World.tempat.has(q.what) and p.position.distance_to(World.tempat[q.what]) < 70.0)      # jalan otomatis bisa berhenti sejauh 64
 		"kill": # bos dihitung sejak awal, supaya tidak buntu bila sudah dikalahkan lebih dulu
 			return counts.get(q.what, 0) - (0 if D.ENEMIES[q.what].get("boss", false) else base)
 	return 0
