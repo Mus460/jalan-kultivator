@@ -48,7 +48,7 @@ Semua modul `extends "res://logic/sekte/modul.gd"`: `s` (keadaan JSON, kunci tek
 `batas_wilayah` daerah luar maksimum = 2 + 3 x aula; `tempat` ranjang murid; `gudang` kapasitas; `brankas` 11,25% kas aman per tingkat Treasury (90% di tingkat 8); `hasil:<barang>` per hari, tambah 15% tiap tingkat (`nilai_efek`); `hemat_pangan`; `betah`, `setia` naiknya setia; `racik`/`tempa`/`tenun` antrean produksi dan tingkat barang tertinggi; `latih` pengali latihan murid; `qi` tambahan kepadatan Qi meditasi pemain di rumah; `tempur` daya murid; `jurus` membuka jurus agung; `tahan_petir`; `kios`; `pendatang` orang lewat per hari; `calon` peluang calon murid; `kabar`; `karavan` jumlah kafilah; `bertahan`; `waspada`; `prajurit` kapasitas; `sembuh`; `selamat` peluang selamat dari maut; `didik`; `nama`; `keluarga`; `regu` jumlah regu misi; `diplomasi`; `iman`.
 
 ### Hitungan (`Sekte.hitung`, syarat `sekte:<kunci>:<n>`, misi `type: "sekte"`, `what: <kunci>`)
-berdiri ranah tahap hari | kas untung (laba dagang seumur hidup) karavan (yang sampai) | bangunan:<id> (tingkat tertinggi) jumlah:<id> bangunan_total | murid murid_inti murid_terkuat gugur misi_selesai calon | wilayah kemajuan | prajurit menang bertahan (menang bertahan) kalah | sekutu bersatu perang_aktif hubungan:<faksi> (0 bila negatif) | menikah rumah_tangga anak anak_dewasa | nama menyamar terbongkar | iman mukjizat | lapak pesanan lelang saingan nama_dagang tingkat_dagang langganan (akrab 30 ke atas) | bertahan_misi (serangan cerita yang ditahan selama misi ini) | faksi_hidup:<id> | peristiwa:<id> (1 bila sudah) punya:<barang> (gudang + tas) tokoh:<npc> tetangga:<faksi> (berdiri dan tidak berperang dengan kita) bertopeng.
+berdiri ranah tahap hari | kas untung (laba dagang seumur hidup) karavan (yang sampai) | bangunan:<id> (tingkat tertinggi) jumlah:<id> bangunan_total | murid murid_inti murid_terkuat gugur misi_selesai calon | wilayah kemajuan | prajurit menang bertahan (menang bertahan) kalah | sekutu bersatu perang_aktif hubungan:<faksi> (0 bila negatif) | menikah rumah_tangga anak anak_dewasa | nama menyamar terbongkar | iman mukjizat | lapak pesanan lelang saingan nama_dagang tingkat_dagang langganan (akrab 30 ke atas) | bertahan_misi (serangan cerita yang ditahan selama misi ini) | faksi_hidup:<id> | peristiwa:<id> (1 bila sudah) punya:<barang> (gudang + tas) tokoh:<npc> tetangga:<faksi> (berdiri dan tidak berperang dengan kita) bertopeng | pengurus (bidang yang sedang bekerja, 0 bila dimatikan).
 Syarat tambahan: `stage:<n>`. Pemilik kunci = modul yang namanya paling dekat; `rumah_tangga` = 1 bila menikah atau bendera `sendiri`; `anak` = jumlah anak, atau 1 bila bendera `tanpa_anak`.
 
 ### Efek adegan `{"sekte": {...}}`
@@ -180,3 +180,33 @@ Inti: `logic/sekte/pengurus.gd` (modul terakhir di URUTAN). Tiap bidang: `logic/
 - Rantai: bidang yang kekurangan bahan memanggil `P().minta(id, barang, n)`; bengkel, misi, dan pedagang membaca `P().dicari()` lalu memenuhinya. Yang buntu memanggil `P().macet(id, kalimat)`.
 - Keputusan pemain tidak pernah ditimpa: murid yang tugasnya ditandai tetap, status yang dibuat cerita, bangunan yang dikejar.
 - Bawaan mati, juga untuk simpanan lama. Bidang harus murah: nilai tengah < 0,3 ms sehari dengan 300 murid.
+
+### Bidang (urutan kerja = `BIDANG`)
+Yang meminta bekerja lebih dulu, yang memenuhi belakangan. Permintaan kemarin tetap terbaca sampai bidangnya bekerja lagi.
+| id | Nama | `KHUSUS` per | Meminta bahan |
+|---|---|---|---|
+| bendahara | Bendahara | - | persediaan makan |
+| gerbang | Penjaga Gerbang | akar dan watak | - |
+| pelatih | Pelatih | murid | pil dan alat |
+| pembangun | Kepala Tukang | jenis bangunan | bahan bangunan |
+| wilayah | Pengurus Daerah | daerah | bahan kemajuan dan benteng |
+| panglima | Panglima | - | War Banner |
+| diplomat | Diplomat | sekte | - |
+| kuil | Penjaga Kuil | mukjizat | - (memenuhi: hujan, bahan daerah) |
+| bengkel | Kepala Bengkel | - | bahan mentah pesanan |
+| misi | Pengatur Misi | - | - (memenuhi: hadiah misi) |
+| pedagang | Pedagang | barang | barang pesanan kota (memenuhi: menarik isi kios, membeli di kota) |
+
+### Berkas bidang
+`NAMA IKON KET SETEL KHUSUS` dideklarasikan di tiap berkas (const induk tidak bisa ditimpa). `SETEL`: `{id, n, t, j: "angka" (min, maks, l) | "pilih" (p: [[nilai, teks]]) | "ya", b}`; kunci simpanannya `<bidang>:<id>`, ditambah `_tingkat` dan `_bobot` dari `UMUM` (bidang di `GRATIS` tidak pernah membayar, jadi tanpa `_bobot`). `KHUSUS`: `{n, b, p}` dengan `sasaran() -> [{id, nama, ket}]`. Layar dan pemeriksaan simpanan dibangkitkan dari sini, jadi pengaturan baru cukup satu baris `SETEL`. Satu berkas bidang yang gagal diurai membuat seluruh `Sekte` gagal dimuat.
+- Jatah harian yang tidak terpakai hangus, kecuali bidangnya memanggil `P().tabung(id, n)` untuk satu pembelian mahal.
+- Aturan `dahulukan` = bobot 3x dan tindakan sehari 2x.
+- Nilai yang berlaku (`P.nilai`): arah darurat dari aturan, lalu pilihan pemain, lalu arah sekte (`urus/arah.gd`), lalu bawaan.
+- Dibaca bidang lain, jangan ganti namanya sendirian: pedagang membaca `misi:rumah`, `bengkel:stok_pil`, `bengkel:stok_alat`, `pelatih:sisa`, `bendahara:makan_isi`; misi, panglima, dan pedagang membaca KHUSUS pelatih; inti membaca `bendahara:cadangan` dan `bendahara:sehari`.
+- Hanya diplomat yang menyatakan perang, dan ia tidak memerangi, menundukkan, atau melebur sekte yang masih dipakai cerita (tabel `CERITA`-nya).
+
+### Yang dilihat pemain
+`ui/sekte/pengurus.gd` (arg: `arah usulan aturan laporan bidang`, atau `bidang:<id>`), tombol di halaman sekte, dan hasil Tunggu (`P.laporan(sejak)` ditambah jumlah usulan). Petunjuk sekali tampil di `ui/hint.gd`: sekte berdiri, 5 murid, pengurus masih mati; hilang begitu layarnya dibuka atau sesudah 25 detik.
+
+### Uji
+`test_pengurus` (inti), `test_urus_<id>` (tiap bidang: pengaruh tiap pengaturan, mode usul, titipan, tas pemain utuh, 30 hari dengan simpan-muat), `uji_ui_pengurus`, `uji_tunggu_pengurus`. Batas waktu di uji bidang sengaja longgar, jadi LULUS bukan bukti < 0,3 ms.

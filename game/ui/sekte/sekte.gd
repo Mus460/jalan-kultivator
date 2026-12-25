@@ -169,7 +169,10 @@ func _cepat() -> void:
 	tunggu.name = "tunggu"
 	tunggu.disabled = tolak != ""
 	tunggu.focus_mode = FOCUS_NONE if tunggu.disabled else FOCUS_ALL
-	for b: Button in [setor, atur, K.button("Urusan harian", func() -> void: _buka("gudang", "urus")), tunggu]:
+	var usul: int = Sekte.pengurus.usulan().size()
+	var urus := K.button("Pengurus: %d usulan" % usul if usul > 0 else "Pengurus", func() -> void: ui.open("pengurus", "usulan" if usul > 0 else null, "sekte"))
+	urus.name = "pengurus"
+	for b: Button in [setor, atur, urus, tunggu]:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		h.add_child(b)
 	var ganti := head.get_node("ganti_nama") as Button
@@ -212,6 +215,7 @@ func saran() -> Array:
 	var M: RefCounted = Sekte.murid
 	var ancam := _ancaman_dekat()
 	if ancam: tambah.call("%s menyerang %s. Peluang bertahan %d%%." % [Sekte.perang.nama_faksi(ancam.faksi), Wil.nama(ancam.id), roundi(Sekte.perang.ramalan(ancam.no) * 100.0)], "perang")
+	if Sekte.pengurus.usulan(): tambah.call("Pengurus menunggu jawabanmu untuk %d usulan." % Sekte.pengurus.usulan().size(), "pengurus", "usulan")
 	var ada := func(id: String) -> bool: return B.daftar().any(func(b: Dictionary) -> bool: return b.id == id)
 	if not ada.call("aula"):
 		tambah.call("Bangun Main Hall. Semua bangunan lain menunggu ini.", "bangun", "aula")

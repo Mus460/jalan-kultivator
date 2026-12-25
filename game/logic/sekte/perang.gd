@@ -56,7 +56,7 @@ func _tolak(why: String) -> Dictionary: return {"ok": false, "why": why}
 
 func _di_luar() -> int:
 	var n := 0
-	for w: String in Sekte.wilayah.milik("kita"): if w != Wil.RUMAH: n += int(_garnisun(w).get("prajurit", 0))
+	for w: String in Sekte.wilayah.milik("kita"): if w != Wil.RUMAH: n += Sekte.wilayah.s.w[w].prajurit      # info() ikut menghitung kepala daerah
 	for p: Dictionary in s.p: if p.menyerang: n += p.kita.prajurit
 	return n
 func _garnisun(w: String) -> Dictionary: return Sekte.wilayah.info(w).get("garnisun", {})

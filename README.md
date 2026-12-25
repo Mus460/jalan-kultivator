@@ -27,6 +27,7 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Untuk HP da
 - Sekte kecil sejak bab 1: bangunan, lapak, pesanan, murid, serbuan, penyamaran, dan karavan.
 - Air mengalir, api menjalar, petir merambat lewat air, es membekukan air, dinding tanah membelokkan banjir. Cuaca dan siang-malam ikut berpengaruh.
 - Babak dua: benua 63 daerah, sekte yang dibangun dari nol, murid, pasar dan lapak, perang antar sekte, keluarga, dan kuil dewa.
+- Pengurus: sebelas bidang yang bisa menjalankan sekte sendiri, dari menerima murid sampai diplomasi. Cukup pilih satu arah, atau atur sampai ke tiap murid dan tiap sekte.
 - Lima akar roh, 27 ranah kultivasi, heavenly tribulation, alkimia, dan tempa senjata.
 - Cerita dua puluh bab: 149 misi dan 79 kisah sampingan, dengan pilihan, pengkhianatan, dan beberapa tokoh yang bisa menjadi pasangan.
 - Lebih dari 70 jenis musuh dan 13 bos besar; teman seperjalanan ikut bertarung.

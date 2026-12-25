@@ -134,11 +134,67 @@ Terbuka sesudah delapan bab pertama tamat: temui Wen Yu di dekat perpustakaan. K
 - **Pulang ke sekte**: sesudah sektemu berdiri, buka peta (M) dan tekan "Pulang ke sekte". Gratis, sekali sehari.
 - **Cloud Boat dari mana saja**: naikkan Main Hall ke tingkat 2, lalu bangun Cloud Dock lewat G. Sesudah berdiri, buka peta (M), pilih daerahnya, tekan "Berlayar ke sini". Bisa ke rumah, daerahmu, Nine Veins Port, dan daerah yang pernah kamu datangi. Ada ongkos spirit stone dan waktu beberapa jam menurut jaraknya; Cloud Dock yang lebih tinggi membuatnya lebih murah dan cepat.
 - **27 ranah**: tiap ranah punya aura sendiri. Tahap besar butuh pil dan kesengsaraan petir.
-- **Sekte**: tekan G. Bangun gedung, terima murid, kirim mereka bermisi, dan jaga beras serta gaji. Murid bisa naik pangkat, terluka, dan gugur.
+- **Sekte**: tekan G. Bangun gedung, terima murid, kirim mereka bermisi, dan jaga beras serta gaji. Murid bisa naik pangkat, terluka, dan gugur. Kalau repot, nyalakan Pengurus (lihat di bawah).
 - **Berjualan**: bicara dengan pedagang kota untuk menggelar lapak. Lihat gerak tangan dan badan pembeli, karena wajahnya bisa bersandiwara. Ada tawar-menawar, langganan, pesanan, kios yang dijaga murid, karavan, dan lelang tiap tujuh hari.
 - **Harga berbeda tiap kota**: beli di tempat yang melimpah, jual di tempat yang kekurangan. Buku dagang mencatat harga yang pernah kamu lihat.
 - **Perang dan persatuan**: daerah bisa direbut dan bisa direbut balik. Sekte lain bisa jadi sekutu, musuh, atau bergabung.
 - **Keluarga dan penyamaran**: menikah, membesarkan anak, dan memakai topeng untuk masuk ke tempat yang tidak menerimamu. Semuanya boleh dilewati.
+
+## Pengurus: sekte yang jalan sendiri
+
+Kalau urusan sekte sudah terlalu banyak, serahkan ke Pengurus. Ada sebelas bidang yang bekerja tiap pagi, dan mereka saling memasok: kalau Pelatih kekurangan pil, Kepala Bengkel membuatnya, dan kalau bahannya kurang, Pengatur Misi mencari misi yang hadiahnya bahan itu. Biaya dan syaratnya sama persis dengan kalau kamu kerjakan sendiri. Uang yang dipakai cuma kas sekte, barangnya cuma dari gudang. Tasmu dan uang pribadimu tidak pernah disentuh.
+
+**Mulai dalam 3 langkah:**
+
+1. Tekan G di sektemu, lalu tekan **Pengurus**.
+2. Di bagian **Arah**, pilih mau dibawa ke mana sektemu. Kalau bingung, biarkan Seimbang.
+3. Tekan kartu **Pengurus: MATI** supaya menyala. Besok pagi mereka mulai bekerja, dan kamu bisa mematikannya kapan saja.
+
+Setor uang dan bahan ke gudang sekte dulu, karena pengurus tidak bisa belanja dengan kas kosong. Sesudah itu cukup sesekali buka **Usulan**, atau tekan **Tunggu** di halaman sekte: hasil menunggu menyebut apa saja yang dikerjakan pengurus dan berapa usulan yang menunggu jawabanmu.
+
+| Arah | Cocok kalau |
+|---|---|
+| Seimbang | Kamu belum tahu mau ke mana |
+| Makmur | Uang dulu: kios, karavan, dan daerah penghasil |
+| Kultivasi | Murid sedikit tapi kuat |
+| Persahabatan | Merangkul sekte lain dengan hadiah dan dagang |
+| Penaklukan | Prajurit, benteng, dan daerah baru |
+| Bertahan | Masa sulit: menyimpan uang, memperkuat benteng, dan berhenti menerima murid |
+
+**Tugas tiap bidang**, menurut urutan kerjanya:
+
+| Bidang | Yang diurus |
+|---|---|
+| Bendahara | Menjaga simpanan kas, membeli beras, dan mengingatkan sebelum uang habis |
+| Penjaga Gerbang | Menyaring dan menerima calon murid |
+| Pelatih | Membagi murid antara kerja, latihan, dan jaga; mengurus pangkat, pil, dan alat |
+| Kepala Tukang | Membangun dan menaikkan bangunan, tidak pernah membongkar |
+| Pengurus Daerah | Pajak, garnisun, kemajuan, benteng, dan kepala daerah |
+| Panglima | Mengisi barak dan merebut daerah. Tidak pernah menyatakan perang |
+| Diplomat | Hadiah, dagang, sekutu, damai, dan menyatakan perang kalau kamu izinkan |
+| Penjaga Kuil | Memanggil mukjizat saat berguna, sesudah kuil dewa terbuka |
+| Kepala Bengkel | Membuat pil, alat, dan panji yang ditunggu bidang lain |
+| Pengatur Misi | Mengirim regu murid ke misi yang hadiahnya sedang dibutuhkan |
+| Pedagang | Menjual isi gudang yang berlebih lewat kios dan karavan, mengantar pesanan yang kamu sanggupi, dan membeli bahan yang kurang |
+
+**Mau mengatur lebih dalam?** Semuanya boleh dibiarkan pada bawaannya.
+
+- **Cara kerja tiap bidang**: Mati, Usul dulu (menunggu persetujuanmu), atau Jalan sendiri. **Bagian anggaran** menentukan siapa yang dapat uang paling banyak. Penjaga Gerbang, Penjaga Kuil, Kepala Bengkel, dan Pengatur Misi tidak memakai uang, jadi tidak punya pilihan ini.
+- **Keputusan besar**, misalnya menyatakan perang atau mengeluarkan murid, selalu ditanyakan dulu kecuali kamu memilih Serahkan. Usulan yang dibiarkan 6 hari gugur sendiri, dan yang kamu tolak tidak diajukan lagi selama 6 hari.
+- **Kepala bidang**: tunjuk satu murid untuk memimpin. Makin tinggi pangkatnya, makin banyak yang selesai sehari.
+- **Satu per satu**: sikap ke tiap sekte (rangkul, dagang, jauhi, tundukkan, musuhi), tugas tiap murid, peran tiap daerah, perlakuan tiap jenis bangunan dan barang. Murid yang kamu tandai "Jangan dipindah" tidak dipindah tugas oleh Pelatih.
+- **Racikan**: simpan sampai tiga susunan pengaturan, misalnya satu untuk damai dan satu untuk perang. Simpan dulu sebelum ganti arah, karena ganti arah menghapus pengaturanmu sendiri.
+- **Laporan**: catatan kerja tiap bidang beserta biayanya, dan daftar bahan yang masih kurang. Bidang yang buntu menulis kendalanya dengan warna merah.
+
+**Aturan** mengubah semuanya untuk sementara selama syaratnya terpenuhi, paling banyak delapan. Yang pertama dan kedua sudah ada sejak awal:
+
+- Kalau ada pasukan musuh datang, maka dahulukan Panglima.
+- Kalau kas cukup kurang dari 3 hari, maka hentikan Kepala Tukang.
+- Kalau makanan cukup kurang dari 3 hari, maka dahulukan Bendahara.
+- Kalau gudang terisi lebih dari 90%, maka dahulukan Pedagang.
+- Kalau sedang berperang dengan sekte lain, maka pindah ke arah Bertahan.
+
+"Dahulukan" berarti jatah uang bidang itu tiga kali lipat, dan pekerjaannya sehari dua kali lebih banyak. Kalau dua aturan memilih arah berbeda, yang di atas menang.
 
 ## Barang
 

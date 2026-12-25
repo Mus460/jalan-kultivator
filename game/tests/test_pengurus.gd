@@ -33,6 +33,16 @@ func _jalan() -> void:
 	ok("anggaran di bawah batas", jumlah > 0 and jumlah <= (S.kas.isi() - P.aman()) / 2, jumlah)
 	P.minta("pembangun", "kayu", 5)
 	ok("titipan bidang lain", P.bebas("bengkel", "kayu") == 0 and P.dicari().get("kayu", 0) == maxi(0, 5 - S.kas.gudang("kayu")))
+	P.tabung("wilayah", 1000)
+	ok("menabung", P._sasaran.get("wilayah", 0) == 1000)
+	P.tabung("diplomat", 1 << 40)
+	ok("yang terlalu mahal tidak ditabung", not P._sasaran.has("diplomat"))
+	var punya: int = P.dana("wilayah")
+	P.s.tabung = {"wilayah": 1000}
+	P._bagi()
+	ok("tabungan menambah jatah besok", P.dana("wilayah") > punya and P.dana("kuil") == 0, [punya, P.dana("wilayah")])
+	P.s.tabung = {}
+	P._bagi()
 	P.simpan_racikan(1)
 	P.pilih_arah("makmur")
 	ok("racikan", P.pakai_racikan(1) and P.s.arah == "bertahan" and P.s.setel["bendahara:cadangan"] == 2 and not P.pakai_racikan(2))

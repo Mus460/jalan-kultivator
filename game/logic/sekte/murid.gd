@@ -258,7 +258,7 @@ func boleh_tugas(no: int, tugas: String) -> Dictionary:
 		"garnisun": if not Wil.ada(tugas.get_slice(":", 1)) or Sekte.wilayah.pemilik(tugas.get_slice(":", 1)) != "kita": return _tidak("Daerah itu bukan milik kita")
 		"b":
 			var b := int(tugas.get_slice(":", 1))
-			var butuh := kebutuhan(b)
+			var butuh: int = Sekte.bangunan.butuh_petugas(b)
 			if butuh == 0: return _tidak("Bangunan itu tidak butuh petugas")
 			if petugas(b).size() >= butuh: return _tidak("Petugas di sana sudah cukup")
 		_: return _tidak("Tugas itu tidak dikenal")

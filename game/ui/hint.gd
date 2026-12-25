@@ -5,6 +5,7 @@ const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const LAST := 6
 const NEAR := 150.0          # px dunia: musuh cukup dekat untuk mengajari bertarung
+const LAMA := 25.0           # detik petunjuk yang boleh diabaikan tetap tampil
 const ACTIONS := {"serang": ["attack"], "jurus": ["skill1", "skill2", "skill3", "skill4", "skill5"], "hindar": ["dash"], "sembuh": ["heal"]}
 
 ## Fitur pulau (Sekte.rintis.terbuka) -> kalimatnya. Hilang begitu layarnya dibuka.
@@ -22,7 +23,7 @@ var _last := Vector2.INF
 var _fresh := 0.0            # detik tanda dunia tetap tampil sesudah misi berganti
 var _tick := 0.0
 var _y := 130.0 if Bus.sentuh else -144.0
-var _dermaga_t := 0.0        # lama petunjuk Cloud Dock sudah tampil
+var _lama := {}              # petunjuk yang boleh diabaikan -> detik sudah tampil
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -39,7 +40,7 @@ func _ready() -> void:
 	_row = K.hbox(8)
 	box.add_child(_row)
 	box.hide()
-	Bus.game_started.connect(func(): done.clear(); _walked = 0.0; _last = Vector2.INF)
+	Bus.game_started.connect(func(): done.clear(); _lama.clear(); _walked = 0.0; _last = Vector2.INF)
 	Bus.quest_changed.connect(func(): _fresh = 6.0)
 
 func _input(e: InputEvent) -> void:
@@ -50,6 +51,7 @@ func _input(e: InputEvent) -> void:
 	if e.is_action("agung1") and GS.agung_terbuka("aura"): GS.bendera["kenalan_agung"] = true
 
 func _process(dt: float) -> void:
+	if hud.ui.kind == "pengurus": GS.bendera["kenalan_pengurus"] = true
 	var pl: Node2D = hud.player()
 	if pl == null or not hud.visible: return
 	_fresh = maxf(0.0, _fresh - dt)
@@ -92,12 +94,15 @@ func _babak_dua() -> String:
 	var belum := func(k: String) -> bool: return not GS.bendera.has("kenalan_" + k)
 	if belum.call("peta_benua"): return "benua"
 	if Sekte.berdiri and belum.call("sekte"): return "sekte"
-	if belum.call("dermaga") and Sekte.bangunan.lv("aula") >= 2 and Sekte.bangunan.lv("dermaga") == 0:
-		_dermaga_t += 0.15
-		if _dermaga_t > 25.0: GS.bendera["kenalan_dermaga"] = true
-		return "dermaga"
+	if Sekte.berdiri and belum.call("pengurus") and not Sekte.pengurus.s.nyala and Sekte.murid.jumlah() >= 5: return _sebentar("pengurus")
+	if belum.call("dermaga") and Sekte.bangunan.lv("aula") >= 2 and Sekte.bangunan.lv("dermaga") == 0: return _sebentar("dermaga")
 	if D.Wil.kota(World.peta) and belum.call("pasar"): return "pasar"
 	return "agung" if belum.call("agung") and GS.agung_terbuka("aura") else ""
+
+func _sebentar(id: String) -> String:
+	_lama[id] = _lama.get(id, 0.0) + 0.15
+	if _lama[id] > LAMA: GS.bendera["kenalan_" + id] = true
+	return id
 
 func _show(id: String, pl: Node2D) -> void:
 	var keys := []
@@ -118,6 +123,7 @@ func _show(id: String, pl: Node2D) -> void:
 		"siaga": keys = [Bus.tombol("ganti")]; text = "Tukar senjata di tangan dengan senjata siaga"
 		"benua": keys = [Bus.tombol("map")]; text = "Lihat peta benua. Jalan terus sampai tepi untuk masuk ke daerah sebelah"
 		"sekte": keys = [Bus.tombol("sekte")]; text = "Buka halaman sektemu"
+		"pengurus": keys = [Bus.tombol("sekte")]; text = "Muridmu sudah lumayan banyak. Tekan Pengurus di halaman sekte supaya urusan harian jalan sendiri"
 		"dermaga": keys = [Bus.tombol("sekte")]; text = "Cloud Dock sudah bisa dibangun. Nanti Cloud Boat bisa dipanggil dari mana saja lewat peta (%s)" % Bus.tombol("map")
 		"pasar": keys = [Bus.tombol("interact")]; text = "Bicara dengan pedagang kota untuk jual beli atau menggelar lapak"
 		"agung": keys = [Bus.tombol("agung1")]; text = "Aura Pressure, jurus agung pertamamu"

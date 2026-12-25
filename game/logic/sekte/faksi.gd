@@ -153,7 +153,7 @@ func _tawar(id: String, j: String) -> Dictionary:
 	var f: Dictionary = s.f[id]
 	var st: String = f.status
 	var hub: int = f.hub
-	var banding := daya_kita() / maxf(1.0, daya(id))
+	var banding := 0.0 if j in ["hadiah", "dagang", "perang"] else daya_kita() / maxf(1.0, daya(id))      # menyapu semua murid
 	var watak: Dictionary = WATAK[F[id].watak]
 	var p := 0.0
 	if not Sekte.berdiri: out.why = "Sektemu belum berdiri"

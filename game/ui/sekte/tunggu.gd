@@ -40,12 +40,28 @@ func _hasil() -> void:
 		var beda: int = x[1] - x[2]
 		h.add_child(_petak(x[0], K.num(x[1]), "Tidak berubah" if beda == 0 else "%s %s" % ["Bertambah" if beda > 0 else "Berkurang", K.num(absi(beda))], K.GOLD, beda < 0))
 	body.add_child(h)
+	var P: RefCounted = Sekte.pengurus
+	var usul: int = P.usulan().size()
+	var kerja: Array = P.laporan(arg.awal + 1) if arg.hari > 0 else []      # shortcut: catatan paling banyak 150, naikkan CATAT_MAKS kalau tiga hari bisa lebih
+	if arg.hari > 0 and (P.aktif() or kerja):
+		h.add_child(_petak("Pengurus", "%d pekerjaan" % kerja.size(), "%d usulan menunggu jawabanmu" % usul if usul > 0 else "Tidak ada usulan", K.GOLD))
+		if kerja: body.add_child(K.para(_ringkas_kerja(kerja), 21, K.JADE))
 	body.add_child(K.label("Selama kamu menunggu", 28, K.GOLD, "judul"))
 	body.add_child(_kabar(arg.awal + 1))
 	var kaki := K.hbox(12)
-	for x: Array in [["Tunggu lagi", func() -> void: ui.open("tunggu", null, "sekte")], ["Selesai", ui.close]]:
+	var urus := [["Lihat %d usulan" % usul, func() -> void: ui.open("pengurus", "usulan", "tunggu")]] if usul > 0 else [["Laporan pengurus", func() -> void: ui.open("pengurus", "laporan", "tunggu")]] if kerja else []
+	for x: Array in [["Tunggu lagi", func() -> void: ui.open("tunggu", null, "sekte")]] + urus + [["Selesai", ui.close]]:
 		var b := K.button(x[0], x[1], x[0] == "Selesai")
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		kaki.add_child(b)
 	body.add_child(kaki)
-	K.focus(kaki.get_child(1))
+	K.focus(kaki.get_child(-1))
+
+## Berapa pekerjaan tiap bidang dan berapa habisnya, satu kalimat.
+func _ringkas_kerja(kerja: Array) -> String:
+	var n := {}
+	var habis := 0
+	for x: Dictionary in kerja:
+		n[x.b] = n.get(x.b, 0) + 1
+		habis += x.biaya
+	return "%s. %s." % [", ".join(n.keys().map(func(b: String) -> String: return "%s %d" % [Sekte.pengurus.bidang(b).NAMA, n[b]])), "Habis %s spirit stone" % K.num(habis) if habis > 0 else "Tanpa biaya"]

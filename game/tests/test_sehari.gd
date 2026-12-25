@@ -1,5 +1,5 @@
 extends SceneTree
-## Satu hari Sekte gabungan dengan 300 murid, sekte besar, dan sepertiga benua. ./run.sh headless -s res://tests/test_sehari.gd
+## Satu hari Sekte gabungan dengan 300 murid, sekte besar, dan sepertiga benua. ./run.sh headless -s res://tests/test_sehari.gd [-- --pengurus]
 const BATAS := 8.0      # ms, nilai tengah sehari: proses lain di laptop hanya bisa memperlambat
 var GS: Node
 var S: Node
@@ -30,6 +30,9 @@ func _jalan() -> void:
 	S.murid.isi_otomatis()
 	S.perang.tambah(500)
 	S.dewa.s.pengikut = 5000
+	if "--pengurus" in OS.get_cmdline_user_args():
+		S.pengurus.s.besar = true
+		S.pengurus.nyalakan(true)
 	await create_timer(8.0).timeout      # suara disusun di belakang layar sesudah permainan dibuka dan ikut memakan waktu
 	var lama := {}
 	var total := []
