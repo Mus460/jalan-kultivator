@@ -177,7 +177,7 @@ func sampai(no: int) -> bool: return not _orang.has(no) or _orang[no].tiba
 func di_layar(no := -1) -> Vector2:
 	var p := position
 	if _orang.has(no) and _ramai.posisi(_orang[no].id) != Vector2.INF: p = _ramai.posisi(_orang[no].id)
-	return (get_viewport().canvas_transform * p - Vector2(0, 30)) * World.LAYAR
+	return (get_viewport().canvas_transform * p - Vector2(0, 30)) * float((get_viewport().get_parent() as SubViewportContainer).stretch_shrink)
 
 func _process(dt: float) -> void:
 	_kamera(dt)
@@ -198,6 +198,6 @@ func _kamera(dt: float) -> void:
 	_pandang = _pandang.lerp(position + World.naik(Vector2(0, besar.y * (0.5 - TINGGI))), 1.0 - exp(-5.0 * dt))
 	if World.miring:
 		var t := World.MIRING
-		t.origin = World.bulat(besar * 0.5 - World.MIRING * _pandang)
+		t.origin = (besar * 0.5 - World.MIRING * _pandang).round()
 		v.canvas_transform = t
 	else: _cam.global_position = _pandang.round()

@@ -40,10 +40,7 @@ func _ready() -> void:
 	add_child(copy)
 	_mat.shader = preload("res://render/light_screen.gdshader")
 	material = _mat
-	if World.tiga:
-		_mat.set_shader_parameter("tiga", true)
-		_mat.set_shader_parameter("dunia", get_node("../Tiga").gambar.get_texture())
-	elif World.miring:
+	if World.miring:
 		_akhir = ShaderMaterial.new()
 		_akhir.shader = preload("res://render/akhir.gdshader")
 		var salin: BackBufferCopy = copy.duplicate()

@@ -85,9 +85,6 @@ func _ready() -> void:
 	_root_s = _vp_s.get_child(0)
 	_root_m = _vp_m.get_child(0)
 	_root_m.y_sort_enabled = true
-	if World.tiga:      # bayangannya sungguhan; medan dan air lama tetap dihitung, tetapi tidak digambar
-		for v: SubViewport in [_vp_s, _vp_m]: v.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		for n: String in ["../../Terrain", "../../WaterView"]: get_node(n).hide()
 	_ter.put("shadow_tex", _vp_s.get_texture())
 	_ter.put("refl_tex", _vp_m.get_texture())
 	for b in World.buildings: _add_building(b)
@@ -117,7 +114,6 @@ func _exit_tree() -> void:
 
 ## Bangunan rumah berganti: gambar yang belum ada menyusul ke atlas, lalu semuanya dipasang ulang.
 func _pasang_ulang() -> void:
-	if World.tiga: get_node("../../Tiga").bersihkan()
 	for b in _bld:
 		var c: Cell = b.cell
 		for r in c.items:
@@ -225,20 +221,10 @@ func _take(pool: Array[RID], parent: RID, mat: ShaderMaterial, pos: Vector2) -> 
 	RenderingServer.canvas_item_set_transform(r, World.tegak(pos))
 	return r
 
-const PADAT := ["tree_oak", "tree_pine", "tree_bamboo", "tree_snowpine", "tree_dead", "tree_peach", "rock", "ore", "lantern", "crystal"]
-var _pool_t: Array[RID] = []
-## Penutup tokoh untuk benda 3D berkaki di pos; tebal = seberapa jauh bendanya memanjang ke belakang, dalam petak x + y.
-func _tutup(pos: Vector2, r: Rect2, tebal: float) -> RID:
-	var t := _take(_pool_t, get_canvas_item(), get_node("../../Tiga").penutup, pos)
-	RenderingServer.canvas_item_add_rect(t, r, Color(tebal / 16.0, 0, 0))
-	_kaca[t] = true
-	return t
-
-var _kaca := {}                  # RID penutup: kembali ke kolamnya sendiri karena bahannya lain
 func _give(pool: Array[RID], r: RID) -> void:
 	RenderingServer.canvas_item_clear(r)
 	RenderingServer.canvas_item_set_visible(r, false)
-	(_pool_t if _kaca.has(r) else pool).append(r)
+	pool.append(r)
 
 func _h(i: int, k: int) -> int: return absi(hash(i * 31 + k * 7919 + World.seed_value))
 
@@ -247,9 +233,6 @@ func _put(c: Cell, art: String, vari: int, pos: Vector2, amp: float, kind: int, 
 	var cols: Array = _src[art][0]
 	var s: Rect2 = cols[vari % cols.size()]
 	var dst := Rect2(-floorf(s.size.x / 2.0), -s.size.y, s.size.x, s.size.y)
-	if World.tiga and PADAT.has(art):      # bendanya digambar Tiga; di sini hanya menutupi tokoh di belakangnya
-		c.items.append(_tutup(pos, dst.grow_individual(12, 28, 12, 6) if art.begins_with("tree_") else dst.grow(8), 0.3))
-		return c.items[-1]
 	var col := Color(amp / 8.0, kind / 16.0, tone / 255.0)
 	var r := _take(_pool, get_canvas_item(), _mat, pos)
 	RenderingServer.canvas_item_add_texture_rect_region(r, dst, _atlas.get_rid(), s, col)
@@ -281,7 +264,6 @@ func _build(i: int) -> void:
 	var pos := Vector2(tx * 16 + 8, ty * 16 + 12)
 	var burning: bool = World.burn[i] > 0.0
 	if World.cliff[i]:
-		if World.tiga: c.items.append(_tutup(Vector2(tx * 16 + 8, ty * 16 + 12), Rect2(-24, -30, 48, 40), 0.3)); return
 		_cliff(c, i, tx, ty)
 		return
 	if World.wall[i] > 0.0:
@@ -307,7 +289,7 @@ func _build(i: int) -> void:
 			var q := World.layar(pos)
 			c.base_y = q.y
 			c.cover = Rect2(q.x - s.x * 0.5 + 5, q.y - s.y + 4, s.x - 10, s.y - 12)
-	if World.solid[i] or burning or o == World.O.ROCK or World.tiga: return
+	if World.solid[i] or burning or o == World.O.ROCK: return
 	var g: int = World.ground[i]
 	if World.miring and g == World.G.BRIDGE and World.water[i] > 0.1 and World.peta != "langit": _rel(c, i, tx, ty)
 	if World.water[i] > 0.1:
@@ -409,7 +391,7 @@ func _iris(art: String) -> Array:
 			var depan := q * 0.5 if q <= w else w - q * 0.5
 			var tebal := maxf(0.0, depan - (-w - q * 0.5 if q < t - w else q * 0.5 - t))
 			var kaki := Vector2(x + l * 0.5 - d[1].x, depan - minf(6.0, tebal * 0.5)).floor()
-			out.append([Rect2(Vector2(x, pakai.position.y) - d[1] - kaki, Vector2(l, pakai.size.y)), Rect2(s.position + Vector2(x, pakai.position.y), Vector2(l, pakai.size.y)), kaki, tebal])
+			out.append([Rect2(Vector2(x, pakai.position.y) - d[1] - kaki, Vector2(l, pakai.size.y)), Rect2(s.position + Vector2(x, pakai.position.y), Vector2(l, pakai.size.y)), kaki])
 		x += IRIS
 	_irisan[art] = out
 	return out
@@ -417,11 +399,6 @@ func _iris(art: String) -> Array:
 func _add_miring(art: String, p: Vector2) -> void:
 	var c := Cell.new()
 	c.potong = _iris(art)
-	if World.tiga and ResourceLoader.exists("res://art3d/%s.res" % art):
-		get_node("../../Tiga").pasang(art, p)
-		for q: Array in c.potong: c.items.append(_tutup(p + World.naik(q[2]), q[0].grow_individual(0, 8, 0, 4), q[3] / 8.0 + 0.4))
-		_bld.append({"cell": c, "pos": World.layar(p), "box": Rect2(p, Vector2.ZERO).grow(300.0), "on": true})
-		return
 	for q: Array in c.potong:
 		var at := p + World.naik(q[2])
 		c.items.append(_take(_pool, get_canvas_item(), _mat, at))
@@ -481,7 +458,7 @@ func _process(dt: float) -> void:
 			b.on = on
 			var c: Cell = b.cell
 			for r: RID in c.items + c.shades + c.mirrors: RenderingServer.canvas_item_set_visible(r, on)
-	if not World.tiga: _fades(dt)      # di gaya 3D tokoh yang tertutup tampak sebagai bayang
+	_fades(dt)
 	_uniforms(dt, view)
 
 func _stream(o: Vector2, ws: Vector2i) -> void:
