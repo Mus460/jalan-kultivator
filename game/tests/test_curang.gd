@@ -40,7 +40,7 @@ func run() -> void:
 	gs.save_path = "user://save_test_curang_%d.json" % OS.get_process_id()
 	var pilih := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--uji="): pilih = a.trim_prefix("--uji=")
-	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_pulau, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna]:
+	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_pulau, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna, uji_pohon, uji_senjata, uji_obrolan]:
 		if pilih != "" and t.get_method() != "uji_" + pilih: continue
 		var t0 := Time.get_ticks_msec()
 		awal()
@@ -572,3 +572,89 @@ func uji_guna() -> void:
 		var ada: int = sek.kas.gudang(barang)
 		sek.bangunan.harian(sek.hari)
 		ok(sek.kas.gudang(barang) > ada, "%s tidak menghasilkan %s" % [k, barang])
+
+# ---------- Pohon jurus, senjata, dan obrolan (4.0) ----------
+## Buka, lepas, atur ulang, susunan, dan simpan-muat dalam urutan apa pun: poin tidak pernah melebihi jatah, dan melepas satu-satu tidak lebih murah daripada mengatur ulang.
+func uji_pohon() -> void:
+	var d: RefCounted = gs.dao
+	gs.quest = D.misi("bara")
+	var jatah: int = d.jatah()
+	for i in 3: gs.terap({"set": "buah_dao_1"})
+	ok(d.jatah() == jatah + 1, "Dao Fruit yang sama tiga kali memberi %d poin" % (d.jatah() - jatah))
+	jatah = d.jatah()
+	var semua: Array = d.simpul().keys()
+	for i in 1500:
+		var uang: int = gs.stones
+		var pilih := acak.randi() % 40
+		if pilih < 26:
+			var bisa: Array = semua.filter(func(id: String) -> bool: return d.boleh(id).ok) if i % 5 == 0 else semua
+			if bisa: d.buka(_satu(bisa))
+		elif pilih < 34: d.lepas(_satu(semua if pilih < 28 or d.semua_punya().is_empty() else d.semua_punya().keys()))
+		elif pilih < 36: d.terapkan(_satu(d.susunan()).id)
+		elif pilih < 37: d.atur_ulang()
+		else:
+			gs.hp = 1.0
+			var dulu: Dictionary = d.semua_punya().duplicate()
+			ok(gs.save_game() and gs.load_game() and d.semua_punya() == dulu, "simpan-muat mengubah pohon")
+			gs.playing = false
+		var pakai := 0
+		for id: String in d.semua_punya(): pakai += d.harga(id) * d.punya(id)
+		if pakai != d.terpakai() or pakai > jatah or d.jatah() != jatah or gs.stones > uang: return ok(false, "langkah %d: terpakai %d (tercatat %d) dari %d, uang %d jadi %d" % [i, pakai, d.terpakai(), jatah, uang, gs.stones])
+		if gs.stones < 50000: gs.stones = 100000
+	d.atur_ulang()
+	d.terapkan("mountain")
+	var ongkos: int = d.ongkos_ulang()
+	ok(ongkos > 0, "atur ulang sesudah bab 3 berbayar")
+	gs.stones = 0
+	ok(not d.atur_ulang() and d.terpakai() > 0, "atur ulang tanpa uang")
+	gs.stones = 1000000
+	while not d.semua_punya().is_empty():
+		var ujung: Array = d.semua_punya().keys().filter(func(id: String) -> bool: return d.boleh_lepas(id).ok)
+		if ujung.is_empty(): return ok(false, "tidak ada simpul yang bisa dilepas")
+		d.lepas(ujung[0])
+	ok(1000000 - gs.stones >= ongkos, "melepas satu-satu cuma %d, atur ulang %d" % [1000000 - gs.stones, ongkos])
+	# darah dan Qi dari simpul tidak tertinggal sesudah simpulnya dilepas
+	d.terapkan("mountain")
+	ok(gs.max_hp() > 100.0 * pow(1.2, gs.stage), "susunan tanah menambah darah")
+	gs.hp = gs.max_hp(); gs.qi = gs.max_qi()
+	d.atur_ulang()
+	ok(gs.hp <= gs.max_hp() and gs.qi <= gs.max_qi(), "sesudah atur ulang darah %.0f dari %.0f" % [gs.hp, gs.max_hp()])
+
+## Memakai, menukar, melepas, memberi ke murid, dan memuat ulang: jumlah barang tetap.
+func uji_senjata() -> void:
+	var a: Array = D.Senjata.AWALAN.keys()
+	for x: String in a: gs.add_item(x + "1", 1); gs.add_item(x + "2", 1)
+	var no: int = orang(1)[0]
+	var hitung := func() -> int: return semua_barang() + gs.alat.values().filter(func(x: String) -> bool: return x != "").size()
+	var n: int = hitung.call()
+	for i in 600:
+		var id: String = _satu(a) + str(acak.randi_range(1, 2))
+		match acak.randi() % 6:
+			0, 1: gs.pakai_alat(id)
+			2: gs.tukar_senjata()
+			3: gs.lepas_alat(_satu(["senjata", "siaga"]))
+			4: sek.murid.beri_barang(no, id)
+			5: if i % 5 == 0: ok(gs.save_game() and gs.load_game(), "simpan-muat"); gs.playing = false
+		if hitung.call() != n: return ok(false, "langkah %d (%s): %d barang jadi %d, %s" % [i, id, n, hitung.call(), gs.alat])
+	# tiap jenis dijual di suatu kota, dan stok lama yang tidak lagi didagangkan dibuang saat dimuat
+	var p: RefCounted = sek.pasar
+	var kota: Array = Wil.W.keys().filter(func(w: String) -> bool: return Wil.kota(w))
+	for x: String in a: ok(kota.any(func(k: String) -> bool: return p.target(k, x + "1") > 0), x + " tidak dijual di kota mana pun")
+	var asing: Array = a.filter(func(x: String) -> bool: return p.target("w73", x + "1") == 0)
+	ok(not asing.is_empty(), "w73 menjual semua jenis senjata")
+	p.s.stok.w73 = {asing[0] + "1": 5, "herb": 3}
+	pulihkan(foto())
+	ok(not p.s.stok.w73.has(asing[0] + "1") and p.s.stok.w73.get("herb") == 3, "stok lama: %s" % p.s.stok.w73)
+
+## Ucapan yang bisa diulang kapan saja tidak boleh memberi apa pun; hadiah hanya di adegan yang sekali jalan.
+func uji_obrolan() -> void:
+	for q: Dictionary in D.QUESTS + D.SIDE.values(): _tanpa_hadiah(q.say, "say " + q.id if q.has("id") else "say " + str(q.title))
+	for id: String in D.SIDE: _tanpa_hadiah(D.SIDE[id].tawar, "tawar " + id)
+	for id: String in D.NPCS: _tanpa_hadiah(D.NPCS[id].get("obrol", []), "obrol " + id)
+func _tanpa_hadiah(x: Variant, di: String) -> void:
+	if x is Array: for y: Variant in x: _tanpa_hadiah(y, di)
+	elif x is Dictionary:
+		for k: Variant in x:
+			var aman: bool = k is String and k == "sekte" and x[k] is Dictionary and x[k].keys().all(func(e: String) -> bool: return e in ["serbuan_pulau", "murid_tokoh", "anak_angkat"])      # serbuan ulang memang boleh; tokoh yang sama ditolak murid.gd; mengangkat anak hilang begitu ada anak
+			ok(aman or not (k is String and k in ["beri", "hati", "sekte"] and x[k] is Dictionary), "%s bisa diulang dan memberi %s" % [di, x[k]])
+			_tanpa_hadiah(x[k], di)

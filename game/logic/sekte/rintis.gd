@@ -44,8 +44,8 @@ func siap() -> void:
 		var apa: String = q.what.trim_prefix("rintis:")
 		var isi: Dictionary = s.lv if BANGUNAN.has(apa) else s.jumlah
 		isi[apa] = maxi(isi.get(apa, 0), q.goal)
-	# adegan penyapu yang belum habis dibaca akan diputar ulang dan memberikannya sendiri
-	if GS.syarat("sesudah:penyapu") and GS.tunda != "penyapu": s.warisan = true
+	# simpanan sebelum 4.0 sudah lewat adegannya: murid pulau tetap ikut, supaya naskah benua tentang mereka nyambung. Adegan yang belum habis dibaca memberikannya sendiri
+	if GS.syarat("sesudah:penyapu") and GS.tunda != "penyapu": terap("warisan", true)
 
 static func _tidak(why: String) -> Dictionary: return {"ok": false, "why": why}
 static func _ya() -> Dictionary: return {"ok": true, "why": ""}
@@ -282,9 +282,10 @@ func terap(kunci: String, nilai: Variant) -> bool:
 	if s.warisan: return true
 	Sekte.kocok("warisan")
 	for id: String in MURID if terbuka("murid") else []:
+		_murid(id).jadi = _murid(id).tugas != ""      # tugas yang belum selesai ikut dibayar, sesudah ini halamannya tertutup
 		if _murid(id).jadi: ambil(id)
 		var t: Dictionary = MURID[id].duplicate(true)
-		t.merge({"tokoh": id, "asal": "cerita", "lahir": Sekte.hari - int(t.umur * Sekte.murid.HARI_TAHUN), "riwayat": [t.riwayat], "pendam": 0}, true)
+		t.merge({"tokoh": id, "asal": "cerita", "lahir": Sekte.hari - int(t.umur * Sekte.murid.HARI_TAHUN), "riwayat": [t.riwayat], "pendam": 0, "setia": 71 + _murid(id).akrab / 5}, true)      # yang sering disuruh di pulau lebih setia
 		Sekte.murid.masukkan(t)
 	s.warisan = true
 	s.murid = {}

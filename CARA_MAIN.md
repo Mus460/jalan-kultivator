@@ -9,8 +9,10 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | Tombol | Guna |
 |---|---|
 | W A S D / panah | Bergerak |
-| Klik kiri / J | Menebas ke arah kursor; tebasan ketiga paling keras. Boleh ditahan |
-| 1 2 3 4 5 | Fireball, Frost Palm, Heavenly Thunder, Gale Slash, Earth Wall |
+| Klik kiri / J | Menyerang ke arah kursor; pukulan penutup paling keras. Boleh ditahan. Dengan Bow, makin lama ditahan makin sakit |
+| 1 2 3 4 5 | Lima petak jurus. Awalnya Fireball, Frost Palm, Heavenly Thunder, Gale Slash, Earth Wall; isinya bebas kamu ganti di Dao Tree |
+| Y | Dao Tree, pohon jurus |
+| K | Tukar senjata di tangan dengan senjata siaga, mulai bab 4 |
 | Spasi | Cloud Step: melesat dan kebal sesaat |
 | F11 / Alt + Enter | Layar penuh atau jendela |
 | Q | Duduk bermeditasi, tekan lagi untuk berdiri |
@@ -19,7 +21,7 @@ Klik ganda `Jalan Kultivator.exe`. Tidak perlu memasang apa pun. Layar penuh, vo
 | H / R | Telan Healing Pill (jeda 5 detik) / Qi Pill |
 | F | Terbang di atas pedang, mulai ranah Foundation Establishment |
 | Z X C V | Empat jurus agung, terbuka di babak dua |
-| G | Halaman sekte: semua urusan sekte dan dagang dari satu tempat |
+| G | Halaman sekte: Morning Dew sejak bab 1, sektemu sendiri sejak bab 9 |
 | N | Kabar dan kejadian yang menunggu keputusanmu |
 | T | Menyapa warga |
 | 6 7 8 | Perintah pasukan saat perang |
@@ -36,11 +38,13 @@ Pindahkan `Jalan.Kultivator.apk` ke HP atau tablet (Android 7 ke atas), ketuk be
 | Sentuhan | Guna |
 |---|---|
 | Geser di kiri bawah | Berjalan |
-| Tombol pedang | Menebas musuh terdekat, boleh ditahan |
+| Tombol bergambar senjatamu | Menyerang musuh terdekat, boleh ditahan |
 | Ikon jurus | Ketuk: ke musuh terdekat. Tahan lalu geser: membidik sendiri, keluar saat jari diangkat |
 | Hindar, Semedi, Terbang | Sama seperti Spasi, Q, dan F di PC. Terbang muncul mulai Foundation Establishment |
 | Tombol hijau | Bicara, petik, tambang, buka gedung. Hanya muncul kalau ada sesuatu di dekatmu |
+| Ganti | Menukar dengan senjata siaga, mulai bab 4 |
 | Pil merah / biru | Healing Pill / Qi Pill |
+| Tulisan Dao Point, atau tombol Pohon jurus di Tas | Membuka Dao Tree. Cubit untuk memperbesar, geser untuk berpindah |
 | Kotak misi | Berjalan sendiri ke tujuan, ketuk lagi untuk berhenti |
 | Tombol kembali Android | Menutup layar, atau jeda |
 
@@ -51,9 +55,11 @@ Kalau perangkatnya panas atau tersendat, pilih Jeda > Pengaturan > Skala mutu **
 1. Pilih satu akar roh. Itu jurus pertamamu, dan jurus searah akar lebih kuat.
 2. Temui Elder Ruan di pelataran. Tanda emas menunjuk arahnya.
 3. Tekan Q di tanah kering sampai Cultivation penuh, lalu B. Di dekat kristal biru jauh lebih cepat.
-4. Petik 5 Spirit Dew Grass untuk Madam Su, lalu kalahkan 5 Ash Wolf.
-5. Tempa pedang pada Boss Qian dan pelajari jurus kedua pada Wen Yu.
-6. Racik Foundation Pill, lalu bertahan dari heavenly tribulation: terus bergerak keluar dari lingkaran.
+4. Naik tahap memberimu Dao Point pertama. Tekan Y dan buka satu simpul Dao Tree.
+5. Petik 5 Spirit Dew Grass untuk Madam Su, lalu perbaiki atap dapurnya.
+6. Kalahkan 4 Ash Wolf, lalu tempa senjata pada Boss Qian. Dia memberimu Saber, Spear, dan War Hammer untuk dicoba; pasang lewat Tas.
+7. Pelajari jurus kedua pada Wen Yu.
+8. Racik Foundation Pill, lalu bertahan dari heavenly tribulation: terus bergerak keluar dari lingkaran.
 
 Petunjuk pemula bisa disembunyikan di Pengaturan.
 
@@ -61,13 +67,52 @@ Saat melanjutkan simpanan, layar **Sejauh ini** mengingatkan ceritanya sampai ma
 
 Gaya gambar juga dipilih di Pengaturan: **2,5D** (seperti melihat dari sudut atas, dengan tepi bayangan lembut, bayangan dari lampu di malam hari, pendar lentera, berkas sinar matahari, dan lantai basah yang memantul saat hujan) atau **Klasik (ringan)**. Bisa diganti kapan saja saat bermain; tempat dan simpananmu tidak berubah.
 
+## Pohon jurus (Dao Tree)
+
+Tekan Y, atau buka dari Tas. Isinya 680 simpul: lima unsur, delapan senjata, lima laku (tubuh, langkah, Qi, sukma, ikatan), dan perpaduannya.
+
+- **Dao Point**: satu tiap naik tahap, tiap bos besar yang pertama kali kalah, tiap bab yang tamat, dan tiap Dao Fruit yang kamu dapat dari cerita. Sampai tamat jumlahnya sekitar 130, jadi kamu harus memilih.
+- **Simpul kecil** menambah angka, sebagian bisa dinaikkan sampai tingkat 3. **Simpul besar** mengubah cara bertarung. **Simpul jurus** membuka jurus aktif baru, semuanya ada 36. **Simpul Dao** butuh 3 poin: kuat sekali, tapi ada bayarannya, dan memilih satu menutup yang lain di kelompoknya.
+- **Bingung?** Tekan Susunan siap pakai dan pilih satu dari enam. Poin yang kamu punya langsung dibagikan ke susunan itu.
+- **Petak jurus**: lima petak di bawah pohon bebas diisi. Jurus senjata hanya keluar kalau senjatanya sedang kamu pegang.
+- **Salah pilih**: simpul di ujung bisa dilepas satu-satu, atau semuanya diatur ulang. Gratis sampai bab 3, sesudah itu bayar spirit stone. Tingkat jurus dari Wen Yu tidak ikut hilang.
+
+## Senjata
+
+Ada delapan jenis, dipasang lewat Tas. Tingkat tempaanmu berlaku untuk semuanya, jadi berganti jenis tidak merugikan. Tiap siluman dan bos punya senjata yang ampuh dan yang kurang mempan, tapi semuanya bisa menang.
+
+| Senjata | Kelebihan | Kelemahan |
+|---|---|---|
+| Jian | Seimbang; pukulan penutup memantulkan peluru | Tidak menonjol di apa pun |
+| Saber | Keras, membuka luka yang makin sakit kalau musuhnya bergerak | Jangkauan pendek |
+| Spear | Jauh, menembus barisan | Melemah kalau kamu dikerumuni |
+| War Hammer | Bikin pusing, menghancurkan kulit batu dan bijih | Sangat lambat |
+| Iron Fan | Mendorong, menangkis peluru, menguatkan jurus angin dan api | Lukanya kecil |
+| Bow | Dari jauh; tarikan penuh menembus dua musuh | Melemah sambil jalan dan dari dekat |
+| Twin Daggers | Sangat cepat, beracun, sakit dari belakang | Harus sangat dekat |
+| Guqin | Nadanya mengejar musuh, menguatkan pendamping dan murid | Luka tiap nadanya kecil |
+
+Mulai bab 4 kamu membawa dua senjata: pasang jenis lain dari Tas dan yang lama jadi siaga, lalu tukar kapan saja dengan K.
+
+## Morning Dew, sekte kecilmu di pulau (bab 1 sampai 8)
+
+Tekan G. Satu urusan terbuka tiap beberapa misi, dan selalu ada yang mengajarimu:
+
+- **Bangunan** (bab 1): Rain Kitchen mempercepat pulih saat bermeditasi, Dew Garden memberi bahan tiap hari, Disciple Hall menambah hasil tugas murid, Dew Gate menguatkan pertahanan. Masing-masing sampai tingkat 3.
+- **Berjualan** (bab 2): pasar, lapak, dan papan pesanan di Lantern Harbor, lalu juga di Misty Valley dan Dragonbone Desert. Cara tawar-menawarnya sama sampai akhir permainan.
+- **Murid** (bab 3): beri tugas, tunggu satu sampai dua hari, terima hasilnya.
+- **Serbuan** (bab 4): bertahan bersama orang-orang sektemu. Kalah cuma menghilangkan panen kebun sehari, dan boleh diulang.
+- **Topeng dan karavan** (bab 5), lalu **sahabat antar pulau** (bab 6): kirim hadiah sekali sehari, dan pulau yang bersahabat ikut membantumu bertahan.
+
+Yang kamu bangun di sini ikut jadi modal awal saat kamu mendirikan sekte di benua.
+
 ## Cerita dan perjalanan
 
-Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lantern Harbor, Misty Valley, Dragonbone Desert, Nine Snows Peak, dan Langit. Wilayah baru terbuka mengikuti cerita.
+Delapan bab pertama (68 misi) berlangsung di enam wilayah: Morning Dew Isle, Thousand Lantern Harbor, Misty Valley, Dragonbone Desert, Nine Snows Peak, dan Langit. Wilayah baru terbuka mengikuti cerita. Di timur selalu tampak Storm Wall, badai yang menutup jalan ke benua Nine Provinces.
 
 - **Cloud Boat**: datangi perahu di tiap wilayah lalu tekan E untuk berlayar. Kamu bebas kembali ke wilayah lama.
 - **Pilihan**: jawabanmu diingat, mengubah perasaan tokoh, dan menentukan akhir cerita.
-- **Jurus berevolusi** di tingkat 3 dan 6. Naikkan tingkatnya di Rak Kitab Wen Yu:
+- **Jurus dasar berevolusi** di tingkat 3, 6, 10, dan 15. Naikkan tingkatnya di Rak Kitab Wen Yu. Dua wujud pertamanya:
   - Fireball → Blazing Lotus → Nine Suns Inferno
   - Frost Palm → Glacial Bloom → Absolute Zero Domain
   - Heavenly Thunder → Chain Lightning → Tribulation Dragon
@@ -79,7 +124,7 @@ Ceritanya delapan bab (54 misi) di enam wilayah: Morning Dew Isle, Thousand Lant
 
 ## Babak dua: membangun sekte (bab 9 sampai 20)
 
-Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dekat perpustakaan. Kalau mulai dari awal, tamatkan delapan bab dulu.
+Terbuka sesudah delapan bab pertama tamat: temui Wen Yu di dekat perpustakaan. Kalau simpanan lamamu sudah sampai di situ, langsung saja.
 
 - **Benua Nine Provinces**: 63 daerah dengan kota, pasar, dan kekaisaran. Berjalan ke tepi daerah untuk menyeberang ke daerah sebelah. Angka merah di peta berarti musuhnya jauh lebih kuat darimu.
 - **Jalan otomatis**: tekan O atau klik kotak misi di kanan layar, sejak bab pertama. Kamu berjalan sendiri ke tujuan misi, juga menyeberang daerah. Berhenti kalau kamu menekan tombol gerak, diserang, atau sampai. Di peta daerah (M, lalu Tab), klik satu titik untuk berjalan ke sana.
@@ -104,7 +149,7 @@ Terbuka sesudah tamat babak satu. Buka simpanan lamamu, lalu temui Wen Yu di dek
 
 Ada tiga slot di layar judul. Tiap slot bisa dilanjutkan, disalin ke slot lain, dimulai dari awal, atau dihapus; yang menghilangkan simpanan selalu minta tekan dua kali. Simpanan versi sebelumnya ada di slot 1.
 
-Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara. Sebelum versi baru menulis ulang simpanan lama untuk pertama kali, aslinya disalin menjadi `save_v<versi>.json` di folder yang sama. Kalau berkas simpanan rusak, cadangannya dipakai dan kamu diberi tahu.
+Simpanan dari versi 1.0.0 tetap terpakai dan dilanjutkan dari titik cerita yang setara. Di 4.0, simpanan lama langsung menerima semua Dao Point, Dao Fruit, dan senjata dari bagian cerita yang sudah kamu lewati; tekan Y untuk membaginya. Sebelum versi baru menulis ulang simpanan lama untuk pertama kali, aslinya disalin menjadi `save_v<versi>.json` di folder yang sama. Kalau berkas simpanan rusak, cadangannya dipakai dan kamu diberi tahu.
 
 ## Kesulitan
 

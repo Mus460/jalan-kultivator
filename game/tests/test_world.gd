@@ -15,10 +15,10 @@ func _initialize() -> void:
 		if a.begins_with("--seeds="): seeds = a.substr(8).split(",")
 	for sd in seeds: _run(int(sd), out)
 	W.reset()
-	load("res://world/world_gen.gd").new().generate(7)
+	load("res://world/gen_embun.gd").new().generate(7)
 	var a: Array = [W.height, W.obj, W.ground, W.crystals.duplicate()]
 	W.reset()
-	load("res://world/world_gen.gd").new().generate(7)
+	load("res://world/gen_embun.gd").new().generate(7)
 	_ok(a == [W.height, W.obj, W.ground, W.crystals], "deterministik")
 	print("HASIL: ", "LULUS" if fails == 0 else "%d GAGAL" % fails)
 	quit(mini(fails, 1))
@@ -31,7 +31,7 @@ func _ok(c: bool, what: String) -> void:
 func _run(sd: int, out: String) -> void:
 	W.reset()
 	var t0 := Time.get_ticks_msec()
-	load("res://world/world_gen.gd").new().generate(sd)
+	load("res://world/gen_embun.gd").new().generate(sd)
 	var ms := Time.get_ticks_msec() - t0
 	_ok(ms < 4000, "waktu %d ms" % ms)
 	var reach := _reach()

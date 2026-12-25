@@ -291,7 +291,7 @@ func _build(i: int) -> void:
 			c.cover = Rect2(q.x - s.x * 0.5 + 5, q.y - s.y + 4, s.x - 10, s.y - 12)
 	if World.solid[i] or burning or o == World.O.ROCK: return
 	var g: int = World.ground[i]
-	if World.miring and g == World.G.BRIDGE and World.water[i] > 0.1: _rel(c, i, tx, ty)
+	if World.miring and g == World.G.BRIDGE and World.water[i] > 0.1 and World.peta != "langit": _rel(c, i, tx, ty)
 	if World.water[i] > 0.1:
 		if World.water[i] < 0.6 and o == World.O.NONE and _h(i, 3) % 100 < 38 and _lush(i):
 			for k in 1 + _h(i, 4) % 3:
@@ -305,7 +305,7 @@ func _build(i: int) -> void:
 	for k in n:
 		_put(c, "tuft", _h(i, 40 + k), Vector2(tx * 16 + 2 + _h(i, 50 + k) % 13, ty * 16 + 3 + _h(i, 60 + k) % 13), 2.2, GRASS, 0, false)
 
-## Pagar merah di tepi jembatan yang menghadap air.
+## Pagar merah di tepi jembatan yang menghadap air. Jembatan kota langit dari marmer yang patah, jadi tidak berpagar.
 func _rel(c: Cell, i: int, tx: int, ty: int) -> void:
 	for a: Array in [["rel_x", -N, Vector2(8, 1)], ["rel_x", N, Vector2(8, 15)], ["rel_y", -1, Vector2(1, 16)], ["rel_y", 1, Vector2(15, 16)]]:
 		var j: int = i + a[1]

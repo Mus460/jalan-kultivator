@@ -138,7 +138,12 @@ func _on_popup(p: Vector2, amount: int, el: String, on_player: bool) -> void:
 			q.s = teks.call(q.n)
 			return
 	if _pops.size() >= 40: _pops.pop_front()
-	_pops.append({p = o + Vector2(randf_range(-4, 4), -20), v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = teks.call(n), c = col, n = n, o = o})
+	var at := o + Vector2(randf_range(-4, 4), -20)
+	var y := at.y
+	for i in range(_pops.size() - 1, -1, -1):      # angka lama di tempat yang sama naik sebaris
+		var q := _pops[i]
+		if absf(q.p.x - at.x) < 22.0 and absf(q.p.y - y) < 8.0: q.p.y = y - 8.0; y = q.p.y
+	_pops.append({p = at, v = Vector2(randf_range(-22, 22), -72), t = 0.0, s = teks.call(n), c = col, n = n, o = o})
 
 func _disc(r: float) -> Vector2:
 	var d := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * r

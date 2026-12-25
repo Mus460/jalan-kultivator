@@ -6,6 +6,7 @@ const D := preload("res://logic/data.gd")
 const Wil := preload("res://logic/sekte/data/wilayah.gd")
 const Barang := preload("res://logic/sekte/data/barang.gd")
 const Ranah := preload("res://logic/sekte/data/ranah.gd")
+const Senjata := preload("res://logic/jurus/senjata.gd")
 const BELI := 1.12
 const JUAL := 0.80
 const JUAL_MAKS := 0.90
@@ -32,9 +33,15 @@ const BERITA := {
 }
 static var _faktor := {}             # "daerah|barang" -> pengali provinsi; tabel tetap, jadi aman disimpan sekali
 static var _target := {}             # kota -> {barang: stok wajar}
+static var _asal := {}               # barang -> [daerah penghasil]; seluruh benua disisir sekali per barang
+static var _pasaran := {}            # kota -> [barang benua]; jangan diubah pemanggil
 
 func baru() -> void:
 	s = {"stok": {}, "belanja": {}, "berita": [], "kios": {}, "karavan": [], "no": 0, "modal": {}, "laba": 0, "sampai": 0}
+
+func muat(d: Dictionary) -> void:
+	super(d)
+	for kota: String in s.stok: for id: String in s.stok[kota].keys(): if not _dijual(kota, id): s.stok[kota].erase(id)      # daftar dagangan bisa berubah antar versi
 
 func _tolak(t: String) -> bool:
 	Bus.toast.emit(t)
@@ -44,8 +51,10 @@ func _tolak(t: String) -> bool:
 static func _kota_ada(kota: String) -> bool: return Wil.kota(kota)
 
 static func _sumber(id: String) -> Array:
-	var prov: String = PERAJIN.get(D.ITEMS[id].kind, "")
-	return Wil.W.keys().filter(func(w: String) -> bool: return Wil.hasil(w).has(id) or Wil.provinsi(w) == prov)
+	if not _asal.has(id):
+		var prov: String = PERAJIN.get(D.ITEMS[id].kind, "")
+		_asal[id] = Wil.W.keys().filter(func(w: String) -> bool: return Wil.hasil(w).has(id) or Wil.provinsi(w) == prov)
+	return _asal[id]
 
 static func faktor(daerah: String, id: String) -> float:
 	if Wil.PULAU.has(daerah): return FAKTOR_PULAU
@@ -60,6 +69,16 @@ static func faktor(daerah: String, id: String) -> float:
 		_faktor[k] = f
 	return _faktor[k]
 
+## Barang benua yang dikenal pasar kota itu. Pedang ada di mana-mana; dari tujuh jenis senjata lain tiap kota cuma punya satu pandai besi,
+## supaya 35 senjata itu tidak melipatgandakan uang yang bisa diambil dari satu putaran dagang.
+static func pasaran(kota: String) -> Array:
+	if not _pasaran.has(kota): _pasaran[kota] = _hitung_pasaran(kota)
+	return _pasaran[kota]
+static func _hitung_pasaran(kota: String) -> Array:
+	var lain: Array = Senjata.AWALAN.keys().slice(1)
+	var khusus: String = lain[posmod(Wil.W.keys().filter(Wil.kota).find(kota), lain.size())]
+	return Barang.B.keys().filter(func(id: String) -> bool: return D.ITEMS[id].kind != "senjata" or id.left(3) in ["ped", khusus])
+
 ## Barang yang diperdagangkan kota itu -> stok wajarnya. Bahan khas hanya di provinsinya; barang langka hanya di kota besar.
 static func _tabel(kota: String) -> Dictionary:
 	if _target.has(kota): return _target[kota]
@@ -67,7 +86,7 @@ static func _tabel(kota: String) -> Dictionary:
 	if not _kota_ada(kota): return out
 	var ibukota := Wil.punya(kota, "ibukota")
 	var besar := 1.0 + Wil.tingkat(kota) / 3.0 + (2.0 if ibukota else 0.0)
-	for id: String in Barang.LAMA.keys() + ([] if Wil.PULAU.has(kota) else Barang.B.keys()):
+	for id: String in Barang.LAMA.keys() + ([] if Wil.PULAU.has(kota) else pasaran(kota)):
 		if not Barang.dagang(id) or not ibukota and Barang.tk(id) > Wil.tingkat(kota) + 3: continue
 		if D.ITEMS[id].kind == "khas" and Wil.PROVINSI[Wil.provinsi(kota)].khas != id: continue
 		out[id] = maxi(2, roundi(besar * 400.0 / pow(Barang.harga(id), 0.75) * (1.5 if faktor(kota, id) < 1.0 else 1.0)))

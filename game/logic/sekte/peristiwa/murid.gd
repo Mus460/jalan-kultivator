@@ -119,4 +119,13 @@ const P := {
 			{"t": "Lain kali tanya dulu orangnya mau dibuat seperti apa.", "setia": 3, "isi": ["Sudah kutanya. Katanya, 'Yang mirip.'", {"w": "", "t": "Tidak ada yang bisa membantah. Besoknya antrean pemesan boneka lebih panjang daripada antrean makan."}]},
 			{"t": "Pajang semuanya di kios. Orang luar pasti suka.", "uang": 90, "setia": -2, "isi": [{"w": "", "t": "Laku sebelum siang. Sejak itu orang di Dewmarket menyapa para murid dengan 'Oh, yang hidungnya besar, ya?'"}]},
 			{"t": "Buatkan bonekaku juga, sejujur-jujurnya.", "nama": -1, "setia": 5, "isi": ["Sudah lama jadi. Aku menunggu diminta.", {"w": "", "t": "Bonekanya sedang bersemedi dengan nasi menempel di pipi. Lima orang yang tadi tersinggung tertawa sampai harus berpegangan pada meja."}]}]}]},
+
+	"bukan_pedang": {"judul": "Tiga Pedang Patah", "jika": "sekte:bangunan:tempa:1 & sesudah:misi_pertama", "di": "rumah", "jeda": 110, "orang": true, "isi": [
+		"{murid} berdiri di depan Sword Forge sejak pagi. Di kakinya ada tiga pedang latihan, dan semuanya patah di gagang.",
+		{"w": "gutao", "t": "Dia memegang pedang seperti orang memegang sapu. Aku tahu, soalnya caraku memegang sapu juga begitu."},
+		{"pilih": [
+			{"t": "Tempakan tombak. Gagangnya kan mirip sapu.", "barang": {"ore": -4, "kayu": -1}, "orang": {"setia": 7, "jasa": 5, "riwayat": "Menaruh pedang dan memilih tombak."}, "isi": ["Besoknya {murid} menusuk sasaran tepat di tengah dari ujung halaman. Lalu dia menyapu halamannya sekalian, pakai tombak yang sama."]},
+			{"t": "Pukul saja pakai palu tukang. Cocok nggak?", "orang": {"setia": 4, "luka": 1, "riwayat": "Sekali mencoba palu tukang, dan jempolnya masih ingat."}, "nama": 2, "isi": ["Sasarannya hancur, tiangnya hancur, dan jempolnya bengkak. {murid} tertawa paling keras dari semua yang menonton."]},
+			{"t": "Latihan pedang lagi, seribu ayunan.", "orang": {"setia": -4, "bakat": 2, "riwayat": "Mengayun pedang seribu kali dengan gagang diikat tali."}, "isi": ["Ayunan keseribu akhirnya lurus. {murid} tidak bisa memegang sumpit selama dua hari."]},
+			{"t": "Biar dia pilih sendiri dari rak senjata.", "orang": {"setia": 5}, "isi": [{"acak": [[2, [{"w": "", "t": "{murid} mengambil kecapi. Suaranya sumbang, tapi ayam satu halaman mendadak berbaris rapi."}]], [2, [{"w": "", "t": "{murid} mengambil kipas besi. Sekali kibas, semua jemuran pindah ke gunung sebelah."}]], [1, [{"w": "", "t": "{murid} lama sekali melihat rak itu, lalu mengambil sapu. Old Gu tidak bilang apa-apa, tapi hari itu dia tersenyum terus."}]]]}]}]}]},
 }

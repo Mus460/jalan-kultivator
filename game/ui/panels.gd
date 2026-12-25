@@ -309,7 +309,7 @@ func _act(text: String, ok: bool, why: String, cb: Callable) -> void:
 func _bag() -> void:
 	_frame(Vector2(1480, 940), "Tas", "囊")
 	var strip := K.hbox(36)
-	for p in [["Ranah", GS.stage_name()], ["Darah", K.num(GS.max_hp())], ["Qi", K.num(GS.max_qi())], ["Serangan", K.num(GS.atk())], ["Pedang", "+%d" % GS.sword], ["Akar", EL_NAME.get(GS.root_element, "-")]]:
+	for p in [["Ranah", GS.stage_name()], ["Darah", K.num(GS.max_hp())], ["Qi", K.num(GS.max_qi())], ["Serangan", K.num(GS.atk())], [_senjata(GS.alat.senjata).n, "+%d" % GS.sword], ["Akar", EL_NAME.get(GS.root_element, "-")]]:
 		var h := K.hbox(10)
 		h.add_child(K.label(p[0], 22, K.MUTED)); h.add_child(K.label(p[1], 24, K.JADE))
 		strip.add_child(h)
@@ -333,6 +333,10 @@ func _fill_bag(to_action := false) -> void:
 			r.append({"id": id, "icon": id, "name": D.ITEMS[id].name, "sub": "Pil untuk murid" if id in PIL_MURID else JENIS_TAS.get(D.ITEMS[id].kind, ""), "right": "×%d" % n if URUTAN_CARI[urutan_] != "Harga" else "%s sebuah" % K.num(GS.harga_umum(id)), "n": n, "h": GS.harga_umum(id), "dim": n == 0})
 	_sajikan(r, "Tasmu masih kosong. Petik Spirit Dew Grass di padang dengan %s, atau kalahkan siluman untuk mendapat bahan." % Bus.tombol("interact"), to_action)
 
+func _senjata(id: String) -> Dictionary: return D.Senjata.SENJATA[D.Senjata.jenis(id)]
+func _sifat(id: String) -> void:
+	if D.ITEMS[id].kind == "senjata": detail.add_child(K.para("%s: %s Lemahnya: %s" % [_senjata(id).n, _senjata(id).sifat, _senjata(id).lemah], 22, K.GOLD))
+
 ## Tambahan dari satu alat, misalnya "Serangan +8%".
 func _bonus_alat(id: String) -> String:
 	var a: Dictionary = D.ALAT[D.ITEMS[id].kind]
@@ -343,6 +347,7 @@ func _detail_bag(id: String) -> void:
 	if slot != id:
 		var kini: Dictionary = D.ITEMS[GS.alat[slot]]
 		_title_block(GS.alat[slot], kini.name, "Senjata siaga, tukar dengan " + Bus.tombol("ganti") if slot == "siaga" else "Sedang dipakai", kini.desc)
+		_sifat(GS.alat[slot])
 		_stat("Tambahan", _bonus_alat(GS.alat[slot]))
 		_act("Lepas", true, "", func() -> void:
 			GS.lepas_alat(slot)
@@ -363,9 +368,7 @@ func _detail_bag(id: String) -> void:
 	detail.add_child(K.para("Tidak bisa dijual dan tidak ikut disetor sekaligus. Memakai, meracik, membangun, misi, dan hadiah tetap bisa." if terkunci else "Dikunci supaya tidak terjual atau ikut disetor tanpa sengaja.", 20, K.GOLD if terkunci else K.MUTED))
 	if GS.item_count(id) == 0: return
 	if GS.alat.has(it.kind):
-		if it.kind == "senjata":
-			var s: Dictionary = D.Senjata.SENJATA[D.Senjata.jenis(id)]
-			detail.add_child(K.para("%s: %s Lemahnya: %s" % [s.n, s.sifat, s.lemah], 22, K.GOLD))
+		_sifat(id)
 		_stat("Tambahan", _bonus_alat(id))
 		if GS.alat[it.kind] != "": _stat("Yang dipakai sekarang", _bonus_alat(GS.alat[it.kind]))
 		_act("Pakai", true, "", func() -> void:
@@ -431,7 +434,7 @@ func _shop() -> void:
 	var tabs := K.hbox(10)
 	var grp := ButtonGroup.new()
 	for i: int in [2] if not warung else [0, 1, 2] if di == "pedagang" else [0, 1]:      # perajin kota dan Sword Forge hanya menempa
-		var b := K.button(["Beli", "Jual", "Tempa pedang"][i], func(): tab = i; sel = 0; _fill_shop())
+		var b := K.button(["Beli", "Jual", "Tempa senjata"][i], func(): tab = i; sel = 0; _fill_shop())
 		b.toggle_mode = true
 		b.button_group = grp
 		b.custom_minimum_size.x = 200
@@ -447,7 +450,7 @@ func _shop() -> void:
 func _fill_shop(to_action := false) -> void:
 	var r := []
 	if tab == 2:
-		r.append({"id": "sword", "icon": "sword", "name": "Pedang", "sub": "Tempaan sekarang", "right": "+%d" % GS.sword})
+		r.append({"id": "sword", "icon": "sword", "name": "Tempaan", "sub": "Berlaku untuk semua senjatamu", "right": "+%d" % GS.sword})
 	else:
 		for id in D.ITEMS:
 			var it: Dictionary = D.ITEMS[id]
@@ -459,7 +462,7 @@ func _fill_shop(to_action := false) -> void:
 func _detail_shop(id: String) -> void:
 	if tab == 2:
 		var mx: bool = GS.sword >= D.SWORD_MAX
-		_title_block("sword", "Pedang +%d" % GS.sword, "Serangan %s" % K.num(GS.atk()), "Boss Qian menempa sambil bernyanyi. Nyanyiannya tidak bisa ditolak." if not arg is String or arg == "pedagang" else "Baja dipukul tipis, dilipat, lalu dipukul lagi. Makin sering dilipat, makin jarang patah.")
+		_title_block("sword", "Tempaan +%d" % GS.sword, "Serangan %s" % K.num(GS.atk()), "Boss Qian menempa sambil bernyanyi. Nyanyiannya tidak bisa ditolak." if not arg is String or arg == "pedagang" else "Baja dipukul tipis, dilipat, lalu dipukul lagi. Makin sering dilipat, makin jarang patah.")
 		if mx:
 			detail.add_child(K.para("Tempaan sudah mencapai puncaknya.", 24, K.GOLD))
 			return
@@ -793,7 +796,7 @@ func _detail_semedi(n: int) -> void:
 		ui.hud.banner("%d hari berlalu" % h.hari, h.sebab if h.sebab != "" else "Kamu membuka mata. Tehmu sudah dingin."))
 
 # ---------- perjalanan ----------
-const DERMAGA_DI := {PetaBenua.PELABUHAN: Vector2(404, 184), PetaBenua.RUMAH: Vector2(438, 120)}      # daerah benua yang punya dermaga, di peta_dunia.png
+const DERMAGA_DI := {PetaBenua.PELABUHAN: Vector2(412, 184), PetaBenua.RUMAH: Vector2(440, 122)}      # daerah benua yang punya dermaga, di peta_dunia.png
 const PANTAI := [433, 422, 420, 422, 424, 412, 404, 404, 409, 411, 405, 395, 393, 396, 399, 399, 390, 385, 385, 381, 391, 386, 380, 381, 389, 396, 392, 388, 389, 391]      # tepi barat benua di peta_dunia.png: x tiap 6 baris mulai y 70
 
 ## Sebelum benua terbuka orang pulau cuma tahu bentuknya; badainya menutupi, dan menipis tiap nadi sembuh.

@@ -284,7 +284,7 @@ func _hangatkan() -> void:
 			n.draw_multiline(p, c)
 			n.draw_colored_polygon(p, c)
 			n.draw_circle(p[2], 2.0, c)
-			RenderingServer.frame_post_draw.connect(n.queue_free, CONNECT_ONE_SHOT))   # bertahan sampai benar-benar tergambar sekali
+			if not RenderingServer.frame_post_draw.is_connected(n.queue_free): RenderingServer.frame_post_draw.connect(n.queue_free, CONNECT_ONE_SHOT))   # bertahan sampai benar-benar tergambar sekali
 
 func _mod(n: String, path: String, parent: Node) -> Node:
 	if not ResourceLoader.exists(path):

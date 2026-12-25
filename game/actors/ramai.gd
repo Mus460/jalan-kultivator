@@ -1037,6 +1037,7 @@ func _jawab(o: Orang) -> String:
 
 ## Orang pulau: badai di timur, kejadian terakhir di pulau mereka, lalu keseharian.
 func _jawab_pulau(o: Orang) -> String:
+	if o.jenis == "murid_lain" and World.tempat.has("kemah_void") and o.pos.distance_to(World.tempat.kemah_void) < 230.0: return _pilih(Kata.KEMAH_VOID)
 	if o.jenis == "anak": return _pilih(Kata.ANAK_PULAU)
 	if _topeng != "" and randf() < 0.35: return _pilih(Kata.SAMAR[_topeng])
 	if _hujan and randf() < 0.4: return _pilih(Kata.BASAH)
@@ -1086,7 +1087,8 @@ func _cari_bidik() -> void:
 	for y in range(c.y - 1, c.y + 2):
 		for x in range(c.x - 1, c.x + 2):
 			if World.inside(Vector2i(x, y)) and World.HARVEST.has(World.obj[y * N + x]) and p.distance_to(World.center(Vector2i(x, y))) < 26.0: return
-	_gedung = World.buildings.any(func(b: Dictionary) -> bool: return b.has("no") and p.distance_to(p.clamp(Vector2(b.tapak.position * 16), Vector2(b.tapak.end * 16))) < 20.0)
+	_gedung = World.buildings.any(func(b: Dictionary) -> bool: return b.has("no") and p.distance_to(p.clamp(Vector2(b.tapak.position * 16), Vector2(b.tapak.end * 16))) < 20.0) \
+		or World.tempat.keys().any(func(k: String) -> bool: return (k.begins_with("rintis_") and Sekte.rintis.terbuka("bangun") or k in ["pasar", "papan"] and Wil.PULAU.has(World.peta) and Sekte.dagang()) and p.distance_to(World.tempat[k]) < 44.0)      # sama dengan _titik_buka di hud.gd
 	var best := SAPA
 	for o in _orang:
 		if not o.tampak or not o.ada or o.masuk or o.peran == "tamu": continue
@@ -1125,9 +1127,10 @@ func _gambar_tulisan() -> void:
 		K.text_mid(_tulis, "isi", kunci, Vector2(x + 7 + kw * 0.5, p.y), 22, K.INK)
 		K.text_at(_tulis, "isi", t, Vector2(x + 17 + kw, p.y + 9), 24, K.PAPER)
 		pakai.append(Rect2(x, p.y - 22, w + 58, 44))
-	if _gedung and _pemain():      # petunjuk gedung milik HUD
-		var p := _di_layar(_pemain().position, 44.0)
-		pakai.append(Rect2(p.x - 220, p.y - 34, 440, 68))
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud and hud.prompt and hud.prompt.visible: pakai.append(hud._kotak_prompt())      # petunjuk tombol selalu terbaca
+	if hud and hud.ada_spanduk(): return      # nama peta dulu, celetukan belakangan
+	if _pemain(): pakai.append(Rect2(_di_layar(_pemain().position, 34.0) - Vector2(36, 0), Vector2(72, 130)))      # wajah pemain jangan tertutup
 	for o in _orang:
 		if o.ucap == "" or not o.tampak: continue
 		var p := _di_layar(o.pos, 24.0 if o.lembar.begins_with("o_anak") else 34.0).round()

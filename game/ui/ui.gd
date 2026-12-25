@@ -15,7 +15,7 @@ const GEDUNG := {
 	"aula": "sekte", "gudang": "gudang", "perbendaharaan": "gudang", "tenun": "bengkel", "dermaga": "layar", "leluhur": "leluhur", "sekolah": "keluarga", "aula_misi": "misi", "paviliun_tamu": "faksi",
 	"kuil_dewa": "dewa", "barak": "perang", "tembok": "perang", "menara": "perang", "formasi": "perang", "asrama": "murid", "arena": "murid", "klinik": "murid", "pustaka": "learn", "kedai_teh": "kabar",
 	"pasar": [["Pasar, kios, dan karavan", "pasar"], ["Gelar lapak sendiri", "lapak"]], "alkimia": [["Pesanan untuk murid", "bengkel"], ["Racik sendiri", "craft"]],
-	"tempa": [["Pesanan untuk murid", "bengkel"], ["Tempa pedangmu", "shop"]], "meditasi": [["Semedi panjang", "semedi"]], "urat_roh": [["Semedi panjang", "semedi"]],
+	"tempa": [["Pesanan untuk murid", "bengkel"], ["Tempa senjatamu", "shop"]], "meditasi": [["Semedi panjang", "semedi"]], "urat_roh": [["Semedi panjang", "semedi"]],
 	"rumah_ketua": [["Keluarga", "keluarga"], ["Semedi panjang", "semedi"]],
 }
 ## Pengenalan bertahap: satu kalimat saat layar ini pertama kali dibuka.
@@ -318,7 +318,8 @@ func _on_started() -> void:
 	hud.for_panel("")
 	get_tree().paused = false
 	if GS.tunda != "":      # permainan ditutup di tengah adegan: putar lagi
-		var q: Dictionary = D.SIDE[GS.tunda] if D.SIDE.has(GS.tunda) else D.QUESTS[D.misi(GS.tunda)]
+		var i := D.misi(GS.tunda)
+		var q: Dictionary = D.QUESTS[i] if i >= 0 and (i == GS.quest - 1 or not D.SIDE.has(GS.tunda)) else D.SIDE[GS.tunda]      # "papan_nama" dipakai misi bab 9 dan kisah Captain Meng
 		open("talk", {"id": q.npc, "lines": q.done})
 	elif Sekte.lapak.s.sesi.get("kota", "") == World.peta: open("lapak")      # ditutup saat berjualan: tikarnya masih tergelar, barangnya jangan hilang diam-diam
 	elif _lanjut and pembuka and cfg.ringkas: open("sejauh")

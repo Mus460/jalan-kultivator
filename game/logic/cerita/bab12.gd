@@ -52,8 +52,10 @@ const QUESTS := [
 			{"w": "", "t": "Dua puluh lima orang berbaris di depan barak. Lebih tepatnya, dua puluh lima orang berdiri di tempat yang berbeda-beda sambil merasa sudah berbaris."},
 			"Sudah kudata. Sembilan bekas pengawal kafilah. Lima petani. Sebelas orang bekas penjaga tol Willow Bridge.",
 			{"w": "kau", "t": "Sebelas orang dari Willow Bridge? Mereka pindah ke sini?"},
-			"Gaji mereka telat empat bulan. Mereka tidak marah pada Liu Sanqian. Katanya orang itu menjual kasurnya sendiri untuk bayar bulan kelima. Habis itu tidak ada lagi yang bisa dijual.",
+			"Gaji mereka telat empat bulan. Mereka tidak marah pada Liu Sanqian. Katanya orang itu sampai menjual kasurnya sendiri untuk membayar separuhnya. Habis itu tidak ada lagi yang bisa dijual.",
 			{"w": "yuze", "t": "Pegang tombaknya jangan seperti pegang jemuran! Kaki dibuka! Bukan selebar itu! Kalian ini mau perang atau mau melahirkan?", "r": "marah"},
+			{"w": "yuze", "t": "Spear itu menang dari jauh. Kalau tiga musuh sudah menempel di badanmu, yang kamu pegang tinggal tiang jemuran. Jadi rapatkan barisan, dan jaga yang di sebelahmu!", "r": "marah"},
+			{"w": "yuze", "t": "Master juga, jangan cuma menonton. Di cabang Spear ada jurus Forest of Spears. Satu orang menjatuhkan tombak sebaris. Kita ini sedang kekurangan orang, jadi menurutku cocok."},
 			{"w": "", "t": "Tidak ada yang menyuruh Yuze melatih mereka. Dia di sana sejak subuh. Kalau ditanya, katanya dia cuma tidak tahan melihat sesuatu dikerjakan dengan jelek."},
 			{"jam": 0.86}, {"gambar": "cg_b12_1"},
 			{"w": "", "t": "Lalu bulan mati datang. Dari atas gerbang, kamu melihatnya lebih dulu sebagai satu titik kuning di jalan barat. Lalu sepuluh. Lalu ratusan. Barisan obor itu meliuk naik di kaki gunung seperti ular yang tidak ada ekornya."},
@@ -87,7 +89,7 @@ const QUESTS := [
 			"fangyu": ["Tali di tangga itu aku yang ikat, Master. Simpul nelayan, makin ditarik makin kencang. Waktu di pulau cuma buat satu perahu perompak, sekarang kubikin sebelas. Jangan dicoba, ya. Aku sudah, dan aku baru dilepas tadi pagi."],
 			"gutao": ["Hari serangannya ada di panel sekte, di bagian perang. Kalau malas menunggu, bersemedi saja di rumah, nanti kubangunkan. Outer Gate & Wall juga membantu, dan tembok tidak pernah minta gaji.", "Kalau malam pertama kita kalah, ya, kita sapu lagi. Mereka juga capek. Yang kedua biasanya lebih sedikit."],
 			"xiaoman": ["Aku udah nyiapin tali di tangga, ember di atas pintu, sama kacang di lantai. Master jangan lewat tangga timur, ya. Sama tangga barat. Sama pintu."],
-			"heshi": ["Gerbang, aku yang jaga. Batu itu aku yang bawa. Tidak boleh patah lagi."],
+			"heshi": ["Gerbang, aku yang jaga. Batu itu aku yang bawa. Tidak boleh patah lagi.", "Aku belajar Black Tortoise Shell. Tempurungnya jadi. Jenderal di dalam."],
 			"yuze": ["Aku di depan. Bukan karena peduli, ya. Di depan lampunya paling banyak."],
 			"qian7": ["Aku menghafal wajah mereka. Yang di kanan membawa lukisan kecil anaknya. Tolong jangan dipukul terlalu keras."]},
 		"done": [
@@ -102,7 +104,7 @@ const QUESTS := [
 				{"w": "", "t": "Katanya juga, begitu melihat anak-anak Cloudrest di atas tembok, Ketua Liu berhenti lama sekali. 'Kukira isinya orang kaya,' katanya. 'Ternyata isinya sama seperti kita.'"}],
 			"lain": [
 				{"w": "", "t": "Yang paling tua akhirnya bicara. Yang menyewa mereka orang berjubah merah dengan cap matahari. Willow Bridge juga ditagih orang yang sama, katanya, dan malam itu Liu Sanqian berdiri di jembatannya menahan mereka lewat selama satu jam."},
-				{"w": "", "t": "'Dia cuma sendirian, Tuan. Dia teriak-teriak soal tarif. Kami semua disuruh bayar tol satu-satu. Kami jadi telat, dan obornya tinggal separuh waktu sampai di sini.'"}]},
+				{"w": "", "t": "'Dia cuma sendirian, Ketua. Dia teriak-teriak soal tarif. Kami semua disuruh bayar tol satu-satu. Kami jadi telat, dan obornya tinggal separuh waktu sampai di sini.'"}]},
 			{"pilih": [
 				{"t": "Beri mereka beras, lalu antar pulang.", "sekte": {"gudang": {"beras": -20}, "nama": 6, "setia": 2}, "isi": [{"w": "gutao", "t": "Beras, dua karung, untuk orang yang semalam mau membakar kita. ...Sudah kutulis di kolom perbaikan. Di kolom kerugian rasanya kurang cocok."}]},
 				{"t": "Kalian boleh kerja di sini kalau mau. Gajinya tidak telat.", "sekte": {"prajurit": 7, "nama": 3}, "isi": [{"w": "", "t": "Ketujuh orang itu saling pandang. Yang paling tua bertanya pelan apakah makannya memang tiap hari. He Shi mengisi lagi mangkuknya. Itu jawabannya."}]},
@@ -119,7 +121,7 @@ const QUESTS := [
 			{"w": "", "t": "Sejak kalian punya daerah di luar gunung, tiap pagi ada antrean di depan aula. Bukan antrean orang mau melawan. Antrean orang yang membawa keluhan."},
 			"Sumur kering, satu. Batas sawah, empat. Suami hilang, satu, tapi istrinya minta jangan dicari. Selamat, Ketua. Punya daerah itu ternyata begini.",
 			{"w": "", "t": "Yang paling depan seorang nenek membawa kantong kecil. Dia menumpahkan isinya ke mejamu: beberapa keping spirit stone, satu kancing, dan sebutir telur."},
-			{"w": "", "t": "'Ini tol untuk lewat depan gerbang, Tuan,' katanya. 'Sisanya bulan depan. Tolong jangan pintunya yang diambil. Kemarin-kemarin yang diambil pintunya.'"},
+			{"w": "", "t": "'Ini tol untuk lewat depan gerbang, Ketua,' katanya. 'Sisanya bulan depan. Tolong jangan pintunya yang diambil. Kemarin-kemarin yang diambil pintunya.'"},
 			{"pilih": [
 				{"t": "Tidak ada tol, Nek. Telurnya dibawa pulang.", "sekte": {"resah": -8, "nama": 5}, "isi": [{"w": "", "t": "Nenek itu tidak pergi-pergi. Rupanya dia menunggu jebakannya. Setelah lama tidak ada apa-apa, dia menaruh telur itu di sebelah Jenderal, menepuk kepalanya, dan pulang."}, {"w": "heshi", "t": "Jenderal jantan, Nek."}]},
 				{"t": "Pajak tetap ada, tapi sedikit, dan sumurnya kami perbaiki dulu.", "sekte": {"resah": -4, "kas": 200, "nama": 3}, "isi": [{"w": "", "t": "Nenek itu memandangmu curiga. 'Sumurnya dulu, baru bayar?' Kamu mengangguk. Dia berpikir, lalu mengambil lagi uangnya dan meninggalkan kancingnya sebagai jaminan."}, "Kancing, satu. Kucatat sebagai kepercayaan. Belum pernah ada kolomnya, jadi baru saja kubuat."]},
@@ -163,7 +165,7 @@ const QUESTS := [
 			"Ketua. Kalau sempat ke Willow Bridge... aku mau lihat buku tua orang itu. Sekali saja. Yang ada tulisan 'belum' itu."]},
 
 	{"id": "tetangga_baru", "title": "Belum", "desc": "Jalan ke Willow Bridge, satu daerah di sebelah barat Cloudrest Peak, lalu temui Liu Sanqian di jembatannya.", "type": "talk", "npc": "liusan", "peta": "w53",
-		"reward": {"stone": 2000, "teh": 15, "beras": 40, "xp": 55000},
+		"reward": {"stone": 2000, "teh": 15, "beras": 40, "tom3": 1, "xp": 55000},
 		"say": {
 			"gutao": ["Ke barat, Ketua, satu daerah saja. Jalan sampai tepi peta. Aku tidak ikut. Kalau ternyata angkanya cuma kebetulan, aku lebih suka mendengarnya sambil duduk."],
 			"xiaoman": ["Mau ke tempat Pak Liu? Bilangin, suratnya masih di aku. Eh, jangan deh. Taruh aja di kantongnya, pelan-pelan. Master udah kuajari, kan?"]},
@@ -186,6 +188,8 @@ const QUESTS := [
 			"Belum PULANG. Bukan belum bayar. Leluhurku, Liu Tingfeng, penjaga jembatan. Tiap tahun baru dia buka halaman itu dan menulis lagi di bawahnya. Lihat. Tahun pertama, belum pulang. Tahun kedua, belum pulang. Sampai tulisannya gemetar.",
 			{"musik": "duka"},
 			"Malam itu ada yang mengejar mereka dari langit. Dia disuruh memotong jembatannya. Dia tidak mau. Dia berdiri di sini, di tempat kamu berdiri sekarang, sampai yang terakhir lewat. Terus dia menghitungnya, biar nanti kalau pulang, ketahuan siapa yang kurang.",
+			{"w": "", "t": "Dia mencabut sesuatu dari balik papan jembatan. Sebuah Spear, gagangnya hitam karena tangan orang. Selama ini keluarga Liu memakainya untuk mengganjal pintu loket."},
+			"Ini tombaknya. Orang bilang Spear lemah kalau dikepung, dan memang benar. Tapi dia menempuh Dao of the Surrounded General, ujung cabang Spear di Dao Tree. Orang yang di situ malah makin kuat kalau dikerumuni. Padahal kalau lawannya satu, dia payah. Kalah terus sama istrinya.",
 			"Empat ratus tahun. Dia menunggu tamu, dan kami yang turunannya mengira dia menagih utang. Aku diajari kesal, Tetangga. Dari umur enam tahun. Padahal seharusnya aku diajari menyiapkan teh.",
 			{"w": "", "t": "Dia mengelap mukanya dengan lengan baju yang ditambal dari dalam itu. Lalu dia mengeluarkan kuas dan menyodorkannya kepadamu dengan dua tangan."},
 			"Kata Kakek Gu sektemu itu keturunan yang naik perahu. Berarti rombongan yang lain. Tapi buku ini kelamaan sedih. Tolong. Satu baris saja.",
@@ -198,6 +202,7 @@ const QUESTS := [
 			{"jika": "sekte:tetangga:willow:1", "isi": [{"sekte": {"hubungan": {"willow": 35, "redkite": 8}, "kabar": "Willow Bridge menghapus utang empat ratus tahun Cloudrest. Yang tersisa cuma tarif jembatannya."}}],
 				"lain": [{"sekte": {"nama": 8, "kabar": "Sebuah buku tua di Willow Bridge akhirnya dibaca dengan benar."}}]},
 			"Oh ya. Soal tol langit, itu tetap berlaku, lho. Tapi buat kamu, awan yang kecil-kecil kugratiskan.",
+			"Tombaknya bawa sekalian. Keluargaku cuma kuat memikul sempoa. Pakai dari Tas, senjata lamamu jadi cadangan, terus tinggal tekan [ganti] buat menukarnya. Gratis. Tolong catat harinya, soalnya aku tidak akan bilang begitu lagi.",
 			{"w": "", "t": "Malamnya, Old Gu mendengarkan ceritamu sambil berdiri. Dia tidak mencatat apa pun. Dia pergi ke Ancestral Hall, menggeser papan-papan di rak, dan mengosongkan satu sisi penuh."},
 			{"w": "gutao", "t": "Mereka tidak hilang. Aku tidak kurang teliti. Mereka cuma pergi lewat jembatan. ...Seratus dua belas orang, Ketua. Hidup. Ini pertama kalinya aku senang bukuku salah.", "r": "senyum"}]},
 ]

@@ -250,6 +250,9 @@ func _run() -> void:
 		var q: Dictionary = D.QUESTS[i]
 		if kejar != "" and q.id == "janji": GS.hati[kejar] = maxi(GS.hati[kejar], 6)
 		var hati0 := str(GS.hati)
+		Bot.tata_diri(GS)
+		ok(GS.dao.poin() >= 0 and (GS.dao.terpakai() > 0 or GS.dao.jatah() == 0), "%s: Dao Point terpakai %d dari %d" % [q.id, GS.dao.terpakai(), GS.dao.jatah()])
+		if q.type == "kill": Bot.pilih_senjata(GS, q.what)
 		GS.hp = GS.max_hp()
 		if q.type == "go": await pergi(q.what)
 		else:
@@ -264,7 +267,10 @@ func _run() -> void:
 		if ui.kind == "ending": break
 		if not ok(GS.quest == i + 1, "misi %s tidak selesai (jenis %s, %d/%d, di %s)" % [q.id, q.type, GS.quest_progress(), q.goal, W.peta]): break
 		ok(GS.tunda == "" and not paused, "%s: permainan tertahan sesudah adegan (%s, jeda %s, panel %s)" % [q.id, GS.tunda, paused, ui.kind])
-		print("%3ds %2d %-10s %-8s lv %.0f-%.0f  tingkat %d  hati %s" % [Time.get_ticks_msec() / 1000, i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, str(GS.hati) if str(GS.hati) != hati0 else ""])
+		print("%3ds %2d %-10s %-8s lv %.0f-%.0f  tingkat %d  dao %d/%d %s  hati %s" % [Time.get_ticks_msec() / 1000, i, q.id, W.peta, W.lv_dasar, W.lv_dasar + W.lv_rentang, GS.stage, GS.dao.terpakai(), GS.dao.jatah(), GS.jenis_senjata(), str(GS.hati) if str(GS.hati) != hati0 else ""])
+	var pohon := [GS.dao.simpan(), GS.petak.duplicate(), GS.alat.duplicate()]
+	GS.save_game()
+	ok(GS.load_game() and [GS.dao.simpan(), GS.petak, GS.alat] == pohon, "Dao Tree, petak, dan senjata berubah sesudah dimuat: %s" % [pohon])
 	if habis == D.awal_babak_dua() - 1 and not "--kisah" in OS.get_cmdline_user_args():
 		ok(ui.kind == "ending", "layar tamat tidak muncul (%s)" % ui.kind)
 		ui.close()
@@ -273,6 +279,7 @@ func _run() -> void:
 		for n in W.npcs.duplicate(): await bicara(n.id)
 	log_.found = log_.found.filter(func(m: String) -> bool: return not "belum ada" in m or arg("ketat") != "")
 	for m in log_.found: print("  LOG  ", m)
+	DirAccess.remove_absolute(GS.save_path.get_basename() + "_v3.3.json")      # salinan yang dibuat isi_rintis
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
 	DirAccess.remove_absolute("user://settings_uji_%d.cfg" % OS.get_process_id())
 	print("SELESAI gagal=%d log=%d" % [fails, log_.found.size()])

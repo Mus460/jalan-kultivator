@@ -69,7 +69,7 @@ func _tab(t: String, grp: ButtonGroup, nyala: bool, cb: Callable) -> Button:
 	b.button_group = grp
 	b.custom_minimum_size.x = 170
 	b.button_pressed = nyala
-	b.add_theme_stylebox_override("normal", K.box(K.INK3, K.LINE, 2))
+	b.add_theme_stylebox_override("normal", K.box(K.INK3, K.LINE, 2, Vector2(22, 8)))
 	b.add_theme_stylebox_override("pressed", K.btn_box(Color(1.25, 1.25, 1.25)))
 	return b
 

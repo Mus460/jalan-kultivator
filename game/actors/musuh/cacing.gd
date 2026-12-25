@@ -45,10 +45,13 @@ func _lunak_dekat(p: Vector2) -> Vector2:
 
 func _move(delta: Vector2) -> Vector2:
 	if atas: return position
+	if _dalam(): return position + delta
 	for v: Vector2 in [delta, Vector2(delta.x, 0), Vector2(0, delta.y)]:
 		if lunak(position + v): return position + v
 	return position
-func _bad(p: Vector2) -> bool: return not lunak(p)
+func _bad(p: Vector2) -> bool: return not _dalam() and not lunak(p)
+## Pulang lewat bawah batu: tanpa ini ia tertahan di tepi padang pasir dan tidak pernah sampai ke sarangnya.
+func _dalam() -> bool: return state == S.RETURN or not lunak(position)
 func los(_p: Vector2) -> bool: return true
 
 func hurt(amount: float, element: String, knock: Vector2) -> void:
@@ -74,9 +77,17 @@ func _benam() -> void:
 	atas = false
 	lunglai = false
 
+## Arah keluar bila mangsanya sudah jauh dari lempeng batu keras. Ia lalu menyerang dari sisi luar: pukulan, isapan, dan elakan menggiring pertarungan kembali ke tengah.
+func _luar() -> Vector2:
+	var pp: Vector2 = mgr.player_pos()
+	return home.direction_to(pp) if pp.distance_to(home) > leash * 0.4 else Vector2.ZERO
+
 func _chase(_dt: float, to: Vector2, dist: float) -> void:
 	face = to.normalized()
 	if cd > 0.0:
+		if _luar() != Vector2.ZERO:
+			want = _steer((to + _luar() * 90.0).normalized()) * speed() * 0.9
+			return
 		_go(to if dist > 130.0 else to.rotated(1.35 * _side), 0.9)
 		return
 	var keras: bool = not lunak(mgr.player_pos()) and mgr.player_pos().distance_to(_lunak_dekat(mgr.player_pos())) > 14.0
@@ -97,10 +108,10 @@ func _windup(name_: String, dur: float, dir: Vector2) -> void:
 	match name_:
 		"sembul":
 			_benam()
-			_titik = _lunak_dekat(pp)
+			_titik = _lunak_dekat(pp + _luar() * 14.0)
 			_tele = {"type": "circle", "at": [_titik], "r": RAIH}
 		"sedot":
-			_titik = _lunak_dekat(pp - dir.normalized() * 62.0)
+			_titik = _lunak_dekat(pp - (_luar() if _luar() != Vector2.ZERO else dir.normalized()) * 62.0)
 			_tele = {"type": "circle", "at": [_titik], "r": PUSAR}
 		"lempar":
 			_naikkan()
@@ -124,10 +135,10 @@ func _bidik() -> void:
 
 func _windup_step(dt: float, to: Vector2) -> void:
 	if atk == "sembul" and t > 0.42:       # lingkaran mengejar, lalu terkunci: saatnya menghindar
-		_titik = _titik.move_toward(_lunak_dekat(mgr.player_pos()), 170.0 * dt)
+		_titik = _titik.move_toward(_lunak_dekat(mgr.player_pos() + _luar() * 14.0), 170.0 * dt)
 		_tele.at = [_titik]
 	elif atk == "lompat" and t > 0.5:
-		_titik = mgr.player_pos()
+		_titik = mgr.player_pos() + _luar() * 14.0
 		_tele.at = [_titik]
 	if atk == "sembul" or atk == "sedot": position = position.move_toward(_titik, 330.0 * dt)
 	if atk == "lempar": _batu_t = (t0 - t) / t0 * 0.4

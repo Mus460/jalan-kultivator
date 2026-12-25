@@ -11,6 +11,7 @@ const SEMANGAT_SEC := 4.0
 const LUKA_SEC := 4.0
 
 var kini := {}                       # {senjata, langkah} selama pukulannya mendarat; dibaca Combat untuk konteks pohon
+var terkena: Array[Node] = []        # musuh yang kena tebasan terakhir
 var semangat_t := 0.0                # sisa detik lagu kecapi menguatkan kawan
 var terbang: Array[Dictionary] = []  # panah dan nada: {j, p, v, dmg, t, r, tembus, kena, fx, langkah, udara}
 var _luka := {}                      # musuh -> sisa detik luka golok
@@ -63,6 +64,7 @@ func tebas(j: String, langkah: int, dari: Vector2, arah: Vector2, daya: float) -
 	var dmg: float = daya * float(c[2]) * (1.0 + _n(j + "_daya"))
 	var jauh: float = c[3]
 	kini = {"senjata": j, "langkah": langkah}
+	terkena.clear()
 	var n := 0
 	match c[5]:
 		"tebas":
@@ -80,7 +82,14 @@ func tebas(j: String, langkah: int, dari: Vector2, arah: Vector2, daya: float) -
 	kini = {}
 	if n > 0:
 		if j != "pedang": Bus.shake.emit(4.0 if j == "palu" and tutup else 2.6 if tutup or j == "palu" else 0.8 if j == "belati" else 1.2)
-		if tutup: _picu("tebas3", {"at": dari + arah * jauh * 0.6, "unsur": "phys", "daya": dmg, "senjata": j})
+		if tutup:
+			var k := {"at": dari + arah * jauh * 0.6, "unsur": "phys", "daya": dmg, "senjata": j}
+			var dekat := INF
+			for e in terkena:      # sasarannya yang terdekat dan masih hidup
+				if not _cb()._alive(e) or e.hit_dist(dari) >= dekat: continue
+				dekat = e.hit_dist(dari)
+				k.merge({"target": e, "at": e.global_position}, true)
+			_picu("tebas3", k)
 	return n
 
 # ---------------------------------------------------------------- mengenai
@@ -98,6 +107,7 @@ func _pukul(e: Node2D, j: String, dmg: float, dorong: Vector2, dari: Vector2, tu
 	if tutup or j == "palu": Sfx.play("hit_heavy", e.global_position, 0.0 if tutup else -4.0)
 	var v := _vfx()
 	if v: v.pantau._kena_pedang = maxf(v.pantau._kena_pedang, 0.1 if j == "palu" and tutup else 0.084 if tutup or j == "palu" else 0.035)
+	terkena.append(e)
 	cb._deal(e, dmg * m, "phys", dorong, dari)
 	if not cb._alive(e): return
 	match j:

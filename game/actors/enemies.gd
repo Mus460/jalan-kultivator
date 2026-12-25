@@ -320,7 +320,7 @@ func tanda(e: Base, p: Vector2, r: float, sec: float, mult: float, el: String) -
 	c.later(sec, func() -> void:
 		var m: Base = siapa.get_ref()
 		if m == null or m.dead: return
-		if el == "petir": c.strike(p, r, m.dmg * mult, "enemy", 0.35)
+		if el == "petir": m._atas_nama(func(_c: Node2D) -> void: c.strike(p, r, m.dmg * mult, "enemy", 0.35))
 		else:
 			Bus.explosion.emit(p, r, el)
 			m._strike(r, mult, el, p))

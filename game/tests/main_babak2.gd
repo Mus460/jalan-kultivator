@@ -14,7 +14,7 @@ class Watch extends Logger:
 
 const HARI := 720.0
 const TARGET := {9: 24, 10: 27, 11: 30, 12: 33, 13: 39, 14: 45}      # RANCANGAN bagian 7
-const CATAT := ["clock", "deaths", "pills", "stuck", "talk_sec", "lompat", "semedi_n", "sudah", "gagal", "catatan", "stat", "urus_hari", "jejak", "macet"]
+const CATAT := ["clock", "deaths", "pills", "stuck", "talk_sec", "lompat", "semedi_n", "sudah", "gagal", "catatan", "stat", "urus_hari", "jejak", "macet", "dao_n"]
 var log_ := Watch.new()
 var Wil: GDScript
 var Bgn: GDScript
@@ -29,6 +29,8 @@ var semedi_n := 0
 var sudah := {}                # kejutan yang sudah dilakukan
 var buntu := false
 var selesai := false
+var dao_n := 0                 # poin pohon terpakai saat terakhir disimpan
+var poin_sisa := 0             # poin yang tidak cukup untuk saran mana pun: jangan buka panelnya berulang-ulang
 var catatan := {}
 
 func lapor(t: String) -> void:
@@ -66,9 +68,12 @@ func _run() -> void:
 		_tamat_babak_satu()
 		isi_rintis(GS)
 	await _muat()
+	if resume and GS.dao.terpakai() != dao_n: lapor("pohon berubah sesudah dimuat: %d jadi %d poin" % [dao_n, GS.dao.terpakai()])
 	bus.player_died.connect(func() -> void:
 		deaths += 1
-		print("    MATI %.1f mnt %s tahap %d di %s, lawan %s" % [clock / 60.0, D.QUESTS[GS.quest].id if GS.quest < D.QUESTS.size() else "-", GS.stage, W.peta, threats().filter(func(e: Node2D) -> bool: return e.position.distance_to(pl.position) < 200.0).map(func(e: Node2D) -> String: return "%s%d" % [e.kind, e.level])]))
+		print("    MATI %.1f mnt %s tahap %d di %s, %s dari %d darah, lawan %s" % [clock / 60.0, D.QUESTS[GS.quest].id if GS.quest < D.QUESTS.size() else "-", GS.stage, W.peta, last_hit, GS.max_hp(), threats().filter(func(e: Node2D) -> bool: return e.position.distance_to(pl.position) < 200.0).map(func(e: Node2D) -> String: return "%s%d" % [e.kind, e.level])]))
+	bus.damage_popup.connect(func(_p: Vector2, n: int, el: String, me: bool) -> void:
+		if me: last_hit = "%s %d (%s) + %s" % [el, n, mode, last_hit.get_slice(" +", 0)])
 	bus.toast.connect(func(t: String) -> void: if "--ribut" in OS.get_cmdline_user_args(): print("      . ", t))
 	bus.pertempuran_usai.connect(func(_h: Dictionary) -> void: (func() -> void: print("    pertempuran nyata %s" % [S.perang.laporan().slice(-1)])).call_deferred())
 	var akhir := int(arg("sampai", "14"))
@@ -90,6 +95,7 @@ func _run() -> void:
 			for x: String in S.periksa(): lapor("periksa " + x); buntu = true
 		var d: Dictionary = D.QUESTS[q]
 		print("%-18s %5.1f mnt (lompat %3.0f, sampai %5.1f) hari %d->%d tahap %d->%d uang %d->%d mati %d murid %d | %s" % [d.id, (clock - stat.t) / 60.0, (lompat - stat.l) / 60.0, clock / 60.0, stat.h, W.day, stat.s, GS.stage, stat.u, uang(), deaths - stat.d, S.murid.jumlah(), bulat()])
+		if not buntu: print("    pohon %d dari %d poin, petak %s, senjata %s siaga %s" % [GS.dao.terpakai(), GS.dao.jatah(), GS.petak, GS.alat.senjata, GS.alat.siaga])
 		if not buntu and (GS.quest >= D.QUESTS.size() or D.QUESTS[GS.quest].bab != d.bab): print("== BAB %d TAMAT: %.0f mnt main (%.0f menunggu), hari %d, tahap %d, dompet %d kas %d, murid %d, prajurit %d, daerah %d, mati %d, bangunan %s" % [d.bab, clock / 60.0, lompat / 60.0, W.day, GS.stage, GS.stones, S.kas.isi(), S.murid.jumlah(), S.perang.prajurit(), S.wilayah.milik("kita").size(), deaths, S.bangunan.daftar().map(func(b: Dictionary) -> String: return "%s%d" % [b.id, b.lv])])
 	if over: print("JATAH HABIS di ", keadaan())
 	_galat()
@@ -97,6 +103,7 @@ func _run() -> void:
 	GS.playing = false
 	if not buntu:
 		for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
+		DirAccess.remove_absolute(GS.save_path.trim_suffix(".json") + "_v3.3.json")      # cadangan yang dibuat isi_rintis
 		DirAccess.remove_absolute(note)
 	DirAccess.remove_absolute(ui.cfg_path)
 	quit(1 if gagal or over else 0)
@@ -105,6 +112,7 @@ func _run() -> void:
 func _potong() -> void:
 	selesai = true
 	GS.save_game()
+	dao_n = GS.dao.terpakai()
 	var isi := {}
 	for k in CATAT: isi[k] = get(k)
 	var f := FileAccess.open(GS.save_path.trim_suffix(".json") + ".catatan", FileAccess.WRITE)
@@ -131,7 +139,8 @@ func _tamat_babak_satu() -> void:
 	for s in D.SKILLS: GS.skills[s] = 4
 	GS.skills[GS.root_element] = 8
 	GS.stones = int(arg("uang", "10000" if ada("bangkrut") else "25000"))
-	GS.inv = {"p_heal": 8, "p_qi": 5, "herb": 20, "lotus": 8, "core": 12, "scale": 4}
+	GS.inv = {"p_heal": 8, "p_qi": 5, "herb": 20, "lotus": 8, "core": 12, "scale": 4, "tom2": 1}
+	GS.alat.senjata = "ped2"      # keduanya hadiah cerita bab 3
 	for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu", "teman_kirana", "tamat", "tamat_dilihat"]: GS.bendera[b] = true
 	for b in range(1, 9): GS.bendera["bab_%d" % b] = true
 	if pacar in ["laras", "bayu", "kirana"]: GS.pasangan = pacar; GS.hati[pacar] = 7
@@ -145,6 +154,7 @@ func _loncat_bab(n: int) -> void:
 		var q: Dictionary = D.QUESTS[GS.quest]
 		if q.type == "stage": GS.stage = maxi(GS.stage, q.goal)
 		for b: Variant in q.done: if b is Dictionary and not b.has("pilih"): GS.terap(b)
+		for k: String in q.get("reward", {}): if _senjata(k): GS.inv[k] = GS.item_count(k) + 1
 		GS.quest += 1
 	GS.stage = maxi(GS.stage, TARGET.get(n - 1, 24))
 	GS.sword = GS.stage / 2 - 2
@@ -176,6 +186,26 @@ func _muat() -> void:
 	while not ui.playing: await process_frame
 	_ikat()
 	await process_frame
+
+# ---------------------------------------------------------------- pohon dan senjata
+func _senjata(id: String) -> bool: return D.ITEMS.has(id) and D.ITEMS[id].kind == "senjata"
+
+## Menghabiskan Dao Point lewat panelnya: saran teratas yang terbayar, tanpa dao yang melarang sesuatu. Petak dan senjata diurus _bersiap() di bot_jujur.
+func _pohon() -> void:
+	await tutup()
+	ui.open("pohon")
+	await process_frame
+	var p: Control = ui.panel
+	for k in 200:
+		var s: Array = GS.dao.saran().filter(func(x: String) -> bool: return GS.dao.boleh(x).ok and not GS.dao.simpul()[x].e.any(func(e: Variant) -> bool: return e is Array and e[0] == "larang"))
+		if s.is_empty(): break
+		var n: int = GS.dao.terpakai()
+		p._pilih(s[0], true)
+		if not await aksi(p) or GS.dao.terpakai() == n: lapor("saran %s tidak bisa dibuka dari panel" % s[0]); break
+		var d: Dictionary = GS.dao.simpul()[s[0]]
+		if d.j in ["dao", "jurus"]: print("    pohon: %s %s" % [d.j, d.n])
+	poin_sisa = GS.dao.poin()
+	await tutup()
 
 # ---------------------------------------------------------------- waktu
 func tick() -> void:
@@ -344,7 +374,7 @@ func jual_stok() -> void:
 	for gudang in [true, false]:
 		var punya: Dictionary = S.kas.isi_gudang() if gudang else GS.inv
 		for id: String in punya.keys():
-			if not S.pasar._dijual(W.peta, id) or id.begins_with("core") and id != "core" or id in ["embun_awan", "cincin", "benih_jiwa", "p_heal"] : continue
+			if _senjata(id) or not S.pasar._dijual(W.peta, id) or id.begins_with("core") and id != "core" or id in ["embun_awan", "cincin", "benih_jiwa", "p_heal"] : continue
 			var n: int = punya.get(id, 0) - (SISA.get(id, 0) if gudang or not S.berdiri else 0)
 			if n < 1: continue
 			n = S.pasar.serap(W.peta, id, n, S.pasar.kas_kota(W.peta)).x
@@ -362,7 +392,8 @@ func path_to(to: Vector2, near: float, sec: float, wary := true, stop := Callabl
 	pl.move_override = Vector2.ZERO
 	return await super(to, near, sec, wary, func() -> bool: return W.peta != di or stop.is_valid() and stop.call()) and W.peta == di
 
-func bahaya(w: String) -> float: return maxf(0.0, GS.tingkat_liar(w)[1] - GS.stage - 5.0) if S.wilayah.pemilik(w) != "kita" else 0.0
+## Lebih dari 3 tingkat di atas pemain sudah berat: siluman liar sampai 6 tingkat di atas angka daerahnya.
+func bahaya(w: String) -> float: return maxf(0.0, GS.tingkat_liar(w)[1] - GS.stage - 3.0) if S.wilayah.pemilik(w) != "kita" else 0.0
 ## Sisi menuju id, memutari daerah yang musuhnya jauh lebih kuat, seperti pemain yang membaca tingkat bahaya di peta benua.
 func rute(id: String) -> String:
 	var nilai := {id: 0.0}
@@ -556,7 +587,7 @@ func bahan(perlu: Dictionary, tas_saja := false) -> bool:
 		for w: String in Wil.W:
 			if not Wil.kota(w) or S.pasar.tertutup(w) or S.pasar.stok(w, id) < 1 or not S.pasar._dijual(w, id): continue
 			var n := mini(kurang, S.pasar.stok(w, id))
-			var v: float = (Wil.jarak(W.peta, w) if Wil.ada(W.peta) else Wil.jarak(Wil.PELABUHAN, w) + 1) * 150.0 + S.pasar.harga_beli(w, id, n) * float(kurang) / n + (600.0 if n < kurang else 0.0)
+			var v: float = (Wil.jarak(W.peta, w) if Wil.ada(W.peta) else Wil.jarak(Wil.PELABUHAN, w) + 1) * 150.0 + S.pasar.harga_beli(w, id, n) * float(kurang) / n + (600.0 if n < kurang else 0.0) + bahaya(w) * 600.0
 			if v < nilai: nilai = v; best = w
 		if best == "": lapor("tidak ada kota yang menjual " + id); buntu = true; return false
 		var n := mini(kurang, S.pasar.stok(best, id))
@@ -738,6 +769,8 @@ func step_quest() -> void:
 	if pl.dead: await until_alive()
 	var q: Dictionary = D.QUESTS[GS.quest]
 	if S.berdiri and W.peta == Wil.RUMAH: await urus()
+	if GS.dao.poin() > poin_sisa and threats().is_empty(): await _pohon()
+	_bersiap()
 	if GS.quest_ready():
 		if q.npc == "": await rest_sec(0.5); return
 		if q.lapor != "" and not await ke(q.lapor): return

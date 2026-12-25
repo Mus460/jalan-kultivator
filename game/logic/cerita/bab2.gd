@@ -7,7 +7,7 @@ const QUESTS := [
 		"say": {
 			"tetua": ["Sudah, berangkat sana, Nak, sebelum aku berubah pikiran dan minta ikut. Lututku ini malah sudah siap jalan duluan."],
 			"alkemis": ["Pil pemulih sudah, pil Qi sudah, kaus kaki kering juga sudah. Kaus kakinya jangan sampai ketinggalan! Kalau kakimu basah dua hari, pil apa pun percuma."],
-			"pedagang": ["Kemudinya di belakang ya, Bos. Jangan dilepas, nanti dia belok ke Storm Wall lagi. Kalau remnya... nah, itu belum ada. Kalau mau berhenti, ya mendarat."],
+			"pedagang": ["Kemudinya di belakang ya, Bos. Jangan dilepas, nanti dia belok sendiri ke Storm Wall. Kalau remnya... nah, itu belum ada. Kalau mau berhenti, ya mendarat."],
 			"kitab": ["Eh, anu, nanti pulangnya ceritakan semua yang kamu lihat di sana, ya! Terus kalau ada yang jual buku, tolong belikan satu. Yang belum pernah kena air, soalnya buku di sini lembap semua."]},
 		"done": [
 			{"w": "", "t": "Dari jauh, yang kelihatan lebih dulu adalah lampunya. Ada ribuan lentera di jendela, di tiang perahu, sampai di atas air. Padahal ini siang bolong, tapi tidak ada satu pun yang dimatikan."},
@@ -43,14 +43,17 @@ const QUESTS := [
 			"Caranya, taruh barang dari tasmu, pasang harga, lalu tunggu pembeli mendekat. Sebelum setuju, perhatikan gerak tangannya. Muka orang bisa bohong, tapi tangannya jarang.",
 			{"w": "", "t": "Dia meminjamkan tikar pandan yang sudah tua. Di sudutnya ada cap timbangan yang tidak kamu kenal. Bao Shan cepat-cepat melipat sudut itu ke bawah."},
 			{"w": "kau", "t": "Tikar ini dari mana?"},
-			"Dari jauh. Lima barang laku dulu, baru kamu boleh tanya-tanya. Ini ada sedikit rumput dan pil buat modal."]},
+			"Dari jauh. Lima barang laku dulu, baru kamu boleh tanya-tanya. Ini ada sedikit rumput dan pil buat modal.",
+			{"jika": "sekte:rintis:kebun:1", "isi": ["Rumput di tasmu itu dari kebun sektemu sendiri? Modalnya nol keping. Jual itu dulu. Aku suka angka nol yang letaknya di sebelah sana."],
+				"lain": ["Sektemu punya tanah, kan? Kapan-kapan perbaiki kebunnya. Rumput yang tumbuh sendiri tiap hari itu modalnya nol keping, dan angka nol jarang sekali berpihak ke kita."]},
+			"Kalau dagangannya laku, belanjakan sedikit di gerobak mi Uncle Lu. Di bawah mangkuk-mangkuknya dia juga menjual Bow dan Iron Fan. Kanal di sini tidak seaman kelihatannya, dan orang yang selamat bisa berdagang lagi besok."]},
 	{"id": "tikar_pertama", "title": "Tikar Pertama", "desc": "Jual 5 barang lewat lapakmu sendiri. Datangi pasar Thousand Lantern Harbor, tekan [interact], gelar lapak, pasang harga, lalu layani pembelinya. Setelah itu kembali ke Bao Shan.", "type": "sekte", "what": "rintis:laku", "goal": 5, "npc": "baoshan", "peta": "lentera",
 		"reward": {"stone": 200, "xp": 500},
 		"say": {
 			"baoshan": ["Rumput, pil, bijih besi, apa saja boleh dijual. Kalau pembelinya pergi, jangan dikejar. Sebentar lagi juga ada yang lain.", "Kalau malas menawar, pasang harga pas saja. Untungnya lebih kecil, tapi kepalamu tidak pusing."],
 			"sumi": ["Nah, begitu, dong! Datang ke kota orang itu jualan, bukan nanya-nanya! Kalau ada yang menawar kelewat murah, bilang saja aku yang marah."],
 			"laras": ["Senyum dikit waktu jualan. Eh, jangan selebar itu, nanti dikira kamu mau menipu."],
-			"lodra": ["Jangan buka lapak persis di sebelahku, ya. Nanti barangmu bau kuah semua. Kecuali kamu memang mau jualan kuah."]},
+			"lodra": ["Jangan buka lapak persis di sebelahku, ya. Nanti barangmu bau kuah semua. Kecuali kamu memang mau jualan kuah.", "Cari senjata? Ada Bow, buat yang malas dekat-dekat musuh. Tahan dulu talinya, baru lepas. Iron Fan juga ada. Kupakai mengipasi arang, tapi waktu masih muda kupakai buat yang lain."]},
 		"done": [
 			"Lima barang laku. Yang lebih penting, berapa cerita yang kamu dapat?",
 			{"w": "kau", "t": "Empat. Yang satu cuma mengeluh soal lututnya."},
@@ -75,8 +78,9 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "Sekarang adikmu di mana?", "isi": [{"w": "laras", "t": "Lagi di luar kota.", "r": "sedih"}, {"w": "", "t": "Kamu ingat pesan Captain Meng: jawaban pertama Hong Ling biasanya bohong. Tapi melihat wajahnya, kamu memilih tidak bertanya lagi. Dia kelihatan lega."}]},
 				{"t": "Malam ini lenteranya ada berapa?", "hati": {"laras": 1}, "isi": [{"w": "laras", "t": "Seribu dua ratus enam. Kalau adikku yang hitung, pasti jadi seribu dua ratus tujuh.", "r": "senyum"}]}]},
-			{"w": "laras", "t": "Malam ini ada Festival Hanyut, kita menghanyutkan lentera untuk orang yang belum pulang. Tapi minyaknya habis dicuri Wild Lantern di rawa bambu air. Ambilkan empat botol, ya? Aku yang cari tahu soal petinya."}]},
-	{"id": "suluh", "title": "Minyak untuk Seribu Lampu", "desc": "Kalahkan Wild Lantern di rawa bambu air dan kumpulkan 4 Torch Oil yang mereka jatuhkan, lalu antarkan ke Hong Ling di dekat panggung.", "type": "collect", "what": "suluh", "goal": 4, "npc": "laras", "peta": "lentera",
+			{"w": "laras", "t": "Malam ini ada Festival Hanyut, kita menghanyutkan lentera untuk orang yang belum pulang. Tapi minyaknya habis dicuri Wild Lantern di rawa bambu air. Ambilkan empat botol, ya? Aku yang cari tahu soal petinya."},
+			{"w": "laras", "t": "Oh ya, Wild Lantern itu cuma api yang kelamaan sendirian. Yang paling dia takuti angin. Kalau punya uang, beli Iron Fan di Uncle Lu. Sekali kibas, langsung kelihatan siapa yang galak.", "r": "senyum"}]},
+	{"id": "suluh", "title": "Minyak untuk Seribu Lampu", "desc": "Kalahkan Wild Lantern di rawa bambu air dan kumpulkan 4 Torch Oil yang mereka jatuhkan. Iron Fan dari Uncle Lu paling mempan, tapi senjata lain juga bisa. Lalu antarkan ke Hong Ling di dekat panggung.", "type": "collect", "what": "suluh", "goal": 4, "npc": "laras", "peta": "lentera",
 		"reward": {"stone": 400, "p_qi": 3, "xp": 950},
 		"say": {"laras": ["Wild Lantern itu dulunya lentera biasa. Ditinggal menyala sendirian bertahun-tahun, lama-lama jadi galak. Hati-hati, mereka bisa menggigit."], "sumi": ["Cari minyak suluh? Dulu harganya murah, beli di pasar juga bisa. Sekarang harus rebutan sama Wild Lantern. Awas jarimu!"]},
 		"done": [
@@ -153,7 +157,7 @@ const QUESTS := [
 			"tetua": ["Nanti petirnya menyambar lima kali, Nak. Sampai yang ketiga masih lumayan. Yang keempat dan kelima baru terasa betul, jadi jangan lengah."],
 			"alkemis": ["Bahannya Clear Jade Lotus, Ember Flower, sama Beast Core. Aduknya searah jarum jam, jangan dibolak-balik! Kalau sampai meledak, kamu yang bersihkan tungkunya."],
 			"pedagang": ["Ember Flower, Bos! Masih segar, murah nih! Gerobakku gosong? Ah, itu... tandanya bunganya masih panas, kualitas bagus!"],
-			"kitab": ["Eh, anu, sobekan buku harian Master Shen sudah ketemu! Tapi isinya... aduh, kurang enak. Kamu capai Golden Core dulu, ya? Setelah itu baru kubacakan, biar kamu kuat mendengarnya."]},
+			"kitab": ["Eh, anu, sobekan buku harian Master Shen sudah ketemu! Tapi isinya... aduh, kurang enak. Kamu capai Golden Core dulu, ya? Setelah itu baru kubacakan, biar kamu kuat mendengarnya.", "Sambil menunggu, coba lihat Dao Tree-mu ([pohon]). Simpul jurus di situ bikin jurus baru, terus kelima petak jurusmu boleh kamu isi sesukamu. Aku cuma bisa mengajarkan yang ada di kitab, dan kitabku tinggal tujuh."]},
 		"done": ["Lho, perutmu bersinar! Beneran bersinar! Anu... boleh kucatat, tidak? Sebentar saja, kok.",
 			"Ada lagi yang aneh. Storm Wall menipis! Tiap sore kuukur dari jendela pakai jari. Biasanya tebalnya empat jari, sekarang tiga setengah. Mulainya persis malam kamu membereskan nadi di Lantern Harbor!",
 			{"w": "tetua", "t": "Jadi guruku benar. Badai itu hidup dari nadi yang sakit. Setiap nadi yang sembuh, badainya ikut kurus.", "r": "kaget"},

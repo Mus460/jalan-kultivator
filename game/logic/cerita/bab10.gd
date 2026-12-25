@@ -28,6 +28,7 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "Ada yang kamu takuti di sana?", "isi": [{"w": "xiaoman", "t": "Takut? Nggak. Cuma ada, ya, beberapa orang yang kangen aku. Kira-kira empat puluh orang. Sebagian bawa pentungan."}]},
 				{"t": "Kalau ada yang menagih, tagihnya ke aku.", "isi": [{"w": "", "t": "Xiaoman menatapmu seolah kamu baru saja bicara bahasa lain."}, {"w": "xiaoman", "t": "Master jangan ngomong gitu ke orang Dewmarket. Mereka itu mencatat, lho."}]}]},
+			{"jika": "sekte:tokoh:fangyu:1 & sekte:rintis:bertahan:2", "w": "fangyu", "t": "Pentungan doang? Kami pernah menahan sebarisan orang berjubah hitam di gerbang Morning Dew, lho. Nanti yang bawa pentungan kuikat saja di tiang jemuran."},
 			{"w": "xiaoman", "t": "Ya udah, aku ikut! Tapi aku jalan di belakang Master. Kalau Master tiba-tiba nggak lihat aku, berarti aku lagi baik-baik saja."}]},
 
 	{"id": "dewmarket", "title": "Kota yang Tidak Tidur", "desc": "Pergi ke Dewmarket City, satu daerah di sebelah timur Cloudrest Peak.", "type": "go", "what": "w73", "npc": "", "peta": "w73",
@@ -63,7 +64,7 @@ const QUESTS := [
 			{"w": "xiaoman", "t": "Bajunya sudah cocok. Berdirinya belum. Master berdiri kayak orang yang yakin bakal diberi jalan. Coba berdiri kayak orang yang biasa minta maaf."},
 			{"w": "", "t": "Kamu membungkukkan bahu sedikit. Seketika itu juga seorang pelayan menabrakmu, tidak minta maaf, dan terus berjalan. Dia bahkan tidak menoleh."},
 			{"w": "xiaoman", "t": "Nah! Sempurna! Sekarang Master nggak kelihatan!", "r": "senyum"},
-			{"w": "", "t": "Harga garam turun separuh. Tukang bakpao berhenti memanggilmu Tuan. Orang-orang membicarakan rahasia mereka tepat di depanmu, karena mereka kira tidak ada siapa-siapa di situ."},
+			{"w": "", "t": "Harga garam turun separuh. Tukang bakpao berhenti memanggilmu juragan. Orang-orang membicarakan rahasia mereka tepat di depanmu, karena mereka kira tidak ada siapa-siapa di situ."},
 			{"w": "xiaoman", "t": "Seru, kan? Orang itu nggak lihat muka, Master. Mereka lihat sepatu. Kalau sepatunya jelek, mukanya nggak usah ada juga nggak apa-apa."},
 			{"w": "", "t": "Dia mengatakannya sambil tertawa. Lalu dia melihat seorang anak kecil bersepatu robek tidur di samping tong, dan tawanya berhenti sebentar."},
 			{"w": "xiaoman", "t": "Dulu aku nggak butuh topeng. Musim dingin, umur sembilan, aku tidur persis di situ. Tiga hari demam. Orang melangkahi aku. Mereka nggak jahat, kok. Cuma nggak lihat.", "r": "sedih"},
@@ -133,11 +134,11 @@ const QUESTS := [
 			"Aturan rumah lelangku: kalau penawar tertinggi gugur, barang dilepas sepuluh kali modal. Papan ini kami beli tiga tahun lalu, dari seorang anak perempuan yang kehujanan. Dia minta dua bakpao.",
 			{"w": "", "t": "Di sebelahmu, Xiaoman berhenti bernapas."},
 			"Berarti harganya dua puluh bakpao. Bayar di gerobak depan, yang isi kacang. Oh ya, anak itu sempat bertanya apakah papannya boleh ditebus nanti. Kucatat juga. Aku mencatat semuanya.",
-			{"w": "xiaoman", "t": "Itu aku, Master. Waktu itu papannya sudah jatuh di rumput. Aku nggak bisa baca. Kukira cuma kayu. Aku lapar sekali... Baru sesudah jadi murid aku tahu itu tulisannya apa.", "r": "sedih"},
+			{"w": "xiaoman", "t": "Itu aku, Master. Waktu itu papannya sudah jatuh di rumput. Aku belum bisa baca. Kukira cuma kayu. Aku lapar sekali... Baru sesudah jadi murid aku tahu itu tulisannya apa.", "r": "sedih"},
 			{"pilih": [
 				{"t": "Kamu sendiri yang membawanya pulang. Ayo, bantu angkat.", "isi": [{"w": "", "t": "Dia memeluk papan yang lebih tinggi dari badannya itu dan tidak membiarkan siapa pun membantunya. Dari belakang, papan itu seperti berjalan sendiri sambil tersedu."}]},
 				{"t": "Dua bakpao? Kamu ditipu. Minimal tiga.", "isi": [{"w": "", "t": "Dia tertawa, lalu tawanya berubah jadi tangis di tengah jalan, dan dia marah-marah karenanya."}, {"w": "xiaoman", "t": "Jangan ngelucu waktu orang lagi mengaku dosa, dong, Master!", "r": "sedih"}]},
-				{"t": "Old Gu harus tahu. Dari mulutmu sendiri.", "isi": [{"w": "xiaoman", "t": "Aku tahu. Dia nulis papan itu di bukunya, Master. Hurufnya paling besar. Aku pernah ngintip, terus minta Yuze bacakan. Habis itu aku nggak bisa tidur.", "r": "sedih"}]}]},
+				{"t": "Old Gu harus tahu. Dari mulutmu sendiri.", "isi": [{"w": "xiaoman", "t": "Aku tahu. Dia nulis papan itu di bukunya, Master. Hurufnya paling besar. Aku pernah ngintip, kueja pelan-pelan. Habis itu aku nggak bisa tidur.", "r": "sedih"}]}]},
 			{"w": "", "t": "Waktu papan itu diangkat, kamu melihat bagian belakangnya. Ada goresan pisau, berbaris seperti daftar: 'Setoran ke atas, tahun pertama, lunas. Tahun kedua, lunas.' Terus begitu sampai baris terakhir."},
 			{"w": "", "t": "'Tahun ini kami tidak mau bayar lagi.' Dan di pojok paling bawah, dengan tulisan yang berbeda dan jauh lebih tua: 'Bangku, satu. Buatan sendiri. Agak miring. Y.C.'"},
 			"Setoran ke atas. Aku sudah membaca semua buku besar di benua ini, tapi belum pernah melihat akun itu. Siapa pun penagihnya, dia tidak pernah memberi kwitansi. Itu membuatku tidak nyaman.",
@@ -178,12 +179,20 @@ const QUESTS := [
 		"say": {
 			"gutao": ["Cloud Dew jatuhnya di provinsi Cloudrest, jadi carilah di sekitar sini. Earth Beast Core dari siluman benua, kadang juga dijual di kota. Kalau meraciknya bukan di Madam Su, kita perlu Alchemy Pavilion.", "Kalau mau menerobos, tolong agak jauh dari genteng."],
 			"xiaoman": ["Aku sudah pasang taruhan Master berhasil. Taruhannya bakpao. Banyak. Jadi tolong, ya."],
-			"yuze": ["True Immortal itu tubuhnya berhenti menua. Aku mau juga, tapi nanti, sesudah aku mencapai umur yang paling tampan. Kira-kira besok."],
-			"heshi": ["Semangat. Master."],
+			"yuze": ["True Immortal itu tubuhnya berhenti menua. Aku mau juga, tapi nanti, sesudah aku mencapai umur yang paling tampan. Kira-kira besok.", "Omong-omong, Falling Sun Seal itu jurus kebanggaan Golden Crow. Murid di sana baru boleh menyentuhnya sesudah sepuluh tahun. Di Dao Tree-mu ([pohon]) letaknya di cabang Vermilion Flame, tinggal dibuka. Aku tidak iri. Aku cuma menyebutkannya dua kali sehari."],
+			"heshi": ["Semangat. Master.", "Bawa dua senjata. Satu siaga. Kalau yang satu tidak mempan, [ganti]. Jangan dipaksa. Aku pernah memaksa. Batunya menang."],
 			"alkemis": ["Pil dari benua? Coba sini resepnya. Hm. Tulang jadi abadi, darah jadi baru. Bahannya taruh di situ, dan jangan menerobos dalam keadaan lapar. Dengar, ya?"]},
 		"done": [
 			{"w": "", "t": "Sembilan petir turun di depan mata seluruh pasar. Kamu masih berdiri di tengah asapnya. Rambutmu berdiri, bajumu berlubang, dan tubuhmu tidak akan pernah lebih tua daripada hari ini."},
 			"Genteng, enam puluh satu. Jendela, empat. Kios bakpao selamat, tapi bakpaonya matang semua. Itu kucatat sebagai jasa.",
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "", "t": "Petir kesembilan sempat meleset ke sudut sawah, tepat ke tunas dari peti yang ditanam Qiao Qiao. Waktu asapnya menipis, yang berdiri di situ sudah pohon setinggi pinggang. Di dahannya tergantung satu buah yang bersinar."},
+				{"w": "qiaoqiao", "t": "Bibit itu menyeberangi badai dua kali, terus disambar petir. Sekarang dia berbuah. Aku tidak menangis. Ini asap."}],
+			"lain": [
+				{"w": "", "t": "Petir kesembilan sempat meleset ke belakang aula, tepat ke tunggul pohon tua yang puluhan tahun lalu tumbang. Waktu asapnya menipis, dari tunggul itu tumbuh satu dahan baru, dan di dahannya tergantung satu buah yang bersinar."}]},
+			{"w": "gutao", "t": "Dao Fruit. Aku menyapu di bawah pohon itu dari muda, Ketua, dan mengira sudah melihat buahnya yang terakhir. Makanlah, itu punyamu. ...Halaman ini tidak kuberi judul kerugian."},
+			{"w": "", "t": "Kali ini rasanya segar, seperti air hujan yang pertama. Kamu mendapat satu Dao Point. Bijinya kamu serahkan ke He Shi, dan dia langsung menggali lubang tanpa disuruh."},
+			{"set": "buah_dao_6"},
 			{"w": "", "t": "Sebelum asapnya hilang, antrean pembeli pil sudah sampai ke gerbang. Xiaoman berteriak menyebut harga. Yuze berdiri di depan kios dengan pose terbaiknya, dan ternyata memang manjur."},
 			{"w": "xiaoman", "t": "Habis! Semuanya habis, Master! Ada nenek-nenek yang beli pil Qi buat sapinya! Kubilang itu bukan buat sapi, dia bilang, 'Kamu belum kenal sapiku.'", "r": "senyum"},
 			{"w": "", "t": "Malamnya kalian makan nasi putih. Cuma nasi, sedikit garam, dan ikan dari tukang ikan yang dulu dicopet. Entah kenapa, sejak jadi True Immortal, rasanya enak sekali."},

@@ -22,6 +22,7 @@ var vel := Vector2.ZERO
 var z := 0.0
 var flying := false
 var meditating := false
+var _langkah := Vector2.ZERO      # arah jalan yang diminta langkah lalu
 var facing := Vector2.DOWN
 var cooldowns := {}                 # id jurus / "dash" -> sisa detik
 var dead := false
@@ -176,6 +177,8 @@ func apply_status(s: String, sec: float) -> void:
 			_burn = 0.0
 
 func is_wet() -> bool: return _wet > 0.0
+## Tidak sedang melangkah: terdorong pukulan atau hentakan senjata sendiri tetap dihitung diam. Dibaca pohon jurus ("aku:diam").
+func diam() -> bool: return _langkah.length() < 0.15 and _dash_t <= 0.0
 
 func _lose(n: float, element: String) -> void:
 	n *= GS.LUKA[GS.kesulitan]
@@ -304,7 +307,7 @@ func _pasang_senjata() -> void:
 	_tex = Art.tex("player" if j == "pedang" else "player_" + j, Vector2i(192, 96))
 	var v := get_tree().get_first_node_in_group("vfx")
 	if v: for m: ShaderMaterial in [v._mat, v._tmat]: m.set_shader_parameter("pl_tex", _tex)      # bayangan lesatan ikut memegang senjata yang sama
-	_atk_t = 0.0
+	_atk_hit = true      # sisa ayunan tetap ditunggu, supaya menukar senjata bukan cara melewati jeda palu
 	_atk_i = -1
 	_combo_t = 0.0
 	_tarik = -1.0
@@ -321,6 +324,7 @@ func cast(id: String) -> void:
 	var cabang := Aktif.cabang(id)
 	if cooldowns.get(id, 0.0) > 0.0: return
 	if GS.dao.dilarang(id): return _deny("Dao yang kamu pilih menutup jurus ini")
+	var qi: float = GS.qi
 	if not GS.spend_qi(a.qi * (1.0 - GS.dao.n("ongkos") - GS.dao.n(cabang + "_ongkos"))): return _deny("Qi tidak cukup")
 	_stop_meditation()
 	var jeda: float = float(a.cd) * (1.0 - GS.dao.n("jeda") - GS.dao.n(cabang + "_jeda"))
@@ -346,7 +350,7 @@ func cast(id: String) -> void:
 		var ulang := float(GS.dao.bentuk(id).get("ulang", 0.0))
 		if ulang > 0.0: cb.later(ulang, func() -> void: cb.cast(id, position, at, dmg, "player"))
 	cb.sumber = {}
-	if cb.dao: cb.dao.rapal_usai(id, id if not baru else GS.root_element if cabang == "qi" else Aktif.unsur(id), at)
+	if cb.dao: cb.dao.rapal_usai(id, id if not baru else GS.root_element if cabang == "qi" else Aktif.unsur(id), at, qi)
 
 ## Jurus agung: kebal selama ancang-ancang, dan topeng apa pun pasti terbuka sesudahnya.
 func agung(id: String) -> void:
@@ -354,6 +358,7 @@ func agung(id: String) -> void:
 	if dead or _stun > 0.0 or cb == null or cooldowns.get(id, 0.0) > 0.0: return
 	var kurang := GS.agung_kurang(id)
 	if kurang != "": return _deny("%s terkunci. %s" % [D.AGUNG[id].name, kurang])
+	var qi: float = GS.qi
 	if not GS.spend_qi(GS.agung_qi(id) * (1.0 - GS.dao.n("ongkos"))): return _deny("Qi tidak cukup")
 	_stop_meditation()
 	if not Sekte.samar.topeng().is_empty(): Sekte.samar.lepas(true)
@@ -367,7 +372,7 @@ func agung(id: String) -> void:
 	cb.sumber = {"jurus": id}
 	cb.agung(id, position, at, GS.atk())
 	cb.sumber = {}
-	if cb.dao: cb.dao.rapal_usai(id, "phys", at)
+	if cb.dao: cb.dao.rapal_usai(id, "phys", at, qi)
 
 ## Dicek tiap langkah karena tahap bisa berubah dari banyak jalan: terobosan, topeng, atau simpanan yang dimuat.
 func _pasang_aura() -> void:
@@ -525,8 +530,8 @@ func _regen(dt: float) -> void:
 		_med_t += dt
 		var q := World.qi_density(position)
 		GS.gain_xp(GS.meditation_rate(q) * dt)
-		GS.qi = minf(mq, GS.qi + mq * 0.10 * sqrt(q) * dt)
-		GS.hp = minf(mh, GS.hp + mh * 0.04 * dt)
+		GS.qi = minf(mq, GS.qi + mq * 0.10 * sqrt(q) * Sekte.rintis.pulih() * dt)
+		GS.hp = minf(mh, GS.hp + mh * 0.04 * Sekte.rintis.pulih() * dt)
 	elif flying:
 		GS.qi -= FLY_QI * maxf(0.2, 1.0 - GS.dao.n("terbang_ongkos")) * dt
 		if GS.qi <= 0.0:
@@ -587,6 +592,7 @@ func _locomotion(dt: float) -> void:
 	var inp := _move_input().limit_length() if not dead and _stun <= 0.0 else Vector2.ZERO
 	if inp.length() > 0.15 and meditating and _med_t > 0.15: _stop_meditation()
 	if meditating: inp = Vector2.ZERO
+	_langkah = inp
 	_pacu(dt, inp)
 	var was_z := z
 	z = move_toward(z, FLY_Z if flying else 0.0, dt * (46.0 if flying else 60.0))

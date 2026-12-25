@@ -31,7 +31,7 @@ func run() -> void:
 	sek.set_process(false)
 	gs.save_path = "user://uji_fondasi.json"
 	r = sek.rintis
-	for t: Callable in [uji_pintu, uji_bangunan, uji_murid, uji_pasar, uji_karavan, uji_sahabat, uji_menyamar, uji_penanda, uji_lama, uji_warisan]:
+	for t: Callable in [uji_pintu, uji_bangunan, uji_murid, uji_pasar, uji_karavan, uji_sahabat, uji_menyamar, uji_penanda, uji_lama, uji_warisan, uji_sambung]:
 		awal()
 		t.call()
 		for x: String in sek.periksa(): ok(false, "%s: %s" % [t.get_method(), x])
@@ -201,9 +201,10 @@ func uji_penanda() -> void:
 
 ## Simpanan tanpa rintis: misi yang sudah lewat dianggap selesai, dan warisan tidak datang dua kali.
 func uji_lama() -> void:
-	for misi: String in ["raja", "naga", "papan_nama", "ranjang"]:
+	for misi: String in ["raja", "naga", "papan_nama", "ranjang", "beranda"]:
 		awal(misi)
-		if misi == "ranjang": gs.bendera.benua = true
+		var benua: bool = misi in ["ranjang", "beranda"]
+		if benua: gs.bendera.benua = true
 		var d: Dictionary = JSON.parse_string(JSON.stringify(gs._data()))
 		d.babak2.erase("rintis")
 		d.versi = "3.3"
@@ -211,7 +212,10 @@ func uji_lama() -> void:
 		ok(gs.load_game() and gs.quest == D.misi(misi), "memuat " + misi)
 		gs.playing = false
 		for q: Dictionary in D.QUESTS.slice(0, gs.quest): if q.type == "sekte" and q.what.begins_with("rintis:"): ok(sek.hitung(q.what) >= q.goal, "%s: %s baru %d" % [misi, q.what, sek.hitung(q.what)])
-		ok(r.s.warisan == (misi == "ranjang"), misi + ": warisan")
+		ok(r.s.warisan == benua and gs.syarat("sekte:tokoh:fangyu:1 & sekte:tokoh:qiaoqiao:1") == benua, misi + ": warisan")
+		gs.save_game(); gs.load_game()
+		gs.playing = false
+		ok(sek.murid.jumlah() == (2 if benua else 0), misi + ": murid pulau setelah dimuat lagi %d" % sek.murid.jumlah())
 	gs.tunda = "penyapu"
 	r.s.warisan = false
 	r.siap()
@@ -234,3 +238,35 @@ func uji_warisan() -> void:
 	sek.terap({"warisan": true})
 	ok(JSON.stringify([sek.kas.s, sek.murid.jumlah(), sek.samar.s.nama]) == foto, "warisan dua kali")
 	esok(3)
+
+## Yang dikerjakan di pulau masih terasa di benua: hasil tugas, kesetiaan, latihan topeng, dan Sword Forge menempa jenis senjata baru.
+func uji_sambung() -> void:
+	awal("atap_pertama")
+	gs.peta = "embun"
+	gs.bendera.benua = true
+	sek.berdiri = true
+	r.s.murid = {"qiaoqiao": {"tugas": "", "sampai": 0, "jadi": false, "akrab": 100}}
+	r.suruh("fangyu", "ronda")
+	var hasil: Dictionary = r.hasil("ronda")
+	var punya: Dictionary = gs.inv.duplicate()
+	sek.terap({"warisan": true})
+	ok(not hasil.is_empty() and hasil.keys().all(func(id: String) -> bool: return gs.item_count(id) == punya.get(id, 0) + hasil[id]), "tugas yang belum selesai tetap dibayar")
+	var setia := {}
+	for m: Dictionary in sek.murid.semua(): setia[m.tokoh] = m.setia
+	ok(setia.qiaoqiao > setia.fangyu, "yang akrab di pulau lebih setia: %s" % setia)
+	sek.samar.s.menyamar = 0
+	r.s.jumlah.menyamar = 0
+	ok("Berlatih" in sek.samar.boleh_pakai("pedagang").why, "tanpa latihan topeng pedagang belum boleh")
+	r.s.jumlah.menyamar = 1
+	ok(not "Berlatih" in sek.samar.boleh_pakai("pedagang").why, "menyusup di pulau dihitung latihan")
+	var b: RefCounted = sek.bangunan
+	for id: String in ["aula", "tempa"]:
+		b.s.b.append({"id": id, "no": b.s.no, "x": 40 * b.s.no, "y": 0, "lv": 1, "rusak": 0.0, "pindah": false, "sisa": 0})
+		b.s.no += 1
+	for i in 2: sek.murid.beri_tugas(sek.murid.semua()[i].no, "b:%d" % (b.s.no - 1))
+	b._ingat = {}
+	for id: String in ["ore", "kayu"]: sek.kas.simpan_barang(id, 40)
+	for a: String in preload("res://logic/jurus/senjata.gd").AWALAN:
+		ok(b.pesan(a + "1").ok, "Sword Forge menolak " + a)
+		for i in 6: b._bengkel("tempa")
+		ok(sek.kas.gudang(a + "1") == 1, "Sword Forge tidak menyelesaikan " + a)

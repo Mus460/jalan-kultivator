@@ -17,7 +17,7 @@ const NPCS := {
 		["", ["Selamat pagi. Di sini memang selalu pagi, tidak pernah siang. Lama-lama aku bosan juga melihat matahari yang itu-itu saja.",
 			"Untung ada Storm Wall di timur. Dua puluh sembilan tahun kulihat dia tebal terus, tapi belakangan menipis tiap ada nadi yang pulih. Itu ulahmu, ya? Terima kasih, aku jadi punya tontonan baru."]],
 		["sesudah:benang", ["Tadi aku mencoba duduk di bangku, tapi badanku malah tembus. Sudah dua puluh sembilan tahun jadi gema, aku masih suka lupa.", {"w": "", "t": "Selembar kelopak jatuh ke telapak tanganmu, lalu pelan-pelan menghilang."}]],
-		["sesudah:benang & sampingan:jemuran", ["Kalau kamu ke Balkon Timur, titip salam buat Nine Provinces, ya. Balkonnya di timur, di tengah jalan dari taman ini ke bola langit. Hati-hati, ujung lantainya sudah runtuh ke awan."]],
+		["sesudah:benang & sampingan:jemuran_melati", ["Kalau kamu ke Balkon Timur, titip salam buat Nine Provinces, ya. Balkonnya di timur, di tengah jalan dari taman ini ke bola langit. Hati-hati, ujung lantainya sudah runtuh ke awan."]],
 		["sesudah:titik_api", ["Api di benua itu menyala lagi, lho. Setiap malam aku menebak-nebak siapa yang menjaganya. Menurutku orangnya sudah tua, keras kepala, dan tidak mau disuruh tidur.", "Di sini aku ditemani dia terus, padahal dia tidak tahu aku ada. Kalau nanti kamu sampai ke sana, bilang apinya kelihatan dari jauh, ya."]],
 		["sesudah:jembatan", ["Tanganmu kena cahaya formasi waktu di jembatan, ya? Pasti perih. Coba ditiup. Dulu kakakku selalu bilang meniup luka itu tidak ada gunanya, tapi lukaku tetap dia tiup."]],
 		["sesudah:jembatan & pasangan", ["Orang yang kamu selamatkan di jembatan itu mengomel terus sepanjang jalan pulang, sampai kedengaran dari sini. Aku senang mendengarnya. Dijaga baik-baik, ya."]],
@@ -28,7 +28,7 @@ const NPCS := {
 		["paham_arga", ["Waktu di jembatan, kamu bilang aku cuma mengulang kesalahanku. Kata-katamu itu masih sering kupikirkan sambil mencuci cangkir. Kamu benar. Terima kasih sudah berani mengatakannya."]],
 		["catur_arga", ["Wen Yu menunjukkan papan catur Master Ruan. Tiga puluh tahun giliranku ditunggu. Kumajukan kudaku, dan ternyata seri. Beliau sengaja mengaturnya begitu, supaya aku tidak malu waktu pulang."]],
 		["sesudah:papan_nama", ["Dulu nadi-nadi itu kupotong supaya langit tetap terbuka. Aku tidak tahu Storm Wall ikut makan dari luka yang sama. Berarti selama aku menahan Su Moli, orang di Nine Provinces juga ikut terkurung.", "Aku tidak bisa menebusnya dengan minta maaf. Jadi kalau kamu mau berangkat ke sana, biar aku yang menambal perahumu. Aku lumayan rapi kalau soal menambal."]],
-		["sesudah:papan_nama & sampingan:jemuran", ["Su Moli cerita soal janji kami melihat Nine Provinces, ya? Waktu itu aku bilang tidak penasaran. Bohong. Aku sampai menggambar petanya sendiri, dan ternyata salah semua.", "Tolong lihatkan benua itu untuk kami berdua. Kalau pulang, ceritakan yang tidak penting saja. Dia paling suka cerita yang tidak penting."]],
+		["sesudah:papan_nama & sampingan:jemuran_melati", ["Su Moli cerita soal janji kami melihat Nine Provinces, ya? Waktu itu aku bilang tidak penasaran. Bohong. Aku sampai menggambar petanya sendiri, dan ternyata salah semua.", "Tolong lihatkan benua itu untuk kami berdua. Kalau pulang, ceritakan yang tidak penting saja. Dia paling suka cerita yang tidak penting."]],
 		["sampingan:layangan", ["Layang-layang murid kecil itu tersangkut di cerobong dapur. Aku yang disuruh naik mengambilnya. Katanya aku kan sudah berpengalaman mengurus benang.", {"w": "", "t": "Mo Chen tersenyum sedikit, lalu tampak kaget sendiri karena ternyata dia masih bisa tersenyum."}]],
 		["sampingan:layangan & sekar_tahu", ["Madam Su menyuruhku mengupas bawang tiga jam, dan selama itu dia tidak bicara sama sekali. Setelah selesai, dia menaruh semangkuk sup di depanku, lalu pergi.", "Kurasa itu caranya bilang aku boleh tinggal di sini. Supnya kuhabiskan."]],
 	]},
@@ -37,7 +37,7 @@ const NPCS := {
 		["sekte:rintis:kebun:1", ["Master, tadi aku disuruh menyiram kebun. Terus hujan. Kebunnya tetap kusiram, soalnya disuruhnya kan menyiram. Sekarang kebunnya jadi kolam. Maaf, ya."]],
 		["sampingan:kuali", ["Master, aku bilang ke Madam Su kalau supnya rasanya kayak air hujan. Eh, dia malah senang, katanya aku jujur. Sekarang aku disuruh bantu di dapur tiap hari."]],
 		["sampingan:layangan", ["Master, layang-layangku sudah bisa terbang waktu hujan! Tapi aku belum bisa menurunkannya. Besok ajari, ya?"]],
-		["sesudah:papan_nama", ["Master mau ke Nine Provinces? Kata Senior Wen, dulu di timur ada Storm Wall yang tingginya sampai ke langit. Sekarang aku lihat ke sana cuma ada laut. Aku telat lahir, ih.", "Kalau di sana ada bebek, bawakan satu, ya. Yang kecil saja, biar muat di perahu."]],
+		["sesudah:papan_nama", ["Master mau ke Nine Provinces? Kata Senior Wen, dulu di timur ada Storm Wall yang tingginya sampai ke langit. Sekarang aku lihat ke sana cuma ada laut. Aku telat lahir, ih.", "Kalau di sana ada bebek, bawakan satu, ya. Yang kecil saja, biar muat di perahu.", "Master, Dao Tree-ku sudah ada satu daunnya! Kata Senior Wen itu bukan daun, itu tinta tumpah."]],
 	]},
 }
 const ENEMIES := {
@@ -49,7 +49,7 @@ const K := {
 	"jubah": {"laku": "rogue", "hp": 2.3, "dmg": 1.05, "spd": 84.0, "res": {"angin": 0.8}, "stones": 15, "core": 0.35},
 	"hampa": {"laku": "fox", "tex": Vector2i(32, 32), "hp": 1.25, "dmg": 0.85, "spd": 86.0, "mass": 0.6, "res": {"phys": 0.85, "petir": 1.3, "tanah": 0.8}, "stones": 6, "core": 0.18, "jatuh": {"benang": 0.6}},
 	"patung": {"laku": "golem", "tex": Vector2i(40, 48), "hp": 3.0, "dmg": 1.7, "spd": 30.0, "res": {"phys": 0.5, "tanah": 0.5, "petir": 1.3, "api": 0.7, "es": 0.9}, "stones": 11, "core": 0.4},
-	"arga": {"laku": "rogue", "tex": Vector2i(40, 48), "hp": 135.0, "dmg": 2.1, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 9.0, "poise": 9.0, "res": {"angin": 0.8, "petir": 0.8, "es": 0.9}, "stones": 220, "core": 6.0,
+	"arga": {"laku": "rogue", "tex": Vector2i(40, 48), "hp": 170.0, "dmg": 1.9, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 9.0, "poise": 9.0, "res": {"angin": 0.8, "petir": 0.8, "es": 0.9}, "stones": 220, "core": 6.0,
 		"skrip": "res://actors/musuh/arga.gd"},
 }
 ## Kunci = World.G (autoload belum ada saat berkas ini dibaca): 0 kerikil, 1 rumput, 2 taman, 4 marmer, 5 tanah koyak, 6 jalan, 11 padang perak. Awan dan jembatan kosong.
@@ -90,7 +90,7 @@ const SIDE := {
 				{"t": "Tehnya kutuang ke rumput, seperti yang biasa dia lakukan.", "set": "tuang_teh", "isi": ["Terima kasih, ya. Berarti hari ini ada dua orang yang menuangkan teh untukku. Rumputnya pasti makin subur."]},
 				{"t": "Tidak kusentuh. Itu kan milik kalian berdua.", "set": "biar_teh", "isi": [{"w": "", "t": "Su Moli menunduk lama. Ujung rambutnya sempat memudar, lalu terlihat lagi."}, "Kamu sopan sekali. Pasti Master Ruan yang mengajarimu, ya? Aku jadi kangen beliau."]}]},
 			"Kalau nanti kamu membuatkan teh untuk orang yang kamu sayangi, tanyakan dulu dia suka yang encer atau pahit. Jangan ditunda, ya. Mo Chen tidak pernah sempat menanyakannya padaku."]},
-	"jemuran": {"title": "Jemuran yang Belum Diangkat", "desc": "Cari rumah lama Su Moli di pulau kecil sebelah barat jalan raya, lewat titian sempit dari pulau tengah. Setelah itu kembali ke Su Moli.", "type": "tempat", "what": "rumah_lama", "dari": "melati", "peta": "langit", "buka": "sesudah:benang",
+	"jemuran_melati": {"title": "Jemuran yang Belum Diangkat", "desc": "Cari rumah lama Su Moli di pulau kecil sebelah barat jalan raya, lewat titian sempit dari pulau tengah. Setelah itu kembali ke Su Moli.", "type": "tempat", "what": "rumah_lama", "dari": "melati", "peta": "langit", "buka": "sesudah:benang",
 		"reward": {"stone": 2400, "p_heal": 2, "p_qi": 2, "xp": 16000},
 		"tawar": ["Aku baru ingat sesuatu, terus jadi kepikiran. Waktu berangkat menghadapi petir dulu, aku sedang menjemur baju. Jemurannya belum sempat kuangkat.",
 			{"w": "kau", "t": "Itu kan sudah hampir tiga puluh tahun yang lalu."},

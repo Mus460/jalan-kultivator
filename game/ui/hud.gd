@@ -115,6 +115,9 @@ var kalender: Label
 var langit: Control              # bilah jam
 var samar_btn: Button
 var dao_btn: Button
+var _dao_lihat := -1             # sisa poin saat Dao Tree terakhir ditutup
+var _dao_buka := false
+var siaga_btn: Button            # layar sentuh punya tombol Ganti sendiri
 var ancam_btn: Button
 var kabar_btn: Button
 var _kabar: Array = []           # [teks, jenis] yang belum tampil
@@ -160,6 +163,7 @@ var _boss_ref: Node2D
 var _banner: Control
 
 func _ready() -> void:
+	add_to_group("hud")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	vign = Control.new()
@@ -177,7 +181,7 @@ func _ready() -> void:
 	Bus.toast.connect(add_toast)
 	Bus.kabar.connect(func(t: String, j: String) -> void:
 		if not Sekte.perang.ancaman().any(func(a: Dictionary) -> bool: return Sekte.perang.kalimat(a) + "." == t): _kabar.append([t, j]))      # serangan yang datang sudah punya papan sendiri
-	Bus.game_started.connect(func() -> void: _kabar.clear(); _kabar_t = 0.0; kabar_btn.hide())
+	Bus.game_started.connect(func() -> void: _kabar.clear(); _kabar_t = 0.0; kabar_btn.hide(); _dao_lihat = -1)
 	Bus.item_gained.connect(func(id: String, n: int): add_toast("+%d %s" % [n, D.ITEMS.get(id, {}).get("name", id)], id))
 	Bus.tribulation_started.connect(func(n: int): banner("Heavenly Tribulation", "%d sambaran. Hindari lingkaran cahaya, jauhi air." % n))
 	Bus.quest_changed.connect(func():
@@ -348,15 +352,25 @@ func _build_bottom() -> void:
 		s.mouse_filter = MOUSE_FILTER_IGNORE
 		agung.append(s)
 		besar.add_child(s)
+	var pojok: VBoxContainer
 	teman_box = Control.new()
 	teman_box.mouse_filter = MOUSE_FILTER_IGNORE
 	if Bus.sentuh:
 		teman_box.custom_minimum_size = Vector2(296, 84)
 		kiri.add_child(teman_box)
 		kiri.move_child(teman_box, 0)
-	else: _place(teman_box, self, PRESET_BOTTOM_LEFT, Vector2(28, -112), Vector2(296, 84))
+	else:
+		pojok = K.vbox(10)
+		pojok.alignment = BoxContainer.ALIGNMENT_END
+		_place(pojok, self, PRESET_BOTTOM_LEFT, Vector2(28, -172), Vector2(296, 144))
+		siaga_btn = _hud_button("", func() -> void: GS.tukar_senjata(), "Tukar dengan senjata siaga")
+		siaga_btn.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		siaga_btn.add_theme_font_size_override("font_size", 21)
+		pojok.add_child(siaga_btn)
+		teman_box.custom_minimum_size = Vector2(296, 84)
+		pojok.add_child(teman_box)
 	teman_box.draw.connect(_draw_teman)
-	bottom.assign([row, menu, besar] if Bus.sentuh else [row, menu, teman_box, besar])
+	bottom.assign([row, menu, besar] if Bus.sentuh else [row, menu, pojok, besar])
 	for m in ["sekte", "bag", "map", "jurnal", "menu"]: menu.add_child(_hud_button("", func(): ui.open(ui.layar_sekte() if m == "sekte" else m)))
 	for b: Button in menu.get_children():      # lima tombol harus muat di kanan pil
 		b.add_theme_font_size_override("font_size", 21)
@@ -488,6 +502,7 @@ var _pesan_kanan := false        # pesan sedang di bilah judul panel, rata kanan
 ## Panel terbuka: HUD menyingkir, pesan pindah ke atas bingkai panel karena tepi bawahnya penuh tombol.
 func for_panel(kind: String) -> void:
 	visible = ui.playing and kind in ["", "dead", "talk", "ascend"]
+	if kind == "pohon": _dao_buka = true; GS.bendera["kenalan_pohon"] = true
 	for c in bottom: c.visible = kind in ["", "dead"]
 	_tick = 0.0
 	place_toasts()
@@ -572,6 +587,9 @@ func _slow(pl: Node2D) -> void:
 		terkunci = terkunci or s.locked
 		s.starved = GS.qi < GS.agung_qi(s.id)
 	_pesan_sekte(pl)
+	if siaga_btn:
+		siaga_btn.visible = GS.boleh_siaga() and GS.alat.senjata != GS.alat.siaga
+		if siaga_btn.visible: siaga_btn.text = Bus.awalan("ganti") + "Ganti ke " + D.Senjata.SENJATA[D.Senjata.jenis(GS.alat.siaga)].n
 	for s: Slot in [heal_slot, qi_slot]:
 		s.count = GS.item_count(s.id) if GS.item_count(s.id) > 0 else GS.item_count(s.id + "2")
 		if s == heal_slot:
@@ -612,6 +630,10 @@ func _slow(pl: Node2D) -> void:
 		_dir = World.layar(to).angle()
 		quest_dist.text = "%d langkah" % int(to.length() / World.T) if to.length() > 40 else "Sudah dekat"
 		quest_arrow.queue_redraw()
+	if Bus.sentuh:      # uraian dipotong secukupnya supaya tidak masuk ke ikon jurus di bawahnya
+		var atas := size.y
+		for s: Slot in slots: if s.visible and s.position.x + s.size.x > size.x - 400: atas = minf(atas, s.position.y)
+		quest_desc.max_lines_visible = clampi(int((atas - langit.position.y - langit.size.y - 85.0 - 28.0 * quest_title.get_line_count()) / 33.0), 1, 3)      # 85 = bingkai, baris bawah, dan jarak; diukur, sebab ukuran kotaknya sendiri baru benar satu bingkai kemudian
 	quest_box.reset_size()
 	quest_box.position = Vector2(size.x - 400, langit.position.y + langit.size.y + 16)
 	quest_box.size.x = 380
@@ -620,7 +642,7 @@ func _slow(pl: Node2D) -> void:
 	if sig != _teman_sig:
 		_teman_sig = sig
 		teman_box.queue_redraw()
-		if Bus.sentuh: teman_box.visible = GS.teman + GS.pasangan != ""
+		teman_box.visible = GS.teman + GS.pasangan != ""
 	var st := ""
 	if pl:
 		if pl.get("meditating"):
@@ -652,7 +674,8 @@ func _pesan_sekte(pl: Node2D) -> void:
 		a.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.tiba < y.tiba)
 		ancam_btn.text = "%s%s" % [Sekte.perang.kalimat(a[0]), "\ndan %d pasukan lain" % (a.size() - 1) if a.size() > 1 else ""]
 	dao_btn.visible = pl != null and GS.dao.poin() > 0 and not bertarung()
-	if dao_btn.visible: dao_btn.text = "%d poin Dao belum dipakai\n%sbuka pohon jurus" % [GS.dao.poin(), "Ketuk untuk " if Bus.sentuh else Bus.awalan("pohon")]
+	if _dao_buka: _dao_buka = false; _dao_lihat = GS.dao.poin()
+	if dao_btn.visible: dao_btn.text = Bus.awalan("pohon") + "%d Dao Point" % GS.dao.poin() if GS.dao.poin() == _dao_lihat else "%d Dao Point belum dipakai\n%sbuka pohon jurus" % [GS.dao.poin(), "Ketuk untuk " if Bus.sentuh else Bus.awalan("pohon")]      # sengaja ditabung: cukup satu baris
 	_kabar_t -= 0.12
 	if _kabar_t > 0.0: return
 	kabar_btn.hide()

@@ -76,6 +76,7 @@ const QUESTS := [
 			"Sudah keluar semua? Coba periksa di balik tirai. Kadang ada yang ketinggalan. ...Aduh. Tolong geser kakiku. Kesemutan. Dari tadi aku hampir menangis.",
 			{"w": "kau", "t": "Yang Mulia tidak pernah tidur?"},
 			"Tidak pernah waktu rapat. Waktu muda aku selalu bangun, dan semua orang setuju denganku. Tiga puluh tahun lalu aku ketiduran sungguhan, dan dalam satu jam aku mendengar lebih banyak kebenaran daripada selama sepuluh tahun. Jadi kuteruskan.",
+			"Di cabang Qilin Earth ada jalan namanya Dao of the Unmoving Mountain. Kalau dipukul waktu sedang diam, orangnya malah kebal. Para pendekar bertapa puluhan tahun untuk itu. Di istana namanya cuma tidur siang.",
 			"Aku sudah mengedip kepadamu di turnamen. Kamu tidak mengedip balik. Bagus. Orang yang mengedip balik ke kaisar biasanya sebentar lagi minta sesuatu.",
 			{"w": "", "t": "Dia menguap lebar sambil menutup mulut dengan lengan jubahnya. Waktu lengan itu turun, ada bercak merah di kain emasnya. Dia melipatnya ke dalam, cepat dan rapi. Jelas sudah sering dilakukan."},
 			{"pilih": [
@@ -127,7 +128,7 @@ const QUESTS := [
 		"say": {
 			"baoshan": ["Aku pegawai Ledger, jadi aku tidak boleh membantumu. Aku cuma boleh bicara sendiri sambil berjalan. 'Gudang timur sudah penuh sembilan puluh dua bagian dari seratus. Penjaganya minta naik gaji.' Nah. Aku sudah selesai bicara sendiri."],
 			"gutao": ["Jangan menjual semuanya di satu kota, Ketua. Makin banyak yang dijual, makin murah jadinya. Sebar ke beberapa kota, tunggu stoknya pulih, lalu ulangi. Sutra dari Bamboo Rain City laku mahal di tempat dingin.", "Barang mewah untungnya lebih besar per gerobak. Keramik, sutra, mutiara. Periksa juga berita pasar tiap kota, siapa tahu ada yang sedang dicari orang."],
-			"xiaoman": ["Kiosnya jangan lupa diisi, Master! Orang lewat tiap hari, tuh. Pajangannya sudah kuatur. Yang jelek di belakang, yang jelek banget di bawah meja."],
+			"xiaoman": ["Kiosnya jangan lupa diisi, Master! Orang lewat tiap hari, tuh. Pajangannya sudah kuatur. Yang jelek di belakang, yang jelek banget di bawah meja.", {"jika": "sekte:bertopeng:1", "isi": ["Eh, siapa nih? ...Hahaha, bercanda. Topengnya bagus, Master. Jalannya aja yang masih kayak ketua sekte."], "lain": ["Kalau mau belanja, coba pakai topeng, Master. Tiap topeng beda harganya. Aku dulu punya empat, dan yang paling laku yang muka anak yatim."]}],
 			"nadira": ["Aku bawa garam ke gunung dan pulang bawa besi. Itu sudah kulakukan lima belas tahun, dan belum pernah ada orang gunung yang bilang, 'Wah, garamnya kebanyakan.'"],
 			"lian": ["Kalau harga beras turun satu keping, ada kira-kira empat ribu keluarga yang malam itu makan nasi dan bukan bubur. Kutulis di dinding kamarku. Aku suka melihat angkanya berubah."],
 			"fugui": ["Beras, Ketua? Aku membeli semuanya. Tidak ada aturan yang kulanggar. Silakan melawan. Aku sudah lama tidak punya lawan, dan ongkos gudangku membosankan."]},
@@ -256,6 +257,7 @@ const QUESTS := [
 			"gutao": ["Sun Ember ada di Crimson Basin, selatan. Iron Heart di Iron Spine, Frost Marrow di Frostcrown, Star Dust di Stargaze Highlands, Dragon Vein Ink di Imperial Heartland. Kalau tidak sempat berjalan sejauh itu, beli di kota provinsinya, atau kirim murid.", "Harga beras turun lagi dua keping pagi ini. Kutulis pakai tinta merah. Biasanya merah untuk kerugian, tapi hari ini aku kehabisan warna yang gembira."],
 			"xiaoman": ["Di Zhaojing sekarang ada Hari Tidur Siang, Master. Sehari penuh nggak boleh ada upacara. Semua orang tidur. Itu hari terbaik buat nyopet, dan aku... ikut tidur. Aku kecewa sama diriku sendiri."],
 			"yuze": ["Aku mendengar dari orang selatan. Golden Crow memulangkan semua murid yang sedang cuti. Mereka tidak pernah memberi cuti, jadi sebenarnya aku tidak tahu apa artinya itu."],
+			"shuo": ["Ayahku ada di ujung Dao of the Last Sun. Sekali apinya jatuh, sebelah rumah ikut jatuh. Kalau suatu hari kamu harus berdiri di depannya, jangan bawa Saber, dia hafal semuanya. Bawa Iron Fan. Moon Mirror Fan bisa memulangkan api ke yang melempar.", "...Aku harap kamu nggak pernah perlu nasihat itu. Nih, makan dulu."],
 			"lian": [{"jika": "pasangan:lian", "isi": ["Sandal Ayah kutaruh di dekat pintu kamar kita. Boleh, ya? Aku tahu tidak ada yang akan memakainya. Aku cuma suka kalau di dekat pintu ada sandal lebih."], "lain": ["Aku membereskan laci Ayah. Isinya catatan rapat selama tiga puluh tahun, ditulis di balik bungkus permen. Semuanya lengkap. Dia tidak pernah melewatkan satu kata pun."]}],
 			"qian7": ["Master, tehnya kutaruh di sini. ...Master? Nggak apa-apa. Nanti juga ketemu."]},
 		"done": [
@@ -265,6 +267,10 @@ const QUESTS := [
 			{"jika": "takhta_kosong", "isi": [{"w": "", "t": "Dewan dua belas orang mengirim utusan. Suratnya sebaris, dengan dua belas tanda tangan dan satu bekas kuah: 'Berasnya sudah dikirim. Sidangnya belum mulai. Kami masih mencari meja yang cukup besar.'"}]},
 			"Ada satu lagi, Ketua. Barang wasiat. Di surat Kaisar yang lama ternyata ada satu baris untuk sekte kita. Beliau menulisnya di belakang.",
 			{"w": "", "t": "Old Gu menyerahkan bungkusan. Isinya bantal kursi. Tipis, kempis, warnanya sudah pudar di tengah. Di atasnya ada secarik kertas: 'Untuk bangkumu. Maaf cuma ini yang kupunya yang pernah dipakai duduk dengan jujur.'"},
+			{"w": "xiaoman", "t": "Sebentar. Jahitan yang sebelah sini beda. Aku hafal jahitan yang menyembunyikan sesuatu."},
+			{"w": "", "t": "Dari dalam bantal itu keluar sebutir Dao Fruit, gepeng, dan masih hangat. Ada kertas kecil lagi: 'Hadiah penobatanku. Kaisar boleh memakannya lalu pergi mengejar langit, atau tinggal dan mengurus lumbung. Empat puluh satu tahun kududuki, supaya aku tidak tergoda.'"},
+			{"w": "gutao", "t": "Pantas bantalnya terasa tipis. Beliau memang tidak pernah duduk di bantal. Beliau duduk di atas keinginannya sendiri."},
+			{"set": "buah_dao_9"}, {"w": "", "t": "Di baliknya masih ada satu baris: 'Makanlah. Kamu sudah punya bangku untuk pulang.' Kamu memakannya di tangga, pelan-pelan. Rasanya seperti teh yang lama ditunggu. Dao Point-mu bertambah satu (tekan [pohon] untuk memakainya)."},
 			{"w": "gutao", "t": "Kutaruh di bangku depan. Tidak bisa disebut empuk. Tapi rasanya seperti ada yang menemani."},
 			{"pilih": [
 				{"t": "Coba duduk, Kek. Kamu yang menyimpan halaman sebelahnya.", "isi": [{"w": "", "t": "Old Gu duduk. Lalu dia mengeluarkan buku tuanya, membuka bekas sobekan itu, dan menempelkan halaman yang pulang. Tepinya cocok sampai ke gerigi terakhir."}, "Lengkap. ...Kerugian empat ratus tahun lalu, satu halaman. Lunas."]},
@@ -273,6 +279,8 @@ const QUESTS := [
 			{"jika": "pasangan:bayu", "isi": [{"w": "bayu", "t": "Aku menulis lelucon tentang kaisar yang tidur. Lalu kubaca lagi, dan ternyata itu bukan lelucon. Kusimpan saja. Tidak semua yang kutulis harus lucu.", "r": "sedih"}]},
 			{"jika": "pasangan:kirana", "isi": [{"w": "kirana", "t": "Dia tidurnya tidak akan bangun lagi, ya? Aku dulu bangun. Aku pikir semua orang yang tidur lama pasti bangun, asal ditunggu. Berarti aku beruntung sekali. Boleh aku duduk dekat kamu?", "r": "sedih"}]},
 			{"jika": "pasangan:shuo", "isi": [{"w": "shuo", "t": "Lian dan Kun duduk di kiri kanan ayah mereka sampai gelap, ya? Aku mikirin itu terus sambil motong bawang. Aku nggak tahu apa aku bakal dikasih kesempatan begitu. ...Bawangnya pedas, nih.", "r": "sedih"}]},
+			{"jika": "angkat_dou", "isi": [{"w": "", "t": "Xiao Dou mencoba bantal itu, mengernyit, lalu berlari mengambil bantalnya sendiri. Dia menaruhnya di atas bantal kaisar. \"Kasihan,\" katanya. \"Empat puluh satu tahun.\""}],
+				"lain": [{"jika": "sekte:anak:1 & !tanpa_anak", "isi": [{"w": "", "t": "Anakmu tertidur di bantal itu sebelum makan malam siap. Old Gu memindahkan sapunya, lalu memindahkan semua orang yang berisik. Bantal itu akhirnya dipakai untuk tidur sungguhan."}]}]},
 			{"w": "", "t": "Makan malam. Mangkuk dibagikan, semua orang bicara bersamaan. Waktu semua sudah kenyang, di ujung meja ada satu mangkuk yang masih penuh. Nasinya sudah dingin."},
 			{"w": "xiaoman", "t": "Itu punya siapa?"},
 			{"w": "heshi", "t": "...Bukan punyaku."},

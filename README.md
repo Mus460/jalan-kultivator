@@ -19,12 +19,15 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Untuk HP da
 
 ## Isi
 
-- Pulau acak 256x256 petak: sekte, hutan, bambu, gunung salju, tanah vulkanik, sungai, dan laut.
+- Enam wilayah pulau yang dibangun dari benih acak, 256x256 petak, dengan kota, pasar, dan warga yang punya jadwal; di timurnya Storm Wall, badai yang menutup jalan ke benua.
+- Dao Tree: pohon jurus 680 simpul dengan 36 jurus aktif baru, dan enam susunan siap pakai untuk yang tidak mau pusing.
+- Delapan jenis senjata dengan kelebihan dan kelemahan masing-masing, dua di antaranya bisa siaga sekaligus.
+- Sekte kecil sejak bab 1: bangunan, lapak, pesanan, murid, serbuan, penyamaran, dan karavan.
 - Air mengalir, api menjalar, petir merambat lewat air, es membekukan air, dinding tanah membelokkan banjir. Cuaca dan siang-malam ikut berpengaruh.
 - Babak dua: benua 63 daerah, sekte yang dibangun dari nol, murid, pasar dan lapak, perang antar sekte, keluarga, dan kuil dewa.
-- Lima akar roh dengan lima jurus, 27 ranah kultivasi, heavenly tribulation, alkimia, dan tempa pedang.
-- Cerita dua puluh bab: 134 misi dan 43 kisah sampingan, dengan pilihan, pengkhianatan, dan beberapa tokoh yang bisa menjadi pasangan.
-- Lebih dari 20 jenis musuh dan delapan bos; teman seperjalanan ikut bertarung.
+- Lima akar roh, 27 ranah kultivasi, heavenly tribulation, alkimia, dan tempa senjata.
+- Cerita dua puluh bab: 149 misi dan 79 kisah sampingan, dengan pilihan, pengkhianatan, dan beberapa tokoh yang bisa menjadi pasangan.
+- Lebih dari 70 jenis musuh dan 13 bos besar; teman seperjalanan ikut bertarung.
 
 ## Kode
 
@@ -34,6 +37,8 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Untuk HP da
 | `game/world` | Pembuat pulau, simulasi air dan api, cuaca |
 | `game/actors` | Pemain, musuh, bos, jurus |
 | `game/logic` | Kultivasi, barang, misi, simpanan |
+| `game/logic/jurus` | Dao Tree, jurus aktif, dan senjata |
+| `game/logic/sekte` | Sekte, pasar, murid, perang, keluarga |
 | `game/render` | Medan, air, cahaya, cuaca, efek visual |
 | `game/ui` | HUD, panel, layar, peta |
 | `game/audio` | Pemutar suara dan berkas suara terkompresi |
@@ -41,7 +46,7 @@ Unduh `Jalan.Kultivator.exe` dari halaman Releases, lalu klik ganda. Untuk HP da
 | `tools` | Pembuat gambar dan alat ekspor |
 | `audio_v2`, `vfx_v2` | Pembuat suara dan catatan desainnya |
 
-Aturan antarmodul ada di [KONTRAK.md](KONTRAK.md). Gambar dan efek suara dibuat dengan kode; musik latar dari unduhan berlisensi bebas (lihat bagian Musik).
+Aturan antarmodul ada di [KONTRAK.md](KONTRAK.md), rancangan pohon jurus di [JURUS.md](JURUS.md), cerita di [CERITA.md](CERITA.md) dan [REMAKE.md](REMAKE.md) (berisi bocoran). Gambar dan efek suara dibuat dengan kode; musik latar dari unduhan berlisensi bebas (lihat bagian Musik).
 
 ## Mengembangkan
 

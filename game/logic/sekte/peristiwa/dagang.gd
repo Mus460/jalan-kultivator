@@ -213,4 +213,12 @@ const P := {
 			{"t": "Beli dua ubi. Makan bareng dia.", "uang": -10, "nama": 4, "isi": ["Dua ubi, dua orang. Hasilnya pas.", {"w": "", "t": "Dia makan pelan-pelan sampai ke kulitnya. Sempoanya baru dipakai lagi sesudah habis, dan yang dia hitung jumlah hari sejak pulang."}]},
 			{"t": "Ajak dia memeriksa harga satu pasar ini, seperti dulu.", "uang": 70, "isi": ["Tujuh belas lapak, empat yang timbangannya miring, dan satu yang tidak tahu garamnya berharga.", {"w": "", "t": "Kamu mengambil garam itu dan menjualnya lagi sebelum sore. Dia tidak bilang terima kasih. Dia bilang, 'Efisien,' dengan mata yang agak merah."}]},
 			{"t": "Bilang ke penjualnya: harganya boleh naik, Pamannya sudah pulang.", "nama": 6, "uang": -30, "isi": [{"w": "", "t": "Penjual itu mengganti papannya jadi tiga keping, dan kamu memborong dagangannya hari itu supaya yang antre kebagian gratis."}, "Kenaikan lima puluh persen. ...Aku setuju. Aku setuju sekali."]}]}]},
+
+	"garam_wei": {"judul": "Garam Naik Gunung", "jika": "sekte:tokoh:fangyu:1 & sesudah:kios_sendiri & sesudah:tujuh", "di": "rumah", "siapa": "wei", "sekali": true, "isi": [
+		{"w": "", "t": "Granny Wei naik gunung sambil memanggul karung garam. Di tengah jalan tiga murid menawarkan bantuan. Sekarang tiga-tiganya ikut memanggul karung, dan karungnya Granny Wei malah sudah kosong."},
+		"Kata Bao Shan di gunungmu ada kios. Kata Sun kiosmu sepi. Aku bawa garam, jadi sekarang kita bisa tahu siapa yang bohong.",
+		{"pilih": [
+			{"t": "Pakai saja satu kios, Granny. Nggak usah bayar.", "nama": 3, "setia": 2, "isi": ["Siapa yang minta gratis? Sudah, sini, kusapu dulu kiosmu. Debunya bisa ditanami.", {"w": "", "t": "Sorenya garam habis. Yang tersisa di kios cuma lantai paling bersih di seluruh gunung."}]},
+			{"t": "Kubeli semua buat dapur kita.", "uang": -70, "barang": {"garam": 20}, "isi": ["Dua puluh takar. Secubit per kuali, ya. SECUBIT. Kalau kudengar ada yang menabur pakai sendok, aku naik lagi ke sini."]},
+			{"t": "Jualan bareng, hasilnya bagi dua.", "uang": 80, "setia": -1, "isi": ["Nah, begitu dong. Kamu yang teriak, aku yang menghitung.", {"w": "", "t": "Kamu berteriak sampai serak. Murid yang lewat pura-pura tidak kenal. Granny Wei membagi uangnya pas, lalu mengurangi bagianmu dua keping karena kurang keras."}]}]}]},
 }

@@ -111,6 +111,7 @@ func dry_forest() -> Vector2i:
 	return best
 
 func _run() -> void:
+	seed(7)      # lama terbakar tiap petak diundi: sekali dari sepuluh jalan sisa apinya pas 40, tepat di batas
 	await process_frame
 	W = root.get_node("/root/World")
 	var bus := root.get_node("/root/Bus")

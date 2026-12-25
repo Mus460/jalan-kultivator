@@ -77,11 +77,11 @@ const K := {
 	"bajak": {"skrip": "res://actors/musuh/satwa.gd", "laku": "rogue", "elemen": "phys", "hp": 1.9, "dmg": 1.0, "spd": 78.0, "stones": 12, "jurus": ["zigzag"]},
 	"jagoan": {"skrip": "res://actors/musuh/satwa.gd", "laku": "rogue", "elemen": "phys", "hp": 2.7, "dmg": 1.15, "spd": 84.0, "stones": 16, "jurus": ["timpa", "kipas"]},
 	"terlupa": {"skrip": "res://actors/musuh/satwa.gd", "laku": "rogue", "elemen": "es", "hp": 1.0, "dmg": 0.7, "spd": 74.0, "stones": 0, "core": 0.0, "jurus": ["kelip"]},
-	"shuo_duel": {"laku": "rogue", "elemen": "phys", "skrip": "res://actors/musuh/shuo_duel.gd", "tex": Vector2i(44, 48), "hp": 95.0, "dmg": 1.7, "spd": 94.0, "sight": 210.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
+	"shuo_duel": {"laku": "rogue", "elemen": "phys", "skrip": "res://actors/musuh/shuo_duel.gd", "tex": Vector2i(44, 48), "hp": 105.0, "dmg": 1.0, "spd": 94.0, "sight": 210.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
 		"res": {"api": 0.4, "es": 1.2}, "stones": 90, "core": 3.0},
-	"wuming": {"laku": "rogue", "elemen": "es", "skrip": "res://actors/musuh/wuming.gd", "tex": Vector2i(40, 48), "hp": 125.0, "dmg": 1.8, "spd": 88.0, "sight": 230.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
+	"wuming": {"laku": "rogue", "elemen": "es", "skrip": "res://actors/musuh/wuming.gd", "tex": Vector2i(40, 48), "hp": 170.0, "dmg": 1.2, "spd": 88.0, "sight": 230.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
 		"res": {"es": 0.5, "api": 1.15}, "stones": 200, "core": 4.0, "jatuh": {"taring_purba": 3.0}},
-	"yanzhuo": {"laku": "rogue", "elemen": "api", "skrip": "res://actors/musuh/yanzhuo.gd", "tex": Vector2i(44, 52), "hp": 140.0, "dmg": 1.9, "spd": 84.0, "sight": 230.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
+	"yanzhuo": {"laku": "rogue", "elemen": "api", "skrip": "res://actors/musuh/yanzhuo.gd", "tex": Vector2i(44, 52), "hp": 160.0, "dmg": 1.0, "spd": 84.0, "sight": 230.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
 		"res": {"api": 0.0, "es": 1.3}, "stones": 220, "core": 4.0, "jatuh": {"bara_matahari": 3.0}},
 }
 const SPAWN := {

@@ -166,7 +166,8 @@ func hurt(amount: float, element: String, knock: Vector2) -> void:
 	var ak := _dao()
 	if ak: amount *= ak.pengali(self, element)
 	var liat := 0.3 if kelas == "jago" else 1.0      # robohnya jago mematahkan barisan, jadi ia harus dilawan dulu
-	if element == "phys": amount = minf(amount, max_hp * 0.5 * liat)
+	var cb := get_tree().get_first_node_in_group("combat")
+	if element == "phys" and (cb == null or cb.sumber.is_empty()): amount = minf(amount, max_hp * 0.5 * liat)      # tebasan biasa; jurus dan pemicu Dao Tree memakai jatah bersama
 	else:
 		amount = minf(amount, max_hp * _jatah * liat)
 		_jatah -= amount / max_hp / liat

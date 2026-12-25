@@ -6,9 +6,11 @@ extends SceneTree
 ## Mulai di tengah cerita: --dari=<id misi> [--sampai=<id misi>] memberi ranah, pedang, dan jurus yang wajar untuk titik itu.
 ## Satu bab saja: --bab=1..8, dari keadaan wajar di awal bab itu; bab yang berbeda boleh berjalan bersamaan. Bab 9: main_babak2.gd -- --bab=9 --sampai=9.
 ## Misi rintis (dapur, lapak, tugas, serbuan, topeng, karavan, sekutu) dijalankan rintis() lewat API Sekte yang sama dengan layarnya.
+## Dao Point dibuka menurut GS.dao.saran() dan senjata diganti menurut lawannya; --polos = tanpa pohon dan hanya Jian, untuk membandingkan.
 ## Kemampuannya sengaja sedang: bidikan digoyang, ada waktu reaksi, sebagian serangan tidak dihindari (--elak=0.6).
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload, yang belum ada saat skrip utama disusun
 const HABITAT := {"wolf": [1, 2], "boar": [1, 2], "snake": [], "rogue": [2, 4, 11, 5], "icewolf": [3], "firespirit": [5], "golem": [4, 3]}
+const Aktif := preload("res://logic/jurus/aktif.gd")
 const DEEP_HUNT := 260.0
 var W: Node
 var GS: Node
@@ -40,6 +42,7 @@ var talk_sec := 0.0
 var mode := ""
 var modes := {}
 var kills := {}
+var pakai := {}                # jenis senjata -> berapa kali dipilih
 var foe_at := {}               # id musuh -> [posisi, detik diam] saat mengejar
 var jam := {}                  # jenis -> kejadian macet
 
@@ -72,7 +75,7 @@ func _run() -> void:
 	var old: Dictionary = {}
 	if resume:
 		old = str_to_var(FileAccess.get_file_as_string(note))
-		for k in ["clock", "deaths", "pills", "hits", "stuck", "talk_sec", "jam", "lompat"]: set(k, old[k])
+		for k in ["clock", "deaths", "pills", "hits", "stuck", "talk_sec", "jam", "lompat", "pakai"]: set(k, old[k])
 		seed(int(arg("seed", "7")) + int(clock))
 		ui.continue_game()
 	else: ui.begin(arg("root", "api"))
@@ -102,7 +105,7 @@ func _run() -> void:
 				while paused: await process_frame
 				GS.save_game()
 				var f := FileAccess.open(note, FileAccess.WRITE)
-				f.store_string(var_to_str({"clock": clock, "deaths": deaths, "pills": pills, "hits": hits, "stuck": stuck, "talk_sec": talk_sec, "jam": jam, "lompat": lompat, "stat": stat, "kills": kills, "modes": modes}))
+				f.store_string(var_to_str({"clock": clock, "deaths": deaths, "pills": pills, "hits": hits, "stuck": stuck, "talk_sec": talk_sec, "jam": jam, "lompat": lompat, "pakai": pakai, "stat": stat, "kills": kills, "modes": modes}))
 				f.close()
 				GS.playing = false
 				quit(9)
@@ -113,8 +116,9 @@ func _run() -> void:
 	if not _semua.is_empty():
 		_semua.sort()
 		print("PANTAU total %d bingkai: median %.1f ms, p99 %.1f, p99,9 %.1f, terburuk %.1f" % [_semua.size(), _semua[_semua.size() / 2], _semua[int(_semua.size() * 0.99)], _semua[int(_semua.size() * 0.999)], _semua[-1]])
-	print("SELESAI misi %d, %.1f mnt (menunggu %.1f), mati %d, tertahan %d, baca %.0f dtk, macet %s, luka %s, tas %s jurus %s" % [GS.quest, clock / 60.0, lompat / 60.0, deaths, stuck, talk_sec, jam, hits, GS.inv, GS.skills])
+	print("SELESAI misi %d, %.1f mnt (menunggu %.1f), mati %d, tertahan %d, baca %.0f dtk, macet %s, luka %s, tas %s jurus %s, senjata %s, Dao %d dari %d, petak %s" % [GS.quest, clock / 60.0, lompat / 60.0, deaths, stuck, talk_sec, jam, hits, GS.inv, GS.skills, pakai, GS.dao.terpakai(), GS.dao.jatah(), GS.petak])
 	for x in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(GS.save_path + x)
+	DirAccess.remove_absolute(GS.save_path.get_basename() + "_v3.3.json")      # salinan yang dibuat isi_rintis
 	DirAccess.remove_absolute(ui.cfg_path)
 	DirAccess.remove_absolute(note)
 	GS.playing = false
@@ -146,7 +150,7 @@ func _loncat(id: String) -> void:
 	isi_rintis(GS)
 	main.pergi("embun" if q0.type == "go" else q0.peta)
 
-## Hasil rintisan dari misi yang diloncati diisi dengan cara yang sama seperti simpanan versi lama.
+## Hasil rintisan dari misi yang diloncati diisi dengan cara yang sama seperti simpanan versi lama, termasuk senjata hadiahnya.
 static func isi_rintis(GS: Node) -> void:
 	GS.save_game()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GS.save_path))
@@ -252,6 +256,8 @@ func fight(prey: Node2D = null) -> void:
 	mode = "tarung"
 	var t := 0.0
 	var side := 1.0
+	var awal: Node2D = prey if prey != null else seen_foe("")
+	if awal != null: _bersiap(awal.kind, awal.laku)
 	while not over and not pl.dead:
 		var th := threats()
 		if prey != null and (not is_instance_valid(prey) or prey.hp <= 0.0): prey = null
@@ -265,7 +271,9 @@ func fight(prey: Node2D = null) -> void:
 		if t > 60.0 and prey != null and prey.state == 0: break
 		if t > 150.0: print("    tarung terlalu lama lawan %s%d di %s, pemain %s" % [e.kind, e.level, e.position, pl.position]); break
 		pl.aim_override = e.position + aim_j
-		var mv := to.normalized() if near > 20.0 else to.orthogonal().normalized() * 0.35 * side
+		var jangkau: float = D.Senjata.SENJATA[GS.jenis_senjata()].combo[0][3]
+		var jauh := jangkau > 100.0
+		var mv := to.normalized() if near > (120.0 if jauh else jangkau * 0.65) else -to.normalized() if jauh and near < 55.0 else to.orthogonal().normalized() * 0.35 * side
 		if near > 70.0 and int(t * 60.0) % 60 == 59 and not e.los(pl.position):
 			await path_to(e.position, 60.0, 3.0, false)
 			continue
@@ -286,20 +294,73 @@ func fight(prey: Node2D = null) -> void:
 					pl.dash()
 			for m in cb.marks:
 				if m.p.distance_to(pl.position) < m.r + 6.0: mv = (pl.position - m.p).normalized()
-			if near < 30.0: pl.attack()
-			elif near < 190.0 and e.los(pl.position): _cast(near)
+			if near < 190.0 and e.los(pl.position) and _cast(near): pass
+			elif near < (170.0 if jauh else jangkau - 1.0):
+				if jauh and near > 55.0 and mv.length() < 0.5: mv = Vector2.ZERO      # berdiri: busur lebih lemah sambil jalan
+				pl._hold_attack = pl._jenis == "busur" and pl._tarik < 0.9      # tali ditarik penuh, lalu dilepas
+				if pl._tarik < 0.0: pl.attack()
 		pl.move_override = mv
 		if W.burn[W.idx(pl.position + mv * 18.0)] > 0.0: pl.move_override = mv.rotated(1.6 * side)
 		await tick()
 	pl.move_override = Vector2.ZERO
+	pl._hold_attack = false
 	if pl.dead: await until_alive()
 	else: await recover()
 	mode = was
 
-func _cast(_near: float) -> void:
-	for id in GS.skills:
-		if id == "tanah": continue
-		if pl.cooldowns.get(id, 0.0) <= 0.0 and GS.qi >= D.SKILLS[id].qi and int(clock * 60.0) % 20 == 0: pl.cast(id); return
+## Jurus siap pertama di petak yang sampai ke sasaran. Jurus lama hanya dari jauh, seperti pemain yang menebas begitu dekat.
+func _cast(near: float) -> bool:
+	if int(clock * 60.0) % 20 or pl._atk_t > 0.0 or pl._tarik >= 0.0: return false
+	for id: String in GS.petak:
+		if id == "" or id == "tanah" and GS.root_element != "tanah" or pl.cooldowns.get(id, 0.0) > 0.0 or GS.dao.dilarang(id): continue
+		var a: Dictionary = Aktif.AKTIF.get(id, {})
+		if a.is_empty():
+			if not GS.skills.has(id) or near < 30.0 and D.Senjata.SENJATA[GS.jenis_senjata()].combo[0][3] < 100.0: continue
+			a = D.SKILLS[id]
+		elif not Aktif.senjata(id) in ["", GS.jenis_senjata()]: continue
+		elif near > (float(a.p.get("jauh", 210.0)) if not a.pola in ["kerucut", "perisai"] else float(a.p.get("r", 60.0))) * 0.8: continue
+		if GS.qi >= a.qi: pl.cast(id); return true
+	return false
+
+# ---------------------------------------------------------------- pohon jurus dan senjata
+func _bersiap(kind := "", laku := "") -> void:
+	if "--polos" in OS.get_cmdline_user_args() or pl.dead: return
+	var was: String = GS.alat.senjata
+	if kind != "": pilih_senjata(GS, kind, laku)
+	if GS.alat.senjata != was: pakai[GS.jenis_senjata()] = pakai.get(GS.jenis_senjata(), 0) + 1
+	var n := tata_diri(GS)
+	if n: print("    Dao %d/%d (%s): %s" % [GS.dao.terpakai(), GS.dao.jatah(), GS.jenis_senjata(), ", ".join(n)])
+
+## Seperti pemain wajar: poin dihabiskan menurut saran(), jurus baru masuk petak, jubah dan jimat terbaik dipakai. -> nama simpul yang dibuka. Dipakai juga tamat.gd dan playthrough.gd.
+static func tata_diri(GS: Node) -> Array:
+	var baru := []
+	while GS.dao.poin() > 0:      # berhenti saat semua saran masih kurang poin: menabung untuk dao
+		var bisa: Array = GS.dao.saran().filter(func(id: String) -> bool: return GS.dao.boleh(id).ok and not GS.dao.simpul()[id].e.any(func(e: Variant) -> bool: return e is Array and e[0] == "larang"))
+		if bisa.is_empty(): break
+		var id: String = bisa[1 if GS.dao.terpakai() % 3 == 2 and bisa.size() > 1 else 0]      # tiap poin ketiga mencicipi cabang lain
+		GS.dao.buka(id)
+		baru.append(GS.dao.simpul()[id].n)
+	for slot: String in ["jubah", "jimat"]:
+		for id: String in GS.inv.keys(): if GS._jenis(id) == slot and int(id.right(1)) > int(GS.alat[slot].right(1)): GS.pakai_alat(id)
+	var buka: Array = GS.dao.jurus_terbuka().filter(func(id: String) -> bool: return Aktif.senjata(id) in ["", GS.jenis_senjata()])
+	if buka:
+		var lama: Array = GS.D.SKILLS.keys().filter(func(id: String) -> bool: return GS.skills.has(id) and id != GS.root_element and id != "tanah")
+		var isi: Array = ([GS.root_element] + buka + lama).slice(0, 5)
+		while isi.size() < 5: isi.append("")
+		GS.petak.assign(isi)
+	return baru
+
+## Senjata yang paling mempan ke lawan ini, dihitung dengan mutu barang dan simpul cabangnya. Yang di tangan tetap dipakai bila bedanya tipis.
+static func pilih_senjata(GS: Node, kind: String, laku := "") -> void:
+	var L: GDScript = GS.D.Senjata
+	var nilai := func(id: String) -> float: return L.lawan(kind, laku, L.jenis(id)) * (1.0 + GS.D.ALAT.senjata.bonus * int(id.right(1))) * (1.0 + GS.dao.n(L.jenis(id) + "_daya"))
+	var baik: String = GS.alat.senjata
+	for id: String in [GS.alat.siaga, ""] + GS.inv.keys().filter(func(x: String) -> bool: return GS._jenis(x) == "senjata"):
+		if nilai.call(id) > nilai.call(baik) * (1.05 if baik == GS.alat.senjata else 1.0): baik = id
+	if baik == GS.alat.senjata: return
+	if baik == GS.alat.siaga and GS.boleh_siaga(): GS.tukar_senjata()
+	elif baik == "": GS.lepas_alat("senjata")
+	else: GS.pakai_alat(baik)
 
 func until_alive() -> void:
 	var t := 0.0
@@ -440,6 +501,9 @@ func hunt(kind: String) -> void:
 
 func buy_up() -> void:
 	mode = "toko"
+	for id: String in ["kip1", "bus1"]:      # senjata baru di toko sejak bab 2: dibeli sekali bila uangnya longgar
+		if "--polos" in OS.get_cmdline_user_args() or GS.item_count(id) > 0 or id in GS.alat.values() or GS.stones < D.ITEMS[id].buy + 200: continue
+		if GS.buy(id): print("    membeli ", D.ITEMS[id].name)
 	while GS.item_count("p_heal") < 5 and GS.stones >= 20 + 40: GS.buy("p_heal"); await rest_sec(0.3)
 	# tempa dan jurus akar, sisakan sedikit
 	var c: Dictionary = GS.sword_price()
@@ -470,6 +534,7 @@ func step_quest() -> void:
 	if q.type == "stage" and not GS.quest_ready(): tujuan = "embun"
 	if tujuan != "" and tujuan != W.peta: await berlayar(tujuan); return
 	if q.type == "sekte" and not GS.quest_ready() or q.get("serbu", false) and _medan() != null and _medan().fase in ["siap", "tempur"]: await _rintis(q); return
+	_bersiap()
 	if GS.quest_ready():
 		if q.npc == "": await rest_sec(0.5); return
 		await talk(q.npc)
@@ -528,6 +593,7 @@ func tribulation() -> void:
 
 func boss(kind: String) -> void:
 	mode = "jalan"
+	if GS.item_count("p_heal") == 0 and GS.stones > 200 and D.PETA_SKRIP.has(W.peta) and W.peta != "embun": await berlayar("embun")      # pil habis: pulang membeli dulu
 	if GS.item_count("p_heal") < 5 and GS.stones > 100 and W.peta == "embun" and await visit("pedagang"): await buy_up()
 	if GS.hp < GS.max_hp() * 0.9: await recover()
 	var at: Vector2 = GS.quest_info().target

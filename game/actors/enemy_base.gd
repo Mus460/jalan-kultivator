@@ -28,7 +28,7 @@ const K := {
 		"res": {"api": 0.6, "es": 0.7, "petir": 1.15, "angin": 0.8}, "stones": 180, "core": 6.0, "scale": 9.0},
 }
 ## hp keduanya di surga.gd sudah memuat pengerasan yang ada di tumbuh().
-const TEBAL := {"lingxiao": 0.5, "yuncang": 0.34}
+const TEBAL := {"lingxiao": 0.85, "yuncang": 0.58}
 ## Bunyi ancang-ancang per serangan; diputar bersama _windup() dan memuncak tepat saat serangan lepas (audio_v2/TIMING.md).
 const CUE := {"seruduk": "boar_charge", "tanduk": "boar_snort", "orb": "fox_charge", "gigit": "snake_hiss", "semprot": "snake_gurgle", "hantam": "golem_raise", "bola": "spirit_charge", "jurus": "rogue_focus", "pil": "rogue_pill"}
 const VOICE := {"icewolf": "wolf", "firespirit": "spirit", "wolfking": "king"}   # selain ini nama jenisnya
@@ -117,14 +117,17 @@ static func stat(k: String) -> Dictionary:
 ## Lalu mengeras sampai 3x antara tingkat 6 dan 40, mengimbangi pedang dan jurus yang naik di luar tahap; tanpa ini gerombolan dan bos akhir tumbang sebelum sempat menyerang.
 static func tumbuh(lv: int) -> float: return pow(1.22, mini(lv, 24)) * pow(1.2, maxi(0, lv - 24)) * (1.0 + 2.0 * clampf((lv - 6) / 34.0, 0.0, 1.0))
 
+## Separuh tenaga Dao Tree dibalas darah dan serangan musuh sesudah tingkat 6 (JURUS.md bagian 5): tanpa pohon tetap bisa menang, tetapi berat.
+static func imbang(lv: int) -> float: return 1.0 + 0.45 * clampf((lv - 6) / 78.0, 0.0, 1.0)
+
 func setup(m: Node2D, k: String, p: Vector2, lv: int) -> void:
 	mgr = m; kind = k; level = lv; transform = World.tegak(p); home = p
 	d = stat(k)
 	laku = d.get("laku", k)
 	elemen = d.get("elemen", "")
-	max_hp = HP0 * tumbuh(lv) * d.hp * TEBAL.get(k, 1.0)
+	max_hp = HP0 * tumbuh(lv) * imbang(lv) * d.hp * TEBAL.get(k, 1.0)
 	hp = max_hp
-	dmg = DMG0 * pow(1.2, lv) * d.dmg
+	dmg = DMG0 * pow(1.2, lv) * imbang(lv) * d.dmg
 	radius = d.r
 	t = randf_range(0.2, 2.0)
 	_think = randf() * 0.12
@@ -356,16 +359,22 @@ func _strike(reach: float, mult := 1.0, element := "phys", from := Vector2.INF) 
 	if pl == null or not mgr.player_ok(): return false
 	if from == Vector2.INF: from = global_position
 	if (float(pl.get("z")) >= 14.0 + z and laku != "naga") or pl.global_position.distance_to(from) > reach + 5.0: return false
-	pl.hurt(dmg * mult * (1.2 if World.is_night() else 1.0), element, from)
+	_atas_nama(func(_c: Node2D) -> void: pl.hurt(dmg * mult * (1.2 if World.is_night() else 1.0), element, from))
 	return true
 
-func _shoot(what: String, dir: Vector2, mult: float, from := Vector2.INF, mute := false) -> void:
+## Selama f berjalan, luka dan peluru membawa pemiliknya: pohon jurus membalas penyerang yang benar walau ia jauh.
+func _atas_nama(f: Callable) -> void:
 	var c := get_tree().get_first_node_in_group("combat")
-	if c: c.shoot(what, (global_position + World.naik(Vector2(0, -8)) if from == Vector2.INF else from), dir.normalized(), dmg * mult, "enemy", mute)
+	var dulu: Variant = c.get("sumber") if c else null
+	if dulu is Dictionary: c.sumber = {"dari": self}
+	f.call(c)
+	if dulu is Dictionary: c.sumber = dulu
+
+func _shoot(what: String, dir: Vector2, mult: float, from := Vector2.INF, mute := false) -> void:
+	_atas_nama(func(c: Node2D) -> void: if c: c.shoot(what, (global_position + World.naik(Vector2(0, -8)) if from == Vector2.INF else from), dir.normalized(), dmg * mult, "enemy", mute))
 
 func _cast(skill: String, target: Vector2, mult: float) -> void:
-	var c := get_tree().get_first_node_in_group("combat")
-	if c: c.cast(skill, global_position, target, dmg * mult, "enemy")
+	_atas_nama(func(c: Node2D) -> void: if c: c.cast(skill, global_position, target, dmg * mult, "enemy"))
 
 func _sim(fn: String, args: Array) -> void:
 	var s := get_tree().get_first_node_in_group("sim")
@@ -483,13 +492,17 @@ func los(p: Vector2) -> bool:
 	return true
 
 # ---------------------------------------------------------------- mesin status
+## Bos menilai dari letak pemain. Selama masih berhadapan talinya lebih panjang: elakan dan pukulannya sendiri menggeser arena pelan-pelan.
+func _terlalu_jauh(dist: float) -> bool:
+	return mgr.player_pos().distance_to(home) > leash * (1.6 if dist < float(d.sight) else 1.0) if is_boss else position.distance_to(home) > leash
+
 func _ai(dt: float) -> void:
 	var pp: Vector2 = mgr.player_pos()
 	var to := pp - position
 	var dist := to.length()
 	if state >= S.CHASE and state != S.RETURN:
 		if not mgr.player_ok(): _to(S.RETURN)
-		elif state != S.ATTACK and state != S.WINDUP and ((mgr.player_pos() if is_boss else position).distance_to(home) > leash or dist > float(d.sight) * 2.6 or mgr.in_sanctuary(position)): _to(S.RETURN)
+		elif state != S.ATTACK and state != S.WINDUP and (_terlalu_jauh(dist) or dist > float(d.sight) * 2.6 or mgr.in_sanctuary(position)): _to(S.RETURN)
 	match state:
 		S.WANDER: _wander(dt)
 		S.SUSPECT:
@@ -510,7 +523,8 @@ func _ai(dt: float) -> void:
 			if t <= 0.0: _to(S.CHASE)
 		S.RETURN:
 			alert = 0.0
-			hp = minf(max_hp, hp + max_hp * 0.12 * dt)
+			# bos yang pengejarnya masih menempel pulih pelan: selangkah melewati tali tidak menghapus pertarungan, tetapi memanahnya dari luar tetap percuma
+			hp = minf(max_hp, hp + max_hp * (0.03 if is_boss and mgr.player_ok() and dist < float(d.sight) * 1.5 else 0.12) * dt)
 			face = position.direction_to(home)
 			want = _steer(face) * speed()
 			if position.distance_to(home) < 24.0 or t < -14.0:
@@ -535,6 +549,8 @@ func _wander(_dt: float) -> void:
 		if want != Vector2.ZERO: face = want.normalized()
 
 func _go(dir: Vector2, k := 1.0) -> void:
+	# bos yang menjauh berputar ke rumahnya: tanpa ini ia menyeret pengejarnya melewati tali, lalu pulang dan pulih di tengah pertarungan
+	if is_boss and state != S.RETURN and position.distance_to(home) > leash * 0.5 and dir.normalized().dot(position.direction_to(mgr.player_pos())) < 0.5: dir = position.direction_to(home)
 	want = _steer(dir.normalized()) * speed() * k
 
 func _chase(_dt: float, _to_: Vector2, _dist: float) -> void: pass

@@ -12,6 +12,7 @@ const LV_CERITA := {
 	"w33": ["misi:ke_zhaojing & sebelum:lebih_kuat", 35.0], "w43": ["misi:ke_zhaojing & sebelum:lebih_kuat", 34.0],      # w43 = satu-satunya jalan ke sana
 	"w16": ["misi:jejak_teratai & sebelum:gelap_terang", 52.0], "w36": ["misi:jejak_teratai & sebelum:gelap_terang", 52.0], "w06": ["misi:jejak_teratai & sebelum:gelap_terang", 53.0],
 	"w46": ["misi:tiga_panji & sebelum:sesudah_perang", 58.0],
+	"w31": ["misi:malam_demam & sebelum:malam_demam", 42.0], "w41": ["misi:malam_demam & sebelum:malam_demam", 42.0],      # misinya sendiri menawarkan pasar kota w31; w41 jalannya
 }
 ## bioma = tema gambar dan cara medan dibentuk; khas = bahan khusus provinsi untuk pil ranah tinggi
 const PROVINSI := {

@@ -73,8 +73,16 @@ func _run() -> void:
 	get_first_node_in_group("player").set("_inv", 9999.0)
 	dao = gs.get("dao")
 	if dao == null: dao = load("res://logic/jurus/pohon.gd").new()
-	gs.stage = 1; gs.quest = 0
+	gs.stage = 0; gs.quest = 0
 	var utuh: Vector2i = sizes[0]
+	# belum punya poin: panelnya menjelaskan dari mana poin pertama datang
+	tag = "nol"
+	buka()
+	await wait(0.3)
+	ok(dao.jatah() == 0 and pn.detail.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "1 poin" in l.text and not "[" in l.text), "keterangan poin pertama ada")
+	await check("59_nol")
+	ui.close()
+	gs.stage = 1
 	# pemain baru, satu poin
 	tag = "baru"
 	buka()

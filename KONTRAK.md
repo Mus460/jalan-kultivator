@@ -10,6 +10,7 @@ Kesan dalam dibuat dengan tebing bertinggi, bayangan, pantulan, cahaya. Dunia di
 - Target 60 fps di RTX 2050 DAN Intel UHD. Anggaran CPU skrip total < 6 ms/frame.
 - Uji: `./run.sh headless -s res://tests/test_<modul>.gd` (extends SceneTree; autoload tersedia lewat `root.get_node("/root/World")` setelah satu frame) atau `./run.sh win -- --auto --shot=6:C:/abs/path.png --quit=8`. Pilihan --auto lain: --root= --seed= --tp=x,y|wolf|naga|kristal --tod= --weather= --stage= --panel=. Alur utuh: `./run.sh headless --fixed-fps 60 -s res://tests/playthrough.gd`; tur gambar: `./run.sh win -s res://tests/tour.gd -- --out=C:/folder [--only=siang,naga]`. Sesi panjang dengan catatan fps dan memori: `WAKTU=430 ./run.sh win -s res://tests/bot_jujur.gd -- --pantau --menit=5`. Lihat screenshot dengan Read. Jendela: singkat, satu per satu, dan tutup sendiri. Tidak ada proses yang ditinggal. Jangan `--import`, jangan unduh apa pun, jangan pakai jaringan.
 - Laptop pengguna dipakai main game: selalu lewat run.sh (prioritas rendah).
+- Kamus yang kuncinya musuh atau simpul lain yang bisa dibebaskan diulang lewat `for e in kamus.keys()`, jangan `for e in kamus`: di Godot 4.8 bisa macet total.
 
 ## Satuan
 Posisi px dunia, tile 16 px, peta 256x256. Kecepatan px/detik. Kedalaman air meter. `World.tod` 0..1; satu hari = 12 menit.

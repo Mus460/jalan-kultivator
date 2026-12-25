@@ -147,6 +147,8 @@ func _syarat(di: String, s: String) -> void:
 			"hati", "pasangan", "teman", "stage", "": pass
 			"peta": cek(D.PETA.has(p[1]), "%s: peta %s" % [di, p[1]])
 			"sampingan": cek(D.SIDE.has(p[1]), "%s: kisah %s" % [di, p[1]])
+			"dao": cek(GS.dao.cabang().has(p[1]), "%s: cabang %s tidak ada" % [di, p[1]])
+			"senjata": cek(D.Senjata.SENJATA.has(p[1]), "%s: senjata %s tidak ada" % [di, p[1]])
 			"sekte": S.hitung(":".join(p.slice(1, -1)))      # kunci asing masuk catatan galat
 			_: cek(_pasang.has(p[0]) or p[0].begins_with("teman_") or p[0].begins_with("tiba_"), "%s: bendera %s dibaca tetapi tidak pernah dipasang" % [di, p[0]])
 

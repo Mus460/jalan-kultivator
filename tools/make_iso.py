@@ -392,7 +392,7 @@ SEMUA = {      # nama: (pembuat, lebar, dalam)
 
 if __name__ == "__main__":
     import importlib.util, sys
-    for q in ("benua_sekte", "benua_kota"):      # daftar titipan: ISO = {nama: (pembuat, lebar, dalam)}
+    for q in ("benua_sekte", "benua_kota", "remake_gambar"):      # daftar titipan: ISO = {nama: (pembuat, lebar, dalam)}
         if importlib.util.find_spec(q): SEMUA.update(__import__(q).ISO)
     lama = [dict(re.findall(r'^\t"(\w+)": (.*),$', q, re.M)) for q in (TUJUAN.read_text(encoding="utf-8") + "\nconst DEPAN").split("const DEPAN")[:2]]
     pilih = tuple(sys.argv[1:])      # tanpa argumen: semua; dengan awalan nama: hanya itu, sisanya tetap

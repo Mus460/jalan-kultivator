@@ -39,11 +39,13 @@ func _ready() -> void:
 func modul() -> Array: return URUTAN.map(func(n: String) -> RefCounted: return get(n))
 
 func baru() -> void:
+	_kosong()
+	for m in modul(): m.siap()
+func _kosong() -> void:
 	_antre = []
 	berdiri = false; nama = "Cloudrest Sect"; lambang = 0; hari = 0; log_kabar = []
 	rng.seed = hash(GS.world_seed)
 	for m in modul(): m.baru()
-	for m in modul(): m.siap()
 
 func simpan() -> Dictionary:
 	_tuntas()
@@ -52,8 +54,8 @@ func simpan() -> Dictionary:
 	return d
 
 func muat(d: Dictionary) -> void:
-	baru()
-	if d.is_empty(): return
+	if d.is_empty(): return baru()
+	_kosong()
 	d = bulat(d)
 	berdiri = d.get("berdiri", false) == true
 	nama = str(d.get("nama", nama)).left(28)

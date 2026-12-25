@@ -251,6 +251,11 @@ func _t_lightning() -> void:
 	hp = GS.hp
 	bus.lightning.emit(W.spawn, 1.0)
 	ok(GS.hp < hp, "petir alam melukai")
+	_reset()
+	fill("water", W.spawn - Vector2(48, 32), W.spawn + Vector2(112, 32), 0.4)
+	run(0.05); GS.hp = GS.max_hp()
+	cb.strike(W.spawn + Vector2(60, 0), 8.0, GS.max_hp() * 20.0, "player")
+	ok(GS.hp > GS.max_hp() * 0.65 and GS.hp < GS.max_hp(), "petir sendiri sekeras apa pun tidak membunuh lewat air: sisa %.0f%%" % (GS.hp / GS.max_hp() * 100.0))
 
 ## Tiap evolusi harus melukai lebih banyak musuh atau lebih keras daripada wujud sebelumnya, dan tidak melukai pemain.
 func _t_evolusi() -> void:

@@ -17,14 +17,14 @@ const AWALAN := {"gol": "golok", "tom": "tombak", "pal": "palu", "kip": "kipas",
 const LAMA_STATUS := {"terbakar": "burn_t", "beku": "freeze_t", "pusing": "stun_t", "basah": "wet_t"}      # kolom di enemy_base.gd
 enum Q {STATUS, BOS, SEKARAT, AKU, JURUS, ALAM, DEKAT, SENDIRI, TUMPUK, QI, BERUNTUN}
 
-## Enam susunan siap pakai: cabang -> bobot poin; jalan = dao ke berapa (dari kiri) yang dituju di tiap cabang.
+## Enam susunan siap pakai: cabang -> bobot poin; jalan = dao ke berapa (dari kiri) yang dituju di cabang itu.
 const SUSUNAN := [
-	{"id": "phoenix", "n": "Phoenix Saber", "t": "Golok keras dan api yang meledak. Maju terus, habisi cepat.", "bobot": {"api": 5, "golok": 3, "tubuh": 2}, "jalan": 0},
-	{"id": "winter", "n": "Winter Sword Saint", "t": "Bekukan dulu, baru pecahkan dengan Jian. Aman dan rapi.", "bobot": {"es": 5, "pedang": 3, "qi": 2}, "jalan": 0},
-	{"id": "thunder", "n": "Thunder Dragon Spear", "t": "Tombak menembus barisan, petir meloncat ke sisanya.", "bobot": {"petir": 5, "tombak": 3, "langkah": 2}, "jalan": 1},
-	{"id": "gale", "n": "Gale Hunter", "t": "Menembak dari jauh dan tidak pernah diam di satu tempat.", "bobot": {"angin": 5, "busur": 3, "langkah": 2}, "jalan": 0},
-	{"id": "mountain", "n": "Unmoving Mountain", "t": "Palu dan tanah. Lambat, tapi susah sekali dijatuhkan.", "bobot": {"tanah": 5, "palu": 3, "tubuh": 2}, "jalan": 0},
-	{"id": "nether", "n": "Nether Shadow", "t": "Belati, racun, dan kutukan. Musuh habis pelan-pelan.", "bobot": {"sukma": 5, "belati": 4, "api": 2}, "jalan": 1},
+	{"id": "phoenix", "n": "Phoenix Saber", "t": "Golok dan api yang meledak. Maju terus, habisi cepat. Di ujungnya kamu tidak bisa minum pil lagi.", "bobot": {"api": 5, "golok": 3, "tubuh": 2}, "jalan": {"api": 0, "golok": 0, "tubuh": 1}},
+	{"id": "winter", "n": "Winter Sword Saint", "t": "Bekukan dulu, baru pecahkan dengan pedang. Aman dan rapi.", "bobot": {"es": 5, "pedang": 3, "qi": 2}, "jalan": {"es": 0, "pedang": 0, "qi": 0}},
+	{"id": "thunder", "n": "Thunder Dragon Spear", "t": "Tombak menembus barisan, petir meloncat ke sisanya.", "bobot": {"petir": 5, "tombak": 3, "langkah": 2}, "jalan": {"petir": 0, "tombak": 0, "langkah": 1}},
+	{"id": "gale", "n": "Gale Hunter", "t": "Menembak dari jauh dan tidak pernah diam di satu tempat.", "bobot": {"angin": 5, "busur": 3, "langkah": 2}, "jalan": {"angin": 2, "busur": 1, "langkah": 1}},
+	{"id": "mountain", "n": "Unmoving Mountain", "t": "Palu dan tanah. Lambat, tapi susah sekali dijatuhkan. Di ujungnya kamu tidak bisa terbang, dan hindaranmu jadi pendek.", "bobot": {"tanah": 5, "palu": 3, "tubuh": 2}, "jalan": {"tanah": 0, "palu": 0, "tubuh": 0}},
+	{"id": "nether", "n": "Nether Shadow", "t": "Belati, racun, dan kutukan. Musuh habis pelan-pelan.", "bobot": {"sukma": 5, "belati": 4, "api": 2}, "jalan": {"sukma": 1, "belati": 1, "api": 1}},
 ]
 
 class Pemicu:
@@ -371,7 +371,7 @@ func _benar(q: Array, k: Dictionary) -> bool:
 	match q[0]:
 		Q.JURUS: return k.get("jurus", "") == q[1]
 		Q.TUMPUK: return tumpukan(q[1]) >= q[2]
-		Q.QI: return GS.qi >= GS.max_qi() * q[1]
+		Q.QI: return k.get("qi", GS.qi) >= GS.max_qi() * q[1]
 		Q.BERUNTUN: return _beruntun >= q[1]
 		Q.SENDIRI: return GS.teman == ""
 		Q.DEKAT: return _musuh_dekat() >= q[1]
@@ -387,7 +387,7 @@ func _benar(q: Array, k: Dictionary) -> bool:
 			"sekarat": return GS.hp < GS.max_hp() * 0.3
 			"penuh": return GS.hp >= GS.max_hp() * 0.999
 			"terbang": return _pemain() != null and _pemain().flying
-			"diam": return _pemain() != null and _pemain().vel.length() < 8.0
+			"diam": return _pemain() != null and _pemain().diam()
 			"basah": return _pemain() != null and _pemain().is_wet()
 		_:
 			var t: Variant = k.get("target")      # tanpa tipe: musuhnya bisa sudah dihapus
@@ -446,11 +446,11 @@ func terapkan(nama: String) -> int:
 		isi[c] = 0
 		var dao := _data.keys().filter(func(id: String) -> bool: return _data[id].cabang == c and _data[id].j == "dao")
 		dao.sort_custom(func(a: String, b: String) -> bool: return _data[a].at.x < _data[b].at.x)
-		if dao: tujuan[c] = _jalan(dao[mini(s.jalan, dao.size() - 1)])
+		if dao: tujuan[c] = _jalan(dao[s.jalan[c]])
 	for id: String in _punya: if isi.has(_data[id].cabang): isi[_data[id].cabang] += _punya[id] * harga(id)
 	while sisa > 0 and isi:
 		var c: String = isi.keys().reduce(func(a: String, b: String) -> String: return b if float(isi[b]) / s.bobot[b] < float(isi[a]) / s.bobot[a] else a)
-		var id := _berikut(c, tujuan.get(c, []), sisa)
+		var id := _berikut(c, tujuan.get(c, []), sisa, s.bobot)
 		if id == "":
 			isi.erase(c)
 			continue
@@ -475,7 +475,7 @@ static func _jalan(tuju: String) -> Array:
 	return []
 
 ## Bergantian antara melangkah ke dao dan mengambil simpul terbaik di sekitarnya, supaya poin sedikit pun langsung terasa.
-func _berikut(c: String, tujuan: Array, sisa: int) -> String:
+func _berikut(c: String, tujuan: Array, sisa: int, bobot: Dictionary) -> String:
 	var maju := ""
 	for id: String in tujuan:
 		if punya(id) == 0:
@@ -485,6 +485,13 @@ func _berikut(c: String, tujuan: Array, sisa: int) -> String:
 			break
 	var baik := ""
 	for id: String in _data:
-		if _data[id].cabang != c or _data[id].j == "dao" or _halangan(id, sisa) != "": continue
+		if _data[id].cabang != c or _data[id].j == "dao" or _sia(id, bobot) or _halangan(id, sisa) != "": continue
+		if _data[id].grup != "" and tujuan.any(func(t: String) -> bool: return t != id and _data[t].grup == _data[id].grup): continue      # saingannya menutup jalan ke dao
 		if baik == "" or NILAI[_data[id].j] > NILAI[_data[baik].j]: baik = id
 	return maju if maju != "" and (baik == "" or _terpakai % 2 == 0 or NILAI[_data[maju].j] >= NILAI[_data[baik].j]) else baik
+
+## Simpul yang berbayar, atau yang menunggu unsur dan senjata di luar susunannya, tidak diambilkan untuk pemain.
+static func _sia(id: String, bobot: Dictionary) -> bool:
+	return _data[id].e.any(func(e: Variant) -> bool:
+		if e is Dictionary: return e.get("jika", []).any(func(j: String) -> bool: return j.get_slice(":", 0) in ["unsur", "senjata"] and not bobot.has(j.get_slice(":", 1)))
+		return e[1] is float and e[1] < 0.0)

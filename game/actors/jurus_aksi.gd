@@ -210,7 +210,7 @@ func _hantar(c: Rapal, p: Vector2, kali: float, sudah: Array) -> void:
 	Sfx.play("bolt_water", p)
 	for e in cb._targets("sky"):
 		if e in sudah or cb.airborne(e) or not World.tile(e.global_position) in petak: continue
-		cb._deal(e, c.dmg * kali * (0.3 if e.is_in_group("player") else 0.65), "petir", Vector2.ZERO, p)
+		cb._deal(e, cb.balik(c.dmg * kali) if e.is_in_group("player") else c.dmg * kali * 0.65, "petir", Vector2.ZERO, p)
 		sudah.append(e)
 
 ## Titik terjauh yang bisa dicapai lurus. terbang = lolos di atas pohon dan tebing.
@@ -326,14 +326,16 @@ func _lidah(c: Rapal, _dari: Vector2, kaki: Vector2, n: int, kena: Dictionary) -
 			if v: v.geser(id, _atas(q, tinggi))
 			_butir(2, B.BARA, q, tinggi, c.pal, a.angle() + PI, 0.8, 40.0, 20.0, 0.9, 2.0, 0.0)
 			if i % 3 == 1: _fx(L.ATAS, J.LEDAK, _atas(q, tinggi), 7.0, 0.35, c.pal))
+	var isi := [e]
 	cb.later(0.13, func() -> void:
 		_v_usai(id, 0.05)
 		Bus.explosion.emit(ke, 19.0 * c.luas, "api")
 		_alam("api", ke, 13.0)
 		_jejak(c, ke, 20.0)
-		if e and is_instance_valid(e):
-			kena[e] = true
-			if _alive(e): _kena(c, e, 1.0, 60.0, kaki)
+		var x: Variant = isi[0]
+		if is_instance_valid(x):
+			kena[x] = true
+			if _alive(x): _kena(c, x, 1.0, 60.0, kaki)
 			_serpih(c, ke, 1.0)
 		if n > 1: _lidah(c, ke, ke, n - 1, kena))
 
@@ -382,17 +384,20 @@ func _es_a(c: Rapal) -> void:
 		var tinggi := 30.0 + (float(e.radius) * 1.6 if e else 0.0)
 		var lama := float(c.p.lama) + c.tambah
 		_fx(L.ATAS, J.KUMPUL, _atas(at, 14.0), 46.0, 0.22, c.pal, 0.0, 4.0, 14.0)
+		var isi := [e]      # lewat larik: menangkap musuh yang sudah dihapus mencetak galat
 		cb.later(0.2, func() -> void:
-			if e and is_instance_valid(e): at = e.global_position
+			var x: Variant = isi[0]
+			var ada: bool = is_instance_valid(x) and _alive(x)
+			if ada: at = x.global_position
 			_alam("es", at, 26.0)
 			Sfx.play("ice", at)
 			var peti := _taruh("peti", at, lama, {"h": tinggi, "w": tinggi * 0.42, "pal": c.pal})
 			_fx(L.TANAH, J.NODA, at, 34.0, lama + 2.0, P.ES, 0.0, 1.0)
 			_fx(L.TANDA, J.FORMASI, at, 30.0, lama, c.pal, 0.0, 0.55, 1.0)
 			_fx(L.ATAS, J.KRISTAL, at + Vector2(0, 3), 20.0, 0.5, c.pal, 0.0, 1.0)
-			if e and _alive(e):
-				_kena(c, e, 0.3)
-				_status(e, "beku", lama)
+			if ada:
+				_kena(c, x, 0.3)
+				_status(x, "beku", lama)
 			cb.later(lama, func() -> void:
 				peti.t = 0.0
 				Sfx.play("ice", at, 2.0, 0.8)
@@ -400,11 +405,11 @@ func _es_a(c: Rapal) -> void:
 				_fx(L.ATAS, J.BINTANG, _atas(at, 14.0), 40.0, 0.28, c.pal, 0.0, 0.2, 14.0)
 				_butir(18, B.SERPIH, at, 16.0, c.pal, 0.0, PI, 190.0, 150.0, 0.9, 3.0)
 				_guncang(3.0, at, 80.0)
-				for x in _musuh(c, at, c.p.r):
-					if x == e: _kena(c, x, 0.7, 0.0, at)
+				for m in _musuh(c, at, c.p.r):
+					if m == isi[0]: _kena(c, m, 0.7, 0.0, at)
 					else:
-						_kena(c, x, 0.4, 90.0, at)
-						_status(x, "lamban")
+						_kena(c, m, 0.4, 90.0, at)
+						_status(m, "lamban")
 				_serpih(c, at, 1.0)
 				_jejak(c, at, 24.0)))
 
@@ -648,12 +653,14 @@ func _angin_c(c: Rapal) -> void:
 		_kena(c, e, 0.5, 40.0, c.dari)
 		Sfx.play("slash", e.global_position)
 		_fx(L.ATAS, J.BUSUR, _atas(e.global_position, 9.0), 30.0, 0.22, c.pal, c.dir.angle() + 0.6, 1.0, 1.0)
+		var isi := [e]
 		cb.later(0.24, func() -> void:
-			if not is_instance_valid(e) or not _alive(e): return
-			_kena(c, e, 0.5, 90.0, c.dari)
-			Bus.explosion.emit(e.global_position, 14.0, "angin")
-			_fx(L.ATAS, J.SAYAT, _atas(e.global_position, 9.0), 30.0, 0.3, c.pal, c.dir.angle() - 0.7, 7.0)
-			_fx(L.ATAS, J.SAYAT, _atas(e.global_position, 9.0), 30.0, 0.3, c.pal2, c.dir.angle() + 0.7, 7.0)),
+			var x: Variant = isi[0]
+			if not is_instance_valid(x) or not _alive(x): return
+			_kena(c, x, 0.5, 90.0, c.dari)
+			Bus.explosion.emit(x.global_position, 14.0, "angin")
+			_fx(L.ATAS, J.SAYAT, _atas(x.global_position, 9.0), 30.0, 0.3, c.pal, c.dir.angle() - 0.7, 7.0)
+			_fx(L.ATAS, J.SAYAT, _atas(x.global_position, 9.0), 30.0, 0.3, c.pal2, c.dir.angle() + 0.7, 7.0)),
 	func(q: Vector2) -> void:
 		_alam("angin", q, 20.0, c.dir)
 		_butir(3, B.KELOPAK, q, 8.0, P.DAUN, c.dir.angle() + PI, 0.9, 80.0, 50.0, 0.8, 2.0, 60.0),
@@ -769,17 +776,18 @@ func _tanah_c(c: Rapal) -> void:
 			var pukul := int(t / 1.6)
 			var r := _roh("boneka", at, t, c.dmg * 0.35 / pukul)      # pukulannya sendiri, ditambah hantaman bumi di bawah
 			if r == null: return
+			var isi := [r]      # lewat larik: menangkap roh yang sudah pulang mencetak galat
 			_zona(c, at, c.p.r, t, func(z: Dictionary, dt: float) -> void:
-				if not is_instance_valid(r):
+				if not is_instance_valid(isi[0]):
 					z.t = 0.0
 					return
-				z.p = r.position
+				z.p = isi[0].position
 				for e in _musuh(c, z.p, 85.0):      # memancing: yang bukan bos berbelok kepadanya
 					if not e.is_boss and e.state != 4 and e.global_position.distance_to(z.p) > 20.0: e.vel = e.vel.move_toward(e.global_position.direction_to(z.p) * float(e.d.spd) * 0.8, 700.0 * dt)
 				z.tik -= dt
 				if z.tik > 0.0 or _musuh(c, z.p, c.p.r).is_empty(): return
 				z.tik = 1.6
-				r._pukul = 0.22
+				isi[0]._pukul = 0.22
 				Sfx.play("golem_slam", z.p, -6.0)
 				_fx(L.ATAS, J.GELOMBANG, z.p, c.p.r, 0.35, c.pal, 0.0, 0.6, 6.0)
 				_fx(L.TANAH, J.RETAK, z.p, c.p.r * 0.9, 2.0, P.TANAH, 0.0, 8.0)
@@ -1123,16 +1131,18 @@ func _belati_a(c: Rapal) -> void:
 	if e == null: return
 	var pl := _pl()
 	if pl and not c.diam: pl.facing = -c.dir
+	var isi := [e]
 	for i in 2 + c.jumlah:
 		cb.later(0.12 + 0.09 * i, func() -> void:
-			if not is_instance_valid(e) or not _alive(e): return
-			var at := _atas(e.global_position, 10.0)
-			Sfx.play("slash", e.global_position, 0.0, 1.2)
+			var x: Variant = isi[0]
+			if not is_instance_valid(x) or not _alive(x): return
+			var at := _atas(x.global_position, 10.0)
+			Sfx.play("slash", x.global_position, 0.0, 1.2)
 			_fx(L.ATAS, J.SAYAT, at, 38.0 * c.luas, 0.38, c.pal if i % 2 == 0 else P.BUNGA, World.naik(Vector2.from_angle(0.75 if i % 2 == 0 else PI - 0.75)).angle(), 9.0)
-			_butir(7, B.PIJAR, e.global_position, 10.0, c.pal, 0.0, PI, 170.0, 90.0, 0.4)
+			_butir(7, B.PIJAR, x.global_position, 10.0, c.pal, 0.0, PI, 170.0, 90.0, 0.4)
 			_guncang(2.0)
-			_kena(c, e, 0.4, 30.0, ke)
-			if i == 1: _serpih(c, e.global_position, 0.8))
+			_kena(c, x, 0.4, 30.0, ke)
+			if i == 1: _serpih(c, x.global_position, 0.8))
 
 func _belati_b(c: Rapal) -> void:
 	Sfx.play("swing_1", c.dari, 0.0, 1.5)
@@ -1157,6 +1167,7 @@ func _nada(c: Rapal, dari: Vector2, sisa: int, ke_i: int, tadi: Variant) -> void
 	var x := _taruh("nada", dari, 0.2, {"dari": dari, "ke": tuju, "pal": c.pal if ke_i % 2 == 0 else c.pal2, "i": ke_i})
 	Sfx.play("pickup", dari, -2.0, [1.0, 1.125, 1.26, 1.5, 1.68, 2.0][ke_i % 6])
 	_fx(L.ATAS, J.GELOMBANG, _atas(dari, 9.0), 16.0 + 2.0 * ke_i, 0.3, c.pal, 0.0, 0.7, 3.0)
+	var isi := [e]
 	cb.later(0.16, func() -> void:
 		x.t = 0.0
 		if balik:
@@ -1166,8 +1177,9 @@ func _nada(c: Rapal, dari: Vector2, sisa: int, ke_i: int, tadi: Variant) -> void
 		_fx(L.ATAS, J.BINTANG, _atas(tuju, 9.0), 15.0 + 2.5 * ke_i, 0.24, c.pal, 0.0, 0.2, 8.0)
 		_butir(4, B.KELOPAK, tuju, 10.0, c.pal, 0.0, PI, 90.0, 80.0, 0.8, 2.0, 80.0)
 		_jejak(c, tuju, 15.0)
-		if e and is_instance_valid(e) and _alive(e): _kena(c, e, (1.0 + 0.15 * ke_i) / 5.5, 35.0, dari)
-		if sisa > 1: _nada(c, tuju, sisa - 1, ke_i + 1, e))
+		var kini: Variant = isi[0] if is_instance_valid(isi[0]) else null
+		if kini and _alive(kini): _kena(c, kini, (1.0 + 0.15 * ke_i) / 5.5, 35.0, dari)
+		if sisa > 1: _nada(c, tuju, sisa - 1, ke_i + 1, kini))
 
 func _kecapi_b(c: Rapal) -> void:
 	Sfx.play("lonceng_subuh", c.dari, -10.0, 1.3)
@@ -1366,6 +1378,7 @@ func serap(dmg: float, _el: String, dari: Vector2) -> float:
 	else:
 		Sfx.play("parry", _aku(), -4.0)
 		_fx(L.ATAS, J.GELOMBANG, _atas(_aku(), 10.0), 28.0, 0.22, tameng.c.pal, 0.0, 0.8, 4.0)
+	if tameng.c.id == "tubuh_a": GS.dao.picu("tangkis", {"at": _aku(), "unsur": "phys", "daya": tahan, "jurus": "tubuh_a"})
 	return dmg - tahan
 
 # ================================================================ peluru sendiri
@@ -1437,7 +1450,8 @@ func _sentuh(x: Dictionary, asal: Vector2) -> void:
 			"pedang":
 				Sfx.play("slash", e.global_position, -4.0, 1.1)
 				_fx(L.ATAS, J.SAYAT, _atas(e.global_position, 10.0), 20.0, 0.25, c.pal, x.v.angle(), 5.0)
-				cb.later(0.32, func() -> void: x.kena.erase(e))      # berbalik untuk tebasan kedua
+				var isi := [e]
+				cb.later(0.32, func() -> void: if is_instance_valid(isi[0]): x.kena.erase(isi[0]))      # berbalik untuk tebasan kedua
 			"jarum": _fx(L.ATAS, J.BINTANG, _atas(e.global_position, 9.0), 10.0, 0.18, c.pal2, x.v.angle(), 0.6, 6.0)
 			"batu":
 				_guncang(2.6)
@@ -1548,10 +1562,11 @@ func susul(id: String, n0: int, dari: Vector2, ke: Vector2, dmg: float) -> void:
 			var kena := {}
 			for e in cb._in_radius(at, 26.0, "player"): kena[e] = true
 			cb._loncat(at, dmg * 0.5, int(b.pantul), kena))
+	var kaki := dari + dir * (clampf(dari.distance_to(ke), 26.0, 120.0) + 18.0)      # sisi luar dinding bumi
 	var st: Variant = b.get("status", [])
 	cb.later(0.32, func() -> void:
 		for e in cb._in_radius(at, 60.0, "player"): for s: String in (st if st is Array else [st]): _status(e, s)
-		if b.has("jejak"): for k in (1 if id == "petir" else 3): jejak(b.jejak, at if id == "petir" else dari + dir * (30.0 + 32.0 * k), 22.0)
+		if b.has("jejak"): for k in (1 if id == "petir" else 3): jejak(b.jejak, at if id == "petir" else kaki + dir.orthogonal() * (k - 1) * 28.0 if id == "tanah" else dari + dir * (30.0 + 32.0 * k), 22.0)
 		if b.has("pecah"): _pecahan(id, at, dmg, int(b.pecah)))
 
 func _ubah_peluru(s: Object, b: Dictionary, id: String) -> void:
@@ -1560,6 +1575,7 @@ func _ubah_peluru(s: Object, b: Dictionary, id: String) -> void:
 	s.d.r *= k
 	s.d.boom *= k
 	s.d.life += float(b.get("lama", 0.0)) * 0.3
+	s.d.dorong = 1.0 + float(b.get("dorong", 0.0))
 	_lama.append({"s": s, "b": b, "id": id, "titik": s.p, "tembus": int(b.get("tembus", 0)), "pantul": int(b.get("pantul", 0))})
 
 func _langkah_lama() -> void:
@@ -1577,7 +1593,7 @@ func _langkah_lama() -> void:
 		_lama.erase(x)
 		cb.set("sumber", {"jurus": x.id})
 		var st: Variant = x.b.get("status", [])
-		for m in s.hit: if is_instance_valid(m): for n: String in (st if st is Array else [st]): _status(m, n)
+		for m in s.hit.keys(): if is_instance_valid(m): for n: String in (st if st is Array else [st]): _status(m, n)
 		if x.b.has("pecah") and not s.has_meta("anak"): _pecahan(x.id, s.p, s.dmg, int(x.b.pecah), s.hit)
 		var lagi := 0
 		if not s.hit.is_empty() and x.tembus > 0:      # menembus: peluru baru meneruskan jalannya
@@ -1660,7 +1676,7 @@ func _batu(x: Dictionary) -> void:
 
 func _g_peti(x: Dictionary) -> void:
 	var a := _pudar(x, 0.1, 0.01)
-	var h: float = x.h * a
+	var h := maxf(6.0, x.h * a)      # lebih pendek dari ini bidangnya menyilang diri sendiri dan gagal digambar
 	var w: float = x.w
 	var goyang := sin(x.t * 60.0) * (1.0 if x.t < 0.35 else 0.0)
 	draw_set_transform_matrix(World.tegak(x.p) * Transform2D(0.0, Vector2(goyang, 3)))
@@ -1688,6 +1704,7 @@ func _g_cermin(x: Dictionary) -> void:
 
 func _g_tempurung(x: Dictionary) -> void:
 	var a := _pudar(x, 0.2, 0.1)
+	if a < 0.05: return
 	var sisa: float = x.get("sisa", 1.0)
 	var o := Vector2(0, -15)
 	for b in 3:
@@ -1840,6 +1857,7 @@ func _g_terbang(x: Dictionary) -> void:
 
 func _g_sinar(x: Dictionary) -> void:
 	var a := _pudar(x, 0.1, 0.18)
+	if a < 0.05: return
 	var o := Vector2(0, -11)
 	var e: Vector2 = World.layar(x.ke - x.p) + Vector2(0, -9)
 	var arah := (e - o).normalized()

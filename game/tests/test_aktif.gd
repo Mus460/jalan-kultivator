@@ -26,7 +26,7 @@ func _initialize() -> void:
 			await _potret(a.substr(6))
 			return quit()
 	_pasang()
-	for t in ["_data", "_kena", "_alam", "_bentuk", "_perisai", "_batas", "_lama", "_sambung"]:
+	for t in ["_data", "_kena", "_alam", "_bentuk", "_perisai", "_batas", "_lama", "_bebas", "_sambung"]:
 		print("-- ", t)
 		call("_t" + t)
 	print("SELESAI gagal=", gagal)
@@ -254,6 +254,29 @@ func _t_lama() -> void:
 		ja.susul(x[0], n0, pl.position, W.spawn + Vector2(60, 0), 100.0)
 		jalan(2.5)
 		ok(luka(e) + luka(dua) > 0.0 and ja._lama.is_empty(), "%s lama dengan %s" % x)
+
+class Dengar extends Logger:
+	var isi: Array[String] = []
+	func _log_error(_f: String, _b: String, _l: int, code: String, why: String, _n: bool, _k: int, _bt: Array[ScriptBacktrace]) -> void: isi.append(code + why)
+
+## Musuh yang mati dan dihapus sebelum pukulan susulan jurus tidak boleh mencetak galat.
+func _t_bebas() -> void:
+	var d := Dengar.new()
+	OS.add_logger(d)
+	var salah := []
+	for id: String in Aktif.AKTIF:
+		for saat in [0.02, 0.15, 0.3, 0.5]:
+			_bersih()
+			var e := boneka(Vector2(45, 0))
+			rapal(id)
+			jalan(saat)
+			mobs.list.erase(e)
+			e.free()
+			jalan(1.5)
+			if not d.isi.is_empty(): salah.append("%s %.2f: %s" % [id, saat, d.isi[0].left(90)])
+			d.isi.clear()
+	OS.remove_logger(d)
+	ok(salah.is_empty(), "musuh dihapus di tengah jurus %s" % [salah])
 
 ## Lewat player.cast, petak, dan simpanan; dilewati selama kemajuan/dao_aktif_titipan.py belum dipasang.
 func _t_sambung() -> void:

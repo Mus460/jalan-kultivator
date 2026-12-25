@@ -56,12 +56,14 @@ const QUESTS := [
 			"kirana": ["Aku mau menulis 'maaf terlambat', tapi kertasnya kurang besar untuk tiga ratus tahun. Jadi kutulis kecil-kecil saja."],
 			"tuan_salju": ["Menurut buku tata krama istana, persahabatan dimulai dengan hadiah dan dijaga dengan kunjungan. Halaman berikutnya membahas cara mengembalikan payung tamu."],
 			"tetua": ["Dulu aku malu minta tolong ke Meng, soalnya masih punya utang dadu. Jangan ditiru, Nak. Kawan yang ditagih utang tetap kawan."],
-			"pedagang": ["Mau cepat akrab sama orang, Bos? Antar pesanannya tepat waktu. Nggak ada pantun yang bisa mengalahkan barang yang datang tepat waktu."],
+			"pedagang": ["Mau cepat akrab sama orang, Bos? Antar pesanannya tepat waktu. Nggak ada pantun yang bisa mengalahkan barang yang datang tepat waktu.", {"jika": "sekte:rintis:pesanan:3", "w": "pedagang", "t": "Bos sudah sering mengantar pesanan, kan? Nah, itu semua kehitung. Orang yang pernah kamu antari barang nggak akan pura-pura lupa namamu."}],
 			"sumi": ["Surat dari Nine Snows Palace? Istana yang itu? Tiga ratus tahun baru dibalas! Suamiku saja cuma sebelas tahun."],
 			"wulung": ["Aku membaca suratnya di depan murid-murid. Biar mereka tahu, orang yang memimpin pun boleh minta tolong. Seharusnya dulu aku juga begitu."],
 			"nadira": ["Hadiahnya jangan bunga, untaku suka makan bunga. Kalau mau akrab dengan orang gurun, bawa sesuatu yang berguna, terus duduk sebentar. Itu saja."]},
 		"done": [
 			{"w": "", "t": "Tiga surat balasan berangkat naik Cloud Boat. Bai Xue yang mendikte, Lord Snow yang membetulkan ejaannya, dan kamu yang memastikan alamatnya masih ada. Lalu jawabannya datang, lebih cepat tiga ratus tahun dari yang dulu."},
+			{"jika": "sekte:rintis:tugas:4", "isi": [{"w": "fangyu", "t": "Suratnya kuantar sendiri, Kak! Sudah biasa disuruh ke mana-mana, jadi jalannya hafal. Lautnya nggak kulihat. Aku lihat suratnya saja."}],
+				"lain": [{"w": "fangyu", "t": "Suratnya kuantar sendiri, Kak! Sering-sering kasih tugas dari halaman sekte, dong. Kalau menganggur, aku jadi mikirin laut."}]},
 			{"w": "sumi", "t": "'Pelabuhan siap. Mercusuar timur kunyalakan lagi, jadi pulaumu kelihatan dari sini. Kalau ada apa-apa, bikin asap yang banyak. Meng.'"},
 			{"w": "wulung", "t": "'Murid-murid kami sudah kuminta berlatih menjaga, bukan menyerang. Ah Qing minta ditulis bahwa dia siap berangkat sejak kemarin. Yun.'"},
 			{"w": "nadira", "t": "'Oke. Duan Yan.'"},
@@ -71,6 +73,8 @@ const QUESTS := [
 				{"t": "Tulis saja: dari Morning Dew Sect dan Nine Snows Palace.", "hati": {"kirana": 1}, "isi": [{"w": "kirana", "t": "Bersebelahan begitu, ya? Bagus. Istana kami belum pernah ditulis di sebelah siapa-siapa.", "r": "senyum"}]},
 				{"t": "Tulis nama kakakmu. Suratnya kan dulu untuk dia.", "hati": {"kirana": 1}, "isi": [{"w": "kirana", "t": "...Dari Bai Shuang. Iya. Nanti kalau dia sudah bangun betul, kubilang suratnya sudah dibalas. Dia pasti pura-pura tidak peduli.", "r": "sedih"}]},
 				{"t": "Tulis: dari orang-orang yang tidak mau sendirian lagi.", "isi": [{"w": "kirana", "t": "Kepanjangan. Tapi benar. Kata Lord Snow, yang benar boleh panjang."}]}]},
+			{"w": "kirana", "t": "Oh iya, tadi aku membandingkan Dao Tree Kakak dengan gambar di buku istana. Cabang es-nya penuh, tapi cabang yang bernama Threads of Kinship kosong sama sekali. Padahal itu cabang yang bikin teman dan muridmu ikut kuat."},
+			{"w": "kirana", "t": "Punyamu jangan dibiarkan kosong, ya. Tekan [pohon], lalu cari Threads of Kinship. Satu Dao Point di sana sudah terasa kalau kamu jalan ditemani."},
 			{"w": "kirana", "t": "Sekarang soal Kakak. Dia ada di puncak gunung, dan jalannya tertutup badai salju. Kamu harus lebih kuat supaya bisa lewat. Di perpustakaan ada resep Void Fusion Pill. Halaman pertamanya cuma bertulisan 'jangan', jadi tidak ada yang berani baca."},
 			{"w": "kirana", "t": "Resepnya sudah kuselipkan di perahumu. Bawa ke alkemismu, ya. Laki-laki sopan itu sudah di dalam, dan Kakak belum bangun betul. Aku tidak tahu berapa lama lagi dia mau menunggu."}]},
 	{"id": "hampa", "title": "Halaman yang Berbunyi 'Jangan'", "desc": "Racik Void Fusion Pill pada Madam Su di Morning Dew Isle, kumpulkan Qi ([meditate]), lalu terobos ([breakthrough]) sampai Void Refinement. Setelah itu temui Bai Xue di Nine Snows Peak.", "type": "stage", "what": "", "goal": 21, "npc": "kirana", "peta": "embun", "lapor": "puncak",
@@ -78,8 +82,8 @@ const QUESTS := [
 		"say": {
 			"tetua": ["Menulis nama ranah itu saja aku tidak berani, Nak. Eh, kamu malah membahasnya sambil mengunyah kue."],
 			"alkemis": ["Halaman depannya tertulis 'jangan', tapi tiga halaman berikutnya isinya cara membuatnya, lengkap. Penulisnya aneh, aku suka.", "Kelopaknya harus tiga puluh, dan kali ini kuhitung di depanmu. Kamu ikut hitung juga. Sekali lagi, aku tidak mau sampai kurang satu. ...Sudah pas. Terima kasih, ya."],
-			"pedagang": ["Tiga puluh tangkai Ember Flower? Banyak amat, Bos. Mau masak pil apa mau bikin gunung berapi?"],
-			"kitab": ["Eh, anu, buku catatan tentang kamu sudah penuh, padahal kemarin masih banyak yang kosong. Tapi tenang, sudah kujahitkan yang baru, kok."],
+			"pedagang": ["Tiga puluh tangkai Ember Flower? Banyak amat, Bos. Mau masak pil apa mau bikin gunung berapi?", "Terus soal ratu es itu, zirahnya jangan diiris, Bos, tapi dihantam. Pasang War Hammer jadi senjata siaga dari Tas, habis itu tinggal tekan [ganti] di depan dia."],
+			"kitab": ["Eh, anu, buku catatan tentang kamu sudah penuh, padahal kemarin masih banyak yang kosong. Tapi tenang, sudah kujahitkan yang baru, kok.", "Eh, terus ini penting. Di lingkar paling luar Dao Tree ada yang namanya Confluence. Simpulnya baru mau terbuka kalau dua cabangmu sama-sama sudah dalam. Jadi jangan asal colek semua cabang, ya."],
 			"fangyu": ["Kalau badanmu nanti jadi tembus pandang, bilang-bilang, ya. Aku lagi menjemur jala di sini, takutnya kamu nyangkut."],
 			"kirana": ["Aku tidak apa-apa menunggu di sini. Tiga ratus tahun saja bisa. Tapi anehnya, sekarang menunggu sebentar saja terasa lama. Kurasa gara-gara kamu."]},
 		"done": [
@@ -89,7 +93,7 @@ const QUESTS := [
 			{"w": "kirana", "t": "Tolong bangunkan dia, ya. Kalau dia marah, itu biasa. Dulu aku membangunkannya tiap pagi, dan tiap pagi juga dia marah.", "r": "sedih"}]},
 	{"id": "permaisuri", "title": "Ia Mengira Kamu Musim Semi", "desc": "Naik ke takhta di puncak Nine Snows Peak, di utara aula es, lalu kalahkan Frozen Empress.", "type": "kill", "what": "permaisuri", "goal": 1, "npc": "", "peta": "puncak",
 		"reward": {"stone": 4000, "core": 8, "xp": 26000},
-		"say": {"kirana": ["Kalau sempat, tolong bilang ke Kakak kalau aku sudah makan. Dulu setiap bertemu, itu yang selalu dia tanyakan duluan."], "tuan_salju": ["Yang Mulia tidak suka api, suara berisik, dan tamu yang datang tanpa janji. Maaf, Anda membawa ketiganya. Semoga berhasil."]},
+		"say": {"kirana": ["Kalau sempat, tolong bilang ke Kakak kalau aku sudah makan. Dulu setiap bertemu, itu yang selalu dia tanyakan duluan."], "tuan_salju": ["Yang Mulia tidak suka api, suara berisik, dan tamu yang datang tanpa janji. Maaf, Anda membawa ketiganya. Semoga berhasil.", "Satu lagi. Zirah beliau hanya pernah retak sekali, kena palu tukang kebun. Anak panah biasanya cuma menggores. Saya sampaikan ini sebagai data, bukan saran."]},
 		"done": [
 			{"w": "", "t": "Bai Shuang terduduk lemas di takhtanya. Di belakangmu terdengar langkah kaki tergesa-gesa. Bai Xue menyusul naik ke puncak, napasnya sampai putus-putus."},
 			{"w": "permaisuri", "t": "Bai Xue... kamu sudah makan?"},
@@ -117,8 +121,12 @@ const QUESTS := [
 			{"w": "bayu", "t": "Aku punya lelucon. Kenapa salju tidak pernah berbohong? Karena... dia selalu turun apa adanya."},
 			{"w": "", "t": "Semua diam. Lalu Hong Ling tertawa sampai harus berpegangan pada Wen Yu. Lin Feng kelihatan bangga sekali, seperti baru menang perang."},
 			{"w": "pedagang", "t": "Bos, coba lihat ke timur. Di tengah Storm Wall itu, kok ada lampu? Kecil, kedip-kedip. Bintang mana ada yang serendah itu."},
-			{"w": "kitab", "t": "Sejak kapalnya Bao Shan karam, nggak ada lagi kapal yang lewat sana. Mungkin cuma pantulan aurora. Iya, kan? Bilang iya, dong."},
+			{"w": "kitab", "t": "Kapal? Malam-malam begini, di tengah badai? Mana ada yang berani. Mungkin cuma pantulan aurora. Iya, kan? Bilang iya, dong."},
 			{"w": "", "t": "Tidak ada yang bilang iya. Lampu itu berkedip tiga kali lagi, lalu hilang ditelan badai. Lama-lama obrolan kembali ke soal sup."},
+			{"w": "kirana", "t": "Aku juga bawa ini. Guqin punya istana. Dulu dimainkan waktu prajurit latihan menari, supaya mereka tidak takut perang. Sekarang buat kamu saja. Aku cuma hafal satu lagu, dan itu lagu tidur.", "r": "senyum"},
+			{"w": "", "t": "Dia memetik satu senar. Nadanya melayang pelan, membelok melewati Boss Qian, lalu memecahkan gumpalan es di seberang danau. Semua yang mendengar entah kenapa duduknya jadi lebih tegak."},
+			{"w": "bayu", "t": "Nadanya mencari sasaran sendiri. Dan selama lagu itu dimainkan, rasanya aku sanggup bertarung lebih keras. Senjata seperti ini cocok untuk orang yang tidak bertarung sendirian."},
+			{"w": "kitab", "t": "Di Dao Tree cabangnya ada, lho! Seven Heavenly Strings! Selama ini kukira nggak ada yang bakal pakai, soalnya di pulau kita yang bisa main musik cuma bebek."},
 			{"w": "", "t": "Api unggun mulai mengecil. Satu per satu mereka pamit tidur dengan alasan yang jelas dibuat-buat. Sepertinya mereka tahu, malam ini ada seseorang yang ingin kamu ajak jalan berdua di tepi danau."},
 			{"pilih": [
 				{"t": "Hong Ling", "jika": "hati:laras:6 & laras_pulang", "pasangan": "laras", "isi": [

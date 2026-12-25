@@ -73,6 +73,7 @@ func _ready() -> void:
 	for x: Signal in [Bus.pertempuran, Bus.pertempuran_usai]: x.connect(func(_i: Dictionary) -> void: segarkan_warga())
 	Bus.player_died.connect(_on_died)
 	Bus.sekte_berubah.connect(_quest_touch.bind("sekte"))
+	Bus.dao_berubah.connect(func() -> void: hp = minf(hp, max_hp()); qi = minf(qi, max_qi()))      # atur ulang tidak menyisakan darah dari simpul yang sudah dilepas
 	Bus.player_respawned.connect(func(): if hp <= 0.0: hp = max_hp())
 
 var jeda_pil := 0.0
@@ -231,7 +232,7 @@ func _misi_simpanan(d: Dictionary) -> int:
 	var q := clampi(int(d.quest), 0, D.QUESTS.size())
 	var id: Variant = d.get("misi", D.URUTAN_LAMA[q] if q < D.URUTAN_LAMA.size() else D.BAB[4].QUESTS[-1].id)
 	if id is String and D.misi(id) >= 0: q = D.misi(id)
-	if id is String and id == "" and not _kamus(d, "bendera").has("tamat2"): q = D.awal_babak_dua()      # tamat babak satu: langsung ke bab 9
+	if id is String and id == "": q = D.QUESTS.size() if _kamus(d, "bendera").has("tamat2") else D.awal_babak_dua()      # tamat babak satu: langsung ke bab 9
 	return q
 
 func load_game() -> bool:
@@ -258,6 +259,7 @@ func load_game() -> bool:
 	h = _kamus(d, "hadiah")
 	for k in h: if h[k] is float: hadiah[k] = int(h[k])
 	tunda = d.get("tunda", "") if d.get("tunda", "") is String and (D.misi(d.get("tunda", "")) >= 0 or D.SIDE.has(d.get("tunda", ""))) else ""
+	if syarat("sesudah:papan_nama"): bendera["benua"] = true      # sebelum 4.0 adegannya bisa tertukar saat dimuat, lalu tanda ini hilang dan sekte di benua macet
 	stones = maxi(0, int(d.stones))
 	inv = _ints(d.inv, D.ITEMS, 1 << 30)
 	kunci = {}
@@ -268,6 +270,7 @@ func load_game() -> bool:
 	var isi: Variant = d.get("petak")
 	if isi is Array and isi.size() == 5 and isi.all(func(x: Variant) -> bool: return x is String and (x == "" or D.SKILLS.has(x) or preload("res://logic/jurus/aktif.gd").AKTIF.has(x))): petak = isi
 	counts = _ints(d.counts, {}, 1 << 30)
+	if _versi(d).naturalnocasecmp_to("4.0") < 0: _susulkan(_kamus(d, "alat"))
 	dao.muat(d.get("dao"))
 	h = _kamus(d, "alat")
 	for k: String in alat: alat[k] = h[k] if h.get(k) is String and _jenis(h[k]) == ("senjata" if k == "siaga" else k) else ""
@@ -284,6 +287,14 @@ func load_game() -> bool:
 	qi = clampf(d.qi, 0.0, max_qi())
 	_begin()
 	return true
+
+## Simpanan sebelum 4.0 sudah melewati adegan yang sekarang memberi Dao Fruit dan senjata jenis baru: diberikan sekali di sini.
+func _susulkan(dipakai: Dictionary) -> void:
+	var lewat: Array = D.QUESTS.slice(0, quest) + sampingan.keys().filter(func(k: String) -> bool: return sampingan[k] < 0).map(func(k: String) -> Dictionary: return D.SIDE[k])
+	for q: Dictionary in lewat:
+		if q.id != tunda:      # yang ditunda adegannya diputar ulang dan memasangnya sendiri; hadiahnya tidak
+			for m in RegEx.create_from_string("buah_dao_\\d+").search_all(str(q.done)): bendera[m.get_string()] = true
+		for k: String in q.reward: if _jenis(k) == "senjata" and D.Senjata.jenis(k) != "pedang" and not inv.has(k) and not k in dipakai.values(): inv[k] = 1
 
 func _kamus(d: Dictionary, k: String) -> Dictionary: return d[k] if d.get(k) is Dictionary else {}
 func _num(d: Dictionary, k: String, def: float) -> float:
@@ -526,7 +537,7 @@ func guna(id: String) -> Array[String]:
 		if isi: out.append("%s %s%s" % [awal, ", ".join(isi.slice(0, 3)), ", dan %d lagi" % (isi.size() - 3) if isi.size() > 3 else ""])
 	var nama_ := func(k: String) -> String: return D.ITEMS[k].name
 	tulis.call("Racik", D.RECIPES.keys().filter(func(k: String) -> bool: return D.RECIPES[k].need.has(id) and resep_dikenal(k)).map(nama_))
-	if id == "ore" or sword_price().has(id): out.append("Tempa pedang")
+	if id == "ore" or sword_price().has(id): out.append("Tempa senjata")
 	if Sekte.berdiri:
 		var B: Dictionary = Sekte.bangunan.D.B
 		tulis.call("Bangun", B.keys().filter(func(b: String) -> bool: return B[b][6].has(id)).map(func(b: String) -> String: return B[b][0]))
@@ -576,13 +587,13 @@ func sword_price() -> Dictionary:
 
 func upgrade_sword() -> bool:
 	var c := sword_price()
-	if c.is_empty(): return _deny("Pedangmu sudah sempurna")
+	if c.is_empty(): return _deny("Senjatamu sudah sempurna")
 	for k: String in c: if k != "stone" and item_count(k) < c[k]: return _deny("Butuh %d %s" % [c[k], D.ITEMS[k].name])
 	if not take_item("stone", c.stone): return _deny("Butuh %d spirit stone" % c.stone)
 	for k: String in c: if k != "stone": take_item(k, c[k])
 	sword += 1
 	Sfx.play("forge")
-	Bus.toast.emit("Pedang ditempa: tingkat %d" % sword)
+	Bus.toast.emit("Senjata ditempa: tingkat %d" % sword)
 	_quest_touch("sword")
 	return true
 
@@ -644,11 +655,26 @@ func _satu(s: String) -> bool:
 		"sampingan": return sampingan.get(b[1], 0) == -1
 		"sekte": return Sekte.hitung(":".join(b.slice(1, -1))) >= int(b[-1])      # sekte:murid:10, sekte:bangunan:aula:3
 		"stage": return stage >= int(b[1])
+		"dao": return _cabang_utama() == b[1]      # dao:api
+		"senjata": return jenis_senjata() == b[1]      # senjata:tombak, yang sedang dipegang
 	return bendera.has(s)
+
+## Cabang Dao Tree di luar senjata yang paling banyak diberi poin, supaya adegan bisa menanggapi jalan pemain. "" = belum ada.
+func _cabang_utama() -> String:
+	var isi := {"": 0}
+	var out := ""
+	for id: String in dao.semua_punya():
+		var c: String = dao.simpul()[id].cabang
+		if D.Senjata.SENJATA.has(c): continue
+		isi[c] = isi.get(c, 0) + dao.harga(id) * dao.punya(id)
+		if isi[c] > isi[out]: out = c
+	return out
 
 ## Efek satu baris adegan atau pilihan.
 func terap(e: Dictionary) -> void:
-	if e.has("set"): bendera[e.set] = true
+	if e.has("set"):
+		if e.set.begins_with("buah_dao_") and not bendera.has(e.set): Bus.toast.emit("Dao Fruit: kamu dapat 1 Dao Point")
+		bendera[e.set] = true
 	for k in e.get("hati", {}): ubah_hati(k, e.hati[k])
 	for k in e.get("beri", {}): add_item(k, e.beri[k])
 	if e.has("pasangan"):
@@ -822,6 +848,7 @@ func _gerbang() -> Variant: return null if World.gerbang == Vector2.ZERO else Wo
 func _target(q: Dictionary, ready: bool) -> Variant:
 	if q.type == "tempat": return World.tempat.get(q.what)
 	if ready or q.type in ["sword", "learn"]: return _npc_pos(q.npc)
+	if counts.has("serbuan_pulau") and World.tempat.has("serbuan") and (q.get("serbu", false) or q.what == "rintis:bertahan"): return World.tempat.serbuan      # barisan yang menunggu
 	if q.type == "sekte" and q.what.begins_with("rintis:"): return World.tempat.get(Sekte.rintis.tujuan(q.what.trim_prefix("rintis:"), q.peta)[1])
 	if q.type == "stage":
 		if MAJOR.has(stage + 1) and item_count(MAJOR[stage + 1][0]) == 0: return _tempat_racik()
@@ -899,7 +926,7 @@ func _hamparan(i: int, tanah: Array) -> bool:
 
 ## Tokoh yang akan diajak bicara dari titik p, {} bila tidak ada. Yang ditunggu misi didahulukan, supaya tidak tertutup tetangganya.
 func npc_dekat(p: Vector2) -> Dictionary:
-	var tuju: String = _q().get("npc", "") if quest_ready() else ""
+	var tuju: String = _q().get("npc", "") if quest_ready() or _q().get("what", "") in ["anak", "rumah_tangga"] else ""      # dua misi ini diputuskan lewat obrolan, jadi didahulukan juga sebelum selesai
 	var best := 34.0
 	var out := {}
 	for n in World.npcs:

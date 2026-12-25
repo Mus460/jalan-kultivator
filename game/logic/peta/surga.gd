@@ -23,7 +23,7 @@ const K := {
 		"langka": true, "core": 2.0, "stones": 120, "jatuh": {"embun_awan": 2.0}},
 	"lingxiao": {"laku": "rogue", "elemen": "petir", "skrip": "res://actors/musuh/lingxiao.gd", "tex": Vector2i(40, 48), "hp": 600.0, "dmg": 1.9, "spd": 92.0, "sight": 230.0, "r": 10.0, "mass": 6.0, "poise": 9.0,
 		"res": {"petir": 0.3, "tanah": 1.2}, "stones": 300, "core": 4.0},
-	"yuncang": {"laku": "rogue", "elemen": "angin", "skrip": "res://actors/musuh/yuncang.gd", "tex": Vector2i(44, 52), "hp": 900.0, "dmg": 2.0, "spd": 86.0, "sight": 240.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
+	"yuncang": {"laku": "rogue", "elemen": "angin", "skrip": "res://actors/musuh/yuncang.gd", "tex": Vector2i(44, 52), "hp": 900.0, "dmg": 1.3, "spd": 86.0, "sight": 240.0, "r": 11.0, "mass": 9.0, "poise": 9.0,
 		"res": {"angin": 0.4, "tanah": 0.6, "api": 1.1}, "stones": 400, "core": 5.0},
 }
 const SPAWN := {

@@ -7,6 +7,7 @@ const SHOT := {
 	"ice": {"el": "es", "speed": 265.0, "r": 5.0, "life": 1.0, "boom": 0.0, "wind": 0.3, "glow": Color(0.5, 0.85, 1.0), "light": 34.0},
 	"wind": {"el": "angin", "speed": 330.0, "r": 15.0, "life": 0.68, "boom": 0.0, "wind": 0.6, "glow": Color(0.6, 1.0, 0.75), "light": 40.0},
 	"orb": {"el": "phys", "speed": 150.0, "r": 5.0, "life": 2.6, "boom": 0.0, "wind": 0.1, "glow": Color(0.6, 0.5, 1.0), "light": 42.0},
+	"panah": {"el": "phys", "speed": 380.0, "r": 4.0, "life": 0.8, "boom": 0.0, "wind": 0.3, "glow": Color(1.0, 0.9, 0.6), "light": 0.0},
 	"water": {"el": "phys", "speed": 205.0, "r": 6.0, "life": 1.3, "boom": 0.0, "wind": 0.2, "glow": Color(0.4, 0.75, 1.0), "light": 0.0},
 }
 const ICON := ["herb", "lotus", "flame", "ore", "core", "scale", "p_heal", "p_qi", "p_fondasi", "p_inti", "p_jiwa", "p_dewa", "stone"]
@@ -169,7 +170,7 @@ func shoot(kind: String, from: Vector2, dir: Vector2, dmg: float, own: String, m
 		s.fly = pl.get("flying") == true
 		s.v += (pl.get("vel") as Vector2) * 0.25     # mewarisi sebagian laju perapal
 	shots.append(s)
-	if not mute: Sfx.play({"fireball": "fire", "ice": "ice", "wind": "wind", "orb": "orb", "water": "water_shot"}[kind], from)
+	if not mute: Sfx.play({"fireball": "fire", "ice": "ice", "wind": "wind", "orb": "orb", "water": "water_shot", "panah": "dash"}[kind], from)
 
 ## Tebasan busur di depan. Mengembalikan jumlah musuh yang kena. heavy = pukulan penutup: memantulkan peluru.
 func melee(from: Vector2, dir: Vector2, dmg: float, reach: float, heavy := false, flip := false) -> int:
@@ -183,7 +184,9 @@ func melee(from: Vector2, dir: Vector2, dmg: float, reach: float, heavy := false
 		if heavy and n == 0: Sfx.play("hit_heavy", e.global_position)
 		_deal(e, dmg, "phys", k, from)
 		if heavy: e.apply_status("stun", 0.3)
+		senjata.terkena.append(e)
 		n += 1
+	var tangkis := Vector2.INF
 	for s in shots:
 		if s.own != "enemy": continue
 		var to := s.p - from
@@ -194,8 +197,9 @@ func melee(from: Vector2, dir: Vector2, dmg: float, reach: float, heavy := false
 			s.dmg *= 1.5
 			s.t = 0.0
 		else: _pop(s)
+		tangkis = s.p
 		Sfx.play("parry", s.p)
-		if not sumber.has("kawan"): GS.dao.picu("tangkis", {"at": from})
+	if tangkis != Vector2.INF and not sumber.has("kawan"): GS.dao.picu("tangkis", sumber.merged({"at": tangkis, "unsur": "phys", "daya": dmg}))      # sesudah putaran: simpulnya boleh menambah peluru
 	if n > 0: Bus.shake.emit(2.6 if heavy else 1.2)
 	return n
 
@@ -205,7 +209,7 @@ func strike(at: Vector2, r: float, dmg: float, own: String, power := 0.6) -> voi
 	Bus.lightning.emit(at, power)
 	_own_bolt = false
 	var asal := sumber
-	if own != "player": sumber = {"kawan": true}
+	if own != "player": sumber = {"kawan": true, "dari": asal.get("dari")}
 	_zap(at, r, dmg, own)
 	sumber = asal
 
@@ -311,7 +315,10 @@ func _zap(at: Vector2, r: float, dmg: float, own: String) -> void:
 	for e in _targets("sky"):
 		if done.has(e) or airborne(e) or not wet.has(World.tile(e.global_position)): continue
 		var friend := own == "player" and e.is_in_group("player") or own == "enemy" and e.is_in_group("enemies")
-		_deal(e, dmg * (0.3 if friend else 0.65), "petir", Vector2.ZERO, at)
+		_deal(e, balik(dmg) if friend and own == "player" else dmg * (0.3 if friend else 0.65), "petir", Vector2.ZERO, at)
+
+## Petir sendiri yang kembali lewat air: sakit, tapi seranganmu yang besar tidak membunuhmu dalam satu sambaran.
+func balik(dmg: float) -> float: return minf(dmg * 0.3, GS.max_hp() * 0.2)
 
 ## Petir alam dari cuaca juga melukai.
 func _on_lightning(at: Vector2, _power: float) -> void:
@@ -343,7 +350,7 @@ func _palm(from: Vector2, dir: Vector2, dmg: float, own: String, g := 1) -> void
 	for a: float in [[0.0], [-0.42, 0.0, 0.42], range(8).map(func(i: int) -> float: return i * TAU / 8.0)][mini(g, 3) - 1]: _jalur_es(from, dir.rotated(a), dmg, own, up, hit, 1.4 + 0.4 * mini(g, 3) + (float(GS.dao.bentuk("es").get("lama", 0.0)) if own == "player" else 0.0), 1.6 if g >= 3 else 1.0)
 	if g < 3: return
 	later(0.95, func() -> void:
-		for e in hit:
+		for e in hit.keys():
 			if not _alive(e): continue
 			Bus.explosion.emit(e.global_position, 20.0, "es")
 			_deal(e, dmg * 0.5, "es", Vector2.ZERO, from))
@@ -676,7 +683,7 @@ func _wall(from: Vector2, dir: Vector2, dist: float, dmg: float, own: String) ->
 	var tiles: Array[Vector2i] = []
 	var b: Dictionary = GS.dao.bentuk("tanah") if own == "player" else {}
 	var sec := WALL_SEC + float(b.get("lama", 0.0))
-	var sisi := int(8.0 * (1.0 + float(b.get("luas", 0.0)))) * 5
+	var sisi := int(40.0 * (1.0 + float(b.get("luas", 0.0))))
 	for k in range(-sisi, sisi + 1, 5):
 		var t := World.tile(mid + side * k)
 		if not tiles.is_empty() and t == tiles[-1]: continue
@@ -789,7 +796,7 @@ func _touch(s: Shot, e: Node2D) -> void:
 	if s.d.boom > 0.0:
 		_land(s)
 		return
-	_deal(e, s.dmg, s.d.el, dir * (300.0 if s.kind == "wind" else 80.0), s.p - dir * 10.0)
+	_deal(e, s.dmg, s.d.el, dir * (300.0 * float(s.d.get("dorong", 1.0)) if s.kind == "wind" else 80.0), s.p - dir * 10.0)
 	if s.kind == "ice" and e.has_method("apply_status"): e.apply_status("freeze", 0.7)
 	if s.kind == "water" and e.has_method("apply_status"): e.apply_status("wet", 5.0)
 	if s.kind == "wind":

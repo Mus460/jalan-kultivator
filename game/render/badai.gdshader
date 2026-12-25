@@ -26,7 +26,7 @@ void fragment() {
 	float dekat = exp(-abs(p.y - kilat_y) / 130.0) * kilat;
 	c += vec3(0.55, 0.55, 0.85) * pita(dekat * (0.35 + n), 4.0, b);
 	if (api_y >= 0.0) {      // daratan di balik awan yang menipis
-		float darat = step(p.x, ujung + 4.0) * step(ujung - 66.0 - 26.0 * texture(noise, vec2(0.3, p.y / 380.0)).r, p.x);
+		float darat = step(ujung - 66.0 - 26.0 * texture(noise, vec2(0.3, p.y / 380.0)).r, p.x);
 		c = mix(c, vec3(0.07, 0.07, 0.15), darat * 0.85);
 		a = max(a * (1.0 - 0.5 * darat), darat * 0.8);
 		vec2 d = abs(p - vec2(ujung - 44.0, api_y));

@@ -8,6 +8,7 @@ var _rantai := 0
 var _riwayat: Array[String] = []      # jurus terpakai, terbaru di belakang
 var _denyut := 0.0
 var _sudah := false      # sudah mengucapkan kalimat pembuka
+var _kukuh := false      # luka tinggal seperempat sampai jurus pembuka babak baru lepas, supaya rentetan jurus tidak melompati babak ceritanya
 
 ## nama: [babak mulai, jarak terdekat, terjauh, ancang-ancang, unsur, ulangan di babak 1, 2, 3]
 func _tabel() -> Dictionary: return {}
@@ -25,6 +26,10 @@ func _ucap(k: Variant) -> void:
 	if _kalimat().has(k): Bus.toast.emit(_kalimat()[k])
 
 func _tanda(p: Vector2, r: float, sec: float, mult := 1.0, el := "") -> void: mgr.tanda(self, p, r, sec, mult, el if el != "" else elemen)
+
+func hurt(amount: float, element: String, knock: Vector2) -> void:
+	super(amount * (0.25 if _kukuh else 1.0), element, knock)
+	if _ganti: _kukuh = true
 
 # ---------------------------------------------------------------- memilih jurus
 func _chase(_dt: float, to: Vector2, dist: float) -> void:
@@ -88,6 +93,7 @@ func _attack_step(dt: float, to: Vector2) -> void:
 	_jalan(dt, to)
 
 func _attack_end() -> void:
+	if not _ganti: _kukuh = false
 	if _rantai > 0 and mgr.player_ok():
 		_rantai -= 1
 		_combo += 1

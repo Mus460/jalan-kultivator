@@ -89,6 +89,7 @@ func run() -> void:
 func awal(tahap := 27) -> void:
 	gs.new_game("api", 11)
 	gs.playing = false
+	gs.bendera.benua = true
 	gs.stage = tahap
 	gs.stones = 0
 	gs.inv = {}

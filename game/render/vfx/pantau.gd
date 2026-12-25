@@ -184,9 +184,9 @@ func _tempur() -> void:
 		v.usai(_shot[s][1])
 		_shot.erase(s)
 
-const GAYA := {"fireball": 0, "ice": 1, "orb": 2, "water": 3}
+const GAYA := {"fireball": 0, "ice": 1, "orb": 2, "water": 3, "panah": 4}
 func _peluru_baru(s: Object) -> Array:
-	var el: String = {"fireball": "api", "ice": "es", "wind": "angin", "orb": "phys", "water": "air"}[s.kind]
+	var el: String = {"fireball": "api", "ice": "es", "wind": "angin", "orb": "phys", "water": "air", "panah": "phys"}[s.kind]
 	var g: int = r.tingkat(el) if s.own == "player" and GS.skills.has(el) else 1
 	var c: int = P.UNGU if s.kind == "orb" else r.pal(el, g)
 	var at: Vector2 = s.p + World.naik(Vector2(0, -s.z))
@@ -209,8 +209,8 @@ func _peluru(s: Object, d: Array) -> void:
 			v.riak(s.p, 9.0, 1.1)
 			if not r.basah(s.p): v.muat(L.TANAH, J.NODA, s.p, 11.0, 1.4, P.ANGIN, a, 3.0)
 		return
-	var jari: float = {"fireball": 5.5 + 1.1 * g, "ice": 6.5, "orb": 4.5, "water": 5.0}[s.kind]
-	v.pindah(d[0], at, jari, a, {"fireball": 15.0 + 7.0 * g, "ice": 16.0, "orb": 14.0, "water": 15.0}[s.kind], GAYA[s.kind])
+	var jari: float = {"fireball": 5.5 + 1.1 * g, "ice": 6.5, "orb": 4.5, "water": 5.0, "panah": 3.0}[s.kind]
+	v.pindah(d[0], at, jari, a, {"fireball": 15.0 + 7.0 * g, "ice": 16.0, "orb": 14.0, "water": 15.0, "panah": 18.0}[s.kind], GAYA[s.kind])
 	if s.t < d[2]: return
 	d[2] = s.t + 0.045
 	var balik: Vector2 = -s.v * 0.12
@@ -383,7 +383,7 @@ func _serang(e: Node2D, m: Musuh, dt: float) -> void:
 
 func _mati(jenis: String, _lv: int, p: Vector2) -> void:
 	var siapa: Node2D = null
-	for e in _m:
+	for e in _m.keys():
 		if is_instance_valid(e) and e.dead and e.kind == jenis and e.global_position.distance_squared_to(p) < 1.0 and not _m[e].redup:
 			siapa = e
 			_m[e].redup = true

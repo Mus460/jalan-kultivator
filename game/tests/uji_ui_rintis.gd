@@ -53,6 +53,10 @@ func _run() -> void:
 	misi("atap_bocor"); gs.stage = 1
 	tenang.call()
 	await wait(0.4)
+	ok(ui.hud.hint.cur == "pohon", "Dao Point pertama lebih dulu (%s)" % ui.hud.hint.cur)
+	await key(KEY_Y); await wait(0.2); await tutup()
+	tenang.call()
+	await wait(0.4)
 	ok(ui.hud.hint.cur == "rintis_bangun", "petunjuk bangunan (%s)" % ui.hud.hint.cur)
 	ok(ui.hud.g_btn.visible, "tombol sekte di HUD")
 	await check("31_petunjuk", 0.2, false)

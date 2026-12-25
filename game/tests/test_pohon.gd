@@ -171,6 +171,8 @@ func _aksi(id: String, m: Array, saat: String) -> void:
 ## Tiap angka di teks harus berasal dari efeknya, dan tiap nilai angka tetap harus disebut.
 func _teks(id: String) -> void:
 	var s: Dictionary = data[id]
+	cek(s.t.to_lower().contains("tingkat") == (s.maks > 1) or s.t.contains("naik tahap"), id + ": sebut bahwa angkanya per tingkat")
+	for x: String in ["radius", "px", "krit ", "telak", "Saber", "Jian", "Spear"]: cek(not s.t.replace("Forest of Spears", "").contains(x), "%s: istilah %s" % [id, x])
 	var sah := {1.0: true}      # "1 matahari": satu tumpukan
 	_angka(s.e, sah)
 	for r: RegExMatch in RegEx.create_from_string("\\d+(?:[.,]\\d+)?").search_all(s.t):
@@ -210,8 +212,10 @@ func _seluruh(dao: Object) -> void:
 			var k := str(data[id].e)
 			cek(data[id].e.is_empty() or not isi.has(k), "%s kembar dengan %s" % [id, isi.get(k)])
 			isi[k] = id
-		if nama.has(data[id].n): print("catatan: nama %s dipakai %s dan %s" % [data[id].n, nama[data[id].n], id])
+		cek(not nama.has(data[id].n), "nama %s dipakai %s dan %s" % [data[id].n, nama.get(data[id].n), id])
 		nama[data[id].n] = id
+	var bersama := {}      # penghitung yang dipakai dua cabang saling mengganggu
+	for id: String in data: for t: String in _nama_tumpuk(data[id].e): cek(bersama.get_or_add(t, data[id].cabang) == data[id].cabang, "tumpukan %s dipakai %s dan cabang %s" % [t, id, bersama[t]])
 	var titik := data.values().map(func(s: Dictionary) -> Vector2: return s.pos)
 	var rapat := INF
 	for i in titik.size(): for j in i: rapat = minf(rapat, titik[i].distance_to(titik[j]))
@@ -225,11 +229,20 @@ func _seluruh(dao: Object) -> void:
 			cek(dao.poin() >= 0 and dao.poin() <= 2, "%s tahap %d: sisa %d poin" % [st.id, tahap, dao.poin()])
 		var n_dao: int = dao.semua_punya().keys().filter(func(id: String) -> bool: return data[id].j == "dao").size()
 		cek(n_dao >= 1, st.id + ": tidak sampai dao")
+		for c: String in st.bobot:
+			var tuju: String = _menuju(dao, c, st)[-1]
+			cek(data.keys().all(func(id: String) -> bool: return data[id].cabang != c or data[id].j != "dao" or dao.punya(id) == 0 or id == tuju), "%s: dao %s bukan yang dituju" % [st.id, c])
+		for id: String in dao.semua_punya(): cek(data[id].j == "dao" or not dao._sia(id, st.bobot) or st.bobot.keys().any(func(c: String) -> bool: return id in _menuju(dao, c, st)), "%s: %s merugikan" % [st.id, id])
 		var angka := {}
 		for k: String in dao._angka: if absf(dao._angka[k]) >= 0.1: angka[k] = snappedf(dao._angka[k], 0.01)
 		print("%s: %d simpul, %d dao, %d jurus, %s" % [st.id, dao.semua_punya().size(), n_dao, dao.jurus_terbuka().size(), angka])
 	dao.baru()
 	GS.stage = 0
+
+func _menuju(dao: Object, c: String, st: Dictionary) -> Array:
+	var d := data.keys().filter(func(id: String) -> bool: return data[id].cabang == c and data[id].j == "dao")
+	d.sort_custom(func(a: String, b: String) -> bool: return data[a].at.x < data[b].at.x)
+	return dao._jalan(d[st.jalan[c]])
 
 # ---------- Mesin ----------
 func _s(j: String, dari: Array, e: Array, lebih := {}) -> Dictionary:

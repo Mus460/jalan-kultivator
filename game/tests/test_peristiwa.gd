@@ -9,7 +9,7 @@ const MISI := ["papan_nama", "seberang", "bibi_sun", "puncak_awan", "penyapu", "
 	"babak_awal", "final", "putri_gandum", "sekutu_pertama", "naik_kelas", "beranda", "bertanya_pada_hati", "rumah_tangga", "benih", "malam_demam", "lonceng_pagi", "lebih_kuat", "surat_istana", "rapat_tidur",
 	"kafilah", "perang_harga", "lumbung_timur", "wasiat", "emas_dan_beras", "absen_kurang", "jejak_teratai", "kuil_tenggelam", "pengkhianat", "wuming", "bangku_ketujuh", "gelap_terang", "tiga_panji",
 	"bertahan_dulu", "heshi_di_gerbang", "balik_menyerang", "matahari_terbenam", "papan_baru", "sesudah_perang", "utusan_bersih", "lingxiao"]
-const TOKOH := ["gutao", "xiaoman", "heshi", "yuze", "qian7", "bibisun", "lian", "shuo", "fugui", "lingxiao", "jianwuchen", "huomei", "tieshan", "miaoyin", "leiyin", "liusan", "fengbaobao", "hebairong", "ou", "luheizi"]
+const TOKOH := ["gutao", "xiaoman", "heshi", "yuze", "qian7", "bibisun", "lian", "shuo", "fugui", "lingxiao", "jianwuchen", "huomei", "tieshan", "miaoyin", "leiyin", "liusan", "fengbaobao", "hebairong", "ou", "luheizi", "fangyu", "qiaoqiao", "baoshan", "wei"]
 const BENDERA := ["sendiri", "ranu_gugur", "akhir_damai"]
 const HITUNG := ["murid", "gugur", "kas", "prajurit", "menang", "bertahan", "wilayah", "menikah", "iman", "bertopeng"]
 const EFEK := {"uang": TYPE_INT, "barang": TYPE_DICTIONARY, "orang": TYPE_DICTIONARY, "kasih": TYPE_INT, "nanti": TYPE_DICTIONARY, "nama": TYPE_INT, "hubungan": TYPE_DICTIONARY, "resah": TYPE_INT,
@@ -235,7 +235,7 @@ func _tiruan() -> void:
 func _sembuh() -> void: for m: Dictionary in Sekte.murid.semua(): m.luka = maxi(0, m.luka - 1)
 
 func _orang(i: int) -> Dictionary:
-	return {"no": i, "nama": "Murid %d" % i, "tokoh": ["xiaoman", "heshi", "yuze", "qian7"][i] if i < 4 else "", "asal": "", "luka": 0, "tugas": "", "lahir": -9999, "setia": 50, "bakat": 40, "jasa": 0, "riwayat": []}
+	return {"no": i, "nama": "Murid %d" % i, "tokoh": ["xiaoman", "heshi", "yuze", "qian7", "fangyu", "qiaoqiao"][i] if i < 6 else "", "asal": "", "luka": 0, "tugas": "", "lahir": -9999, "setia": 50, "bakat": 40, "jasa": 0, "riwayat": []}
 
 ## Dengan sekte yang serba cukup, tiap kejadian harus bisa muncul di suatu titik cerita.
 func _terjangkau() -> void:

@@ -67,6 +67,26 @@ func _initialize() -> void:
 	ok(pl.meditating, "ketuk Semedi = duduk")
 	await ketuk(pusat.call("dash"))
 	ok(pl.cooldowns.has("dash") and not pl.meditating, "Hindar")
+	# senjata siaga dan Dao Tree
+	for i in s.tombol.size(): for j in i:
+		var jarak: float = s._pusat(s.tombol[i]).distance_to(s._pusat(s.tombol[j]))
+		if jarak < (s.tombol[i].r + s.tombol[j].r) * s.k: ok(false, "tombol %s menimpa %s" % [s.tombol[i].aksi, s.tombol[j].aksi])
+	var misi: int = GS.quest
+	GS.quest = GS.D.misi("salju"); GS.stage = 20
+	GS.alat.senjata = "gol1"; GS.alat.siaga = "bus1"
+	await ketuk(pusat.call("ganti"))
+	ok(GS.jenis_senjata() == "busur" and GS.alat.siaga == "gol1", "ketuk Ganti menukar senjata")
+	GS.petak[4] = ""
+	await tunggu(0.3)
+	ok(not s._ada(s.tombol.filter(func(t: Dictionary) -> bool: return t.aksi == "skill5")[0]), "petak kosong tidak punya tombol")
+	GS.petak[4] = "tanah"
+	pl._calm = 9.0
+	await tunggu(0.3)
+	await ketuk(ui.hud.dao_btn.get_global_rect().get_center())
+	ok(ui.kind == "pohon", "ketuk penanda Dao Point membuka Dao Tree")
+	ui.close()
+	await tunggu(0.3)
+	GS.quest = misi; GS.stage = 0; GS.alat.senjata = ""; GS.alat.siaga = ""
 	# panel
 	for i in 30: GS.inv[GS.D.ITEMS.keys()[i]] = 1
 	await ketuk(tombol("Tas"))

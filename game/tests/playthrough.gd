@@ -128,7 +128,7 @@ func fight(e: Node2D, sec: float, range_ := 26.0) -> bool:
 		if near > 40.0 and f % 90 == 89 and not e.los(pl.position): await walk(e.position, 40.0, 4.0)       # terhalang: memutar
 		pl.move_override = to.normalized() if near > range_ else (to.orthogonal().normalized() * 0.4)
 		if near < 30.0 and f % 12 == 0: pl.attack()
-		if f % 40 == 7: pl.cast(["api", "es", "petir", "angin", "tanah"][f / 40 % 5])
+		if f % 40 == 7 and GS.petak[f / 40 % 5] != "": pl.cast(GS.petak[f / 40 % 5])
 		if f % 150 == 90: pl.dash()
 		if GS.hp < GS.max_hp() * 0.4: GS.hp = GS.max_hp()
 		f += 1
@@ -199,6 +199,15 @@ func _run() -> void:
 	ok(await until(func() -> bool: return GS.xp >= GS.xp_need(), 120.0), "meditasi mengisi kultivasi")
 	await key(KEY_B); ok(GS.stage == 1, "terobosan minor: " + GS.stage_name())
 	await talk("tetua"); ok(GS.quest == D.misi("sumur"), "misi napas selesai")
+	await key(KEY_Y)
+	if ok(ui.kind == "pohon" and GS.dao.poin() > 0, "Y membuka Dao Tree, %d poin" % GS.dao.poin()):
+		var sim_: String = GS.dao.saran()[0]
+		var poin: int = GS.dao.poin()
+		ui.panel._pilih(sim_)
+		ui.panel.action.pressed.emit()
+		ok(GS.dao.punya(sim_) == 1 and GS.dao.poin() == poin - GS.dao.harga(sim_), "simpul pertama terbuka: " + GS.dao.simpul()[sim_].n)
+		await key(KEY_ESCAPE)
+		await until(func() -> bool: return ui.kind == "" and not paused, 2.0)
 	var got := 0
 	for i in 65536:       # rumput terdekat dulu
 		if got >= 5: break
@@ -239,6 +248,15 @@ func _run() -> void:
 	GS.add_item("ore", 3); GS.add_item("stone", 40)
 	ok(GS.upgrade_sword(), "tempa pedang")
 	await talk("pedagang"); ok(GS.quest == D.misi("jurus"), "misi tempa selesai")
+	print("Senjata latihan")
+	place(W.spawn + Vector2(420, 0))
+	for id: String in ["gol1", "tom1", "pal1"]:
+		ok(GS.pakai_alat(id), "memakai " + D.ITEMS[id].name)
+		var e: Node2D = mgr.spawn("wolf", pl.position + Vector2(60, 10), 2)
+		e.provoke()
+		ok(await fight(e, 30.0), "serigala tumbang dengan " + GS.jenis_senjata())
+	GS.lepas_alat("senjata")
+	place(W.spawn)
 	GS.stage = 5; GS.add_item("stone", 2000)
 	for s in D.SKILLS: if not GS.skills.has(s): ok(GS.learn(s), "belajar " + s)
 	await talk("kitab"); ok(GS.quest == D.misi("pasang"), "misi jurus selesai")
@@ -274,6 +292,21 @@ func _run() -> void:
 
 	print("Fondasi dan terbang")
 	await tribulation(9)
+	await key(KEY_Y)      # jurus baru dituju langsung di pohon: "Buka semuanya" menempuh jalannya sekaligus
+	var baru := el + "_a"
+	ui.panel._pilih(GS.dao.simpul().keys().filter(func(id: String) -> bool: return GS.dao.simpul()[id].get("jurus", "") == baru)[0])
+	ui.panel.action.pressed.emit()
+	await key(KEY_ESCAPE)
+	await until(func() -> bool: return ui.kind == "" and not paused, 2.0)
+	print("  simpul dibuka: ", ", ".join(Bot.tata_diri(GS)))
+	if ok(baru in GS.petak, "jurus baru dari Dao Tree masuk petak: %s" % [GS.petak]):
+		place(W.spawn + Vector2(420, 0)); await wait(0.3)
+		GS.qi = GS.max_qi(); pl.cooldowns.clear()
+		var q0: float = GS.qi
+		await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5][GS.petak.find(baru)])
+		ok(GS.qi < q0 and pl.cooldowns.get(baru, 0.0) > 0.0, "tombol petak melepas " + Bot.Aktif.AKTIF[baru].n)
+		await wait(1.0)
+	GS.qi = GS.max_qi()
 	place(W.spawn + Vector2(300, 0))
 	await key(KEY_F); await wait(0.6)
 	ok(pl.flying and pl.z > 10.0, "F terbang")
@@ -284,6 +317,9 @@ func _run() -> void:
 	print("Wolf King")
 	mgr.auto = true
 	await tribulation(12)
+	print("  simpul dibuka: ", ", ".join(Bot.tata_diri(GS)))
+	Bot.pilih_senjata(GS, "wolfking")
+	ok(GS.jenis_senjata() == "tombak", "tombak dipilih melawan raja (%s)" % GS.jenis_senjata())
 	place(W.boss_wolf.move_toward(W.spawn, 420.0))
 	ok(await until(func() -> bool: return mgr._boss.wolfking < 0.0, 5.0), "raja muncul di sarangnya")
 	ok(await walk(W.boss_wolf, 90.0), "berjalan ke sarang raja")
@@ -297,6 +333,7 @@ func _run() -> void:
 
 	print("Jiwa Baru dan Naga")
 	await tribulation(15)
+	print("  simpul dibuka: ", ", ".join(Bot.tata_diri(GS)))
 	GS.stage = 17
 	place(W.boss_naga.move_toward(W.spawn, 330.0))
 	ok(await until(func() -> bool: return mgr._boss.naga < 0.0, 5.0), "naga muncul di laut")
@@ -320,8 +357,9 @@ func _run() -> void:
 	print("Simpan dan muat")
 	place(W.spawn + Vector2(120, 60)); await wait(0.3)
 	var before := {}
-	for k in ["world_seed", "root_element", "stage", "stones", "inv", "skills", "sword", "quest", "counts", "peta", "bendera", "hati"]:
+	for k in ["world_seed", "root_element", "stage", "stones", "inv", "skills", "sword", "quest", "counts", "peta", "bendera", "hati", "alat"]:
 		before[k] = GS.get(k).duplicate() if GS.get(k) is Dictionary else GS.get(k)
+	var pohon := [GS.dao.simpan(), GS.petak.duplicate()]
 	var pos: Vector2 = pl.position
 	var land: PackedFloat32Array = W.height.duplicate()
 	ui.to_title()
@@ -334,6 +372,7 @@ func _run() -> void:
 	bind()
 	for k in before.counts.keys(): if before.counts[k] == 0: before.counts.erase(k)      # nol tidak disimpan
 	for k in before: ok(GS.get(k) == before[k], "%s pulih" % k)
+	ok([GS.dao.simpan(), GS.petak] == pohon, "Dao Tree dan petak jurus pulih (%d simpul)" % GS.dao.semua_punya().size())
 	var beda := 0      # tembok dan tenda Morning Dew berganti menurut cerita, jadi tapaknya boleh berbeda
 	for i in land.size(): if land[i] != W.height[i]: beda += 1
 	ok(beda < land.size() / 50, "pulau yang sama (%d dari %d petak berbeda)" % [beda, land.size()])

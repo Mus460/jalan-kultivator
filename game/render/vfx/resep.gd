@@ -19,6 +19,7 @@ const TUBUH := {"wolf": P.ASAP, "icewolf": P.ES, "boar": P.DEBU, "fox": P.UNGU, 
 var v: V
 var lepas_at := {}          # id jurus -> waktu terakhir pemain merapal
 var nyala := -1             # aura rapal, ikut pemain
+var _es_t: Array[float] = []      # waktu bongkah es terakhir
 var ikut := {}              # slot -> geseran: bentuk yang menempel pada pemain (dharma, musim dingin, tekanan)
 
 func _init(mesin: V) -> void:
@@ -180,7 +181,7 @@ func _api(p: Vector2, r: float) -> void:
 		v.muat(L.ATAS, J.LEDAK, at, r * 1.2, 0.35, c)
 		v.pancar(5, B.PIJAR, at, 2.0, c, 0.0, PI, 110.0, 70.0, 0.4)
 		return
-	v.muat(L.ATAS, J.LEDAK, at, r * 1.02, 0.62, c, 0.0, 0.5 * (g - 1))
+	v.muat(L.LATAR if r > 30.0 else L.ATAS, J.LEDAK, at, r * 1.02, 0.62, c, 0.0, 0.5 * (g - 1))      # yang besar di bawah tanda bahaya
 	v.muat(L.BAWAH, J.GELOMBANG, p, r * 1.4, 0.3, c, 0.0, 0.62, 4.0, 0.07)     # di bawah inti, muncul dari tepinya
 	if g >= 2 and r > 30.0:                 # api kedua: anak ledakan menyusul di tepi
 		for i in 3:
@@ -205,13 +206,21 @@ func _es(p: Vector2, r: float) -> void:
 	var g := _g("es", 1.3)
 	var c := pal("es", g)
 	v.muat(L.TANAH, J.NODA, p, r * 1.25, 4.5, P.ES, 0.0, 1.0)
-	v.muat(L.ATAS, J.KRISTAL, p + Vector2(0, 3), r * (1.05 + 0.1 * g), 0.62 + 0.08 * g, c, 0.0, g - 1.0)
+	# Dao Tree memendekkan jeda jurus es: rapalan yang menyusul berbongkah kecil, supaya musuhnya tetap terlihat
+	_es_t = _es_t.filter(func(t: float) -> bool: return t > v.now - 3.0)
+	var k := 0.5 if _es_t.filter(func(t: float) -> bool: return t < v.now - 0.7).size() > 12 else 1.0
+	_es_t.append(v.now)
+	v.muat(L.LATAR, J.KRISTAL, p + Vector2(0, 3), minf(r, 36.0) * (1.05 + 0.1 * g) * k, 0.62 + 0.08 * g, c, 0.0, g - 1.0)
+	if r > 40.0:                            # ledakan lebar: melingkar kecil-kecil, bukan satu bongkah setinggi layar
+		for i in 7:
+			var d := Vector2.from_angle(i * TAU / 7.0) * r * 0.68 * v.pipih(0.7)
+			v.muat(L.LATAR, J.KRISTAL, p + d, 20.0 * k, 0.6 + 0.08 * g, c, 0.0, 1.0, 0.0, 0.05 + 0.02 * i)
 	v.pancar(3 + g, B.SERPIH, p, 5.0, c, 0.0, PI, 80.0, 130.0, 0.9, 3.0)
 	v.muat(L.BAWAH, J.ASAP, p, r * 0.9, 1.0, P.ES, 0.0, 5.0, 0.0, 0.1, 2.0, 0.6)
 	if g >= 2: v.pancar(g, B.KEDIP, p + World.naik(Vector2(0, -r * 0.7)), 8.0, c, 0.0, PI, 25.0, 12.0, 0.7, 3.0, 0.0, 1.0, 0.12)
 	if r > 26.0:                            # bongkah terakhir = puncak rangkaian
 		v.muat(L.ATAS, J.GELOMBANG, p, r * 1.6, 0.3, c, 0.0, 0.6, 4.0)
-		if g >= 3: v.muat(L.ATAS, J.KRISTAL, p + Vector2(0, 1), r * 1.65, 0.8, c, 0.0, 3.0, 0.0, 0.05)
+		if g >= 3 and k == 1.0: v.muat(L.LATAR, J.KRISTAL, p + Vector2(0, 1), minf(r, 36.0) * 1.65, 0.8, c, 0.0, 3.0, 0.0, 0.05)
 		v.kejut(p, r * 2.0, 1.8, 0.28)
 		v.guncang(2.2)
 

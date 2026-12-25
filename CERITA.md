@@ -27,7 +27,7 @@ Hangat, jenaka, lalu tiba-tiba menusuk. Kalimat pendek. Tokoh bicara lewat hal k
 | puncak | Nine Snows Peak | gletser, danau beku, istana es | dibekukan 300 tahun lalu supaya selamat |
 | langit | Fallen Sky City | pulau-pulau batu di atas laut awan, pilar patah, langit robek | tempat semua nadi berujung |
 
-| Nine Provinces | benua di balik Storm Wall | 81 daerah, sembilan provinsi (`w01` sampai `w93`) | RANCANGAN.md |
+| Nine Provinces | benua di balik Storm Wall | 63 daerah (9 x 7), sembilan provinsi, id `w<lajur><baris>` | RANCANGAN.md |
 
 Perjalanan memakai **Cloud Boat**, perahu nelayan Boss Qian yang ditemukan di atas pohon dan ternyata lebih suka di udara.
 
@@ -66,6 +66,7 @@ Pemain sudah punya sekte kecil yang harus dirawat sejak Bab 1; tiap bab membuka 
 6. **Bab 6, Tiga Ratus Tahun Terlambat Bangun** (puncak): bertemu Bai Xue; mengajak para ketua pulau bersekutu (**surat_tiga_ketua**); Frozen Empress; malam di danau; memilih hati (Janji).
 7. **Bab 7, Bangku yang Masih Basah** (embun): Granny Wei lolos dari badai (**kapal_dari_timur**); Void Robes menyerbu, murid dan sekutu ikut bertahan; Ruan gugur; Wen Yu jadi ketua.
 8. **Bab 8, Langit yang Dijahit** (langit): gema Su Moli; satu titik api di timur (**titik_api**); Mo Chen; membiarkan mereka berpamitan atau mengakhirinya; badai menipis; pagi lagi.
+Pohon jurus dan senjata ikut dalam cerita, satu hal baru tiap bab (JURUS.md bagian 6; diperiksa `uji_hadir.gd`). Dua belas Dao Fruit diberikan lewat `"set": "buah_dao_<n>"` di adegan `done`: `peti_timur`, `naga`, `cacing`, `teh`, `atap_pertama`, `jual_pil`, `bajak_lonceng`, `final`, `emas_dan_beras`, `bangku_ketujuh`, `sembilan_nadi`, `pilar_pilar`.
 9. **Bab 9, Tanah yang Takut Hujan**: halaman kosong Wen Yu ternyata peta; memilih isi palka (**muat_perahu**); menyeberang; Old Gu dan daftar mangkuknya; hasil pulau ikut jadi modal (efek `warisan`); atap pertama. Bab 9 sampai 20: RANCANGAN.md bagian 7.
 
 ## Format data
@@ -82,7 +83,7 @@ Pemain sudah punya sekte kecil yang harus dirawat sejak Bab 1; tiap bab membuka 
 - `{"gambar": "cg_nama"}` menampilkan gambar satu layar sampai `{"gambar": ""}`. `{"musik": "romansa"|"duka"|""}`. `{"efek": "guncang"|"kilat"|"gelap"}`.
 - Efek (di baris sendiri atau di pilihan): `"set": "bendera"`, `"hati": {"laras": 1}`, `"beri": {"p_heal": 2}`, `"pasangan": "bayu"`, `"teman": "laras"`.
 
-**Syarat**: `bendera`, `!bendera`, `hati:laras:6`, `pasangan:laras`, `pasangan` (siapa saja), `misi:id` (misi itu sudah dimulai), `sesudah:id` (sudah selesai), `sebelum:id` (belum selesai), `teman:laras`, `peta:lentera`, `sekte:<hitungan>:<n>`, digabung dengan ` & ` dan ` | `. Bab 10 ke atas memakai `sekte:tokoh:fangyu:1` untuk semua yang mengandaikan hasil pulau: simpanan lama tidak punya murid itu, jadi tidak melihat baris yang tidak pernah mereka alami.
+**Syarat**: `bendera`, `!bendera`, `hati:laras:6`, `pasangan:laras`, `pasangan` (siapa saja), `misi:id` (misi itu sudah dimulai), `sesudah:id` (sudah selesai), `sebelum:id` (belum selesai), `teman:laras`, `peta:lentera`, `sekte:<hitungan>:<n>`, `dao:<cabang>` (cabang bukan senjata yang paling banyak diberi poin), `senjata:<jenis>` (yang sedang dipegang), digabung dengan ` & ` dan ` | `. Bab 10 ke atas memakai `sekte:tokoh:fangyu:1` untuk semua yang mengandaikan hasil pulau: simpanan lama tidak punya murid itu, jadi tidak melihat baris yang tidak pernah mereka alami.
 
 **Kisah sampingan** (`SIDE` di peta/*.gd): `id: {title, desc, type (talk|collect|kill|tempat), what, goal, dari (npc pemberi), npc (pelapor, bawaan dari), peta, buka (syarat), tawar: [baris], say: [baris saat berjalan], done: [baris], reward, hati}`.
 

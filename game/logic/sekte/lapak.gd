@@ -275,7 +275,7 @@ func _dicari(o: Dictionary) -> String:
 	var cocok := []
 	for i in suka.size():      # hanya yang sanggup ia beli dan bisa kamu dapat; kalau jenis ini terlalu mewah, coba kesukaannya yang lain
 		var k: String = _pilih(suka, o.pilih + i)
-		cocok = ([k] if D.ITEMS.has(k) else Barang.B.keys()).filter(func(id: String) -> bool:
+		cocok = ([k] if D.ITEMS.has(k) else Sekte.pasar.pasaran(s.sesi.kota)).filter(func(id: String) -> bool:
 			return (id == k or D.ITEMS[id].kind == k) and Barang.dagang(id) and Barang.harga(id) <= o.dana * NABUNG and Barang.tk(id) <= Wil.tingkat(s.sesi.kota) + 3 and (not Wil.PULAU.has(s.sesi.kota) or Barang.LAMA.has(id)))
 		if cocok: break
 	return _pilih(cocok, o.pilih / 7) if cocok else "herb" if Wil.PULAU.has(s.sesi.kota) else "beras"
@@ -689,7 +689,7 @@ func _pesanan_harian(hari: int, daftar: Array) -> void:
 		if s.pesanan[kota].size() < PAPAN and (kosong or Sekte.rng.randf() < 0.2): _pesanan_baru(kota, hari)
 
 ## Bayarannya di atas harga umum, tetapi tetap di bawah harga beli di kota yang sama; barang yang tidak dijual di kota itu dibayar lebih mahal lagi.
-func _pesanan_baru(kota: String, hari: int, hanya: Array = Barang.LAMA.keys() if Wil.PULAU.has(kota) else Barang.LAMA.keys() + Barang.B.keys()) -> void:
+func _pesanan_baru(kota: String, hari: int, hanya: Array = Barang.LAMA.keys() if Wil.PULAU.has(kota) else Barang.LAMA.keys() + Sekte.pasar.pasaran(kota)) -> void:
 	var orang: Array = Data.PEMESAN
 	if Wil.PULAU.has(kota): orang = orang.filter(func(o: Dictionary) -> bool: return hanya.any(func(id: String) -> bool: return Barang.dagang(id) and (id in o.suka or D.ITEMS[id].kind in o.suka)))
 	var dari: Dictionary = orang[_acak(0, orang.size() - 1)]
@@ -813,7 +813,7 @@ func _lelang_baru(kota: String, hari: int) -> void:
 	var lot := []
 	for t: Dictionary in s.titip: if t.kota == kota: lot.append({"barang": t.barang, "n": t.n, "dasar": t.dasar, "titipan": true, "gudang": t.gudang})
 	s.titip = s.titip.filter(func(t: Dictionary) -> bool: return t.kota != kota)
-	var langka: Array = Barang.B.keys().filter(func(id: String) -> bool: return Barang.dagang(id) and Barang.tk(id) >= 3 and Sekte.pasar.umum(kota, id) <= skala)
+	var langka: Array = Sekte.pasar.pasaran(kota).filter(func(id: String) -> bool: return Barang.dagang(id) and Barang.tk(id) >= 3 and Sekte.pasar.umum(kota, id) <= skala)
 	while lot.size() < 5 and lot.filter(func(l: Dictionary) -> bool: return not l.titipan).size() < 3 and not langka.is_empty():
 		var id: String = langka.pop_at(_acak(0, langka.size() - 1))
 		var n := clampi(int(skala * Sekte.rng.randf_range(0.4, 0.9) / Sekte.pasar.umum(kota, id)), 1, 20)

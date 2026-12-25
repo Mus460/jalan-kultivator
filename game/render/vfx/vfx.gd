@@ -7,7 +7,7 @@ enum B { PIJAR, KEPING, BARA, SERPIH, JIWA, KELOPAK, TETES, KEDIP }
 enum Pal { API, ES, PETIR, ANGIN, TANAH, QI, EMAS, AIR, ASAP, HANGUS, BAHAYA, JIWA, BAJA, API3, UNGU, DEBU, ES3, PETIR3, ANGIN3, TANAH3, DAUN, DARAH, BUNGA }
 enum L { TANAH, BAWAH, TANDA, ATAS, LATAR }  # noda tanah | asap terkena cahaya | peringatan & formasi | menyala sendiri | sosok raksasa: menyala, tetapi di bawah peringatan
 const TEGAK := [L.BAWAH, L.ATAS, L.LATAR]   # berdiri di ruang layar; sisanya rebah di tanah
-const CAP := [48, 48, 40, 128, 72]
+const CAP := [48, 48, 40, 128, 96]
 const Z := [0, 21, 103, 112, 102]                # Lighting ada di 100
 const BUTIR := [420, 200]                   # menyala, terkena cahaya
 const SILUET := 28

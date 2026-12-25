@@ -46,6 +46,7 @@ func _input(e: InputEvent) -> void:
 	if e.is_echo() or not e.is_pressed() or not hud.visible or hud.ui.kind != "": return
 	for id in ACTIONS:
 		for a in ACTIONS[id]: if e.is_action(a): done[id] = true
+	if e.is_action("ganti") and GS.boleh_siaga(): GS.bendera["kenalan_siaga"] = true
 	if e.is_action("agung1") and GS.agung_terbuka("aura"): GS.bendera["kenalan_agung"] = true
 
 func _process(dt: float) -> void:
@@ -62,6 +63,9 @@ func _process(dt: float) -> void:
 
 ## Yang mendesak lebih dulu: luka, musuh, lalu langkah misi.
 func _pick(pl: Node2D) -> String:
+	if hud.ui.cfg.petunjuk and hud.ui.kind == "" and GS.hp >= GS.max_hp() * 0.5 and not hud.bertarung():
+		if GS.quest >= 2 and GS.dao.poin() > 0 and not GS.bendera.has("kenalan_pohon"): return "pohon"
+		if GS.boleh_siaga() and GS.alat.senjata != GS.alat.siaga and not GS.bendera.has("kenalan_siaga"): return "siaga"
 	if hud.ui.cfg.petunjuk and GS.quest > LAST: return _babak_dua()
 	if not hud.ui.cfg.petunjuk or GS.quest > LAST or GS.hp <= 0.0 or hud.ui.kind != "" or GS.tribulation: return ""
 	if GS.hp < GS.max_hp() * 0.5 and GS.item_count("p_heal") > 0 and not done.has("sembuh"): return "sembuh"
@@ -74,6 +78,7 @@ func _pick(pl: Node2D) -> String:
 	if GS.quest == 1 and GS.stage == 0: return "diam" if pl.get("meditating") else "duduk"
 	if GS.quest == 1 and pl.get("meditating"): return "berdiri"
 	if GS.quest == 2 and GS.item_count("herb") == 0: return "petik"
+	if GS.quest == 6 and GS.alat.senjata == "" and ["gol1", "tom1", "pal1"].any(func(k: String) -> bool: return GS.item_count(k) > 0): return "senjata"
 	return _pulau()
 
 func _pulau() -> String:
@@ -108,6 +113,9 @@ func _show(id: String, pl: Node2D) -> void:
 		"berdiri": keys = [Bus.tombol("meditate")]; text = "Berdiri, lalu temui Elder Ruan"
 		"terobos": keys = [Bus.tombol("breakthrough")]; text = "Cultivation penuh. Terobos ke lapis berikutnya"
 		"petik": keys = [Bus.tombol("interact")]; text = "Petik Spirit Dew Grass di padang sekitar sekte"
+		"senjata": keys = [Bus.tombol("bag")]; text = "Pasang salah satu senjata latihan dari Boss Qian"
+		"pohon": keys = [Bus.tombol("pohon")]; text = "Pakai Dao Point untuk membuka satu simpul di Dao Tree"
+		"siaga": keys = [Bus.tombol("ganti")]; text = "Tukar senjata di tangan dengan senjata siaga"
 		"benua": keys = [Bus.tombol("map")]; text = "Lihat peta benua. Jalan terus sampai tepi untuk masuk ke daerah sebelah"
 		"sekte": keys = [Bus.tombol("sekte")]; text = "Buka halaman sektemu"
 		"dermaga": keys = [Bus.tombol("sekte")]; text = "Cloud Dock sudah bisa dibangun. Nanti Cloud Boat bisa dipanggil dari mana saja lewat peta (%s)" % Bus.tombol("map")

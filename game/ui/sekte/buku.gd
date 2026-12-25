@@ -174,7 +174,7 @@ func _rinci_langganan(l: Dictionary) -> void:
 func _daftar_nama() -> Array:
 	var L: RefCounted = Sekte.lapak
 	var r := [{"id": "", "icon": "token", "name": "Semua kota", "sub": L.gelar(), "right": K.num(L.nama_dagang())}]
-	var k_: Array = ([Wil.RUMAH] + L.KOTA).filter(func(k: String) -> bool: return L.nama_dagang(k) > 0 or k == kota)
+	var k_: Array = ([Wil.RUMAH] + L.KOTA + Wil.PULAU.keys()).filter(func(k: String) -> bool: return L.nama_dagang(k) > 0 or k == kota)
 	k_.sort_custom(func(a: String, b: String) -> bool: return L.nama_dagang(a) > L.nama_dagang(b))
 	for k: String in k_: r.append({"id": k, "icon": "stone", "name": _tempat(k), "sub": L.gelar(k), "right": K.num(L.nama_dagang(k))})
 	return r

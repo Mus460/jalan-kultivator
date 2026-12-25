@@ -1,18 +1,20 @@
 extends SceneTree
 ## Bab 15 sampai 20 lewat aturan sungguhan, dari simpanan akhir bab 14 yang wajar.
 ## Bos dengan bot yang bidikannya digoyang, elakannya 60%, dan pilnya terbatas:
-##   ./run.sh headless --fixed-fps 60 -s res://tests/main_akhir2.gd -- --bos=wuming --tahap=51 [--kali=3] [--elak=0.6]
+##   ./run.sh headless --fixed-fps 60 -s res://tests/main_akhir2.gd -- --bos=wuming --tahap=51 [--kali=3] [--elak=0.6] [--sumber] [--susun=phoenix|winter|thunder|gale|mountain|nether|tanpa]
 ## Cerita: ... -- --cerita --nama=a [--pasangan=laras|bayu|kirana|lian|shuo] [--anak] [--qian] [--besar] [--takhta=lian|kun|kosong] [--bulan=damai|bubar] [--heshi=gugur]
-##   [--sidang=persekutuan|satu_panji] [--papan=semua|kita] [--yanzhuo=turun|gugur] [--akhir=takhta|bangku|pilar] [--sampai=<id misi>] [--mulai=<id misi> --tahap=N] [--diam] [--kalah]
+##   [--sidang=persekutuan|satu_panji] [--papan=semua|kita] [--yanzhuo=turun|gugur] [--akhir=takhta|bangku|pilar] [--sampai=<id misi>] [--mulai=<id misi> --tahap=N] [--diam] [--kalah] [--susun=...]
 ##   Berhenti sesudah 140 detik (kode keluar 9) dan dilanjutkan bila dijalankan lagi dengan --nama yang sama.
 var D: GDScript      # bukan preload: data.gd menarik skrip yang memakai autoload
 var GS: Node
 var S: Node
+var Aktif: GDScript
 var W: Node
 var B: Node
 var main: Node
 var ui: Node
 var gagal := 0
+var luka := {}      # --sumber: "jurus unsur" -> [luka, pukulan, terbesar]
 
 func arg(k: String, def := "") -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--%s=" % k): return a.substr(k.length() + 3)
@@ -30,6 +32,7 @@ func _initialize() -> void: _run()
 func _run() -> void:
 	await process_frame
 	D = load("res://logic/data.gd")
+	Aktif = load("res://logic/jurus/aktif.gd")
 	GS = root.get_node("GS"); S = root.get_node("Sekte"); W = root.get_node("World"); B = root.get_node("Bus")
 	GS.save_path = "user://save_uji_main_akhir_%d.json" % OS.get_process_id()
 	main = load("res://core/main.tscn").instantiate()
@@ -37,6 +40,11 @@ func _run() -> void:
 	ui = main.ui
 	ui.cfg_path = "user://settings_uji_main_akhir_%d.cfg" % OS.get_process_id()
 	ui.pembuka = false
+	if ada("sumber"): B.damage_popup.connect(func(_p: Vector2, n: int, el: String, ke_pemain: bool) -> void:
+		if ke_pemain: return
+		var k := "%s %s" % [get_first_node_in_group("combat").sumber.get("jurus", get_first_node_in_group("combat").sumber.keys()), el]
+		var x: Array = luka.get_or_add(k, [0, 0, 0])
+		x[0] += n; x[1] += 1; x[2] = maxi(x[2], n))
 	await process_frame
 	if ada("cerita"): if await _cerita(): return
 	if arg("bos") != "": await _bos(arg("bos"), int(arg("tahap", "51")), int(arg("kali", "3")))
@@ -56,8 +64,39 @@ func _bekal(tahap: int) -> void:
 			GS.skills[id] = 8
 			while not GS.skill_price(id).is_empty() and GS.skill_price(id).stage <= tahap: GS.skills[id] += 1
 	var tk := clampi(1 + (tahap - 24) / 12, 1, 5)
-	GS.alat = {"senjata": "ped%d" % tk, "jubah": "jub%d" % tk, "jimat": "jim%d" % mini(4, tk)}
+	GS.alat = {"senjata": "%s%d" % [_awalan(), tk], "siaga": "", "jubah": "jub%d" % tk, "jimat": "jim%d" % mini(4, tk)}
+	if S.berdiri:      # Dao Point yang sudah didapat pemain di titik ini: bos dan Dao Fruit bab sebelumnya
+		for q: Dictionary in D.QUESTS.slice(0, GS.quest):
+			if q.type == "kill" and D.ENEMIES[q.what].get("boss", false): GS.counts[q.what] = maxi(1, GS.counts.get(q.what, 0))
+			for m in RegEx.create_from_string("buah_dao_\\d+").search_all(str(q.done)): GS.bendera[m.get_string()] = true
+	_pohon()
 	GS.hp = GS.max_hp(); GS.qi = GS.max_qi()
+
+## Susunan siap pakai yang dimainkan bot: akar roh, senjata, dan jurus barunya ikut.
+func _susunan() -> Dictionary:
+	for x: Dictionary in GS.dao.susunan(): if x.id == arg("susun", "phoenix"): return x
+	return {"bobot": {"api": 1, "pedang": 1}}
+func _akar() -> String: return _susunan().bobot.keys().filter(func(k: String) -> bool: return k in GS.dao.UNSUR)[0]
+func _awalan() -> String:
+	var j: String = _susunan().bobot.keys().filter(func(k: String) -> bool: return k in GS.dao.SENJATA)[0]
+	var a: Variant = GS.dao.AWALAN.find_key(j)
+	return a if a else "ped"
+func _pohon() -> void:
+	if not _susunan().has("id"): return
+	GS.dao.terapkan(_susunan().id)
+	ok(GS.dao.terpakai() <= GS.dao.jatah(), "Dao Point terpakai %d dari %d" % [GS.dao.terpakai(), GS.dao.jatah()])
+func _jurus() -> Array: return GS.dao.jurus_terbuka().filter(func(id: String) -> bool: return Aktif.senjata(id) in ["", GS.jenis_senjata()]) + GS.skills.keys().filter(func(id: String) -> bool: return id != "tanah")
+## Jarak dan tahan-lepas tali busur ikut senjatanya.
+func _tebas(jarak: float) -> bool:
+	var p := pl()
+	var j: float = D.Senjata.SENJATA[GS.jenis_senjata()].combo[0][3]
+	if jarak > minf(150.0, j - 2.0): p._hold_attack = false; return false
+	if GS.jenis_senjata() == "busur": p._hold_attack = p._tarik < 0.92
+	else: p.attack()
+	return true
+func _rapal() -> void:
+	for id: String in _jurus():
+		if pl().cooldowns.get(id, 0.0) <= 0.0 and not GS.dao.dilarang(id) and GS.qi >= (Aktif.AKTIF[id] if Aktif.AKTIF.has(id) else D.SKILLS[id]).qi: pl().cast(id); return
 
 # ---------------------------------------------------------------- bos
 func _bos(kind: String, tahap: int, kali: int) -> void:
@@ -65,7 +104,7 @@ func _bos(kind: String, tahap: int, kali: int) -> void:
 	var menang := 0
 	for ke in kali:
 		seed(ke + int(arg("seed", "7")))
-		main.start(arg("root", "api"), false)
+		main.start(arg("root", _akar()), false)
 		GS.bendera["benua"] = true
 		S.berdiri = true
 		S.perang.s.tenang = 9999
@@ -85,8 +124,15 @@ func _bos(kind: String, tahap: int, kali: int) -> void:
 		if not ok(e != null, "%s tidak muncul" % kind): return
 		var h := await _duel(e, kind, elak)
 		menang += int(h.menang)
+		if h.menang: ok(h.t > 12.0, "%s tumbang %.0f dtk: babak ceritanya terlompati" % [kind, h.t])
+		if ada("sumber"):
+			var semua: float = luka.values().reduce(func(a: int, x: Array) -> int: return a + x[0], 1)
+			var urut := luka.keys()
+			urut.sort_custom(func(a: String, b: String) -> bool: return luka[a][0] > luka[b][0])
+			for k: String in urut.slice(0, 10): print("   %4.1f%% %s: %d pukulan, terbesar %.1f%%" % [100.0 * luka[k][0] / semua, k, luka[k][1], 100.0 * luka[k][2] / semua])
+			luka.clear()
 		print("%s lv%d lawan tahap %d: %s %.0f dtk, pil %d, kena %d kali, pukulan terberat %.0f%% darah, sisa bos %d%%" % [kind, e.level if is_instance_valid(e) else 0, tahap, "MENANG" if h.menang else "kalah", h.t, h.pil, h.kena, h.berat * 100.0, h.sisa])
-	print("%s: %d dari %d" % [kind, menang, kali])
+	print("%s %s dao %d: %d dari %d" % [kind, arg("susun", "phoenix"), GS.dao.terpakai(), menang, kali])
 
 func dekat_(e: Node2D) -> int: return int(e.hit_dist(pl().position))
 func _duel(e: Node2D, kind: String, elak: float) -> Dictionary:
@@ -128,9 +174,7 @@ func _duel(e: Node2D, kind: String, elak: float) -> Dictionary:
 		for m in c.marks:
 			if m.c.g > 0.9: mv = p.position.direction_to(m.p) if m.p.distance_to(p.position) > m.r * 0.6 else Vector2.ZERO      # lingkaran hijau = tempat aman
 			elif m.p.distance_to(p.position) < m.r + 6.0: mv = (p.position - m.p).normalized()
-		if dekat < 30.0: p.attack()
-		elif dekat < 190.0 and int(h.t * 60.0) % 20 == 0:
-			for id in GS.skills: if id != "tanah" and p.cooldowns.get(id, 0.0) <= 0.0 and GS.qi >= D.SKILLS[id].qi: p.cast(id); break
+		if int(h.t * 60.0) % (90 if _tebas(dekat) else 20) == 0 and dekat < 190.0: _rapal()
 		p.move_override = mv
 		if GS.jeda_pil <= 0.0 and GS.hp < GS.max_hp() * 0.4 and GS.item_count("p_heal2") > 0:
 			if GS.use_pill("p_heal2"): h.pil += 1; hp = GS.hp
@@ -188,7 +232,7 @@ func _tahan(nota: String) -> bool:
 ## Akhir bab 14: bendera dan tokoh diambil dari adegan bab 9 sampai 14 sendiri, sektenya kecil atau besar.
 func _awal() -> void:
 	seed(int(arg("seed", "7")))
-	main.start("api", false)
+	main.start(_akar(), false)
 	var besar := ada("besar")
 	for b in ["kenal_laras", "kenal_bayu", "kenal_kirana", "punya_cermin", "laras_pulang", "teman_laras", "teman_bayu", "teman_kirana", "tamat", "benua"]: GS.bendera[b] = true
 	W.day = 120; S.hari = 120
@@ -364,7 +408,7 @@ func _misi() -> void:
 	if not ok(GS.quest == i + 1, "%s tidak selesai (%s %d/%d di %s, panel %s, darah %d, jeda %s, petir %s, sesi %s)" % [q.id, q.type, GS.quest_progress(), q.goal, W.peta, ui.kind, GS.hp, paused, GS.tribulation, S.lapak.s.sesi.is_empty()]): gagal = 99; return
 	ok(GS.tunda == "" and not paused, "%s: tertahan sesudah adegan (tunda '%s', panel '%s')" % [q.id, GS.tunda, ui.kind])
 	for x: String in S.periksa(): ok(false, "%s: %s" % [q.id, x])
-	print("%-17s hari %3d (+%d) %5.0f mnt (+%.0f)  tahap %d->%d (patokan %d)  batu %d kas %d  bersih %d  daerah %d/%d murid %d prajurit %d/%d bersatu %d" % [q.id, S.hari, S.hari - hari0, c.menit, c.menit - m0, t0, GS.stage, target, GS.stones, S.kas.isi(), _bersih(), S.hitung("wilayah"), S.wilayah.batas() + 1, S.murid.jumlah(), S.perang.prajurit(), S.perang.kapasitas(), S.hitung("bersatu")])
+	print("%-17s hari %3d (+%d) %5.0f mnt (+%.0f)  tahap %d->%d (patokan %d)  batu %d kas %d  bersih %d  daerah %d/%d murid %d prajurit %d/%d bersatu %d dao %d/%d" % [q.id, S.hari, S.hari - hari0, c.menit, c.menit - m0, t0, GS.stage, target, GS.stones, S.kas.isi(), _bersih(), S.hitung("wilayah"), S.wilayah.batas() + 1, S.murid.jumlah(), S.perang.prajurit(), S.perang.kapasitas(), S.hitung("bersatu"), GS.dao.terpakai(), GS.dao.jatah()])
 	var nanti: int = D.QUESTS[GS.quest].bab if GS.quest < D.QUESTS.size() else 99
 	if nanti != q.bab:
 		var b: Dictionary = c.bab[q.bab]
@@ -392,10 +436,10 @@ func _lapor() -> void:
 	print("   daerah ", S.wilayah.milik("kita"), " jalan ", S.perang.jalan().map(func(p: Dictionary) -> Array: return [p.wilayah, p.faksi, p.menyerang, p.tiba]), " dari kas: ", S.kas.laporan()[-1] if S.kas.laporan() else "")
 
 func _muat_ulang() -> void:
-	var lama := [GS.quest, GS.stage, GS.stones, S.kas.isi(), S.hitung("wilayah"), S.murid.jumlah(), S.perang.prajurit(), GS.bendera.size(), S.keluarga.anak().size(), S.bangunan.s.b.size()]
+	var lama := [GS.quest, GS.stage, GS.stones, S.kas.isi(), S.hitung("wilayah"), S.murid.jumlah(), S.perang.prajurit(), GS.bendera.size(), S.keluarga.anak().size(), S.bangunan.s.b.size(), GS.dao.simpan(), GS.alat.duplicate()]
 	GS.save_game()
 	main.start("", true)
-	ok(lama == [GS.quest, GS.stage, GS.stones, S.kas.isi(), S.hitung("wilayah"), S.murid.jumlah(), S.perang.prajurit(), GS.bendera.size(), S.keluarga.anak().size(), S.bangunan.s.b.size()], "muat ulang mengubah isi")
+	ok(lama == [GS.quest, GS.stage, GS.stones, S.kas.isi(), S.hitung("wilayah"), S.murid.jumlah(), S.perang.prajurit(), GS.bendera.size(), S.keluarga.anak().size(), S.bangunan.s.b.size(), GS.dao.simpan(), GS.alat.duplicate()], "muat ulang mengubah isi")
 	mgr().auto = false
 
 func _buru(q: Dictionary) -> void:
@@ -427,7 +471,7 @@ func _buru(q: Dictionary) -> void:
 ## xp per detik main wajar, patokan test_ranah.gd: 40% bertarung dengan musuh setingkat, 30% meditasi.
 func _laju() -> float:
 	var hp: float = 35.0 * load("res://actors/enemy_base.gd").tumbuh(GS.stage) * 1.7
-	var satu: float = hp / (GS.atk() * (0.9 + 0.25 * GS.skill_mult("api"))) + 12.0
+	var satu: float = hp / (GS.atk() * (0.9 + 0.25 * GS.skill_mult(GS.root_element))) + 12.0
 	return 0.4 * GS.kill_xp("boar", GS.stage) / satu + 0.3 * GS.meditation_rate(1.8)
 
 func _hari() -> void:
@@ -461,9 +505,10 @@ func _naik() -> void:
 		if not GS.can_breakthrough().ok or not GS.try_breakthrough(): return
 		if GS.tribulation: GS.finish_tribulation(true)
 		GS.sword = maxi(GS.sword, 10 + (GS.stage - 24) / 3)
-		while not GS.skill_price("api").is_empty() and GS.skill_price("api").stage <= GS.stage and GS.stones > GS.skill_price("api").stone * 3: if not GS.learn("api"): break
+		while not GS.skill_price(GS.root_element).is_empty() and GS.skill_price(GS.root_element).stage <= GS.stage and GS.stones > GS.skill_price(GS.root_element).stone * 3: if not GS.learn(GS.root_element): break
+		_pohon()
 		var tk := clampi(1 + (GS.stage - 24) / 12, 1, 5)
-		for a: Array in [["senjata", "ped"], ["jubah", "jub"]]:
+		for a: Array in [["senjata", _awalan()], ["jubah", "jub"]]:
 			var id := "%s%d" % [a[1], tk]
 			if GS.alat[a[0]] != id and _ongkos_beli(id) * 3 < GS.stones and _beli(id, 1): GS.pakai_alat(id)
 
@@ -748,8 +793,8 @@ func _langkah_medan(m: Node) -> void:
 	if e == null: return
 	p.aim_override = e.position
 	if best > 24.0: p.move_override = p.position.direction_to(e.position)
-	if best < 34.0: p.attack()
-	if best < 90.0 and Engine.get_process_frames() % 14 == 0: p.cast(["api", "es", "petir", "angin", "tanah"].pick_random())
+	_tebas(best)
+	if best < 90.0 and Engine.get_process_frames() % 14 == 0: _rapal()
 	if GS.hp < GS.max_hp() * 0.35 and Engine.get_process_frames() % 60 == 0:
 		if GS.item_count("p_heal2") == 0: _beli("p_heal2", 4)
 		GS.use_pill("p_heal2")

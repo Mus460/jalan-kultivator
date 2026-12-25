@@ -230,6 +230,21 @@ func _t_pemain() -> void:
 		ok(pl._jenis == j and (1e9 - e.hp) / GS.atk() > 12.0, "%s lewat pemain: %.1f x atk dalam 6 detik" % [j, (1e9 - e.hp) / GS.atk()])
 		for f in 60: pl._physics_process(DT)
 		ok(pl._atk_t <= 0.0 and pl._tarik < 0.0, "%s berhenti setelah dilepas" % j)
+	var jauh := func(tukar: bool) -> float:      # tukar tepat sesudah kena: jeda palu tidak boleh terlewati
+		_reset()
+		GS.quest = GS.D.misi("bara"); GS.alat.senjata = "pal1"; GS.alat.siaga = "tom1"
+		var e := sasaran(Vector2(22, 0))
+		var tempat := e.position
+		pl._atk_t = 0.0; pl._hold_attack = true
+		for f in 360:
+			pl._physics_process(DT); cb._physics_process(DT); ak._physics_process(DT)
+			if tukar and pl._atk_hit and pl._atk_t > 0.0 and pl._atk_i >= 0: GS.tukar_senjata()
+			e.position = tempat; e.vel = Vector2.ZERO; pl.position = W.spawn; pl.vel = Vector2.ZERO
+		pl._hold_attack = false
+		return (1e9 - e.hp) / GS.atk()
+	var biasa: float = jauh.call(false)
+	var licik: float = jauh.call(true)
+	ok(licik < biasa * 1.2, "menukar senjata tiap pukulan: %.1f, palu saja %.1f" % [licik, biasa])
 	_reset(); GS.alat.senjata = ""; GS.alat.siaga = ""; GS.inv["gol1"] = 1
 	GS.quest = 0
 	ok(not GS.tukar_senjata(), "dua senjata siaga belum boleh di bab 1")

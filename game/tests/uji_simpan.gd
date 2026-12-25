@@ -1,5 +1,5 @@
 extends SceneTree
-## Simpanan: ukuran dan lamanya dengan sekte besar, berkas rusak pulih dari .bak, dan simpanan buatan kode v2.5.0 (simpanan_v25.json, 55 buah: tiap misi bab 1 sampai 8 dan sesudah tamat) serta v3.3.0 (simpanan_v33.json, 30 buah: awal dan akhir tiap bab 1 sampai 9, awal bab 10 sampai 20, tamat) tetap jalan.
+## Simpanan: ukuran dan lamanya dengan sekte besar, berkas rusak pulih dari .bak, dan simpanan buatan kode v2.5.0 (simpanan_v25.json, 55 buah: tiap misi bab 1 sampai 8 dan sesudah tamat) serta v3.3.0 (simpanan_v33.json, 30 buah: awal dan akhir tiap bab 1 sampai 9, awal bab 10 sampai 20, tamat) tetap jalan, dengan bekal 4.0 yang wajar.
 ## ./run.sh headless -s res://tests/uji_simpan.gd
 class Watch extends Logger:
 	var found: Array[String] = []
@@ -91,6 +91,22 @@ func _besar() -> void:
 	tulis(GS.save_path, "{"); tulis(GS.save_path + ".bak", "{")
 	ok(not GS.has_save() and not GS.load_game(), "dua-duanya rusak: tidak ada tombol Lanjutkan, tidak macet")
 
+## Bekal 4.0 di simpanan lama: petak jurus sah, poin Dao utuh, senjata dan Dao Fruit dari misi yang sudah lewat, rintis sesuai cerita, dan memuat lagi tidak menggandakannya.
+func _wajar(n: String, d: Dictionary) -> void:
+	var sebab: Array[String] = []
+	if GS.petak.size() != 5 or GS.petak[0] == "" or not GS.petak.all(func(x: String) -> bool: return x == "" or GS.D.SKILLS.has(x)): sebab.append("petak %s" % [GS.petak])
+	if GS.dao.terpakai() != 0 or GS.dao.poin() != GS.dao.jatah() or GS.dao.poin() < GS.stage: sebab.append("poin %d dari %d" % [GS.dao.poin(), GS.dao.jatah()])
+	for q: Dictionary in GS.D.QUESTS.slice(0, GS.quest):
+		for k: String in q.reward: if GS.D.ITEMS.get(k, {}).get("kind", "") == "senjata" and GS.D.Senjata.jenis(k) != "pedang" and not GS.inv.has(k) and not k in GS.alat.values(): sebab.append("tanpa %s" % k)
+		if q.id == GS.tunda: continue
+		for m in RegEx.create_from_string("buah_dao_\\d+").search_all(str(q.done)): if not GS.bendera.has(m.get_string()): sebab.append("tanpa " + m.get_string())
+		if q.type == "sekte" and q.what.begins_with("rintis:") and S.rintis.hitung(q.what) < q.goal: sebab.append("%s belum %d" % [q.what, q.goal])
+	sebab.append_array(S.rintis.periksa())
+	var dulu := [GS.inv.duplicate(), GS.alat.duplicate(), GS.petak.duplicate(), GS.dao.poin(), S.rintis.s.lv.duplicate()]
+	if not (GS.save_game() and GS.load_game()) or dulu != [GS.inv, GS.alat, GS.petak, GS.dao.poin(), S.rintis.s.lv]: sebab.append("berubah sesudah disimpan lagi")
+	if not sebab.is_empty(): ok(false, "%s (tahap %d): %s" % [n, d.stage, sebab])
+	for x in ["25", "33"]: DirAccess.remove_absolute(_salinan(x))
+
 func _lama(v: String) -> void:
 	var semua: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/simpanan_v%s.json" % v))
 	var hilang := {}
@@ -105,6 +121,7 @@ func _lama(v: String) -> void:
 		c = c and id == harap and GS.stage == d.stage and GS.stones == d.stones and GS.sword == d.sword and GS.peta == d.peta and GS.pasangan == d.pasangan and GS.tunda == d.tunda and W.day == d.day \
 			and absf(GS.xp - d.xp) < 0.01 and d.sampingan.keys().all(func(q: String) -> bool: return GS.sampingan.has(q) or GS.D.SIDE[q].npc == "melati") and GS.hp > 0.0 and (v == "33" and S.berdiri == d.babak2.berdiri or v == "25" and not S.berdiri and S.murid.jumlah() == 0)
 		if not c: ok(false, "%s: jadi misi %s tahap %d di %s" % [n, id, GS.stage, GS.peta])
+		_wajar(n, d)
 	ok(hilang.is_empty(), "tidak ada barang yang hilang %s" % hilang)
 	ok(semua.size() == {"25": 55, "33": 30}[v], "%d simpanan v%s dimuat" % [semua.size(), v])
 	# satu misi tiap bab dan tamat, dijalankan sungguhan

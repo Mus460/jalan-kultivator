@@ -353,7 +353,7 @@ func test_simpanan() -> void:
 	tamat.quest = 9999
 	tulis(tamat)
 	ok(gs.load_game() and gs.quest == D.QUESTS.size() and gs.quest_info().target == null, "tamat babak dua tetap tamat")
-	# simpanan di tengah cerita lama
+	# simpanan di tengah cerita lama; Dao Fruit dari misi yang sudah lewat memang menyusul
 	for i in [0, 5, 30, awal - 1]:
 		var tengah := tamat.duplicate(true)
 		tengah.bendera = {"kenal_laras": true}
@@ -363,6 +363,6 @@ func test_simpanan() -> void:
 		tengah.peta = D.QUESTS[i].peta
 		tulis(tengah)
 		gs.new_game("api", 1)
-		ok(gs.load_game() and gs.quest == i and gs.stage == 14 and gs.peta == D.QUESTS[i].peta and gs.bendera == {"kenal_laras": true} and gs.alat.senjata == "", "simpanan di tengah cerita: " + D.QUESTS[i].id)
+		ok(gs.load_game() and gs.quest == i and gs.stage == 14 and gs.peta == D.QUESTS[i].peta and gs.bendera.keys().filter(func(k: String) -> bool: return not k.begins_with("buah_dao_")) == ["kenal_laras"] and gs.alat.senjata == "", "simpanan di tengah cerita: " + D.QUESTS[i].id)
 		ok(gs.quest_info().title == D.QUESTS[i].title, "misi berjalan " + D.QUESTS[i].id)
 	selesai += 1

@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 import palette
 palette.RAMP["rambut_h"] = palette._r("0c1620 14262c 22403e 386055 5c8872 9cc0a0")      # hitam kehijauan Qiao Qiao; didaftarkan sebelum make_chars membaca RAMP
+palette.RAMP["kain_hampa"] = palette._r("0b0a18 16152a 25253f 3a3b58 575b7a 8a8ea8")      # warna jubah.png
 import benua_orang as bo                         # noqa: E402
 import make_chars as mc                          # noqa: E402
 from benua_orang import ganti_kulit, geser, kepala, keriput, lembar, lengan2   # noqa: E402
@@ -197,6 +198,32 @@ def wei(s, r):
         s.tetes([(-7, 6)])
     if r == "kaget":
         s.tetes([(11, -4)])
+
+
+def jubah(s, r):
+    """Orang Void Robes di kemah pasir: tudung gelap, janggut lama tidak dicukur, matanya kurang tidur."""
+    s.kulit = "k_sawo"
+    R, K = "hair", "kain_hampa"
+    geser(s, r, 31, 32)
+    s.cel([(-14, -6), (-16, 5), (-12, 16), (12, 16), (16, 5), (14, -6)], K, 1, hl=0)
+    s.leher(4.4)
+    s.at(32, 0)
+    s.bahu(24, 50, K, 2)
+    s.kerah("purple", y=49, dalam="grey", w=3)
+    s.lipat([[(-16, 56), (-13, 65)], [(16, 56), (13, 65)]], K, 1)
+    geser(s, r, 31, 32)
+    s.muka(w=10.6, rahang=.84, lancip=3.4, dagu=14)
+    s.cel([(-10, 6), (-6, 9), (0, 7.4), (7, 9), (10.6, 6), (8, 13), (2, 16), (-5, 14)], R, 3, sh=(1, 1))      # janggut
+    s.cel([(-10.6, -3), (-6, -10), (0, -12), (7, -10), (10.6, -3), (5, -7.4), (-1, -9), (-6, -6)], R, 2)
+    s.cel([(-14, 9), (-16, -5), (-11, -16), (0, -21), (11, -16), (16, -5), (14, 9), (11.6, -3), (7, -10), (0, -13), (-7, -10), (-11.6, -3)], K, 3)
+    s.grs([(-12, 5), (-12.6, -5), (-8, -11), (0, -14.4), (8, -11), (12.6, -5), (12, 5)], "purple", 4)
+    s.teduh(R, K)
+    s.dot([(-7, 5), (-6, 5), (-5, 5), (5, 5), (6, 5), (7, 5)], s.kulit, 2)                      # kantung mata
+    s.mata(y=1, w=6, h=4, iris="purple", alis=R, ai=1, tebal=2, tinggi=3, lentik=False)
+    s.hidung(5, 1)
+    s.mulut(y=10, w=6)
+    if r == "sedih":
+        s.tetes([(-7, 6)])
 
 
 # ============================================================ npc_<id>
@@ -605,6 +632,7 @@ def cg_titik_api():
 
 WAJAH = [baoshan, fangyu, qiaoqiao, wei]
 GAMBAR = {"wajah_" + f.__name__: (lambda f=f: bo.potret(f)) for f in WAJAH}
+GAMBAR["wajah_jubah"] = lambda: bo.potret(jubah)      # badannya memakai lembar musuh jubah.png
 GAMBAR |= {"npc_" + f.__name__: (lambda n="n_" + f.__name__: lembar(24, 32, 2, globals()[n])) for f in WAJAH}
 GAMBAR |= {f.__name__: f for f in (peta_dunia, peta_badai, badai_dinding, cg_kapal_timur, cg_titik_api)}
 

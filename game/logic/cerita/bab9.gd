@@ -50,7 +50,7 @@ const QUESTS := [
 		"done": [
 			"Eh, kamu! Anu, duduk dulu. Jangan. Berdiri saja. Duduk saja, deh. Aku mau tunjukkan sesuatu, tapi janji dulu jangan marah.",
 			{"w": "", "t": "Dia mengeluarkan catatan sejarah sekte jilid pertama, yang sampulnya penuh bulu bebek. Halaman belakangnya kosong. Dia meneteskan air hujan ke atasnya, dan garis-garis biru pelan-pelan muncul di kertas."},
-			"Lihat! Ini peta Nine Provinces! Tintanya cuma kelihatan kalau basah! Pendiri kita kan takut hujan, jadi mereka menyembunyikannya di air. Tempat yang tidak akan pernah berani mereka periksa sendiri!",
+			"Lihat! Ini peta Nine Provinces! Tintanya cuma kelihatan kalau basah! Di catatan lama, pendiri kita orang-orang yang takut hujan. Eh, petanya malah mereka sembunyikan di air. Tempat yang mereka sendiri tidak akan berani periksa!",
 			{"w": "", "t": "Di salah satu puncaknya ada gambar gerbang, dan di bawahnya tertulis: 'Cloudrest. Rumah. Jangan pulang selama masih hujan.' Wen Yu menaruh tutup peti dari pantai timur di sebelahnya. Gerbangnya sama persis."},
 			"Ingat cap yang tidak dikenal siapa-siapa ini? Ternyata itu gerbang rumah kita sendiri! Sekte kita bukan lahir di sini. Mereka lari dari sana, menyeberang laut, terus Storm Wall menutup jalannya empat ratus tahun.",
 			"Sekarang semua nadi sudah pulih, dan kata Captain Meng, badainya tinggal selapis. Kapal sudah bisa lewat. Dan... ini bagian yang jangan marah. Sebenarnya halaman ini sudah basah sejak tiga hari lalu.",
@@ -89,6 +89,8 @@ const QUESTS := [
 				{"t": "Genteng dan kayu pulau. Di sana kita pasti butuh atap.", "set": "muat_atap", "beri": {"kayu": 10, "batu": 10}, "isi": ["Genteng biru kita, ya? Berat, Bos, tapi seumur hidup kehujanan dan nggak pernah protes. Perahunya kukasih kerupuk dobel, deh."]},
 				{"t": "Kuali besar Madam Su. Orang lapar tidak bisa membangun rumah.", "set": "muat_dapur", "beri": {"herb": 10, "p_heal": 3}, "isi": [{"w": "alkemis", "t": "Bawa saja. Tapi kalau pulangnya ada penyok, kuluruskan pakai kepalamu. ...Resep supnya kuselipkan di dalam. Jahenya jangan pelit."}]},
 				{"t": "Lentera dari Lantern Harbor. Dari langit, benua itu gelap sekali.", "set": "muat_lentera", "beri": {"teh": 6}, "isi": [{"w": "fangyu", "t": "Itu rakitan orang kampungku! Sumbunya sengaja dibuat panjang, biar nggak mati kena hujan atau angin laut. Sela-selanya kuisi teh, ya, biar nggak pecah."}]}]},
+			{"jika": "sekte:rintis:sekutu:3", "isi": [{"w": "sumi", "t": "WOI, TUNGGU! Masa berangkat nggak pamit? Kami patungan, nih! Pelabuhan, lembah, orang gurun, sampai manusia salju itu ikut nyumbang! Buat kas rumah barumu. Jangan dibelikan perahu, nanti aku kesaing!", "r": "senyum"}],
+				"lain": [{"w": "sumi", "t": "WOI, TUNGGU! Masa berangkat nggak pamit? Ini ada sedikit dari orang-orang pelabuhan. Kalau di sana ada yang macam-macam, bilang kamu kenal Captain Meng. Nggak bakal ngaruh, tapi kedengarannya gagah!", "r": "senyum"}]},
 			"Beres! Dua peti yang nggak ikut kusimpan di gudangku. Gratis. ...Kenapa semua orang melihatku begitu? Aku juga bisa sedih, tahu.",
 			{"w": "kitab", "t": "Halaman petanya sudah kusalin. Yang asli kamu bawa, yang salinan kupegang. Jadi kalau kamu tersesat, aku tahu kamu tersesat di mana. Eh, itu nggak membantu, ya?"}]},
 
@@ -156,7 +158,7 @@ const QUESTS := [
 	{"id": "penyapu", "title": "Penyapu Reruntuhan", "desc": "Bicaralah dengan kakek yang menyapu di pelataran Cloudrest Peak ([interact]).", "type": "talk", "npc": "gutao",
 		"reward": {"stone": 800, "kayu": 25, "batu": 25, "xp": 8000},
 		"done": [
-			"Jejak lumpur, dua puluh dua. Tamu tidak diundang, tiga. Kalau mau lihat pemandangan, dari sebelah sana. Kalau mau mencuri batu, sudah telat. Yang bagus habis dua puluh tahun lalu.",
+			"Jejak lumpur, dua puluh dua. Tamu tidak diundang, serombongan. Kalau mau lihat pemandangan, dari sebelah sana. Kalau mau mencuri batu, sudah telat. Yang bagus habis dua puluh tahun lalu.",
 			{"w": "kau", "t": "Kakek menyapu di sini tiap hari? Kenapa?"},
 			"Supaya kalau ada yang pulang, tidak malu.",
 			{"w": "", "t": "Dia memperlihatkan bukunya. Empat puluh tahun kerugian, ditulis rapi. 'Genteng, tiga. Tiang gerbang kiri, dicuri. Papan nama, hilang. Sapu, patah. Musim semi, tidak ada yang datang. Musim gugur, tidak ada yang datang.'"},
@@ -170,8 +172,10 @@ const QUESTS := [
 			{"w": "qiaoqiao", "t": "Bibitnya kubawa satu di pot ini, Kek. Hidup, tapi tidak mau tumbuh. Siapa tahu dia cuma rindu."},
 			{"w": "kau", "t": "Yang satu sampai, Kek. Mereka selamat, dan mendirikan sekte baru di sana. Kecil, dan selalu kehujanan."},
 			{"w": "kau", "t": "Suratmu yang dibawa burung juga sampai. Tintanya luntur, jadi yang terbaca cuma satu kata: 'masih'. Masih apa, Kek?"},
-			"'Rumahnya masih disapu.' Itu saja isinya. Terus kutulis tolong dibalas, tapi tidak pernah ada balasan.",
-			{"w": "kau", "t": "Ini balasannya. Kami yang datang."},
+			"'Rumahnya masih disapu.' Itu saja isinya. Lama tidak ada yang membalas. Terus suatu pagi burungnya pulang membawa ini.",
+			{"w": "", "t": "Dari sela halaman paling belakang dia mengeluarkan secarik kertas yang sudah lemas karena terlalu sering dibuka. Isinya satu kata, dengan tulisan gemetar yang kamu kenal: 'iya'. Di pojoknya menempel sehelai bulu bebek."},
+			"Aku tanya apa dari sana badainya juga kelihatan tipis. Dijawab 'iya'. Satu kata. Tidak kutulis di kolom mana pun, soalnya belum ada kolomnya.",
+			{"w": "kau", "t": "Itu tulisan ketua kami. Dia takut burungnya keberatan. Sisanya kami antar sendiri."},
 			{"w": "", "t": "Old Gu tidak menjawab. Dia memungut sapunya dan menyapu lagi, di tempat yang sudah bersih. Tangannya gemetar, jadi garis sapuannya tidak lurus."},
 			{"w": "gutao", "t": "Berarti ada yang pulang. ...Kenapa lama sekali?", "r": "sedih"},
 			{"pilih": [
@@ -214,6 +218,11 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "Boss Qian pasti minta bayaran kalau tahu ini.", "isi": ["Jangan diberi tahu. Kebetulan yang diberi tahu ke pedagang jadi mahal."]},
 				{"t": "Duduk dulu, Kek. Kamu yang pertama.", "isi": [{"w": "", "t": "Old Gu duduk di ujungnya, hanya separuh, seperti orang menumpang. Sapunya ditaruh di pangkuan. Lama-lama punggungnya menyentuh sandaran."}, "Dingin. Keras. ...Nyaman."]}]},
+			{"w": "", "t": "Old Gu masuk ke gudang sapu dan kembali membawa kotak kecil. Di dalamnya, beralas jerami, ada satu buah yang masih bersinar walau kulitnya sudah keriput."},
+			"Atap pertama lunas, jadi ini kembaliannya. Dao Fruit. Sebelum tumbang, pohon di belakang sempat berbuah dua. Yang satu kutaruh di peti. Yang ini kutulis: 'Buah, satu. Jangan dimakan. Punya ketua.' Padahal aku pernah lapar sekali, tahu.",
+			{"w": "", "t": "Kamu membelahnya dan memberinya separuh. Dia menolak, lalu makan, lalu bilang rasanya kurang garam. Separuhmu tetap memberi satu Dao Point. Dao Tree-mu ([pohon]) terasa punya akar di gunung ini."},
+			{"set": "buah_dao_5"},
+			"Di dinding aula lama dulu ada lukisan pohon seperti punyamu. Ketuanya memilih Dao of Ten Thousand Disciples, di ujung Threads of Kinship. Murid-muridnya jadi kuat semua. Bayarannya, yang jalan di sampingnya sendiri malah kurang dijaga. Istrinya sering mengeluh, ada catatannya.",
 			"Oh ya, satu lagi. Bakpao di dapur hilang dua. Tadi malam juga dua. Pencurinya rapi, remahnya disapu. Kucatat sebagai kerugian, tapi aku agak kagum.",
 			"Besok kita bangun asrama. Dua muridmu tidur di lantai aula, dan yang satu mendengkur seperti perahu bocor. Lagi pula, sekte berisi dua murid itu namanya cuma keluarga yang salah hitung."]},
 

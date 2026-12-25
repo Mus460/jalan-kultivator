@@ -15,7 +15,7 @@ const STATUS := {
 	"bungkam": {"lama": 2.0, "lumpuh": true, "pal": P.QI, "w": Color("9fe8e0"), "tanda": ["#.....#", ".#####.", ".##..#.", ".#.#.#.", ".#..##.", ".#####.", "#.....#"]},
 }
 const TIK := 0.5
-const RACUN := 0.05              # bagian GS.atk() per tumpukan per tik
+const RACUN := 0.08              # bagian GS.atk() per tumpukan per tik
 const LUKA := 0.12               # per tik saat diam; bergerak 2,5 kali
 const RAPUH := 0.25
 const TANDA := 0.6
@@ -24,13 +24,14 @@ const PELURU := {"api": "fireball", "es": "ice", "angin": "wind", "petir": "orb"
 const TEMPUR := 420.0
 const SERAP_DETIK := 0.06        # serap darah paling banyak sebagian ini dari darah penuh tiap detik
 const ROH_MAKS := 5
+const DI_BIDIK := ["api_28", "api_47"]      # "rapal" berpusat di kaki pemain, kecuali simpul ini: di titik bidik
 ## tex, bingkai, terbang, laju, jangkau, jeda serang, unsur
 const ROH := {
-	"serigala": ["serigala_bulan", Vector2i(36, 28), 0.0, 165.0, 20.0, 0.75, "phys"],
-	"naga": ["naga_tinta_kecil", Vector2i(56, 40), 20.0, 120.0, 105.0, 1.3, "es"],
-	"pedang": ["sword_fly", Vector2i(32, 12), 14.0, 330.0, 10.0, 0.6, "phys"],
-	"boneka": ["golem", Vector2i(40, 40), 0.0, 62.0, 26.0, 1.6, "tanah"],
-	"burung": ["burung_fajar", Vector2i(44, 40), 18.0, 190.0, 14.0, 1.1, "api"],
+	"serigala": ["dao_roh_serigala", Vector2i(32, 24), 0.0, 165.0, 20.0, 0.75, "phys"],
+	"naga": ["dao_roh_naga", Vector2i(40, 24), 20.0, 120.0, 105.0, 1.3, "es"],
+	"pedang": ["dao_roh_pedang", Vector2i(40, 16), 14.0, 330.0, 10.0, 0.6, "phys"],
+	"boneka": ["dao_roh_boneka", Vector2i(24, 32), 0.0, 62.0, 26.0, 1.6, "tanah"],
+	"burung": ["dao_roh_burung", Vector2i(32, 28), 18.0, 190.0, 14.0, 1.1, "api"],
 	"bayangan": ["player", Vector2i(24, 32), 0.0, 150.0, 24.0, 0.6, "phys"],
 }
 
@@ -131,6 +132,7 @@ func _aksi(aksi: String, p: Dictionary, k: Dictionary) -> void:
 	var kena: bool = _hidup(e)
 	var aku := pl.global_position
 	var at: Vector2 = k.get("at", e.global_position if is_instance_valid(e) else aku)
+	if k.has("bidik") and not k.asal.is_empty() and k.asal[-1] in DI_BIDIK: at = k.bidik
 	var r: float = p.get("r", 40.0)
 	var lama: float = p.get("lama", 3.0)
 	var dmg: float = GS.atk() * float(p.get("daya", 1.0))
@@ -213,8 +215,9 @@ func _aksi(aksi: String, p: Dictionary, k: Dictionary) -> void:
 			e.set_meta("dao_uang", true)
 			cb.drop("stone", maxi(1, roundi(float(e.d.stones) * (1.0 + e.level * 0.22) * clampf(p.get("uang", 1.0), 0.0, 1.0))), e.global_position)
 		"ulang_tebas":
-			var dir: Vector2 = pl._atk_dir
-			cb.later(0.12, func() -> void: if is_instance_valid(pl) and not pl.dead: cb.melee(pl.position + World.naik(Vector2(0, -pl.z)), dir, dmg, 36.0, false, true))
+			var dir: Vector2 = aku.direction_to(at) if at.distance_to(aku) > 4.0 else pl._atk_dir
+			var jauh: bool = kena and e.hit_dist(aku) > 30.0      # panah dan nada: gemanya menebas di tempat sasarannya
+			cb.later(0.12, func() -> void: if is_instance_valid(pl) and not pl.dead: cb.melee(at - dir * 20.0 if jauh else pl.position + World.naik(Vector2(0, -pl.z)), dir, dmg, 36.0, false, true))
 		_: push_warning("aksi dao tidak dikenal: " + aksi)
 
 func _pukul_di(at: Vector2, r: float, dmg: float, el: String, dorong: float) -> void:
@@ -230,7 +233,7 @@ func _tembak(p: Dictionary, dmg: float, e: Node2D, at: Vector2, aku: Vector2) ->
 	for i in jumlah:
 		var a := arah.rotated((i - (jumlah - 1) * 0.5) * sebar)
 		cb.shoot(jenis, aku + a * 9.0, a, dmg, "player", i > 0)
-		if int(p.get("kejar", 0)) > 0: _kejar.append(cb.shots[-1])
+		if int(p.get("kejar", 0)) > 0 and not cb.shots.is_empty(): _kejar.append(cb.shots[-1])
 
 func _rapal(p: Dictionary, e: Node2D, aku: Vector2) -> void:
 	var ke: Vector2 = e.global_position if e else pl.aim_pos()
@@ -287,6 +290,7 @@ func status(e: Node2D, nama: String, lama := 0.0, k := {}, kutuk := false) -> vo
 			e._guard = 7.0
 		lama *= 0.4
 	if not st.has(e): st[e] = {}
+	if st[e].has(nama) and st[e][nama].has("pakai"): st[e].erase(nama)
 	var baru: bool = not st[e].has(nama)
 	var x: Dictionary = st[e].get_or_add(nama, {"t": 0.0, "n": 0})
 	x.t = maxf(x.t, lama)
@@ -323,8 +327,8 @@ func pengali(e: Node2D, el: String) -> float:
 	if el == "petir" and e.get("wet") == true: m += n("basah_daya")
 	if not st.has(e): return m
 	if st[e].has("rapuh"): m += RAPUH * (1.0 + n("rapuh_daya"))
-	if st[e].has("tanda"):
-		st[e].erase("tanda")
+	if st[e].has("tanda") and not st[e].tanda.has("pakai"):
+		st[e].tanda.pakai = true      # dihapus sesudah pemicunya, supaya "target:tanda" masih terbaca
 		m += TANDA * (1.0 + n("tanda_daya"))
 		var v := _vfx()
 		if v: v.muat(V.L.ATAS, V.J.BINTANG, _badan(e), 24.0, 0.25, P.PETIR3, 0.0, 0.3, 8.0)
@@ -342,7 +346,7 @@ func _langkah_status(dt: float) -> void:
 		var s: Dictionary = st[e]
 		for nama: String in s.keys():
 			s[nama].t -= dt
-			if s[nama].t <= 0.0: s.erase(nama)
+			if s[nama].t <= 0.0 or s[nama].has("pakai"): s.erase(nama)
 		if s.is_empty():
 			st.erase(e)
 			continue
@@ -360,7 +364,7 @@ func _sakit(e: Node2D, s: Dictionary) -> void:
 	if s.has("racun"): x += RACUN * s.racun.n * (1.0 + n("racun_daya"))
 	if s.has("luka"): x += LUKA * (2.5 if e.vel.length() > 25.0 else 1.0) * (1.0 + n("luka_daya"))
 	if x <= 0.0: return
-	x *= GS.atk()
+	x *= GS.atk() * (1.0 + 0.1 * (GS.skills.get(GS.root_element, 1) - 1))      # ikut tingkat jurus: tanpa ini racun dan luka tidak terasa sesudah tahap 24
 	var v := _vfx()
 	if v: v.pancar(2, V.B.TETES, _badan(e), 4.0, STATUS.racun.pal if s.has("racun") else P.DARAH, 0.0, PI, 25.0, 30.0, 0.5)
 	if e.kind == "prajurit": e._kurangi(minf(x, e.max_hp * 0.03))      # satu petarung mewakili puluhan orang
@@ -403,7 +407,7 @@ func sebelum(e: Node2D, dmg: float, el: String, src: Vector2) -> float:
 ## Sesudah e.hurt. Musuhnya boleh sudah tumbang.
 func sesudah(e: Node2D, dmg: float, el: String) -> void:
 	var s := _sumber()
-	if s.get("kawan", false) or not _siap(): return
+	if s.get("kawan", false) or not _siap(): return _lepas_tanda(e)
 	var serap := n("serap")
 	if serap > 0.0 and _serap > 0.0 and GS.hp > 0.0:
 		var isi := minf(dmg * serap, _serap)
@@ -417,10 +421,17 @@ func sesudah(e: Node2D, dmg: float, el: String) -> void:
 		if v: v.muat(V.L.ATAS, V.J.BINTANG, _badan(e), 20.0, 0.2, P.EMAS, 0.0, 0.25, 8.0)
 	picu("kena", k)
 	if krit: picu("krit", k)
+	_lepas_tanda(e)
+
+func _lepas_tanda(e: Node2D) -> void:
+	if st.has(e) and st[e].has("tanda") and st[e].tanda.has("pakai"): st[e].erase("tanda")
 
 ## Luka susulan (medan, panggilan): kena angka pohon tetapi tidak memicu "kena".
 func _kena(e: Node2D, dmg: float, el: String, dorong: Vector2, src: Vector2) -> void:
+	var api: float = e.burn_t
 	e.hurt(sebelum(e, dmg, el, src), el, dorong)
+	if el == "es" and _hidup(e): e.burn_t = api      # hanya jurus es yang memadamkan; tanah beku yang tipis tidak boleh menghapus bakaran pemain sendiri
+	_lepas_tanda(e)
 	if el == "api" and _hidup(e) and not e.is_boss: e.apply_status("burn", 1.0)
 
 ## Dipanggil enemy_base.die.
@@ -439,14 +450,17 @@ func mati(e: Node2D) -> void:
 
 # ---------------------------------------------------------------- luka pada pemain (player.gd)
 ## Sesudah jurus apa pun dirapal pemain. at pemicunya di kaki pemain; sasarannya musuh terdekat dari bidikan.
-func rapal_usai(id: String, el: String, bidik: Vector2) -> void:
+func rapal_usai(id: String, el: String, bidik: Vector2, qi := GS.qi) -> void:
 	if not _siap(): return
-	var k := {"jurus": id, "unsur": el, "at": pl.global_position}
+	var k := {"jurus": id, "unsur": el, "at": pl.global_position, "bidik": pl.global_position + (bidik - pl.global_position).limit_length(cb.RANGE), "qi": qi}      # Qi sebelum ongkosnya dibayar, untuk "qi_atas"
 	var e := _terdekat(bidik, 70.0)
 	if e: k.target = e
 	picu("rapal", k)
 
-func _penyerang(from: Vector2) -> Node2D: return _terdekat(from if from != Vector2.INF else pl.global_position, 60.0)
+## Pemilik peluru atau jurusnya; tanpa itu yang terdekat dari titik datangnya luka.
+func _penyerang(from: Vector2) -> Node2D:
+	var e: Variant = _sumber().get("dari")
+	return e if _hidup(e) else _terdekat(from if from != Vector2.INF else pl.global_position, 60.0)
 
 ## Serangan yang meleset karena pemain sedang melesat; sekali tiap hindaran.
 func nyaris(from: Vector2) -> void:
@@ -555,7 +569,7 @@ class Roh extends Node2D:
 		if not World.miring: draw_texture_rect(Art.tex("shadow", Vector2i(24, 10)), Rect2(-9, -4, 18, 8), false, Color(1, 1, 1, 0.5 * alfa))
 		if jenis == "pedang":
 			draw_set_transform(Vector2(0, -z), m.angle())
-			draw_texture_rect(Art.tex(a[0], a[1]), Rect2(-sz * 0.5, sz), false, Color(1.2, 1.25, 1.4, alfa))
+			draw_texture_rect_region(Art.tex(a[0], a[1]), Rect2(-sz * 0.5, sz), Rect2(Vector2(int(_jalan) % 4, 0) * sz, sz), Color(1.2, 1.25, 1.4, alfa))
 			draw_set_transform(Vector2.ZERO)
 			return
 		var kol := (5 if _pukul < 0.14 else 4) if _pukul > 0.0 else int(_jalan) % 4
@@ -575,7 +589,7 @@ func _panggil(jenis: Variant, lama: float, dmg: float) -> void:
 	r.jenis = jenis
 	r.a = ROH[jenis]
 	r.t = lama
-	r.dmg = dmg
+	r.dmg = dmg * (1.0 + maxf(0.0, n("pendamping_daya")) * float(jenis != "bayangan"))      # teks simpul yang melemahkan hanya menyebut pendamping
 	r.no = _roh.size()
 	r.s = {"tingkat": 3, "asal": [], "panggilan": jenis}      # pukulan panggilan tidak memicu rantai baru
 	var q := pl.position + Vector2.from_angle(randf() * TAU) * 22.0
@@ -603,7 +617,7 @@ func _physics_process(dt: float) -> void:
 	_serap = minf(_serap + GS.max_hp() * SERAP_DETIK * dt, GS.max_hp() * SERAP_DETIK)
 	if not pl.dead and GS.hp > 0.0:
 		GS.hp = clampf(GS.hp + GS.max_hp() * n("pulih_darah") * dt, 1.0, GS.max_hp())
-		if not pl.flying: GS.qi = clampf(GS.qi + GS.max_qi() * n("pulih_qi") * dt, 0.0, GS.max_qi())
+		if not pl.flying: GS.qi = clampf(GS.qi + GS.max_qi() * 0.035 * n("pulih_qi") * dt, 0.0, GS.max_qi())      # 0.035 = pemulihan dasar di player.gd
 	_langkah_status(dt)
 	_lihat_lama()
 	_langkah_medan(dt)
@@ -680,7 +694,7 @@ func _amati(dt: float) -> void:
 
 # ---------------------------------------------------------------- gambar
 func _draw() -> void:
-	for e: Variant in st:
+	for e: Variant in st.keys():      # bukan st langsung: musuh baru di alamat memori musuh yang sudah dibebaskan membuat iterasinya tanpa akhir
 		if not _hidup(e) or not e.visible: continue
 		var s: Dictionary = st[e]
 		var x := -5.0 * s.size()

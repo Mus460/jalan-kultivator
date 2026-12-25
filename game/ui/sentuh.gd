@@ -6,7 +6,7 @@ const D := preload("res://logic/data.gd")
 const TONGKAT := 120.0       # jari-jari tongkat jalan
 const GESER := 34.0          # sejauh ini jari dianggap menggeser, bukan mengetuk
 ## [aksi, tulisan, letak dari sudut kanan bawah, jari-jari]
-const TOMBOL := [["attack", "", Vector2(-170, -170), 105.0], ["interact", "", Vector2(-600, -66), 60.0], ["sapa", "Sapa", Vector2(-600, -200), 44.0],
+const TOMBOL := [["attack", "", Vector2(-170, -170), 105.0], ["interact", "", Vector2(-600, -66), 60.0], ["sapa", "Sapa", Vector2(-720, -296), 44.0],
 	["meditate", "Semedi", Vector2(-732, -60), 52.0], ["fly", "Terbang", Vector2(-852, -60), 52.0], ["ganti", "Ganti", Vector2(-964, -60), 48.0]]
 
 var ui: Node
@@ -40,7 +40,7 @@ func _ready() -> void:
 	_tata()
 
 func _busur(aksi: String, slot: Control, i: int) -> void:
-	tombol.append({"aksi": aksi, "teks": "Hindar" if slot == null else "", "letak": Vector2(-170, -170) + Vector2.from_angle(deg_to_rad(162.0 + 24.0 * i)) * 290.0, "r": 56.0, "slot": slot})
+	tombol.append({"aksi": aksi, "teks": "Hindar" if slot == null else "", "letak": Vector2(-170, -170) + Vector2.from_angle(deg_to_rad(161.0 + 26.0 * i)) * 300.0, "r": 56.0 if slot == null else 48.0, "slot": slot})      # kotak 96 px bersebelahan tanpa sudutnya bertumpuk
 
 ## Tablet: layarnya besar, jadi tombol diperkecil sampai kira-kira sebesar di HP. Poni layar tidak boleh menutupi tombol.
 func _tata() -> void:
@@ -89,7 +89,7 @@ func _process(dt: float) -> void:
 		_laju *= exp(-4.0 * dt)
 	# papan tik menutupi separuh layar: naikkan antarmuka sampai kotak isiannya terlihat
 	var f := get_viewport().gui_get_focus_owner() as LineEdit
-	var tinggi := DisplayServer.virtual_keyboard_get_height() * get_viewport_rect().size.y / maxf(1.0, DisplayServer.window_get_size().y) if f else 0.0
+	var tinggi := DisplayServer.virtual_keyboard_get_height() * get_viewport_rect().size.y / maxf(1.0, DisplayServer.window_get_size().y) if f and DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0.0
 	ui.root.position.y = -maxf(0.0, f.get_global_rect().end.y - ui.root.position.y + 24.0 - (get_viewport_rect().size.y - tinggi)) if tinggi > 0.0 else 0.0
 
 func _notification(apa: int) -> void:
@@ -257,7 +257,7 @@ func _draw() -> void:
 		var utama: bool = t.aksi == "interact"
 		draw_circle(c, r, Color(K.JADE_DK if utama else K.INK, 0.9 if t.aksi in tekan else 0.62))
 		draw_arc(c, r, 0.0, TAU, 40, K.GOLD if utama or t.aksi in tekan else Color(K.PAPER, 0.6), 4.0)
-		if t.aksi == "attack": draw_texture_rect(K.icon("sword"), Rect2(c - Vector2.ONE * r * 0.55, Vector2.ONE * r * 1.1), false)
+		if t.aksi == "attack": draw_texture_rect(K.icon(GS.alat.senjata if GS.alat.senjata != "" else "sword"), Rect2(c - Vector2.ONE * r * 0.55, Vector2.ONE * r * 1.1), false)
 		else: K.text_mid(self, "isi", _tulisan(t, pl), c, roundi(24 * maxf(k, 0.85)), K.PAPER, 6)
 
 func _tulisan(t: Dictionary, pl: Node2D) -> String:

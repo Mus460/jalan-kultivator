@@ -100,7 +100,8 @@ func boleh_pakai(id: String) -> Dictionary:
 	if s.topeng != "": return _tidak("Lepas dulu topeng yang sekarang")
 	if GS.tribulation: return _tidak("Petir langit tidak bisa dibohongi")
 	if _tempur or Sekte.perang.bertempur(): return _tidak("Tidak sempat berdandan di tengah pertempuran")
-	if s.menyamar < TOPENG[id].sesudah: return _tidak("Berlatih dulu. Menyamar %d hari lagi" % (TOPENG[id].sesudah - s.menyamar))
+	var latihan: int = s.menyamar + Sekte.rintis.hitung("rintis:menyamar")      # menyusup ke perkemahan Void Robes juga latihan
+	if latihan < TOPENG[id].sesudah: return _tidak("Berlatih dulu. Menyamar %d hari lagi" % (TOPENG[id].sesudah - latihan))
 	var sisa: int = s.dikenal.get(_prov(), 0) - Sekte.hari
 	if sisa > 0: return _tidak("Orang %s masih ingat wajahmu. Tunggu %d hari" % [Wil.PROVINSI[_prov()].nama, sisa])
 	return {"ok": true, "why": ""}

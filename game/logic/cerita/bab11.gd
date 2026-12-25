@@ -79,7 +79,7 @@ const QUESTS := [
 			"fangyu": ["Kirim aku, Master! Aku sudah sering mengantar titipan di pulau. Paling jauh setengah hari, sih. Kalau jalannya lewat laut dalam, nah, itu, anu, Qiao Qiao saja."],
 			"gutao": [{"jika": "sekte:tokoh:fangyu:1", "isi": ["Ini bukan ronda kebun seperti di pulau, Ketua. Perginya berhari-hari, dan yang pulang bisa saja luka. Jadi pilih orangnya pelan-pelan."]}, "Permintaan tolong dari desa-desa sudah menumpuk. Pilih yang ringan dulu, Ketua. Peluangnya tertulis di papan misi. Kalau di bawah separuh, jangan.", "Murid yang pergi butuh beberapa hari. Kalau tidak mau menunggu, bersemedilah.", {"jika": "!stage:30", "isi": ["Sambil menunggu regu, Ketua juga jangan diam di tempat. Naik ke Mystic Immortal butuh Mystic Dew Pill. Teh dan bunga teratai kita punya, Jade Root-nya dari Jade River."]}],
 			"xiaoman": ["Kirim aku, kirim aku! Aku janji pulang bawa oleh-oleh. Yang dibeli!"],
-			"yuze": ["Aku siap berangkat. Asalkan siang. Bukan karena apa-apa. Pencahayaannya lebih bagus untuk gerakanku."],
+			"yuze": ["Aku siap berangkat. Asalkan siang. Bukan karena apa-apa. Pencahayaannya lebih bagus untuk gerakanku.", "Sebelum berangkat, tiap orang kusuruh menunjukkan satu cabang di Dao Tree-nya. He Shi War Hammer. Xiaoman Moonless Fangs. Qi... yang satu lagi bilang Threads of Kinship. Siapa, ya, tadi?"],
 			"heshi": ["Bekal sudah. Jenderal ikut?"],
 			"qian7": [{"jika": "ingat_qian", "isi": ["Master lewat tiang itu tiap pagi, ya? Aku lihat Master menyentuh ukirannya. Aku nggak ngintip. Cuma kebetulan berdiri di depannya."], "lain": ["Aku boleh ikut misi juga, nggak? Namaku sudah kutulis di papan. Di bawah, agak kecil. Nggak kelihatan, ya?"]}]},
 		"done": [
@@ -155,6 +155,12 @@ const QUESTS := [
 			{"efek": "guncang"},
 			{"w": "", "t": "Bunyinya melintasi pantai, laut, dan kabut, sampai burung-burung di Red Kite Hills beterbangan. Itu bunyi paling keras yang pernah dibuat Qi An seumur hidupnya. Dia kaget sendiri. Lalu dia memukulnya lagi, lebih keras."},
 			{"w": "", "t": "Di laut, tiga kapal membalas dengan terompet. Bocah nelayan itu menarik lengan bajunya dan bertanya, 'Kak, namanya siapa tadi?' Dia menjawab. Anak itu mengulanginya sampai hafal, lalu berlari pulang sambil meneriakkannya."},
+			{"w": "", "t": "Nelayan yang paling tua menyusul ke lonceng. Dari balik bajunya dia mengeluarkan buah sebesar kepalan, kulitnya seperti kabut yang dipadatkan. Dao Fruit. 'Tersangkut di jalaku waktu cucuku lahir,' katanya. 'Ini untuk Kak Qi An yang menjaga dia tiga malam.'"},
+			{"w": "qian7", "t": "Buat aku? Kakek kan baru kenal aku tadi pagi. Kok... namaku sudah benar?", "r": "kaget"},
+			{"w": "", "t": "Dia mencium baunya lama sekali. Lalu dia menyodorkan buah itu kepadamu dengan dua tangan."},
+			{"w": "qian7", "t": "Master aja yang makan. Aku sudah dapat loncengnya. Nanti kalau Dao Tree Master tumbuh satu cabang, cabang itu dari aku, ya. Jadi ada satu tempat yang nggak bisa lupa.", "r": "senyum"},
+			{"set": "buah_dao_7"}, {"w": "", "t": "Kamu memakannya di depan dia, sampai habis. Rasanya seperti udara laut sesudah kabut pergi. Dao Point-mu bertambah satu, dan bisa kamu pakai di Dao Tree (tekan [pohon])."},
+			{"w": "qian7", "t": "Kalau bingung mau dipakai apa, di Threads of Kinship ada Hundred Lantern Call. Lenteranya naik, terus teman yang jauh datang membantu. Tiga malam kemarin aku mikirin jurus itu terus."},
 			{"w": "qian7", "t": "Master, hari ini bintangnya nggak kuhitung. Kebanyakan.", "r": "senyum"},
 			{"w": "", "t": "Waktu kalian pulang, seluruh asrama menunggu di tangga gunung dengan lentera. Di dahi Yuze masih ada tulisan namanya. Xiaoman memeluknya sampai dua-duanya jatuh, dan He Shi menyodorkan sup buatannya sendiri. Rasanya mengerikan. Qi An menambah dua kali."}]},
 

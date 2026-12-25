@@ -95,6 +95,9 @@ const QUESTS := [
 		"done": [
 			{"jam": 0.87},
 			{"w": "", "t": "Kata Old Gu, rumah baru harus disyukuri, dan syukurannya sudah kelewat beberapa minggu. Jadi malam itu gerbang dibuka. Yang diundang dua puluh orang. Yang datang satu gunung."},
+			{"jika": "sekte:tokoh:fangyu:1", "isi": [
+				{"w": "fangyu", "t": "Lenteranya aku yang gantung, Master! Simpulnya sama kayak di dermaga Lantern Harbor. Badai aja nggak bisa lepasin. Aku juga nggak bisa.", "r": "senyum"},
+				{"w": "qiaoqiao", "t": "Ini mangkuk. Kayunya dari dapur kita di Morning Dew, papan yang dulu Master tambal. Aku minta ke Wen Yu. Dapurnya jadi bocor lagi sedikit."}]},
 			{"jika": "sekte:tetangga:willow:1", "isi": [{"w": "liusan", "t": "Hadiahku ini! Kartu lewat jembatan, gratis, seumur hidup! ...Seumur hidup siapa? Ya ada tulisannya di belakang, hurufnya kecil. Jangan dibaca sekarang."}]},
 			{"w": "bibisun", "t": "Aku bawa nasi sepanci. Dari pelabuhan sampai sini tutupnya tidak kubuka. Gu, kamu makan dulu. Kamu kurus. Dari dulu kamu kurus."},
 			{"w": "", "t": "Old Gu makan. Empat mangkuk, berdiri tegak, tanpa bicara. Auntie Sun menunggu dengan tangan di pinggang."},
@@ -102,6 +105,7 @@ const QUESTS := [
 			{"w": "bibisun", "t": "Ya jelas! Tiap bulan garamku kamu beli semua!", "r": "marah"},
 			{"w": "", "t": "Seisi beranda mendadak sibuk melihat ke arah lain. Old Gu memandangi mangkuknya. Lalu dia menggeser duduknya di bangku, sejengkal saja. Auntie Sun mendengus, dan duduk di situ."},
 			{"w": "", "t": "Dari Morning Dew datang bungkusan Madam Su, diikat tiga lapis. Isinya baju hangat, obat perut, dan sebutir benih yang berdenyut pelan. 'Soul Lotus,' tulisnya. 'Tidak usah buru-buru. Tidak usah sama sekali juga boleh. Yang penting simpan di tempat kering.'"},
+			{"w": "", "t": "Wen Yu ikut menyelipkan kertas. 'Eh, anu, di ujung cabang Threads of Kinship ada dua jalan. Dao of the One Held Hand buat orang yang berjalan berdua. Dao of Ten Thousand Disciples buat orang yang rumahnya ramai. Cuma boleh pilih satu. Aku bingung tiga hari, padahal bukan aku yang memilih.'"},
 			{"gambar": "cg_b14_1"}, {"musik": "romansa"},
 			{"w": "", "t": "Menjelang tengah malam tamu terakhir pulang. Lentera beranda masih menyala. Benih itu kamu taruh di mangkuk berisi air, dan cahayanya bergerak-gerak di langit-langit. Di meja ada dua cangkir."},
 			{"jika": "pasangan", "isi": [
@@ -222,6 +226,8 @@ const QUESTS := [
 			{"jika": "pasangan:shuo", "isi": [{"w": "shuo", "t": "Bapaknya diambil tentara ayahku. Dia tahu aku anak siapa. Tadi dia tetap tanya, 'Kakak sudah makan?' ...Aku mau keluar sebentar. Nggak, aku di sini saja. Aku di sini.", "r": "sedih"}]},
 			{"jika": "!pasangan", "isi": [{"w": "", "t": "Satu per satu mereka masuk dan duduk di lantai: Xiaoman, Yuze dengan lenteranya, Qi An dengan teko yang selalu penuh. Tidak ada yang membuat jadwal jaga. Tidak ada juga yang pulang."}]},
 			{"w": "heshi", "t": "Pintu aman."},
+			{"w": "", "t": "Xiaoman masuk menyeret guqin tua dari gudang. Satu senarnya hilang. Kamu memainkan Courtyard Lullaby dengan banyak nada yang salah. Di medan perang, lagu itu menguatkan kawan dan menidurkan musuh. Malam ini yang perlu tidur cuma satu orang."},
+			{"w": "xiaoman", "t": "Napasnya lebih pelan, Master. Jangan berhenti. Yang salah-salah juga nggak apa-apa.", "r": "sedih"},
 			{"w": "", "t": "Lewat tengah malam, saat semua orang sudah diam, kamu melihatnya sendiri. Dari dahi anak itu naik seutas cahaya, lebih tipis dari rambut, lurus ke atas, menembus atap. Seperti ada yang menyeruput pelan-pelan dari jauh."},
 			{"w": "alkemis", "t": "Kamu lihat juga? Kukira mataku yang sudah tua. Sejak langit dijahit, yang begini mulai muncul. Selalu anak kecil. Aku tidak tahu itu apa, dan aku benci tidak tahu.", "r": "marah"},
 			{"w": "", "t": "Kamu menutupi dahi itu dengan telapak tanganmu. Cahaya itu meraba-raba di sela jarimu, dingin, lalu putus. Kamu tidak mengangkat tanganmu sampai pagi."},
@@ -274,7 +280,7 @@ const QUESTS := [
 			"alkemis": ["Mau naik ranah? Makan dulu, tidur dulu, baru sombong. Dan jangan menerobos dekat jemuranku."],
 			"heshi": ["Hari ini aku bisa tulis 'gerbang'. Pergilah, Master. Kujaga. Sekarang bisa kujaga sambil baca."],
 			"yuze": ["Orang yang berlatih supaya ditakuti biasanya berhenti di tengah jalan. Aku melihat banyak contohnya. Kamu tidak akan berhenti. Aku iri. Sedikit. Jangan diperbesar."],
-			"xiaoman": ["Ini aku titip bekal. Uangnya uangku sendiri, bukan uang orang. Bon belinya kutempel di bungkusnya, biar Master percaya."],
+			"xiaoman": ["Ini aku titip bekal. Uangnya uangku sendiri, bukan uang orang. Bon belinya kutempel di bungkusnya, biar Master percaya.", "Oh iya, Xiao Dou nanya, Dao Tree itu bisa dipanjat nggak. Kubilang bisa, tapi satu-satu, dan tiap naik tahap baru dapat satu pijakan. Bener, kan? Tekan [pohon] dulu gih, siapa tahu ada pijakan yang belum Master pakai."],
 			"qian7": ["Aku jaga lampunya sampai Master balik. ...Master bakal balik, kan? Kayaknya aku ketularan nanya begini."],
 			"shuo": ["Kalau di atas sana kedinginan, ingat saja: di bawah ada sup. Itu teknik rahasia keluargaku. Bohong, sih. Keluargaku tekniknya cuma marah-marah."]},
 		"done": [

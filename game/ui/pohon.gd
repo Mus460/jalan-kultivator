@@ -378,6 +378,9 @@ func _isi_ikhtisar() -> void:
 	if baru and n > 0:
 		_judul("Pilih jalan pertamamu")
 		detail.add_child(K.para("Tiap naik tahap kamu dapat satu poin. Tekan satu simpul yang berdenyut, lalu buka. Belum yakin? Ambil saja salah satu saran ini. Atur ulang gratis sampai bab 3.", 22))
+	elif dao.jatah() == 0:
+		_judul("Poin pertamamu sebentar lagi")
+		detail.add_child(K.para(Bus.isi_tombol("Naik tahap pertama kali memberimu 1 poin. Tekan [meditate] dan tunggu sampai Qi penuh, lalu tekan [breakthrough]. Sambil menunggu, lihat-lihat dulu jalan yang kamu suka."), 22))
 	else:
 		_judul("%d poin belum dipakai" % n if n > 0 else "Poinmu sudah terpakai semua")
 		detail.add_child(K.para("%d dari %d poin sudah jadi jurus. Poin baru datang dari naik tahap, bos besar, dan akhir bab." % [dao.jatah() - n, dao.jatah()], 21, K.MUTED))
@@ -435,6 +438,7 @@ func _isi_cabang() -> void:
 		var isi := simpul.keys().filter(func(id: String) -> bool: return simpul[id].cabang == saring)
 		_judul(cabang[saring].n, "%s, %d dari %d simpul terbuka" % [SEBUT.get(saring, saring), isi.filter(func(id: String) -> bool: return dao.punya(id) > 0).size(), isi.size()], cabang[saring].warna.lightened(0.25))
 		for j: String in ["jurus", "dao"]:
+			if not isi.any(func(id: String) -> bool: return simpul[id].j == j): continue      # Confluence tidak punya jurus sendiri
 			detail.add_child(K.label({"jurus": "Jurus di cabang ini", "dao": "Ujung jalannya, pilih satu"}[j] if saring != "gabungan" or j == "jurus" else "Dao gabungan", 23, K.GOLD))
 			for id: String in isi: if simpul[id].j == j: _baris(simpul[id].n, simpul[id].t, _warna(id), func() -> void: _pilih(id, true), "terbuka" if dao.punya(id) else "%d poin" % biaya(jalan(id)) if _harga.get(id, INF) < INF else "tertutup", _gambar_ikon(id))
 		_tombol("Lihat semua cabang", func() -> void: saring = ""; _pusat(); _ganti("cabang"))
@@ -490,10 +494,6 @@ func _nama_jurus(id: String) -> String: return GS.skill_name(id) if D.SKILLS.has
 func _data_jurus(id: String) -> Dictionary:
 	if _aks.is_empty(): _aks = _tetap(AKTIF, "AKTIF")
 	return _aks.get(id, {})
-func _ikon_jurus(id: String) -> Texture2D:
-	if Art.has("dao_j_" + id) and not id in K.ICONS: return Art.tex("dao_j_" + id)
-	return K.icon(id)
-
 func _petak() -> Array: return GS.get("petak") if GS.get("petak") is Array else SKILL_ORDER
 func _jurus_punya() -> Array: return SKILL_ORDER.filter(func(id: String) -> bool: return GS.skills.has(id)) + dao.jurus_terbuka()
 
@@ -514,7 +514,7 @@ func _isi_bilah() -> void:
 	for i in p.size():
 		var id: String = p[i]
 		var punya: bool = id in _jurus_punya()
-		var b := _petak_tombol(_ikon_jurus(id) if id != "" else null, str(i + 1) if Bus.sentuh else Bus.tombol("skill%d" % (i + 1)), punya, func() -> void: petak_ = i; _ganti("petak"))
+		var b := _petak_tombol(K.icon(id) if id != "" else null, str(i + 1) if Bus.sentuh else Bus.tombol("skill%d" % (i + 1)), punya, func() -> void: petak_ = i; _ganti("petak"))
 		b.tooltip_text = _nama_jurus(id) if punya else "Petak %d masih kosong" % (i + 1)
 		bilah.add_child(b)
 	var g := K.gap()
@@ -558,7 +558,7 @@ func _isi_petak() -> void:
 		var isi: String = a.get("t", GS.skill_desc(id) if D.SKILLS.has(id) else "")
 		if a.get("senjata", "") != "": isi += " Butuh %s." % SEBUT[a.senjata].to_lower()
 		var k := p.find(id)
-		_baris(_nama_jurus(id), isi, _warna_jurus(id), func() -> void: _pasang(id), "petak %d" % (k + 1) if k >= 0 else "", _ikon_jurus(id))
+		_baris(_nama_jurus(id), isi, _warna_jurus(id), func() -> void: _pasang(id), "petak %d" % (k + 1) if k >= 0 else "", K.icon(id))
 	if _jurus_punya().is_empty(): detail.add_child(K.para("Kamu belum punya jurus. Wen Yu mengajarkan lima jurus pertama, sisanya dari simpul jurus di pohon ini.", 23, K.MUTED))
 	_kembali()
 

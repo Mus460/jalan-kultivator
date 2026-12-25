@@ -182,6 +182,7 @@ func ancang(k: String, nama: String, dur: float, n: String, jauh: float, henti :
 	var e := musuh(k, Vector2(jauh, 4)); e.provoke(); e.cd = 99.0
 	await tunggu(0.1)
 	W.burn.fill(0.0)      # api sisa baris sebelumnya membuat musuh lari dan membatalkan ancang-ancangnya
+	e.fear_t = 0.0
 	if k == "rogue": e._skill = "angin"
 	mulai(e); e._windup(nama, dur, pl.position - e.position)
 	for h in henti:

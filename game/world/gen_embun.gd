@@ -38,6 +38,13 @@ func _shape() -> void:
 				e = maxf(e, 7.4 * smoothstep(13.0, 5.0, Vector2(x, y).distance_to(SUAR) + r * 4.0))
 			s[i] = lerpf(s[i], e, w)
 			h[i] = s[i] if s[i] < 0.0 else s[i] * 0.6 if s[i] < TIER0 else TIER0 + (s[i] - TIER0) * 0.35
+	for y in N:      # tempat Storm Wall berdiri selalu laut: di sebagian benih ada tanjung yang menjorok sampai ke dalam badai
+		for x in range(222, N):
+			var i := y * N + x
+			var e := maxf(-7.0, (231.0 + riak.get_noise_2d(x, y) * 4.0 - x) * 0.34)
+			if s[i] > e:
+				s[i] = e
+				h[i] = minf(h[i], e)
 
 func _biomes() -> void:
 	super()
@@ -104,6 +111,7 @@ func _desa_nelayan() -> void:
 	for q: Vector2i in [Vector2i(-17, -1), Vector2i(-10, 2), Vector2i(-5, -3), Vector2i(5, 3), Vector2i(-2, 9)]: _lantern((c.y + q.y) * N + c.x + q.x)
 	for t: Vector2i in [Vector2i(tepi - 7, c.y - 1), Vector2i(tepi - 7, c.y + 2)]: _lantern(t.y * N + t.x)
 	W.tempat["pantai_timur"] = W.center(Vector2i(tepi - 3, c.y + 7))
+	for y in range(c.y + 5, c.y + 10): for x in range(tepi - 5, tepi): if ground[y * N + x] == W.G.GRASS: ground[y * N + x] = W.G.SAND      # petinya selalu terdampar di pasir
 	W.tempat["dermaga_timur"] = W.center(Vector2i(tepi + 15, c.y))
 	_warga("wei", Vector2i(tepi - 4, c.y - 2))
 	_ramai([Vector2i(c.x - 16, c.y), Vector2i(tepi + 14, c.y)], ["warga", "warga", "anak"], "", 0.9)

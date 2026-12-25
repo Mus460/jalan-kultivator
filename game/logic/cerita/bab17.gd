@@ -62,6 +62,7 @@ const QUESTS := [
 			{"jam": 0.7},
 			"Tiga kali diserang, tiga kali gerbangnya masih di tempatnya. Kutulis begitu. Kedengarannya lebih gagah daripada keadaannya.",
 			{"w": "", "t": "Kamu melihat berkeliling. Tidak ada yang tidak diperban. Yuze tidur sambil berdiri, dahinya bersandar di tombak. Shuo mengaduk panci dengan tangan kiri karena yang kanan digendong. Di sekolah, anak-anak menyanyikan perkalian keras-keras supaya tidak mendengar yang di luar."},
+			{"jika": "sekte:anak:1 & !tanpa_anak", "isi": [{"w": "", "t": "Anakmu tertidur di dapur, di antara anak-anak pengungsi. Kamu menyelimutinya. Waktu kamu lewat lagi, di atas selimut itu sudah ada mantel Old Gu, dan orangnya menyapu di dekat situ dengan sangat pelan."}]},
 			{"w": "", "t": "Qi An berjalan di antara yang terluka sambil membawa buku. Dia menanyakan nama tiap orang, dan makanan kesukaannya. Yang sudah tidak bisa menjawab, dia tanyakan ke teman di sebelahnya."},
 			{"w": "xiaoman", "t": "Master, aku baru dari bawah. Aku ngitung tenda mereka. Terus aku berhenti ngitung. Yang tiga kali kemarin itu bukan serangan. Itu mereka lagi ngetes pintu.", "r": "sedih"},
 			{"w": "", "t": "Dari pelataran kamu bisa melihatnya. Tiga warna panji memenuhi lembah: emas, hitam, dan cokelat pasir. Di tengahnya ada sesuatu yang besar, ditutup kain, ditarik enam puluh ekor kerbau."},
@@ -107,6 +108,10 @@ const QUESTS := [
 				{"t": "Satu jam. Kalau terlalu berat, lepaskan. Tiang bisa dibuat lagi. Kamu tidak.", "isi": [
 					{"w": "", "t": "Dia memikirkannya sungguh-sungguh. Kamu bisa melihat dia benar-benar mencoba membayangkan dirinya melepaskan sesuatu."},
 					{"w": "heshi", "t": "Kucoba. ...Tidak janji."}]}]},
+					{"w": "yuze", "t": "Semalam dia bertanya jalannya di Dao Tree itu apa namanya. Kubacakan dua. Dao of the Last Breath, yang makin kuat waktu hampir jatuh. Aku suka yang itu, dramatis. Dia menggeleng."},
+			{"w": "yuze", "t": "Yang kedua Dao of the Unmoved, sama dengan Elder Ruan-mu. Syaratnya cuma berdiri, dipukul, dan tidak pergi. Dia mengembalikan bukunya, lalu bilang, 'Oh. Ada namanya.'", "r": "sedih"},
+					{"jika": "dao:tubuh | dao:tanah", "isi": [{"w": "heshi", "t": "Master juga. Jalannya sama. Aku lihat. Master tahan yang di bawah. Aku yang di sini."}],
+						"lain": [{"w": "heshi", "t": "Jalan Master lain. Bagus. Jangan sama semua. Yang pergi, pergi. Yang di sini, aku."}]},
 			{"efek": "guncang"},
 			{"w": "", "t": "Tanduk perang berbunyi dari tiga arah. Kamu melompat turun lewat tebing samping, ke tengah lautan panji. Di belakangmu, engsel gerbang itu berbunyi, dan palangnya jatuh ke tempatnya."},
 			{"gambar": "cg_b17_1"}, {"musik": "duka"},
@@ -199,7 +204,7 @@ const QUESTS := [
 	{"id": "matahari_terbenam", "title": "Matahari Terbenam", "desc": "Hadapi Yan Zhuo, ketua Golden Crow, di Golden Crow Summit, daerah selatan di Crimson Basin. Siapkan pil penyembuh yang banyak dan pakai perlengkapan terbaikmu. Ikuti penanda ke puncaknya.", "type": "kill", "what": "yanzhuo", "goal": 1, "npc": "", "peta": "w46",
 		"reward": {"stone": 22000, "bara_matahari": 12, "core4": 3, "xp": 7000000},
 		"say": {
-			"gutao": ["Golden Crow Summit, di selatan. Bawa air. Bawa topi. Dan bawa pulang semua yang kamu bawa pergi, Ketua. Hitungannya sudah kucatat."],
+			"gutao": ["Golden Crow Summit, di selatan. Bawa air. Bawa topi. Dan bawa pulang semua yang kamu bawa pergi, Ketua. Hitungannya sudah kucatat.", "Menjelang akhir dia pasti menghabiskan seluruh apinya. Simpan pil untuk saat itu, dan simpan satu senjata siaga supaya bisa menjauh atau menempel. Tukarnya [ganti]. Perang ini juga menambah Dao Point-mu. Lihat [pohon] sebelum naik."],
 			"xiaoman": ["Kalau dia bilang 'berlutut', jangan, ya. Kalau dia bilang 'silau', nah, itu benar. Pakai topi."],
 			"yuze": ["Dia akan bilang aku lemah karena takut gelap. Tolong jangan dibantah duluan. Aku mau membantahnya sendiri."],
 			"qian7": ["Aku sudah isi semua lampu di lorong. Penuh. Pulangnya malam juga nggak apa-apa, Master. Kelihatan dari jauh."],
@@ -225,6 +230,8 @@ const QUESTS := [
 			{"jika": "pasangan:shuo", "isi": [{"w": "shuo", "t": "Oh ya, kenalkan. Yang barusan mengalahkan Ayah itu pasanganku. Harusnya kubawa makan malam ke rumah dulu, ya. Maaf, urutannya jadi begini.", "r": "senyum"}, {"w": "", "t": "Yan Zhuo memandangmu lama sekali. 'Dia... tidak mendidih supnya?' tanyanya pelan. 'Kadang,' jawabmu. Dia mengangguk, seolah itu keterangan yang sangat penting."}]},
 			{"w": "", "t": "Matahari buatan itu masih menggantung di garis bukit, bergetar. Panasnya mulai lepas kendali. Kalau dibiarkan, dia akan jatuh ke Crimson Basin dengan ratusan ribu orang di bawahnya. Harus dipadamkan malam ini."},
 			{"w": "yanzhuo", "t": "Api itu nyawaku. Aku mengikatnya sendiri, supaya tidak ada yang bisa memadamkan yang satu tanpa yang lain. Aku bangga sekali waktu itu."},
+			{"w": "yanzhuo", "t": "Dao of the Last Sun. Ujung cabang api. Semua yang kamu punya dijadikan satu matahari, lalu dinyalakan sekali. Kitabnya tidak menulis apa yang harus dilakukan orang itu keesokan paginya. Aku mencarinya enam puluh tahun.", "r": "sedih"},
+			{"jika": "dao:api", "isi": [{"w": "yanzhuo", "t": "Apimu juga dari cabang itu. Aku merasakannya waktu kita beradu. Dengarkan orang tua yang salah ini. Sisakan sedikit. Api yang dihabiskan sekaligus tidak sempat menghangatkan siapa-siapa."}]},
 			{"pilih": [
 				{"t": "Padamkan ramai-ramai. Kami pegang ujung yang lain, supaya nyawamu tidak ikut terbawa.", "set": "yanzhuo_turun", "isi": [
 					{"w": "yanzhuo", "t": "Kalau padam, aku cuma orang tua. Tanpa api. Tanpa apa-apa.", "r": "sedih"},

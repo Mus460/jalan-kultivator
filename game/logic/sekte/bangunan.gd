@@ -515,8 +515,8 @@ func simpan_hasil(hasil: Dictionary, sisa: Dictionary, dari: String) -> void:
 	var ruang: int = Sekte.kas.ruang()
 	var buang := 0
 	for id: String in hasil:
-		var total: float = sisa.get(id, 0.0) + hasil[id]
-		sisa[id] = total - floorf(total)
+		var total: float = snappedf(sisa.get(id, 0.0) + hasil[id], 0.000001)      # galat pecahan tidak selamat lewat JSON
+		sisa[id] = snappedf(total - floorf(total), 0.000001)
 		var n := mini(int(total), ruang)
 		buang += int(total) - n
 		ruang -= n

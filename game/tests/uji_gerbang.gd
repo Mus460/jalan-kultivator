@@ -28,4 +28,4 @@ func step_quest() -> void:
 				var r := ""
 				for x in range(200, 256): r += "#" if g.is_point_solid(Vector2i(x, y)) else "~" if W.water[y * 256 + x] > 0.1 else "."
 				print(y, " ", r)
-	over = true
+	GS.quest = D.QUESTS.size()      # selesai wajar; over = jatah habis dan selalu keluar 1

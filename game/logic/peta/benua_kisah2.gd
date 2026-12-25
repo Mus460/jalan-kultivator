@@ -80,7 +80,7 @@ const SIDE := {
 			{"w": "", "t": "Tie Shan memukul besi di landasannya dengan mata terpejam rapat. Setiap pukulan jatuh persis di tempatnya. Murid-muridnya menonton dari balik pintu dengan muka kagum. Dan khawatir."},
 			{"w": "kau", "t": "Kenapa matanya ditutup?"},
 			"LATIHAN! Penempa sejati tidak butuh mata! ...Jangan dekat-dekat. Ada ember di sebelah kananmu. Eh, kirimu. POKOKNYA ADA EMBER!"],
-		"say": ["Dua. Iron Heart. Golemnya di atas sana. Kalau jatuh dari tebing, usahakan intinya tetap di atas."],
+		"say": ["Dua. Iron Heart. Golemnya di atas sana. Kalau jatuh dari tebing, usahakan intinya tetap di atas.", "Bawa War Hammer kalau punya. Zirah golem itu jangan diiris. Dia cuma geli."],
 		"done": [{"w": "", "t": "Tie Shan menerima kedua inti itu, meraba-rabanya, dan menaruhnya di landasan. Meleset sejengkal. Intinya menggelinding ke kakimu. Dia tidak menoleh ke arah bunyinya. Dia menoleh sedikit terlambat."},
 			{"w": "kau", "t": "Kamu tidak menutup mata karena latihan."},
 			{"w": "", "t": "Palunya berhenti. Baru kali itu Ironspine Hall sunyi."},

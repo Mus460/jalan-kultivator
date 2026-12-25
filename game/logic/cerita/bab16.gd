@@ -57,6 +57,7 @@ const QUESTS := [
 			{"pilih": [
 				{"t": "(Hafalkan ketiga nama itu. Ucapkan keras-keras.)", "isi": [{"w": "", "t": "Mu Heng. Dai Rou. Chu Yan. Suaramu jatuh ke dalam sumur dan lama sekali baru terdengar gemanya. Waktu kembali, gemanya terdengar seperti tiga orang yang menoleh."}]},
 				{"t": "Mereka menulis ini dari dalam rumahku. Setiap malam. Dan aku tidak lihat.", "isi": [{"w": "", "t": "Tidak ada yang menjawab. Tapi kamu sadar, topeng-topeng itu tidak menuduh. Mereka cuma mencatat. Itu yang membuatnya lebih susah didengar."}]}]},
+			{"jika": "sekte:menyamar:1", "isi": [{"w": "", "t": "Kamu pernah memakai topeng di pasar supaya tidak ada yang mengenalimu. Yang di sini kebalikannya. Orang memakainya supaya akhirnya ada yang mengenali mereka."}]},
 			{"w": "", "t": "Topeng keempat kosong. Di baliknya belum ada tulisan. Di bawah topeng itu ada sebuah mangkuk Cloudrest, dicuci bersih, ditelungkupkan supaya tidak kemasukan debu."},
 			{"jika": "ingat_qian", "isi": [
 				{"w": "", "t": "Kamu mengangkatnya. Ada secarik kertas, dilipat kecil sekali, bentuknya bulan sabit. Tulisannya kecil dan rapi, seperti orang yang takut memakai tempat."},
@@ -81,7 +82,7 @@ const QUESTS := [
 			{"gambar": "cg_b16_1"},
 			{"w": "", "t": "Seseorang berlutut di atas altar, membelakangimu. Di sebelah kirinya sebilah papan nama kecil dari kayu. Di sebelah kanannya sebuah topeng putih. Rambutnya basah. Jempol kirinya hitam oleh minyak lampu."},
 			{"w": "", "t": "'Tinggalkan nama yang mereka lupakan,' kata lingkaran itu bersama-sama, lembut sekali, seperti orang tua membujuk anak makan. 'Ambil tempat yang tidak akan melupakanmu. Tidak usah buru-buru. Kami menunggu. Kami selalu menunggu.'"},
-			{"w": "", "t": "Lalu seorang bertopeng maju dan menyampirkan selimut kering ke bahunya. Yang lain menaruh semangkuk sup hangat di dekat lututnya. Kamu datang siap menghunus pedang. Tidak ada satu pun yang bisa kamu tebas di sini."},
+			{"w": "", "t": "Lalu seorang bertopeng maju dan menyampirkan selimut kering ke bahunya. Yang lain menaruh semangkuk sup hangat di dekat lututnya. Kamu datang siap menarik senjata. Tidak ada satu pun yang bisa kamu lawan di sini."},
 			{"jika": "ingat_qian", "isi": [
 				{"w": "", "t": "Qi An mengangkat papan nama itu. Kamu mengenali ukirannya. Dia mengulurkannya ke arah air, dan seluruh lingkaran menahan napas. Lalu dia bersin."},
 				{"w": "qian7", "t": "Maaf. Maaf, boleh diulang dari 'tinggalkan nama'? Aku tadi kurang khusyuk."},
@@ -157,7 +158,7 @@ const QUESTS := [
 	{"id": "wuming", "title": "Orang Tanpa Nama", "desc": "Hadapi Ye Wuming, ketua Nether Moon Sect, di Nether Moon Abyss, sebelah barat Bone Orchard. Siapkan pil penyembuh. Ikuti penanda ke jurang tempat bulan terbit dari bawah.", "type": "kill", "what": "wuming", "goal": 1, "npc": "", "peta": "w06",
 		"reward": {"stone": 13000, "core3": 4, "tinta": 30, "xp": 2200000},
 		"say": {
-			"gutao": ["Kalau Ketua menang, tanyakan sesuatu untukku. Seribu empat ratus dua belas nama itu, dia menghafalnya pakai cara apa. Aku harus menulis semuanya, dan tetap saja luntur."],
+			"gutao": ["Kalau Ketua menang, tanyakan sesuatu untukku. Seribu empat ratus dua belas nama itu, dia menghafalnya pakai cara apa. Aku harus menulis semuanya, dan tetap saja luntur.", "Bawa dua senjata, Ketua. Satu untuk yang jauh, satu untuk yang menempel, dan tukar dengan [ganti]. Kalau masih ada Dao Point yang menganggur, habiskan dulu di [pohon]. Yang menganggur tidak pernah menolong siapa pun."],
 			"xiaoman": ["Hajar orangnya, Master! Terus bilangin makasih, soalnya dia ngasih Qi An kue. Terus hajar lagi! Aku bingung, sumpah."],
 			"yuze": ["Kudengar dia tidak bersuara waktu bertarung. Kalau lampu di sekitarmu mati, jangan panik. Itu nasihat dari ahlinya panik."],
 			"heshi": ["Empat orang pulang. Aku masak empat."]},
@@ -165,10 +166,12 @@ const QUESTS := [
 			{"gambar": "cg_b16_2"},
 			{"w": "", "t": "Ye Wuming jatuh berlutut di tepi jurang. Bulan ungu itu menggantung di bawah kakinya. Di kiri dan kanan, ratusan orang bertopeng putih berdiri diam. Mereka tidak menyerang. Mereka cuma melangkah maju, semuanya, berdiri di antara kamu dan ketua mereka."},
 			{"w": "wuming", "t": "Mundur, semua. Lu Fan, kakimu belum sembuh. Nenek Sang, di sini licin. Aku tidak apa-apa."},
-			{"w": "", "t": "Mereka tidak mundur. Seorang nenek melepas topengnya, menyampirkannya di sabuk, dan mengangkat tongkat ke arahmu dengan tangan gemetar. Kamu menurunkan pedangmu."},
+			{"w": "", "t": "Mereka tidak mundur. Seorang nenek melepas topengnya, menyampirkannya di sabuk, dan mengangkat tongkat ke arahmu dengan tangan gemetar. Kamu menurunkan senjatamu."},
 			{"w": "kau", "t": "Namamu sendiri siapa? Wuming artinya tanpa nama."},
 			{"w": "wuming", "t": "Seorang juru sensus menulisnya. Umurku lima tahun, berdiri di samping mayat ibuku. Dia bertanya, aku tidak bisa menjawab. Dia menulis 'tanpa nama', lalu menguap. Itu catatan pertama tentang aku di dunia ini."},
 			{"w": "wuming", "t": "Jadi aku menghafal. Semua yang ditinggal, semua yang salah dipanggil. Sekte besar membuang murid luar mereka ke parit sesudah perang. Aku menguburkannya. Aku tanya dulu siapa namanya, ke temannya, ke sepatunya, ke apa saja."},
+			{"w": "wuming", "t": "Yang bangkit di sebelahku waktu kita bertarung tadi, itu Yellow Springs Requiem. Ujung paling luar dari Quiet Souls di Dao Tree. Orang mengira itu jurus memanggil arwah. Bukan. Kamu cuma menyebut namanya, dan mereka datang sendiri."},
+			{"jika": "dao:sukma", "isi": [{"w": "wuming", "t": "Kamu juga lewat Quiet Souls. Aku mendengarnya dari caramu melangkah, seperti orang yang takut membangunkan. Kalau suatu hari kamu sampai ke ujungnya, tanyakan dulu siapa namanya. Baru minta tolong."}]},
 			{"w": "", "t": "Ada langkah kaki kecil dari arah lorong. Empat orang keluar dari ruang ketiga. Tiga anak muda bergandengan, matanya bengkak, dan di belakang mereka seseorang yang memegang lentera."},
 			{"jika": "ingat_qian", "isi": [
 				{"w": "qian7", "t": "Pintu belakangnya beres, Master! Penjaganya kusapa, dia menyapa balik, terus dia lupa kenapa dia berdiri di situ. Eh. Halo, Ketua Ye. Maaf, ya. Aku yang bohong."},
@@ -235,6 +238,9 @@ const QUESTS := [
 					{"w": "", "t": "Mulutnya bergetar. 'Punyaku,' katanya. Lalu lebih keras, 'Itu punyaku!' Lalu dia duduk, menyenggolmu minggir dengan bahu, dan menangis di lengan bajumu sampai basah kuyup."}]}]},
 			{"w": "", "t": "Tiga anak itu berdiri di gerbang, belum berani masuk. Xiaoman menghampiri mereka dengan tiga lembar kayu kosong dan sebuah pisau ukir. 'Nama?' katanya. 'Yang jelas. Aku mau tulis yang benar. Kalian suka makan apa?'"},
 			{"w": "qian7", "t": "Mu Heng, Dai Rou, Chu Yan. Mu Heng suka tahu. Dai Rou nggak bisa tidur kalau gelap. Chu Yan malu tanya jalan, jadi antar saja. ...Master, mereka mau coba lagi dari awal. Boleh?"},
+			{"w": "qian7", "t": "Terus ini, Master. Dari pohon paling ujung di Bone Orchard. Buah di sana semuanya bau rumah, padahal bohong. Yang satu ini nggak bau apa-apa, jadi nggak ada yang pernah melirik. Aku kenal rasanya. Makanya kupetik."},
+			{"w": "", "t": "Dia membuka lipatan kain. Buahnya kecil dan kusam, tapi hangat, seperti baru dilepas dari genggaman orang. Old Gu berhenti menulis. 'Itu Dao Fruit,' katanya. 'Seribu orang lebih lewat di bawahnya tiap hari, dan tidak ada yang melihat.'"},
+			{"set": "buah_dao_10"}, {"w": "", "t": "Kamu memakannya sambil berdiri di antara mereka. Rasanya biasa saja di gigitan pertama. Di gigitan terakhir, kamu tidak mau buah itu habis. Dao Point-mu bertambah satu (tekan [pohon] untuk memakainya)."},
 			{"jika": "pasangan", "isi": [{"w": "", "t": "Pasanganmu datang membawa selimut dan menyampirkannya di bahu Qi An tanpa bertanya apa-apa. Lalu selimut kedua untukmu. 'Kalian sama saja,' katanya. 'Pergi semua, pulangnya kedinginan.'"}]},
 			{"w": "", "t": "Malam itu Old Gu berdiri di depan papan absen untuk membaca nama yang terbalik. Dia menunggu. Semua orang menunggu. Tidak ada yang terbalik. Dia berdeham, dan tetap membacanya, semuanya, satu per satu, karena sayang kalau tidak."},
 			{"sekte": {"calon": {"nama": "Mu Heng", "jk": "l", "bakat": 58, "asal": "cerita", "riwayat": ["Pernah pergi dari Cloudrest pada malam hari. Pulang sebelum pagi, dan disisakan tahu."]}}},

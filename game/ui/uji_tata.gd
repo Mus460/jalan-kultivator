@@ -65,6 +65,67 @@ func overlap(names: Array) -> void:
 			if a and b and a.is_visible_in_tree() and b.is_visible_in_tree() and a.get_global_rect().grow(-1).intersects(b.get_global_rect().grow(-1)):
 				bad("%s %s menimpa %s %s" % [names[i][0], a.get_global_rect(), names[j][0], b.get_global_rect()])
 
+## Tombol bulat layar sentuh: tidak saling menimpa dan tidak menimpa HUD.
+func jempol(h: Control) -> void:
+	var s: Control = h.slots[0].get_parent()
+	var ada: Array = s.tombol.filter(func(t: Dictionary) -> bool: return s._ada(t))
+	for i in ada.size():
+		var c: Vector2 = s._pusat(ada[i])
+		for j in i: if c.distance_to(s._pusat(ada[j])) < (ada[i].r + ada[j].r) * s.k: bad("tombol %s menimpa %s" % [ada[i].aksi, ada[j].aksi])
+		for q: Control in h.bottom[1].get_children() + h.kiri.get_children() + [h.quest_box, h.kisah_box, h.hint.box]:
+			var r := q.get_global_rect()
+			if q.is_visible_in_tree() and c.distance_to(c.clamp(r.position, r.end)) < ada[i].r * s.k: bad("tombol %s menimpa %s '%s'" % [ada[i].aksi, q.get_class(), texts(q)])
+
+## Bab 5: Dao Tree terisi, jurus baru di petak, dua senjata, ditemani, dan poin sengaja ditabung.
+func jurus(pl: Node2D) -> void:
+	var liar: Node = current_scene.root.get_node("Entities/Enemies")      # yang kebetulan mendekat menyembunyikan penanda
+	liar.auto = false
+	for e in get_nodes_in_group("enemies"): e.free()
+	gs.quest = gs.D.misi("gurun"); gs.stage = 26; gs.hp = gs.max_hp(); gs.qi = 0.0
+	gs.alat.senjata = "gol2"; gs.alat.siaga = "pal2"
+	gs.dao.terapkan("phoenix")
+	var baru: Array = gs.dao.jurus_terbuka()
+	ok(baru.size() >= 2, "susunan membuka jurus %s" % [baru])
+	var lama: Array = gs.petak.duplicate()
+	gs.petak[1] = baru[0]; gs.petak[2] = baru[1]; gs.petak[4] = ""
+	gs.skills = {"api": 5, "es": 2, "petir": 1, "angin": 3}
+	gs.ajak("laras")
+	gs.bendera.erase("kenalan_siaga")
+	pl._stop_meditation(); pl._calm = 9.0
+	await hint("siaga")
+	await check("08b_hud_jurus", 0.4, false)
+	ok(ui.hud.dao_btn.visible == (gs.dao.poin() > 0), "penanda Dao Point menurut sisanya (%d)" % gs.dao.poin())
+	await key(KEY_K)
+	ok(gs.alat.senjata == "pal2" and gs.alat.siaga == "gol2", "K menukar senjata")
+	if not bus.sentuh:
+		await mouse(ui.hud.siaga_btn.get_global_rect().get_center())
+		ok(gs.alat.senjata == "gol2" and not pl._hold_attack, "klik tombol siaga menukar tanpa menebas")
+	pl._calm = 9.0
+	await wait(0.4)
+	ok(ui.hud.hint.cur != "siaga", "petunjuk siaga selesai sesudah dipakai")
+	if bus.sentuh:      # semua jurus terbuka, kalender tampil: kotak misi terpanjang pun tidak masuk ke tombol
+		gs.petak[4] = "tanah"; gs.skills["tanah"] = 1; gs.bendera["benua"] = true
+		var q_: int = gs.quest
+		for q in gs.D.QUESTS.size():
+			gs.quest = q
+			await wait(0.3)
+			tag = "misi %d dengan lima jurus" % q
+			if ui.kind == "": jempol(ui.hud)
+			if q == 60: await check("08f_hud_benua", 0.1, false)
+		gs.bendera.erase("benua"); gs.quest = q_; pl._calm = 9.0
+	gs.stage += 3; pl._calm = 9.0
+	await wait(0.3)
+	ok("belum dipakai" in ui.hud.dao_btn.text, "Dao Point baru diumumkan")
+	ui.open("pohon"); await wait(0.2); ui.close(); pl._calm = 9.0; await wait(0.4)
+	ok(ui.hud.dao_btn.visible and not "\n" in ui.hud.dao_btn.text, "poin yang ditabung cukup satu baris")
+	ui.open("bag"); await check("08c_tas_senjata", 0.2, false)
+	ui.open("bantuan", null, "menu")
+	for b: Control in ui.panel.first.get_parent().get_children(): b.grab_focus(); await check("08d_bantuan_" + b.text.replace(" ", "_"), 0.12, false)
+	ui.open("menu"); await check("08e_jeda")
+	ui.close(); await wait(0.3)
+	liar.auto = true
+	gs.ajak(""); gs.dao.baru(); gs.petak.assign(lama); gs.alat.senjata = ""; gs.alat.siaga = ""
+
 ## Semua tombol panel harus terjangkau panah dari fokus awal.
 func reach() -> void:
 	var f := root.gui_get_focus_owner()
@@ -103,7 +164,9 @@ func check(n: String, s := 0.12, nav := true) -> void:
 				["jam", h.clock.get_parent()], ["misi", h.quest_box], ["jurus", null if bus.sentuh else h.slots[0].get_parent()], ["menu", h.bottom[1]], ["bos", h.boss_box], ["judul", h._banner if is_instance_valid(h._banner) else null], ["petunjuk", h.hint.box], ["nama ranah", h.stage], ["batu", h.stones], ["kisah", h.kisah_box], ["teman", h.teman_box if gs.teman + gs.pasangan != "" else null]]
 			for t in h.toasts.get_children(): l.append(["pesan", t])
 			if bus.sentuh: for t in h.slots + h.agung + [h.heal_slot, h.qi_slot]: l.append(["ikon " + t.id, t])
+			for c in h.kiri.get_children().filter(func(x: Control) -> bool: return x != h.teman_box) + ([] if bus.sentuh else [h.siaga_btn]): l.append(["pesan kiri " + texts(c), c])
 			if ui.kind == "talk": l.append(["dialog", ui.panel.frame])
+			elif bus.sentuh and ui.kind == "": jempol(h)
 			overlap(l)
 		if dir != "":
 			await RenderingServer.frame_post_draw
@@ -161,6 +224,12 @@ func newbie(pl: Node2D) -> void:
 	await check("05g_tujuan", 0.2, false)
 	ok(gs.stage == 1, "B menerobos")
 	gs.quest = 2
+	pl._calm = 9.0
+	await hint("pohon")
+	await check("05h_pohon", 0.2, false)
+	await key(KEY_Y); await wait(0.2)
+	ok(ui.kind == "pohon", "Y membuka Dao Tree")
+	await key(KEY_Y); await wait(0.3)
 	await hint("petik")
 	await check("05e_petik", 0.2, false)
 	var home := pl.position
@@ -293,7 +362,7 @@ func cerita() -> void:
 	gs.ajak("")
 
 func _run() -> void:
-	create_timer(280.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
+	create_timer(400.0, true).timeout.connect(func(): print("GAGAL waktu habis"); quit(1))
 	await process_frame
 	gs = root.get_node("/root/GS"); world = root.get_node("/root/World"); bus = root.get_node("/root/Bus")
 	gs.save_path = "user://save_uji_tata_%d.json" % OS.get_process_id()
@@ -338,6 +407,8 @@ func _run() -> void:
 	b.free()
 	gs.stage = 8; gs.xp = gs.xp_need(); gs.take_item("p_fondasi", 128)
 	await check("08_hud_pil_kurang", 0.4, false)
+	await jurus(pl)
+	gs.quest = 7; gs.stage = 8; gs.xp = gs.xp_need(); gs.skills = {"api": 1}
 	gs.add_item("p_fondasi", 1)
 	for p in ["bag", "map", "craft", "learn"]: ui.open(p); await check("09_" + p)
 	ui.open("shop")

@@ -3,16 +3,23 @@ extends Control
 const K := preload("res://ui/kit.gd")
 const D := preload("res://logic/data.gd")
 const Ringkas := preload("res://logic/cerita/ringkas.gd")
+const Aktif := preload("res://logic/jurus/aktif.gd")
 const MERAH := Color("ff8a70")
 ## Cara main: [judul, [[tombol atau tempat, penjelasan], ...]]. "[attack]" diganti tombol yang berlaku.
 const BANTUAN := [
-	["Bertarung", [["[up] [left] [down] [right]", "Berjalan. Panah juga bisa."], ["Klik kiri / [attack]", "Menebas ke arah kursor. Tebasan ketiga paling keras, dan boleh ditahan."], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Lima petak jurus, ke arah kursor. Awalnya api, es, petir, angin, dan tanah. Isinya bisa kamu ganti di Dao Tree."],
+	["Bertarung", [["[up] [left] [down] [right]", "Berjalan. Panah juga bisa."], ["Klik kiri / [attack]", "Menebas ke arah kursor. Tebasan ketiga paling keras, dan boleh ditahan."], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Lima petak jurus, ke arah kursor. Awalnya api, es, petir, angin, dan tanah. Isinya bisa kamu ganti di Dao Tree ([pohon])."],
 		["[dash]", "Menghindar, kebal sesaat. Keluar dari lingkaran atau jalur merah di tanah."], ["[heal] / [qi]", "Menelan Healing Pill atau Qi Pill."], ["[meditate]", "Bermeditasi sampai Cultivation penuh. Dekat kristal biru jauh lebih cepat."],
 		["[breakthrough]", "Menerobos ke lapis berikutnya. Ranah besar butuh pil dan bertahan dari petir."], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung, terbuka lewat ranah dan Scripture Pavilion."], ["Unsur", "Hujan memadamkan api, angin membesarkannya. Petir merambat di air, jadi jangan berdiri di sana."]]],
-	["Sekte", [["[sekte]", "Halaman sekte: semua urusan dari satu tempat. Di pulau untuk Morning Dew, sejak bab 9 untuk sektemu sendiri."], ["Langkah berikutnya", "Saran di kiri halaman sekte. Ikuti ini kalau bingung."], ["Bangunan", "Main Hall dulu. Biayanya dari gudang sekte, jadi setor uang dan bahan ke sana."],
+	["Jurus dan senjata", [["[pohon]", "Membuka Dao Tree. Tiap naik tahap, bos besar yang kalah, akhir bab, dan Dao Fruit memberi satu Dao Point untuk membuka simpul."], ["Jenis simpul", "Yang kecil menambah angka, yang besar mengubah cara bertarung, dan ada yang memberi jurus baru. Simpul Dao butuh 3 poin: kuat sekali, tapi ada bayarannya."],
+		["Bingung memilih", "Buka Susunan siap pakai di Dao Tree, lalu pilih yang cocok dengan gayamu."], ["Petak jurus", "Lima petak di bawah Dao Tree bebas diisi. Jurus senjata cuma keluar kalau senjatanya sedang kamu pegang."], ["Salah pilih", "Simpul bisa dilepas atau diatur ulang. Gratis sampai bab 3, sesudah itu bayar spirit stone. Tingkat jurusmu tidak ikut hilang."],
+		["Senjata", "Ada delapan jenis, dipakai lewat Tas. Tiap siluman punya senjata yang ampuh dan yang kurang mempan. Tempaan berlaku untuk semuanya."], ["[ganti]", "Menukar senjata di tangan dengan senjata siaga, mulai bab 4. Pakai senjata jenis lain dari Tas, dan yang lama jadi siaga."]]],
+	["Morning Dew", [["[sekte]", "Halaman Morning Dew, terbuka sejak kamu disuruh memperbaiki dapur di bab 1."], ["Bangunan", "Datangi lalu tekan [interact]. Dapur mempercepat meditasi, kebun memberi bahan tiap hari, balai membuat tugas murid lebih banyak hasilnya, gerbang menahan serbuan."],
+		["Berjualan", "Mulai bab 2. Lantern Harbor, Misty Valley, dan Dragonbone Desert punya pasar dan papan pesanan."], ["Murid", "Mulai bab 3. Beri tugas, tunggu satu sampai dua hari, lalu terima hasilnya di halaman yang sama."], ["Serbuan", "Kalau kalah, cuma panen kebun yang hilang sehari. Pulihkan diri, lalu coba lagi."],
+		["Karavan dan topeng", "Mulai bab 5. Karavan menjualkan barangmu ke pulau lain, dan topeng membuatmu bisa masuk ke tempat musuh."], ["Sahabat", "Mulai bab 6. Kirim hadiah sekali sehari. Pulau yang bersahabat ikut membantumu bertahan."]]],
+	["Sekte", [["[sekte]", "Sejak bab 9 ini halaman sektemu sendiri di benua: semua urusan dari satu tempat."], ["Langkah berikutnya", "Saran di kiri halaman sekte. Ikuti ini kalau bingung."], ["Bangunan", "Main Hall dulu. Biayanya dari gudang sekte, jadi setor uang dan bahan ke sana."],
 		["Murid", "Terima calon, lalu beri tugas. Yang menganggur pun tetap makan dan digaji."], ["Misi", "Kirim beberapa murid sekaligus. Regu yang kuat lebih mungkin pulang selamat."], ["[interact] di depan gedung", "Membuka urusan gedung itu. [sapa] untuk menyapa orang di dekatnya."], ["[kabar]", "Kabar dan kejadian yang menunggu keputusanmu."]]],
 	["Berjualan", [["Pedagang kota", "Bicara dengan [interact] untuk membeli, menjual, atau menggelar lapak."], ["Harga", "Beli di kota yang barangnya melimpah, jual di kota yang kekurangan. Buku dagang mencatat harga yang pernah kamu lihat."],
-		["Lapak", "Pasang harga, lalu tawar-menawar. Gerak tangan pembeli lebih jujur daripada wajahnya."], ["Karavan", "Murid mengantar barang ke kota lain. Butuh Cloud Dock yang ada petugasnya."], ["Pesanan", "Dibayar di atas harga umum bila barangnya datang tepat waktu."], ["Lelang", "Tiap tujuh hari. Tentukan batas tawaranmu sebelum mulai."]]],
+		["Lapak", "Pasang harga, lalu tawar-menawar. Gerak tangan pembeli lebih jujur daripada wajahnya."], ["Karavan", "Murid mengantar barang ke kota lain. Di benua butuh Cloud Dock yang ada petugasnya."], ["Pesanan", "Dibayar di atas harga umum bila barangnya datang tepat waktu."], ["Lelang", "Tiap tujuh hari. Tentukan batas tawaranmu sebelum mulai."]]],
 	["Perjalanan", [["Tanda emas", "Menunjuk tujuan misi. Rinciannya di jurnal, [jurnal]."], ["[jalan]", "Jalan otomatis ke tujuan misi, juga ke bahan yang harus kamu petik. Untuk kisah sampingan, tekan Jalan ke sana di jurnal."], ["[map]", "Peta. Tab menukar peta daerah dan peta benua."], ["Cloud Boat", "Datangi perahunya, lalu tekan [interact] untuk berlayar ke tempat yang sudah terbuka."], ["Menyeberang", "Di benua, jalan terus sampai tepi untuk masuk ke daerah sebelah."],
 		["[fly]", "Terbang di atas pedang, mulai Foundation Establishment. Memakan Qi."], ["Angka merah", "Siluman di daerah itu jauh lebih kuat darimu."], ["[bag]", "Tas: barang, perlengkapan, dan pil."]]],
 	["Perang", [["Sebelum berangkat", "Lihat perkiraan menangnya di layar Perang. Murid yang gugur tidak kembali."], ["[perintah1]", "Pasukan maju."], ["[perintah2]", "Pasukan bertahan di tempat."], ["[perintah3]", "Mundur. Dihitung kalah, tapi sisa pasukan selamat."],
@@ -300,7 +307,7 @@ func _framed(sz: Vector2, title: String, ch: String) -> VBoxContainer:
 	return v
 
 func _menu() -> void:
-	var v := _framed(Vector2(1120, 730), "Jeda", "止")
+	var v := _framed(Vector2(1120, 800), "Jeda", "止")
 	var h := K.hbox(48)
 	h.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(h)
@@ -315,7 +322,7 @@ func _menu() -> void:
 		get_viewport().gui_get_focus_owner().text = "Tersimpan")
 	save.disabled = GS.tribulation
 	l.add_child(save)
-	l.add_child(K.button("Pohon jurus", func(): ui.open("pohon", null, "menu")))
+	l.add_child(K.button("Pohon jurus%s" % (" (%d)" % GS.dao.poin() if GS.dao.poin() > 0 else ""), func(): ui.open("pohon", null, "menu")))
 	l.add_child(K.button("Cara main", func(): ui.open("bantuan", null, "menu")))
 	l.add_child(K.button("Pengaturan", func(): ui.open("settings", null, "menu")))
 	l.add_child(K.button("Simpan, lalu ke layar judul", ui.to_title))
@@ -328,8 +335,8 @@ func _menu() -> void:
 	g.add_theme_constant_override("h_separation", 28)
 	g.add_theme_constant_override("v_separation", 6)
 	h.add_child(g)
-	for p in [["[up] [left] [down] [right]", "Berjalan"], ["[attack] / klik kiri", "Menebas"], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus, ke arah kursor"], ["[dash]", "Menghindar"], ["[meditate]", "Bermeditasi (ketuk atau tahan)"],
-			["[breakthrough]", "Menerobos ranah"], ["[fly]", "Terbang (dari Foundation)"], ["[jalan]", "Jalan otomatis ke misi"], ["[interact]", "Bicara, petik, tambang"], ["[heal] / [qi]", "Healing Pill / Qi Pill"], ["[bag] / [map] / [jurnal]", "Tas / Peta / Jurnal"], ["[menu]", "Jeda, tutup panel"]] + ([["[sekte] / [kabar]", "Sekte / Kabar"], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung"]] if Sekte.berdiri else []):
+	for p in [["[up] [left] [down] [right]", "Berjalan"], ["[attack] / klik kiri", "Menebas"], ["[skill1] [skill2] [skill3] [skill4] [skill5]", "Jurus, ke arah kursor"], ["[ganti]", "Ganti senjata siaga (mulai bab 4)"], ["[dash]", "Menghindar"], ["[meditate]", "Bermeditasi (ketuk atau tahan)"],
+			["[breakthrough]", "Menerobos ranah"], ["[fly]", "Terbang (dari Foundation)"], ["[jalan]", "Jalan otomatis ke misi"], ["[interact]", "Bicara, petik, tambang"], ["[heal] / [qi]", "Healing Pill / Qi Pill"], ["[bag] / [map] / [jurnal]", "Tas / Peta / Jurnal"], ["[pohon]", "Pohon jurus, senjata, petak"], ["[menu]", "Jeda, tutup panel"]] + ([["[sekte] / [kabar]", "Sekte / Kabar"], ["[agung1] [agung2] [agung3] [agung4]", "Jurus agung"]] if Sekte.berdiri else []):
 		g.add_child(K.label(Bus.isi_judul(p[0]), 23, K.GOLD))
 		g.add_child(K.label(Bus.isi_tombol(p[1]), 23))
 
@@ -622,7 +629,7 @@ func _ending() -> void:
 	var kills := 0
 	for k in GS.counts: if D.ENEMIES.has(k): kills += int(GS.counts[k])
 	for p in [["Akar roh", ROOTS.get(GS.root_element, ["", "-"])[1]], ["Hari dilalui", str(World.day)], ["Waktu bermain", _lama(GS.play_time)],
-			["Musuh dikalahkan", str(kills)], ["Pedang", "Tempaan +%d" % GS.sword], ["Jurus dikuasai", "%d dari 5" % GS.skills.size()], ["Kisah sampingan", "%d dari %d" % [GS.sampingan.values().count(-1), D.SIDE.size()]]]:
+			["Musuh dikalahkan", str(kills)], ["Tempaan senjata", "+%d" % GS.sword], ["Jurus dikuasai", "%d dari %d" % [GS.skills.size() + GS.dao.jurus_terbuka().size(), D.SKILLS.size() + Aktif.AKTIF.size()]], ["Kisah sampingan", "%d dari %d" % [GS.sampingan.values().count(-1), D.SIDE.size()]]]:
 		g.add_child(K.label(p[0], 25, K.GOLD)); g.add_child(K.label(p[1], 25))
 	v.add_child(K.gap())
 	first = K.button("Lanjut bermain", ui.close, true)

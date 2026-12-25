@@ -1,7 +1,7 @@
 extends Node2D
 ## Storm Wall di tepi timur Morning Dew dan dilihat dari kota langit. Satu bidang bershader yang hanya digambar bila tepinya masuk layar; tebalnya Sekte.rintis.badai().
 const LEBAR := [110.0, 230.0]      # px saat hampir pulih dan saat utuh
-const UJUNG := {"embun": ["dermaga_timur", 265.0], "langit": ["tepi_timur", 230.0]}      # tempat berdiri orang yang memandangnya, dan jarak inti badai dari sana
+const UJUNG := {"embun": ["dermaga_timur", 265.0, 225.0], "langit": ["tepi_timur", 185.0, 185.0]}      # tempat berdiri orang yang memandangnya, dan jarak inti badai dari sana di gaya klasik dan miring (di sana timur jatuh ke pojok layar)
 var _ujung := 0.0
 var _mat := ShaderMaterial.new()
 var _tebal := -1.0
@@ -15,7 +15,7 @@ func _ready() -> void:
 	z_index = 45      # di atas hujan, di bawah cahaya malam
 	_mat.shader = preload("res://render/badai.gdshader")
 	_mat.set_shader_parameter("noise", get_node("../WeatherView")._mat.get_shader_parameter("noise"))
-	_ujung = World.tempat[UJUNG[World.peta][0]].x + UJUNG[World.peta][1]
+	_ujung = World.tempat[UJUNG[World.peta][0]].x + UJUNG[World.peta][2 if World.miring else 1]
 	_mat.set_shader_parameter("ujung", _ujung)
 	if World.peta == "langit": _mat.set_shader_parameter("api_y", World.tempat.get("tepi_timur", World.spawn).y)
 	material = _mat

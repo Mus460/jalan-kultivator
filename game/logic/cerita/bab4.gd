@@ -2,12 +2,12 @@ extends RefCounted
 ## Bab 4: Pulang Lewat Hujan. Format: CERITA.md.
 const JUDUL := "Pulang Lewat Hujan"
 const QUESTS := [
-	{"id": "bara", "title": "Api yang Tak Padam", "desc": "Pulang ke Morning Dew Isle dengan Cloud Boat ([interact]). Segel naga butuh api yang tak padam: kalahkan 6 Ember Spirit di tanah vulkanik selatan, lalu temui Wen Yu.", "type": "kill", "what": "firespirit", "goal": 6, "npc": "kitab",
+	{"id": "bara", "title": "Api yang Tak Padam", "desc": "Pulang ke Morning Dew Isle dengan Cloud Boat ([interact]). Segel naga butuh api yang tak padam: kalahkan 6 Ember Spirit di tanah vulkanik selatan, lalu temui Wen Yu. Kini kamu bisa membawa dua senjata: pasang yang kedua di Tas ([bag]), lalu tukar kapan saja dengan [ganti].", "type": "kill", "what": "firespirit", "goal": 6, "npc": "kitab",
 		"reward": {"stone": 700, "flame": 6, "xp": 1700},
 		"say": {
 			"tetua": ["Jadi Lady Hu sudah cerita soal Su Moli. Ya, waktu itu aku yang menyiapkan formasinya. Nanti kuceritakan semuanya, Nak, tapi beri aku waktu, ya. Sudah tiga puluh tahun, masih berat juga.", "Oh ya, hati-hati dengan lava. Setinggi apa pun ranahmu, kalau terinjak tetap terbakar."],
 			"alkemis": ["Pil untuk Su Moli kurang satu kelopak. Makanya sampai sekarang bahan apa pun kuhitung berkali-kali. ...Sudah, kenapa masih di sini? Sana, kalahkan enam Ember Spirit. Pakai jurus es.", "Kalau tidak punya jurus es, pancing mereka ke tempat yang hujan. Nanti apinya melemah sendiri."],
-			"pedagang": ["Kalau lewat selatan, titip Ember Flower ya, Bos. Harganya lagi panas, nih. Panas... Ember Flower... Kok tidak ketawa? Ya sudah."],
+			"pedagang": ["Nih, Bos, sarung ganda buatanku! Sekarang kamu bisa bawa dua senjata. Pasang yang kedua dari [bag], tukarnya pakai [ganti]. Ember Spirit itu susah ditebas, tapi dikipas Iron Fan langsung kocar-kacir.", "Kalau lewat selatan, titip Ember Flower ya, Bos. Harganya lagi panas, nih. Panas... Ember Flower... Kok tidak ketawa? Ya sudah."],
 			"kitab": ["Wadah buat apinya sudah siap. Sudah kucoba juga, kuisi sup pedas semalaman, dan aman, nggak bocor."],
 			"bayu": ["Kamarku nyaman, terima kasih. Atapnya menetes tepat di sebelah bantal, setiap empat hitungan. Bagus untuk melatih napas."],
 			"fangyu": ["Kak, lonceng kapal yang Kakak dengar di Misty Valley itu, di sini juga kedengaran! Dua malam ini aku nggak bisa tidur, jadi sekalian jaga pantai."],
@@ -43,7 +43,7 @@ const QUESTS := [
 		"say": {
 			"tetua": ["Mata air sungai kita ada di gunung utara, Nak. Kalau pikiranmu sedang kacau, minum dulu di sana. Airnya segar sekali."],
 			"alkemis": ["Pakai baju hangat. Jangan mentang-mentang kultivator terus merasa tidak bisa masuk angin."],
-			"pedagang": ["Snow Wolf itu takut api, Bos. Pakai jurus api saja. Aku juga takut api, sih, padahal kerjaku menempa."],
+			"pedagang": ["Snow Wolf itu takut api, Bos. Pakai jurus api saja. Aku juga takut api, sih, padahal kerjaku menempa.", "Es itu keras tapi getas, Bos. War Hammer paling cocok. Senjata yang kecil malah mental di bulu mereka."],
 			"kitab": ["Es di danau utara cukup tebal kok buat diinjak. Biasanya. Eh, tapi kalau bunyi 'krek', lari, ya."],
 			"bayu": ["Snow Wolf menyerang bergantian, tidak pernah berebut. Mereka lebih tertib daripada antrean makan siang di sekteku."],
 			"fangyu": ["Lampunya kelihatan lagi semalam, Kak. Sekarang ada tiga."],
@@ -68,6 +68,8 @@ const QUESTS := [
 			"fangyu": ["Mau kusiapin baskom, Kak? Kata Madam Su, orang yang habis kena petir bajunya suka masih menyala."],
 			"qiaoqiao": ["Tujuh petir itu banyak. Aku sudah memindahkan jemuran."]},
 		"done": ["Wah... Sekarang matamu seperti ada dua pasang, Nak, yang satu punya jiwamu. Selamat, ya. Kamu sudah melewati aku.",
+			"Dao Tree-mu juga makin tinggi. Nanti di dahannya kamu ketemu persimpangan, dua simpul yang cuma boleh dibuka salah satu. Jangan tanya mana yang benar. Tanya saja, kamu mau jadi orang yang seperti apa.",
+			"Shen dulu memilih cabang Qilin Earth. Jurusnya Black Tortoise Shell, buat menahan, bukan buat memukul. Kukira dia salah pilih. Ternyata tujuh bulan ini dia menahan seekor naga dengan itu.",
 			"Sebentar lagi purnama, air laut akan pasang besar. Kalau Ancient Tide mengamuk malam itu, pulau ini habis, dan dia sendiri juga tidak tertolong. Jadi api, es, dan liontinnya harus siap sebelum itu.",
 			"Tapi sekarang coba ke tempat Wen Yu dulu. Ada tamu yang mencarimu, seorang penari dari Lantern Harbor. Dari tadi dia berdiri dekat pintu terus, seperti orang yang siap kabur."]},
 	{"id": "liontin", "title": "Malam Tanpa Liontin", "desc": "Hong Ling datang dari Lantern Harbor dan menunggumu di dekat Wen Yu, di Morning Dew Isle. Bicaralah dengan Wen Yu ([interact]).", "type": "talk", "npc": "kitab",
@@ -108,7 +110,7 @@ const QUESTS := [
 		"say": {
 			"tetua": ["Golem itu dibuat pendiri sekte untuk menjaga gunung. Pendirinya sudah lama tiada, tapi mereka masih berjaga terus. Kasihan. Bantu mereka istirahat, Nak."],
 			"alkemis": ["Golem itu jalannya lambat, kamu cepat. Jadi pukul, terus lari. Gampang, kan?"],
-			"pedagang": ["Bawakan empat hati batu, nanti pedangmu kuperkuat gratis. Sungguh, Bos, gratis! Dulu cacing buat ikan gurumu kujual kemahalan, jadi anggap saja ini gantinya."],
+			"pedagang": ["Bawakan empat hati batu, nanti pedangmu kuperkuat gratis. Sungguh, Bos, gratis! Dulu cacing buat ikan gurumu kujual kemahalan, jadi anggap saja ini gantinya.", "Kulit mereka batu, Bos, jadi panah sama belati cuma bikin geli. Bawa War Hammer. Batu ketemu palu, selesai urusannya."],
 			"kitab": ["Pukulan golem bikin tanah bergetar. Jadi jangan tunggu getarannya. Begitu dia angkat tangan, kamu langsung lari, ya!"],
 			"bayu": ["Aku yang memberi tahu dia letak kamarmu. Kalau kamu mau marah, aku siap. ...Kamu tidak marah? Kalau begitu, izinkan aku yang jaga malam."],
 			"fangyu": ["Simpulku dilepas, Kak! Semuanya! Terus digulung lebih rapi dari punyaku! Aku kesal, tapi aku juga pengin belajar dari dia.", "Oh iya, lampu di laut makin dekat. Aku takut, tapi tetap kuhitung. Lima."],
@@ -158,7 +160,7 @@ const QUESTS := [
 			"alkemis": ["Salep teratainya sudah kuoleskan di pedangmu, jadi setiap kena tebas dia sekaligus diobati. Pintar, kan, aku?"],
 			"pedagang": ["Petirnya merambat lewat air, Bos, jadi jangan melawan dia sambil berenang. Terus... pulang yang selamat, ya. Aku tidak mau kehilangan pelanggan sebaik kamu.", "Kalau airnya naik lagi, cari aku di atas pohon. Kali ini aku ikut naik sama perahunya."],
 			"kitab": ["Earth Wall bisa menahan ombaknya, terus jurus es bisa bikin pijakan di air. Petirmu mempan ke dia, tapi petirnya juga mempan ke kamu. Aduh, semua sudah kuajarkan belum, ya?"],
-			"bayu": ["Kami menjaga pantai supaya airnya tidak sampai ke rumah. Kamu cukup pikirkan naganya. Dan pulang. Tolong pikirkan bagian pulangnya juga."],
+			"bayu": ["Kami menjaga pantai supaya airnya tidak sampai ke rumah. Kamu cukup pikirkan naganya. Dan pulang. Tolong pikirkan bagian pulangnya juga.", "Dari darat, Bow dan Spear bisa mencapainya tanpa kamu menyentuh air. Simpan yang satu lagi sebagai siaga, lalu tukar dengan [ganti]."],
 			"fangyu": ["Aku ikat perahu, gerobak, sama Boss Qian ke pohon, Kak. Jadi semua aman. Kakak tinggal menang!"],
 			"qiaoqiao": ["Kalau kamu mati, tidak ada yang menyuruhku lagi. Jadi jangan. Itu permintaan, bukan perkiraan."]},
 		"done": ["Nak, dengar... lautnya tenang. Sudah lama sekali aku tidak mendengar laut setenang ini.",
@@ -167,6 +169,8 @@ const QUESTS := [
 			{"gambar": "cg_naga"}, {"musik": "duka"},
 			{"w": "", "t": "Cahaya kecil itu kembali, dan berhenti sebentar di depanmu. Rasanya seperti kepalamu ditepuk pelan oleh tangan yang basah. Itu Master Shen, gurumu yang belum pernah sempat kamu temui."},
 			{"w": "", "t": "Lalu cahaya itu naik pelan-pelan ke langit. Tidak ada petir, dan tidak ada yang menahannya."},
+			{"w": "", "t": "Di bangku basah, tempat cahaya itu tadi mampir, tertinggal sebutir Dao Fruit. Di kulitnya ada goresan kuku. Tulisannya miring, dan tidak ada titik di akhirnya: 'buat muridku'"},
+			"Buah itu dulu kuberikan ke Shen, Nak. Dia tidak mau memakannya. 'Nanti saja, buat muridku,' katanya. Padahal waktu itu dia belum punya murid. Ayo, dimakan. Dia sudah lama menunggu ini.", {"set": "buah_dao_2"},
 			{"gambar": ""}, {"musik": ""}, {"efek": "gelap"},
 			{"w": "arga", "t": "Jadi begitu cara merelakan orang pergi. Kalau orang lain yang melakukannya, kelihatannya mudah sekali."},
 			{"w": "", "t": "Seorang laki-laki muda berjubah hitam berdiri di gerbang. Tangan kirinya memegang liontin Shen. Di tangan kanannya ada golden core Shen, yang selama ini tertanam di dada naga."},

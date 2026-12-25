@@ -338,7 +338,7 @@ func _layanan(role: String) -> Array:
 	if role == "toko" and D.Wil.ada(World.peta) and D.Wil.kota(World.peta): return [["Lihat pasar", "pasar", World.peta], ["Gelar lapak", "lapak", World.peta]]
 	var out := [LAYANAN[role] + [_id]]
 	if role == "toko" and D.Wil.PULAU.has(World.peta) and Sekte.dagang(): out = [["Lihat pasar", "pasar", World.peta], ["Gelar lapak", "lapak", World.peta]] + out
-	if role == "racik" and D.Wil.ada(World.peta): out.append(["Tempa pedang", "shop", _id])
+	if role == "racik" and D.Wil.ada(World.peta): out.append(["Tempa senjata", "shop", _id])
 	return out
 
 ## Dipanggil ui.gd untuk E/Enter/Spasi/klik selama belum sampai pilihan. true = dipakai.

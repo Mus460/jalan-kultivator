@@ -195,6 +195,12 @@ func test_quest_talk() -> void:
 	gs.adegan_habis()
 	ok(gs.tunda == "", "adegan habis")
 	ok(gs.dialog("kitab")[0] == D.QUESTS[1].say.kitab[0], "dialog mengikuti quest")
+	gs.quest = D.misi("atap_pertama")      # simpanan bab 9 yang kehilangan tanda "benua" pulih saat dimuat
+	gs.save_game()
+	ok(gs.load_game() and gs.bendera.has("benua"), "tanda benua dipulihkan")
+	gs.new_game("api", 1)
+	gs.quest = 1
+	ok(D.QUESTS.filter(func(q: Dictionary) -> bool: return D.SIDE.has(q.id)).map(func(q: Dictionary) -> String: return q.id) == ["papan_nama"], "id misi dan kisah sampingan tidak bertabrakan (papan_nama ditangani ui.gd)")
 	gs.quest = D.misi("serigala")
 	gs.counts = {"wolf": 9, "base": 9}
 	ok(gs.quest_progress() == 0, "bunuh dihitung sejak quest mulai")
@@ -227,6 +233,11 @@ func test_syarat() -> void:
 	var benar := ["", "x", "!y", "x & !y", "y | x", "hati:laras:6", "pasangan", "pasangan:laras", "!teman", "peta:embun", "misi:kabut", "!sesudah:kabut", "sebelum:kabut", "sesudah:inti"]
 	for s in benar: ok(gs.syarat(s), "syarat benar: " + s)
 	for s in ["y", "x & y", "hati:laras:7", "hati:bayu:1", "pasangan:bayu", "teman:laras", "peta:pasir", "misi:duel", "sebelum:inti", "y | !x"]: ok(not gs.syarat(s), "syarat salah: " + s)
+	# jalan pemain: cabang di luar senjata yang paling banyak poinnya, dan senjata yang dipegang
+	ok(not gs.syarat("dao:api") and gs.syarat("senjata:pedang") and not gs.syarat("senjata:tombak"), "pohon kosong dan jian latihan")
+	gs.stage = 20
+	for id in ["api_01", "api_01", "es_01", "pedang_01", "pedang_01", "pedang_01"]: ok(gs.dao.buka(id), "membuka " + id)
+	ok(gs.syarat("dao:api") and not gs.syarat("dao:es") and not gs.syarat("dao:pedang"), "cabang utama api")
 
 func test_efek() -> void:
 	gs.new_game("api", 1)
@@ -295,7 +306,7 @@ func test_pelapor() -> void:
 	gs._selesai()
 	ok(not gs.sampingan.has("cangkir"), "titipan Su Moli lepas")
 
-## Simpanan versi 1: hanya nomor misi, tanpa peta dan cerita.
+## Simpanan versi 1: hanya nomor misi, tanpa peta dan cerita. Dao Fruit dari misi yang sudah lewat memang menyusul.
 func test_migrasi() -> void:
 	for i in D.URUTAN_LAMA.size() + 1:
 		var lama := {"v": 1, "seed": 9, "root": "es", "stage": 12, "xp": 0, "hp": 50, "qi": 10, "stones": 5, "sword": 2, "quest": i, "inv": {"herb": 3}, "skills": {"es": 2}, "counts": {"wolf": 4, "base": 1}, "pos": [10, 20]}
@@ -304,7 +315,7 @@ func test_migrasi() -> void:
 		ok(gs.load_game() and gs.pos == Vector2.ZERO, "muat simpanan v1 misi %d, mulai di titik datang" % i)
 		var id: String = D.URUTAN_LAMA[i] if i < D.URUTAN_LAMA.size() else "dewa"
 		ok(gs.quest < D.QUESTS.size() and D.QUESTS[gs.quest].id == id, "v1 misi %d menjadi %s" % [i, id])
-		ok(gs.peta == "embun" and gs.pasangan == "" and gs.bendera.is_empty() and gs.counts.wolf == 4 and gs.skills.es == 2, "v1 cerita kosong, sisanya utuh")
+		ok(gs.peta == "embun" and gs.pasangan == "" and gs.bendera.keys().all(func(k: String) -> bool: return k.begins_with("buah_dao_")) and gs.counts.wolf == 4 and gs.skills.es == 2, "v1 cerita kosong, sisanya utuh")
 		gs.save_game()
 		gs.load_game()
 		ok(D.QUESTS[gs.quest].id == id, "v1 disimpan ulang sebagai v2")

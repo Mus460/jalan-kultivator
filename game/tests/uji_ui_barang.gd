@@ -84,7 +84,7 @@ func _initialize() -> void:
 	quit(mini(gagal, 1))
 
 func babak_satu() -> void:
-	GS.quest = 7
+	GS.quest = GS.D.misi("fondasi")      # misi yang membuka resepnya
 	GS.inv = {"herb": 47, "lotus": 6, "ore": 9, "core": 2, "p_heal": 3}
 	GS.stones = 500
 	ui.open("craft")

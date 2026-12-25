@@ -30,11 +30,11 @@ const QUESTS := [
 			"baoshan": ["Ke Zhaojing? Dari sini sebelas ribu empat ratus langkah ke gerbang baratnya, dan antreannya kira-kira dua jam. Bawa bekal. Aku pernah tidak bawa, dan aku membayar bakpao empat kali harga. Aku masih kesal."],
 			"gutao": ["Ke barat terus, Ketua, tiga daerah. Kalau ada yang bertanya kita sekte dari mana, jawab saja yang benar. Kalau mereka tertawa, catat namanya. Aku mau tahu berapa orang.", "Pertama kali memang harus jalan kaki. Tapi kalau Cloud Dock sudah berdiri, kota yang pernah Ketua datangi bisa didatangi lagi naik Cloud Boat, dari mana saja, lewat peta."],
 			"liusan": ["Lewat jembatanku saja, Tetangga! Buat peserta turnamen ada potongan. Yang menang kugratiskan. Yang kalah kuberi kue."],
-			"yuze": ["Hati-hati dengan yang duduk di tribun selatan. Kalau mereka tersenyum, lebih hati-hati lagi."]},
+			"yuze": ["Hati-hati dengan yang duduk di tribun selatan. Kalau mereka tersenyum, lebih hati-hati lagi.", "Satu lagi. Tiap peserta membawa Dao Tree yang berbeda, jadi cara yang menang tadi pagi bisa kalah sorenya. Kalau satu senjata mentok, tekan [ganti] dan pakai yang lain. Dulu aku gengsi mengganti. Bekasnya masih ada di punggungku."]},
 		"done": [
 			{"w": "", "t": "Zhaojing. Lampionnya menyala padahal hari masih siang. Jalannya selebar sungai, dan setiap orang di jalan itu kelihatan sedang terlambat menuju sesuatu yang penting."},
 			{"w": "", "t": "Di meja pendaftaran, seorang juru tulis mencari nama kalian di buku setebal bantal. Dia mencari lama sekali, sampai harus meniup debu dari halaman paling belakang."},
-			{"w": "", "t": "'Cloudrest... Cloudrest. Oh. Sudah dicoret. Tiga ratus sembilan puluh tahun lalu. Alasannya, hm, punah.' Dia mengangkat muka. 'Tuan yakin tidak punah?'"},
+			{"w": "", "t": "'Cloudrest... Cloudrest. Oh. Sudah dicoret. Tiga ratus sembilan puluh tahun lalu. Alasannya, hm, punah.' Dia mengangkat muka. 'Ketua yakin tidak punah?'"},
 			{"pilih": [
 				{"t": "Lumayan yakin. Tadi pagi kami masih sarapan.", "isi": [{"w": "", "t": "Juru tulis itu mempertimbangkannya dengan serius, lalu menulis: 'Hidup, menurut pengakuan sendiri.' Kalian didaftarkan di bagian Lain-lain, di antara penjual sate dan paduan suara."}]},
 				{"t": "(Sodorkan undangan yang umurnya empat ratus tahun.)", "isi": [{"w": "", "t": "Juru tulis itu memegangnya dengan ujung jari. 'Ini... balasannya terlambat sedikit,' katanya pelan. Lalu dia berdiri, membungkuk, dan mencap kedua undangan itu sekaligus."}]}]},
@@ -47,15 +47,17 @@ const QUESTS := [
 				{"t": "Sudah pas. Aku mau semangkuk lagi.", "isi": [{"w": "", "t": "Dia memicingkan mata, mencari bohongnya. Tidak ketemu. 'Kamu minta tambah,' katanya heran. 'Orang sopan tidak pernah minta tambah. Berarti beneran enak!'"}]}]},
 			{"w": "", "t": "Dia mengisi mangkukmu sampai tumpah dan pergi sebelum kamu sempat menanyakan namanya. Dua juru masak keluar dari bawah meja dan memandangmu seperti memandang orang yang baru saja selamat dari kecelakaan."}]},
 
-	{"id": "babak_awal", "title": "Babak Lain-lain", "desc": "Kalahkan 5 Tournament Fighter di Zhaojing. Mereka menunggu lawan di pelataran batu dan jalan-jalan di sekitar kota.", "type": "kill", "what": "jagoan", "goal": 5, "npc": "", "peta": "w33", "serbu": true,
+	{"id": "babak_awal", "title": "Babak Lain-lain", "desc": "Kalahkan 5 Tournament Fighter di Zhaojing. Mereka menunggu lawan di pelataran batu dan jalan-jalan di sekitar kota. Mereka jarang menjaga punggung, jadi Twin Daggers dari belakang paling sakit. Tekan [ganti] untuk menukar senjata.", "type": "kill", "what": "jagoan", "goal": 5, "npc": "", "peta": "w33", "serbu": true,
 		"reward": {"stone": 3000, "p_qi2": 3, "tinta_naga": 2, "xp": 100000},
 		"say": {
 			"gutao": ["Kekalahan kita empat ribu kali. Kalau Ketua menang lima kali hari ini, tinggal tiga ribu sembilan ratus sembilan puluh lima. Ada kemajuan."],
 			"lian": ["Peserta dari Cloudrest? Pelataran batunya di sebelah sana. Maaf, aku sedang menghitung karung. Kalau sudah selesai bertanding, tolong jangan bersandar di gudang."]},
 		"done": [
 			{"w": "", "t": "Lima lawan, lima kali menang. Lawan yang terakhir malah minta dituliskan namamu di lengan bajunya. Papan peserta harus ditambah satu baris dengan tangan, karena tidak ada yang menyiapkan tempat untuk orang dari Lain-lain."},
+			{"w": "", "t": "Tidak ada dua yang sama. Yang satu membekukan lantai, lalu terpeleset sendiri. Yang satu melempar goloknya, lalu permisi mau mengambilnya. Yang satu menempuh Taiji Furnace, api di tangan kiri dan es di tangan kanan. Dia kalah karena masuk angin."},
 			{"w": "", "t": "Di lorong menuju ruang istirahat, seseorang sudah menunggu. Jubahnya jubah kaisar, hanya kurang satu naga. Dua puluh pengawal berdiri di belakangnya tanpa bernapas keras."},
 			{"w": "kun", "t": "Zhao Kun, putra kaisar. Aku menonton kelima pertandinganmu. Kamu selalu menahan pukulan terakhir. Itu kebiasaan yang bagus untuk guru, dan buruk untuk penguasa."},
+			{"w": "kun", "t": "Lihat Dao Tree para juara. Semuanya membuang tujuh belas cabang supaya satu cabang sampai ke langit. Kerajaan juga begitu. Harus ada yang berani memangkas."},
 			{"w": "kun", "t": "Aku langsung saja. Lawanmu di final putra Yan Zhuo. Ayahnya punya pasukan terbesar di selatan, dan aku ingin ayahnya senang hari ini. Kalah saja dengan indah. Kuberi sepuluh ribu spirit stone, dan pajak daerahmu kuhapus sepuluh tahun."},
 			{"w": "", "t": "Uangnya bahkan sudah dibawa. Peti itu dibuka di depanmu. Isinya cukup untuk memberi makan seluruh sekte sampai dua kali musim dingin."},
 			{"pilih": [
@@ -65,7 +67,7 @@ const QUESTS := [
 			{"w": "", "t": "Peti itu ditutup lagi. Di ujung lorong, seorang perempuan berbaju abu-abu yang dari tadi menghitung karung ternyata sudah berhenti menghitung. Dia menulis sesuatu di bukunya, lalu menghilang ke balik gudang."},
 			{"w": "", "t": "Dari arah arena terdengar gong. Lalu terdengar tawa yang keras sekali, dan kamu merasa pernah mendengarnya. Di dekat panci sup."}]},
 
-	{"id": "final", "title": "Tawa di Arena", "desc": "Hadapi Yan Shuo dari Golden Crow Sect di arena Zhaojing. Dia juara bertahan, dan goloknya sebesar pintu. Siapkan pil penyembuh, lalu ikuti penanda ke arena di tengah kota.", "type": "kill", "what": "shuo_duel", "goal": 1, "npc": "", "peta": "w33",
+	{"id": "final", "title": "Tawa di Arena", "desc": "Hadapi Yan Shuo dari Golden Crow Sect di arena Zhaojing. Dia juara bertahan, dan goloknya sebesar pintu. Saber-nya keras tapi pendek, jadi Spear lebih unggul: pakai dari Tas, lalu tekan [ganti] untuk menukar senjata. Siapkan pil penyembuh, lalu ikuti penanda ke arena di tengah kota.", "type": "kill", "what": "shuo_duel", "goal": 1, "npc": "", "peta": "w33",
 		"reward": {"stone": 5000, "core3": 2, "xp": 200000},
 		"say": {
 			"gutao": ["Ketua mau ke final? Tunggu. ...Tidak, tidak ada apa-apa. Aku cuma belum pernah mengucapkan kalimat itu. Hati-hati."],
@@ -104,6 +106,12 @@ const QUESTS := [
 				{"t": "Kursinya buat Yan Shuo saja. Rusuknya sakit.", "set": "minta_bangku", "isi": [{"w": "shuo", "t": "Hah? Beneran? Boleh? ...Wah. Bantalnya memang tipis."}, {"w": "", "t": "Yang kalah duduk di kursi juara, dan juaranya duduk di lantai di sebelahnya. Juru upacara menulis kejadian itu, mencoretnya, lalu menulisnya lagi."}]},
 				{"t": "(Duduk. Sebentar saja, supaya angkanya berubah.)", "isi": [{"w": "", "t": "Kamu duduk. Kursinya dingin, keras, dan dari situ kamu tidak bisa melihat wajah teman-temanmu, karena mereka semua di belakang. Kamu berdiri lagi sebelum hitungan kesepuluh."}]}]},
 			{"w": "", "t": "Tepat waktu semua orang sibuk berbisik, kaisar yang tertidur itu membuka sebelah matanya. Dia melihatmu. Dia mengedip. Lalu dia tidur lagi, mendengkur sedikit terlalu rapi."},
+			{"w": "", "t": "Hadiah kedua lewat hampir tanpa upacara: sebutir Dao Fruit di atas nampan perak. Pohon istana cuma berbuah sekali dalam sepuluh tahun, dan buahnya selalu untuk juara."},
+			{"w": "shuo", "t": "Makan sekarang! Di sini! Sepuluh tahun lalu punyaku diambil Ayah sebelum sempat kugigit. Katanya aku harus ikut Dao of the Last Sun dulu, seperti dia. Kubilang apinya kebesaran buat kaldu. Ayo, rasanya apa?"},
+			{"set": "buah_dao_8"}, {"w": "", "t": "Kamu menggigitnya di depan dua puluh ribu orang yang lupa menutup mulut. Dao Point-mu bertambah satu."},
+			{"pilih": [
+				{"t": "Asam dulu. Manisnya baru datang belakangan.", "isi": [{"w": "shuo", "t": "Asam! Sepuluh tahun aku menebak manis! Pantas Ayah cemberut terus sejak makan punyaku!", "r": "senyum"}]},
+				{"t": "(Belah dua, lalu sodorkan separuhnya ke Yan Shuo.)", "isi": [{"w": "", "t": "Kata tabib istana, khasiatnya tidak bisa dibagi. Ternyata rasanya bisa. Yan Shuo mengunyah pelan sekali, dan sekali ini dia lupa tertawa."}, {"w": "shuo", "t": "...Kurang garam.", "r": "senyum"}]}]},
 			{"jika": "pasangan:laras", "isi": [{"w": "laras", "t": "Kamu tahu nggak aku teriak sampai suaraku hilang? Aku juga taruhan buat kamu, seluruh isi dompet. Dompetmu, maksudnya. Kita kaya, lho.", "r": "senyum"}]},
 			{"jika": "pasangan:bayu", "isi": [{"w": "bayu", "t": "Selama pertandingan aku menahan napas. Menurut hitunganku itu terlalu lama. Lain kali tolong menang lebih cepat, atau aku yang pingsan duluan.", "r": "senyum"}]},
 			{"jika": "pasangan:kirana", "isi": [{"w": "kirana", "t": "Kamu menang! Orang di sebelahku bilang, kalau menang harus dipeluk. Aku tidak kenal dia, tapi menurutku dia benar.", "r": "senyum"}]},
@@ -133,9 +141,11 @@ const QUESTS := [
 			{"w": "lian", "t": "Aduh.", "r": "kaget"},
 			{"w": "", "t": "Zhao Lian, putri Kaisar Great Zhao, melompat masuk ke karung kosong dan menarik talinya dari dalam. Gerakannya cepat sekali. Jelas ini bukan pertama kali."},
 			{"pilih": [
-				{"t": "(Buka pintu.) Tidak ada putri di sini. Cuma beras.", "isi": [{"w": "", "t": "Juru upacara melihatmu, melihat dua puluh karung, dan melihat satu karung yang bersin. Dia sudah tua dan lelah. 'Kalau Tuan bertemu beliau,' katanya, 'tehnya sudah kuganti yang enak.' Lalu dia pergi."}]},
+				{"t": "(Buka pintu.) Tidak ada putri di sini. Cuma beras.", "isi": [{"w": "", "t": "Juru upacara melihatmu, melihat dua puluh karung, dan melihat satu karung yang bersin. Dia sudah tua dan lelah. 'Kalau Ketua bertemu beliau,' katanya, 'tehnya sudah kuganti yang enak.' Lalu dia pergi."}]},
 				{"t": "(Angkat karungnya di bahu, lalu keluar lewat pintu belakang.)", "isi": [{"w": "", "t": "Kamu berjalan melewati empat pengawal dan seorang menteri. Tidak ada yang memperhatikan orang yang memanggul karung. Dari dalam karung terdengar bisikan: 'Belok kiri. Kiri yang satunya.'"}]}]},
 			{"w": "lian", "t": "Terima kasih. Maaf soal tadi. Kalau kubilang dari awal bahwa aku putri kaisar, kamu akan membungkuk, dan orang yang membungkuk tidak bisa melihat isi karung."},
+			{"jika": "sekte:bertopeng:1", "isi": [{"w": "lian", "t": "Lagi pula kamu sendiri datang pakai topeng. Jadi kita seri. Topengmu bagus, omong-omong. Yang membuatku curiga cuma sepatumu."}],
+				"lain": [{"jika": "sekte:menyamar:1", "isi": [{"w": "lian", "t": "Kudengar kamu juga pernah jalan-jalan pakai topeng di pasar. Berarti kamu tahu rasanya. Orang baru jujur soal harga kalau mengira kita bukan siapa-siapa."}]}]},
 			{"w": "lian", "t": "Ayahku pura-pura tidur di setiap rapat. Kakakku yakin semua akan beres kalau semua orang menurut padanya. Dan di luar tembok, ada petani yang mencampur buburnya dengan kulit kayu. Aku yang menghitung, jadi aku yang tidak bisa tidur."},
 			{"jika": "minta_bangku", "isi": [{"w": "lian", "t": "Di depan takhta itu kamu tidak mau duduk sendirian. Selama dua puluh enam tahun, aku tidak pernah melihat orang menolak kursi itu. Aku sampai lupa menulisnya di buku."}],
 				"lain": [{"w": "lian", "t": "Waktu itu kamu duduk di kursinya, lalu berdiri lagi sebelum hitungan kesepuluh. Aku menghitungnya. Kebanyakan orang harus ditarik turun."}]},
