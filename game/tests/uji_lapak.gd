@@ -90,6 +90,7 @@ func _sesi() -> void:
 			no += 1
 			var o: Dictionary = S.lapak.tampak(p._kini)
 			await _foto("tawar")
+			for b: Control in p.find_children("*", "Button", true, false): if b.is_visible_in_tree() and not root.get_visible_rect().grow(1.0).encloses(b.get_global_rect()): ok(false, "tombol %s keluar layar %s" % [b.name, b.get_global_rect()])
 			if no == 1:
 				var h: int = p.harga
 				await _tik(KEY_LEFT)

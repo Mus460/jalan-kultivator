@@ -138,7 +138,7 @@ func open(k: String, arg: Variant = null, back_to := "") -> void:
 func _perbesar() -> void:
 	if panel == null: return
 	var luas := get_viewport().get_visible_rect().size
-	var perlu := Vector2.ONE
+	var perlu: Vector2 = panel.get("muat") if panel.get("muat") else Vector2.ONE
 	for c in panel.get_children():
 		if not c is Control or c.anchor_left != 0.5 or c.anchor_right != 0.5: continue
 		perlu.x = maxf(perlu.x, 2.0 * maxf(-c.offset_left, c.offset_right))

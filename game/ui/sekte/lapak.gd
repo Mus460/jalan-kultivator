@@ -46,7 +46,10 @@ func _exit_tree() -> void:
 	if is_instance_valid(dunia): dunia.queue_free()
 	if fase in ["jaga", "tawar"] and not Sekte.lapak.s.sesi.is_empty(): Sekte.lapak.tutup()
 
+var muat := Vector2.ZERO      # luas yang dibutuhkan panel bawah; layar berbingkai diukur ui._perbesar sendiri
 func _bersih() -> void:
+	muat = Vector2.ZERO
+	if Bus.sentuh: ui._perbesar.call_deferred()
 	for c in get_children(): remove_child(c); c.queue_free()
 	_tanya_ = null
 	queue_redraw()
@@ -205,6 +208,7 @@ func _bahaya(teks: String) -> void:
 
 func _panel_bawah(tinggi: float) -> VBoxContainer:
 	_bersih()
+	muat = Vector2(1896, 1056)
 	_bawah = Control.new()
 	add_child(_bawah)
 	_bawah.set_anchors_preset(PRESET_BOTTOM_WIDE)
@@ -452,7 +456,7 @@ func _gambar_wajah(gambar: Texture2D, hasil: String) -> void:
 func _kolom_orang(o: Dictionary, hasil: Dictionary) -> Control:
 	var v := K.vbox(6)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
-	v.custom_minimum_size.x = 540
+	v.custom_minimum_size.x = 530
 	var h := K.hbox(16)
 	h.add_child(K.label(o.nama, 32, K.GOLD, "judul"))
 	if o.langganan != "":
