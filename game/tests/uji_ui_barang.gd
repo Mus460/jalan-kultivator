@@ -100,6 +100,13 @@ func babak_satu() -> void:
 	await pilih("p_fondasi")
 	ok(ui.panel.banyak_ == 1 and ui.panel.action.disabled, "ganti resep: kembali ke satu, tombolnya mati")
 	await foto("racik_kurang")
+	var pesan := ui.panel.detail.find_child("pesan_bahan", true, false) as Button
+	ok(pesan != null and not pesan.disabled and "360" in pesan.text, "3 Beast Core yang kurang bisa dipesan 360")
+	pesan.pressed.emit()
+	await tunggu()
+	ok(GS.stones == 140 and GS.item_count("p_fondasi") == 1 and GS.item_count("core") == 0, "bahan dipesan langsung jadi pil")
+	GS.inv = {"herb": 27, "lotus": 6, "ore": 9, "core": 2, "p_heal": 13}
+	GS.stones = 500
 	ui.open("shop")
 	await pilih("lotus")
 	await klik("banyak_3")

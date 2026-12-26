@@ -40,7 +40,7 @@ func run() -> void:
 	gs.save_path = "user://save_test_curang_%d.json" % OS.get_process_id()
 	var pilih := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--uji="): pilih = a.trim_prefix("--uji=")
-	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_pulau, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna, uji_pohon, uji_senjata, uji_obrolan]:
+	for t: Callable in [uji_angka, uji_nama_denda, uji_jarah, uji_nama_dagang, uji_racik, uji_pesan_bahan, uji_pulau, uji_muat_ulang, uji_beku, uji_upah, uji_murid, uji_bangunan, uji_petir, uji_semedi, uji_aksi, uji_santai, uji_jatuh, uji_barang, uji_guna, uji_pohon, uji_senjata, uji_obrolan]:
 		if pilih != "" and t.get_method() != "uji_" + pilih: continue
 		var t0 := Time.get_ticks_msec()
 		awal()
@@ -168,6 +168,39 @@ func uji_racik() -> void:
 		var ongkos := 0
 		for b: String in D.RECIPES[id].need: ongkos += D.ITEMS[b].buy * D.RECIPES[id].need[b]
 		for k: String in kota: ok(p.harga_jual(k, id, 1) <= ongkos, "%s dibayar %d di %s, bahannya %d di toko lama" % [id, p.harga_jual(k, id, 1), Wil.nama(k), ongkos])
+
+## Bahan yang dicarikan kurir tak terbatas, jadi tidak ada kota yang boleh membayar bahan itu atau racikan tangan di atas ongkosnya, juga saat semua berita datang bersamaan. Buatan bengkel boleh untung: dibatasi tenaga murid, dan bahannya di pasar lebih murah.
+func uji_pesan_bahan() -> void:
+	var p: RefCounted = sek.pasar
+	var B: RefCounted = sek.bangunan
+	var kota: Array = Wil.W.keys().filter(func(w: String) -> bool: return Wil.kota(w))
+	var resep := {}
+	for id: String in B.RESEP: resep["b:" + id] = B.RESEP[id][1]
+	for id: String in D.RECIPES: resep["r:" + id] = D.RECIPES[id].need
+	var sempit := 99.0
+	p.s.berita = []
+	for k: String in kota: for j: String in p.BERITA: p.s.berita.append({"kota": k, "jenis": j, "sampai": 99})
+	for r: String in resep:
+		var ongkos: int = gs.harga_pesan(resep[r])
+		var id := r.substr(2)
+		for k: String in kota:
+			var laku := maxf(p.harga_jual(k, id, 1), p.eceran(k, id) if Barang.dagang(id) else 0.0)
+			if laku > 0.0 and r[0] == "r": sempit = minf(sempit, ongkos / laku)
+			ok(laku <= ongkos or r[0] == "b", "%s laku %d di %s, ongkos bahannya %d" % [r, laku, k, ongkos])
+			for b: String in resep[r]: ok(maxf(p.harga_jual(k, b, 1), p.eceran(k, b)) <= gs.harga_pesan({b: 1}), "%s laku di %s di atas ongkos pesannya" % [b, k])
+	print("  pesan bahan: ongkos paling sedikit %.2f x harga laku tertinggi" % sempit)
+	p.s.berita = []
+	gedung("aula", 3); gedung("gudang", 3); gedung("alkimia", 3)
+	sek.kas.masuk(10_000, "cerita")
+	var isi: int = sek.kas.isi()
+	var sudah: int = sek.kas.gudang("herb")
+	var beli: Dictionary = B.pesan_bahan("p_heal", 10)
+	ok(beli.ok and sek.kas.gudang("herb") == 30 and sek.kas.isi() == isi - (30 - sudah) * 12 and not B.pesan_bahan("p_heal", 10).ok, "bahan bengkel masuk gudang, dibayar kas: %s" % beli.why)
+	gs.inv = {"herb": 1}
+	gs.stones = 1000
+	ok(gs.harga_pesan({"herb": 3}) == 36 and not gs.craft("p_heal", 2) and gs.craft("p_heal", 2, true), "bahan kurang hanya dilengkapi bila diminta")
+	ok(gs.stones == 964 and gs.item_count("herb") == 0 and gs.item_count("p_heal") == 2, "membayar yang kurang saja, sisanya dari tas")
+	ok(not gs.craft("p_heal", 9999, true) and gs.stones == 964 and not gs.craft("p_r26", 1, true), "uang kurang atau resep terkunci: tidak ada yang berubah")
 
 ## Perahu ke pulau gratis, jadi pulau dan benua tidak boleh saling memompa lewat pasar, ke arah mana pun, juga dengan topeng dagang dan segala berita.
 func uji_pulau() -> void:
@@ -404,8 +437,8 @@ func _satu_aksi() -> void:
 		5: sek.kas.titip(id, n) if g else sek.kas.ambil(id, n)
 		6: sek.kas.setor(n * 50) if g else sek.kas.tarik(n * 50)
 		7: gs.buy(id, n) if g else gs.sell(id, n)
-		8: gs.craft(id)
-		9: sek.bangunan.pesan(id, n)
+		8: gs.craft(id, 1, g)
+		9: sek.bangunan.pesan(id, n); if g: sek.bangunan.pesan_bahan(id, n)
 		10: if not sek.bangunan.pesanan().is_empty(): sek.bangunan.batal(acak.randi_range(-1, 3))
 		11: sek.murid.beri_barang(no, id)
 		12: if acak.randf() < 0.1: sek.murid.usir(no)

@@ -261,6 +261,13 @@ func _initialize() -> void:
 	for j: String in p.JALUR:
 		p.jalur = j; p._segar()
 		for i in p.rows.size(): p._select(i); await _muat(p, "bengkel " + p.rows[i].id)
+	GS.quest = GS.D.QUESTS.size(); GS.stage = GS.MAX_STAGE; GS.bendera["benua"] = true
+	GS.inv = {}; GS.stones = 1_000_000
+	ui.open("craft")
+	p = ui.panel
+	for i in p.rows.size(): p._select(i); await _muat(p, "kuali " + p.rows[i].id)
+	p._select(p.rows.find_custom(func(r: Dictionary) -> bool: return r.id == "p_r26"))
+	await _foto("kuali_p_r26")
 	ok(S.periksa().is_empty(), "sekte tetap sehat %s" % [S.periksa()])
 	print("LULUS" if gagal == 0 else "GAGAL %d" % gagal)
 	quit(gagal)

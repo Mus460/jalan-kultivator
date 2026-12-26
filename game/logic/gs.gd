@@ -549,13 +549,28 @@ func guna(id: String) -> Array[String]:
 func craft_maks(id: String) -> int:
 	return D.RECIPES[id].need.keys().reduce(func(n: int, k: String) -> int: return mini(n, item_count(k) / int(D.RECIPES[id].need[k])), BELI_MAKS)
 
-func craft(id: String, n := 1) -> bool:
+func kurang_racik(id: String, n: int) -> Dictionary:
+	var out := {}
+	for k: String in D.RECIPES[id].need: if item_count(k) < D.RECIPES[id].need[k] * n: out[k] = int(D.RECIPES[id].need[k]) * n - item_count(k)
+	return out
+
+## Ongkos dicarikan bahan: dua kali harga Boss Qian, atau tiga kali harga pasar untuk yang tidak ia jual. Harus di atas harga jual tertinggi barang jadinya di kota mana pun (test_curang.gd).
+func harga_pesan(bahan: Dictionary) -> int:
+	return bahan.keys().reduce(func(a: int, k: String) -> int: return a + bahan[k] * (D.ITEMS[k].buy * 2 if D.ITEMS[k].buy > 0 else D.Barang.harga(k) * 3), 0)
+
+## pesan = bahan yang kurang dibeli dan langsung masuk kuali; tidak pernah lewat tas, jadi tidak bisa dijual lagi atau dipakai untuk misi mencari bahan.
+func craft(id: String, n := 1, pesan := false) -> bool:
 	if n < 1 or n > BELI_MAKS or not D.RECIPES.has(id): return false
 	if not recipe_open(id): return _deny(resep_kurang(id))
 	var need: Dictionary = D.RECIPES[id].need
-	for k in need:
-		if item_count(k) < need[k] * n: return _deny("Kurang %d %s" % [need[k] * n - item_count(k), D.ITEMS[k].name])
-	for k in need: take_item(k, need[k] * n)
+	var kurang := kurang_racik(id, n)
+	if kurang and not pesan: return _deny("Kurang %d %s" % [kurang.values()[0], D.ITEMS[kurang.keys()[0]].name])
+	var ongkos := harga_pesan(kurang)
+	if ongkos > 0:
+		if not take_item("stone", ongkos): return _deny("Spirit stone tidak cukup")
+		Sfx.play("coin")
+		Sekte.pasar.tambah_modal(id, n, ongkos)
+	for k in need: if need[k] * n > kurang.get(k, 0): take_item(k, need[k] * n - kurang.get(k, 0))
 	counts["craft_" + id] = counts.get("craft_" + id, 0) + n
 	Sfx.play("forge" if alat.has(_jenis(id)) else "craft")
 	add_item(id, n)

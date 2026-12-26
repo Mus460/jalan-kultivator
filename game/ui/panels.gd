@@ -242,12 +242,13 @@ func _setel_di(wadah: Container, kunci: String, nama_: String, nilai: String, la
 	wadah.add_child(h)
 
 ## Pengatur jumlah untuk racik dan toko; hasilnya di banyak_.
-func _pilih_banyak(id: String, maks: int) -> void:
+## atas = batas tombol tambah bila boleh melewati yang sanggup sekarang.
+func _pilih_banyak(id: String, maks: int, atas := maks) -> void:
 	if _untuk_ != "%d%s" % [tab, id]: banyak_ = 1
 	_untuk_ = "%d%s" % [tab, id]
-	banyak_ = clampi(banyak_, 1, maxi(1, maks))
+	banyak_ = clampi(banyak_, 1, maxi(1, atas))
 	_setel_di(detail, "banyak", "Jumlah", K.num(banyak_), [["-10", -10], ["-1", -1], ["+1", 1], ["+10", 10], ["Maks", 1 << 30]], func(d: int, tombol: String) -> void:
-		banyak_ = clampi(banyak_ + (9 if d == 10 and banyak_ == 1 else d), 1, maxi(1, maks))      # 1 lalu +10 = tepat 10
+		banyak_ = clampi(banyak_ + (9 if d == 10 and banyak_ == 1 else d), 1, maxi(1, maks if d == 1 << 30 else atas))      # 1 lalu +10 = tepat 10
 		_select(sel)
 		K.focus(detail.find_child(tombol, true, false)))
 
@@ -278,15 +279,19 @@ func _title_block(icon: String, name_: String, sub: String, desc: String) -> voi
 	detail.add_child(h)
 	detail.add_child(K.para(desc, 25))
 
-func _need_line(icon: String, name_: String, have: int, need: int) -> void:
-	var h := K.hbox(14)
-	h.add_child(K.pic(K.icon(icon), Vector2(40, 40)))
-	var n := K.label(name_, 24)
+## wadah = kisi dua kolom untuk resep berbahan banyak; barisnya diringkas.
+func _need_line(icon: String, name_: String, have: int, need: int, wadah: Control = null) -> void:
+	var ringkas := wadah != null
+	var h := K.hbox(8 if ringkas else 14)
+	h.size_flags_horizontal = SIZE_EXPAND_FILL
+	h.add_child(K.pic(K.icon(icon), Vector2.ONE * (30 if ringkas else 40)))
+	var n := K.label(name_, 20 if ringkas else 24)
 	n.size_flags_horizontal = SIZE_EXPAND_FILL
+	n.clip_text = ringkas
 	h.add_child(n)
 	var ok := have >= need
-	h.add_child(K.label(("%s / %s" if ok else "kurang %s   %s / %s") % ([K.num(have), K.num(need)] if ok else [K.num(need - have), K.num(have), K.num(need)]), 24, K.JADE if ok else Color("ff8a70")))
-	detail.add_child(h)
+	h.add_child(K.label(("%s / %s" if ok or ringkas else "kurang %s   %s / %s") % ([K.num(have), K.num(need)] if ok or ringkas else [K.num(need - have), K.num(have), K.num(need)]), 20 if ringkas else 24, K.JADE if ok else Color("ff8a70")))
+	(wadah if ringkas else detail).add_child(h)
 
 func _stat(name_: String, val: String, warna := K.PAPER) -> void:
 	var h := K.hbox(14)
@@ -414,16 +419,38 @@ func _detail_craft(id: String) -> void:
 	_title_block(id, D.ITEMS[id].name, "Punya %d" % GS.item_count(id), D.ITEMS[id].desc)
 	_info_barang(id)
 	var maks := GS.craft_maks(id)
-	_pilih_banyak(id, maks)
+	_pilih_banyak(id, maks, GS.BELI_MAKS if kurang == "" else maks)
 	var cari := []
+	var kisi: GridContainer = null
+	if D.RECIPES[id].need.size() > 2:
+		kisi = GridContainer.new()
+		kisi.columns = 2
+		kisi.add_theme_constant_override("h_separation", 24)
+		detail.add_child(kisi)
 	for k in D.RECIPES[id].need:
 		var n: int = D.RECIPES[id].need[k] * banyak_
-		_need_line(k, D.ITEMS[k].name, GS.item_count(k), n)
+		_need_line(k, D.ITEMS[k].name, GS.item_count(k), n, kisi)
 		if GS.item_count(k) < n: for t: String in Sekte.kas.sumber(k).slice(0, 1): cari.append("%s: %s" % [D.ITEMS[k].name, t])
-	if cari: _dua_kolom("Cari bahan", ". ".join(cari.slice(0, 3)))
-	_act("%s %d" % ["Buat" if GS.alat.has(D.ITEMS[id].kind) else "Racik", banyak_], maks > 0 and kurang == "", kurang + "." if kurang != "" else "Bahannya belum cukup.", func():
-		GS.craft(id, banyak_)
+	if cari: _dua_kolom("Cari bahan", ". ".join(cari.slice(0, 1 if cari.size() > 5 else 3)))
+	var kata := "Buat" if GS.alat.has(D.ITEMS[id].kind) else "Racik"
+	var ongkos: int = GS.harga_pesan(GS.kurang_racik(id, banyak_))
+	if kurang == "" and ongkos > 0: _tombol_pesan("Pesan bahannya, langsung %s: %s spirit stone" % [kata.to_lower(), K.num(ongkos)], GS.stones >= ongkos, "Dicarikan kurir. Mencari sendiri lebih murah." if GS.stones >= ongkos else "Spirit stone belum cukup untuk memesan bahannya.", func() -> void:
+		GS.craft(id, banyak_, true)
+		banyak_ = 1
 		_fill_craft(true))
+	_act("%s %d" % [kata, banyak_], maks >= banyak_ and kurang == "", kurang + "." if kurang != "" else "", func():
+		GS.craft(id, banyak_)
+		banyak_ = clampi(banyak_, 1, maxi(1, GS.craft_maks(id)))
+		_fill_craft(true))
+
+func _tombol_pesan(teks: String, ok: bool, ket: String, cb: Callable) -> void:
+	var b := K.button(teks, cb)
+	b.name = "pesan_bahan"
+	b.disabled = not ok
+	b.focus_mode = FOCUS_ALL if ok else FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 21)
+	detail.add_child(b)
+	if ket: detail.add_child(K.para(ket, 20, K.MUTED))
 
 # ---------- toko & tempa ----------
 func _shop() -> void:

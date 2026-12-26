@@ -101,10 +101,17 @@ func _detail_bengkel(id: Variant) -> void:
 		b.add_theme_font_size_override("font_size", 21)
 		b.clip_text = true
 		detail.add_child(b)
-	elif kurang: detail.add_child(K.para("Boleh dipesan sekarang. Pengerjaannya menunggu sampai bahannya ada di gudang.", 21, K.GOLD))
+	elif kurang: detail.add_child(K.para("Boleh dipesan dulu, dikerjakan begitu bahannya ada.", 21, K.GOLD))
 	var c: Dictionary = B.boleh_pesan(id, n)
+	if c.ok: _pesan_bahan(id, n)
 	_act("Pesan %d" % n, c.ok, c.why + "." if c.why else "", func() -> void:
 		if B.pesan(id, n).ok: Sfx.play("craft"); n = 1
+		_segar(true))
+
+func _pesan_bahan(id: String, banyak: int) -> void:
+	var ongkos: int = GS.harga_pesan(Sekte.bangunan.kurang(id, banyak)) if banyak > 0 else 0
+	if ongkos > 0: _tombol_pesan("Pesan bahan yang kurang: %s dari kas" % K.num(ongkos), Sekte.kas.isi() >= ongkos, "Kas sekte belum cukup untuk memesannya." if Sekte.kas.isi() < ongkos else "", func() -> void:
+		if Sekte.bangunan.pesan_bahan(id, banyak).ok: Sfx.play("coin")
 		_segar(true))
 
 func _rinci_pesan(ke: int) -> void:
@@ -123,6 +130,7 @@ func _rinci_pesan(ke: int) -> void:
 	if p.tunggu != "": detail.add_child(K.para(p.tunggu + ".", 24, MERAH))
 	detail.add_child(K.para("Untuk satu buah:", 22, K.MUTED))
 	_bahan(B.RESEP[p.id][1], false)
+	_pesan_bahan(p.id, p.n - int(p.maju > 0.0))
 	if p.maju > 0.0: detail.add_child(K.para("Kalau dibatalkan, bahan yang sedang dikerjakan kembali ke gudang.", 21, K.MUTED))
 	_act("Batalkan pesanan", true, "", func() -> void:
 		B.batal(ke)

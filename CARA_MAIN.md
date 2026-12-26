@@ -200,6 +200,7 @@ Setor uang dan bahan ke gudang sekte dulu, karena pengurus tidak bisa belanja de
 ## Barang
 
 - **Banyak sekaligus**: di kuali dan toko, atur jumlahnya dengan -10, -1, +1, +10, atau Maks. Bahan dan harga totalnya terlihat sebelum kamu menekan tombolnya.
+- **Pesan bahan**: kalau bahan racikan kurang, tekan "Pesan bahannya" di kuali Madam Su, tabib kota, atau Alchemy Pavilion. Kurir membawakan yang kurang saja dan langsung diracik, dibayar uangmu. Harganya dua kali harga Boss Qian, atau tiga kali harga pasar untuk bahan langka benua. Di pesanan bengkel murid tombolnya juga ada: bahannya masuk gudang, dibayar kas sekte. Mencari sendiri tetap paling murah.
 - **Kunci**: pilih barang di Tas, tekan "Kunci barang ini". Yang bergembok tidak bisa dijual dan tidak ikut disetor sekaligus, tapi tetap bisa dipakai, diracik, dipakai membangun, diserahkan ke misi, dan dihadiahkan.
 - **Asal dan guna**: keterangan barang menyebut didapat dari mana dan dipakai untuk apa, sebatas yang sudah kamu ketahui. Di pasar kota, tekan "Asal dan guna".
 - **Cari**: di Tas dan pasar ada kotak cari, saringan jenis, dan urutan. Selesai mengetik, tekan Enter untuk pindah ke hasilnya atau Esc untuk berhenti mengetik.

@@ -543,6 +543,23 @@ func pesan(id: String, n := 1) -> Dictionary:
 		s.pesan.append({"id": id, "n": n, "maju": 0.0, "tunggu": ""})
 		Bus.sekte_berubah.emit()
 	return c
+## Bahan yang kurang untuk n buah dicarikan ke gudang, dibayar kas sekte dengan harga GS.harga_pesan().
+func kurang(id: String, n: int) -> Dictionary:
+	var out := {}
+	for k: String in RESEP[id][1]: if Sekte.kas.gudang(k) < RESEP[id][1][k] * n: out[k] = int(RESEP[id][1][k]) * n - Sekte.kas.gudang(k)
+	return out
+func pesan_bahan(id: String, n: int) -> Dictionary:
+	if not RESEP.has(id) or n < 1 or n > 999: return _tolak("Bahan itu tidak bisa dipesan")
+	if lv(JALUR[RESEP[id][0]]) < butuh_lv(id): return _tolak("Bengkelnya belum cukup tinggi")
+	var b := kurang(id, n)
+	if b.is_empty(): return _tolak("Bahannya sudah cukup")
+	if b.values().reduce(func(a: int, x: int) -> int: return a + x, 0) > Sekte.kas.ruang(): return _tolak("Gudang sekte tidak muat")
+	if not Sekte.kas.bayar(GS.harga_pesan(b), "dagang"): return _tolak("Kas sekte tidak cukup")
+	for k: String in b:
+		Sekte.kas.simpan_barang(k, b[k])
+		Sekte.pasar.tambah_modal(k, b[k], GS.harga_pesan({k: b[k]}))
+	Bus.sekte_berubah.emit()
+	return {"ok": true, "why": ""}
 func batal(ke: int) -> bool:
 	if ke < 0 or ke >= s.pesan.size(): return false
 	var p: Dictionary = s.pesan.pop_at(ke)

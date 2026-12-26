@@ -121,7 +121,7 @@ static func _batas_jual(id: String) -> float:
 	if D.RECIPES.has(id):
 		var bahan := 0.0
 		for k: String in D.RECIPES[id].need: bahan += D.ITEMS[k].buy * D.RECIPES[id].need[k] if D.ITEMS[k].buy > 0 else INF
-		b = minf(b, bahan)
+		b = minf(b, bahan if bahan < INF else float(GS.harga_pesan(D.RECIPES[id].need)))      # kurir juga tak terbatas
 	return 0.9 * b
 
 ## Harga umum satu buah untuk eceran dan pesanan. Stok yang menipis tidak menaikkannya, supaya memborong lalu mengecer di kota yang sama tetap rugi.
